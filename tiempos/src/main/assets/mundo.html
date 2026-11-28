@@ -1387,6 +1387,20 @@ function nextQuestion(){
 }
 function setCat(c){ S.qcat = c; save(); renderQCats(); nextQuestion(); }
 function wakeAndPlay(){ S.pet.sleeping = false; save(); renderPet(); musicUpdate(); nextQuestion(); }
+/* esquemas que aparecen al fallar una pregunta */
+var SCHEME = {
+ pc: {t:'🔄 Presente continuo', rows:[['Forma','am / is / are + verbo-ing'],['Úsalo para','algo que pasa ahora mismo o alrededor de ahora'],['Pista','right now, at the moment, look!, this week'],['Ojo','verbos de estado (know, like, want) no lo usan']], ex:'She <b>is studying</b> right now.'},
+ wi: {t:'🔮 Will', rows:[['Forma','will + verbo en base (won\'t = will not)'],['Úsalo para','predicción personal, decisión en el momento, promesa, oferta'],['Pista','I think, I\'ll, I promise, Will you…?'],['Ojo','sin «to» y sin -s: I will go, no I will to go']], ex:'The phone is ringing. <b>I\'ll answer</b> it.'},
+ bg: {t:'🗓️ Be going to', rows:[['Forma','am / is / are + going to + verbo en base'],['Úsalo para','plan ya decidido o predicción con evidencia visible'],['Pista','I\'ve already decided, look at those clouds!'],['Ojo','la negativa es isn\'t / aren\'t going to']], ex:'Look at the sky! It <b>is going to rain</b>.'},
+ fc: {t:'⏳ Futuro continuo', rows:[['Forma','will be + verbo-ing'],['Úsalo para','acción en curso en una hora concreta del futuro'],['Pista','at 9 pm tomorrow, this time next week'],['Ojo','en preguntas corteses: Will you be using…?']], ex:'At 9 pm tomorrow, I <b>will be working</b>.'},
+ mx: {t:'🧩 Cómo elegir', rows:[['¿Ocurre ahora?','presente continuo'],['¿Decisión en el momento?','will'],['¿Plan decidido o evidencia?','be going to'],['¿En curso en un momento futuro?','futuro continuo']], ex:'Los horarios fijos (The train leaves at six) van en presente simple.'}
+};
+function schemeHTML(cat){
+  var sc = SCHEME[cat]; if (!sc) return '';
+  return '<div class="card" style="margin:8px 0 0;font-size:13px;text-align:left"><b>' + sc.t + '</b><table style="width:100%;border-collapse:collapse;margin-top:6px">' +
+    sc.rows.map(function(r){ return '<tr><td style="border-top:1px solid #eee;padding:4px 6px;font-weight:900;color:#6a3de8;white-space:nowrap;vertical-align:top">' + r[0] + '</td><td style="border-top:1px solid #eee;padding:4px 6px;font-weight:700">' + r[1] + '</td></tr>'; }).join('') +
+    '</table><div style="margin-top:6px;font-weight:700">Ejemplo: ' + sc.ex + '</div></div>';
+}
 function answer(i){
   if (answered || !curQ) return;
   answered = true;
@@ -1417,7 +1431,7 @@ function answer(i){
     btns[i].classList.add('bad'); S.stats.streak = 0; quizMood = 'triste';
     if (q.key && inWrong < 0) { S.wrong.push(q.key); if (S.wrong.length > 60) S.wrong.shift(); }
     var m2 = '¡Casi! La respuesta era: <b>' + q.ok + '</b>.' + (q.key ? ' Te la volveré a preguntar más adelante 📝' : '') + ' (+1 🪙)';
-    $('qtext').innerHTML = '<small>❌ ' + q.q + '</small>' + extra + m2 + fact;
+    $('qtext').innerHTML = '<small>❌ ' + q.q + '</small>' + extra + m2 + fact + schemeHTML(q.cat);
     voice = '¡Casi! La respuesta era: ' + q.ok;
     sfx('bad'); vibrate(120);
     addCoins(1); addXp(3);
@@ -1894,7 +1908,7 @@ function finishExam(){
   $('etext').innerHTML = '<small>📝 Resultado del examen</small><span class="bige">' + nota + '</span>' + msg + ' Has acertado ' + ok + ' de ' + E.qs.length + '. +' + earn + ' 🪙';
   $('eopts').innerHTML = '';
   var hist = S.exams.slice().reverse().map(function(x){ return x.d + ': <b>' + x.n + '</b>'; }).join(' · ');
-  $('eres').innerHTML = (fails.length ? '<h2>❌ Para repasar (ya están en 📝 Repaso)</h2>' + fails.map(function(f){ return '<div class="card" style="font-size:14px"><b>' + f[0].q + '</b><br>Tu respuesta: ' + esc(f[1]) + '<br>✅ Correcta: <b>' + f[0].ok + '</b>' + (f[0].fact ? '<span class="fact">📘 ' + f[0].fact + '</span>' : '') + '</div>'; }).join('') : '<div class="card" style="font-weight:800">¡Ningún fallo! 🎉</div>') +
+  $('eres').innerHTML = (fails.length ? '<h2>❌ Para repasar (ya están en 📝 Repaso)</h2>' + fails.map(function(f){ return '<div class="card" style="font-size:14px"><b>' + f[0].q + '</b><br>Tu respuesta: ' + esc(f[1]) + '<br>✅ Correcta: <b>' + f[0].ok + '</b>' + (f[0].fact ? '<span class="fact">📘 ' + f[0].fact + '</span>' : '') + schemeHTML(f[0].cat) + '</div>'; }).join('') : '<div class="card" style="font-weight:800">¡Ningún fallo! 🎉</div>') +
     '<div class="card" style="font-size:13px">📈 Tus últimos exámenes: ' + hist + '</div><button class="btn pink big" onclick="startExam()">🔁 Otro examen</button>';
   speak('Tu nota es ' + String(nota).replace('.', ' coma ') + '. ' + msg);
   sfx(nota >= 5 ? 'level' : 'bad');
