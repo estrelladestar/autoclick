@@ -3,6 +3,13 @@
     <!-- Para cargar las fuentes de Google y la voz inglesa del móvil -->
     <uses-permission android:name="android.permission.INTERNET" />
 
+    <!-- Para que el reconocimiento de voz del móvil funcione (Android 11 o más nuevo) -->
+    <queries>
+        <intent>
+            <action android:name="android.speech.action.RECOGNIZE_SPEECH" />
+        </intent>
+    </queries>
+
     <application
         android:label="Listening Casa"
         android:icon="@mipmap/ic_launcher"

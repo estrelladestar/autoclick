@@ -3,536 +3,246 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Listening: Helping at home y Daily actions</title>
+<title>Listening Casa</title>
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&display=swap" rel="stylesheet">
 <style>
-  :root {
-    --azul:#3b6fd8; --verde:#22b573; --rojo:#ef4d4d; --naranja:#ff9f1c;
-    --morado:#8a5cf6; --rosa:#f25c9b; --teal:#14b8a6; --amarillo:#ffd23f;
-    --texto:#243047; --suave:#64748b;
-  }
+  :root { --azul:#3b6fd8; --verde:#22b573; --rojo:#ef4d4d; --naranja:#ff9f1c; --amarillo:#ffd23f; --texto:#243047; --suave:#64748b; }
   * { box-sizing:border-box; }
-  body {
-    margin:0; font-family:"Fredoka", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color:var(--texto);
-    background: linear-gradient(180deg, #bfe6ff 0%, #e9f7ff 45%, #fff8ea 100%);
-    min-height:100vh;
-  }
-  header {
-    position:sticky; top:0; z-index:10;
-    background:linear-gradient(90deg, #3b6fd8, #8a5cf6);
-    color:#fff; padding:14px 18px; box-shadow:0 4px 14px rgba(59,111,216,.35);
-  }
-  .barra { display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; max-width:820px; margin:0 auto; }
+  body { margin:0; font-family:"Fredoka", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color:var(--texto);
+         background:linear-gradient(180deg,#bfe6ff 0%,#e9f7ff 45%,#fff8ea 100%); min-height:100vh; padding-bottom:30px; }
+  header { position:sticky; top:0; z-index:10; background:linear-gradient(90deg,#3b6fd8,#8a5cf6); color:#fff; padding:12px 16px; box-shadow:0 4px 14px rgba(59,111,216,.35); }
+  .barra { display:flex; align-items:center; justify-content:space-between; gap:10px; max-width:720px; margin:0 auto; }
   .marca { display:flex; align-items:center; gap:10px; }
-  .marca .mascota { font-size:2.2rem; background:#fff; border-radius:50%; width:52px; height:52px; display:flex; align-items:center; justify-content:center; box-shadow:0 2px 6px rgba(0,0,0,.2); }
-  .marca h1 { margin:0; font-size:1.25rem; line-height:1.1; }
-  .marca p { margin:2px 0 0; font-size:.9rem; opacity:.9; }
-  .monedas { background:var(--amarillo); color:#6b4a00; font-weight:700; padding:8px 14px; border-radius:999px; font-size:1.05rem; box-shadow:0 3px 0 #d9a900; }
-  .progreso { max-width:820px; margin:10px auto 0; }
-  .progreso-texto { font-size:.85rem; opacity:.95; margin-bottom:4px; }
-  .progreso-barra { height:12px; background:rgba(255,255,255,.35); border-radius:999px; overflow:hidden; }
-  .progreso-relleno { height:100%; width:0%; background:linear-gradient(90deg, #ffd23f, #22b573); border-radius:999px; transition:width .5s ease; }
+  .mascota { font-size:2rem; background:#fff; border-radius:50%; width:50px; height:50px; display:flex; align-items:center; justify-content:center; }
+  .marca h1 { margin:0; font-size:1.15rem; }
+  .monedas { background:var(--amarillo); color:#6b4a00; font-weight:700; padding:7px 13px; border-radius:999px; box-shadow:0 3px 0 #d9a900; }
+  .progreso { max-width:720px; margin:10px auto 0; }
+  .progreso-barra { height:10px; background:rgba(255,255,255,.35); border-radius:999px; overflow:hidden; }
+  .progreso-relleno { height:100%; width:0%; background:linear-gradient(90deg,#ffd23f,#22b573); transition:width .4s; }
 
-  main { max-width:820px; margin:0 auto; padding:18px 16px 40px; }
-
-  .mensaje-mascota {
-    display:flex; align-items:center; gap:12px; background:#fff; border-radius:18px; padding:12px 16px;
-    box-shadow:0 4px 12px rgba(36,48,71,.12); margin-bottom:18px; font-size:1.05rem; min-height:64px;
-  }
-  .mensaje-mascota .m { font-size:2rem; flex-shrink:0; }
-  .mensaje-mascota .txt { flex:1; }
-
-  .tarjeta {
-    background:#fff; border-radius:22px; padding:18px 18px 20px; margin-bottom:22px;
-    box-shadow:0 6px 18px rgba(36,48,71,.10); border-top:8px solid var(--c, var(--azul));
-  }
-  .cabecera { display:flex; align-items:center; gap:12px; margin-bottom:6px; }
-  .num { background:var(--c, var(--azul)); color:#fff; border-radius:14px; width:42px; height:42px; display:flex; align-items:center; justify-content:center; font-weight:700; font-size:1.2rem; flex-shrink:0; }
-  .tarjeta h2 { margin:0; font-size:1.25rem; color:var(--texto); }
-  .instruccion { margin:6px 0 14px; color:var(--suave); font-size:1rem; }
-
-  button {
-    font:inherit; font-weight:600; border:0; border-radius:14px; padding:10px 18px; cursor:pointer;
-    background:var(--c, var(--azul)); color:#fff; box-shadow:0 4px 0 rgba(0,0,0,.18);
-    transition:transform .08s ease, box-shadow .08s ease, filter .15s;
-  }
-  button:hover { filter:brightness(1.05); }
+  main { max-width:720px; margin:0 auto; padding:16px; }
+  .mensaje { background:#fff; border-radius:18px; padding:12px 16px; box-shadow:0 4px 12px rgba(36,48,71,.12); margin-bottom:16px; min-height:56px; font-size:1.05rem; }
+  .tarjeta { background:#fff; border-radius:22px; padding:20px; box-shadow:0 6px 18px rgba(36,48,71,.10); border-top:8px solid var(--azul); }
+  .bloque { font-size:.95rem; color:var(--suave); margin:0 0 4px; }
+  .pista { font-size:1.6rem; font-weight:700; margin:6px 0 4px; }
+  .instruccion { color:var(--suave); margin:0 0 14px; }
+  .fila { display:flex; gap:10px; align-items:center; flex-wrap:wrap; }
+  input[type=text] { flex:1; min-width:180px; font:inherit; font-size:1.2rem; padding:12px 14px; border-radius:14px; border:2px solid #dbe3ef; }
+  input[type=text]:focus { outline:none; border-color:var(--azul); }
+  button { font:inherit; font-weight:600; border:0; border-radius:14px; padding:12px 18px; cursor:pointer; background:var(--azul); color:#fff; box-shadow:0 4px 0 rgba(0,0,0,.18); }
   button:active { transform:translateY(3px); box-shadow:0 1px 0 rgba(0,0,0,.18); }
-  button.oir { background:#eaf2ff; color:var(--azul); box-shadow:0 4px 0 #bcd2f5; min-width:48px; padding:8px 12px; font-size:1.1rem; }
+  button:disabled { opacity:.45; cursor:default; }
+  button.oir { background:#eaf2ff; color:var(--azul); box-shadow:0 4px 0 #bcd2f5; }
+  button.mic { background:var(--naranja); box-shadow:0 4px 0 #c97a10; }
   button.sec { background:#f1f5f9; color:var(--texto); box-shadow:0 4px 0 #cbd5e1; }
-  button.opcion { background:#f1f5f9; color:var(--texto); box-shadow:0 4px 0 #cbd5e1; min-width:112px; flex:1; }
-  button.opcion.sel { background:var(--c, var(--azul)); color:#fff; box-shadow:0 4px 0 rgba(0,0,0,.2); }
-
-  .fila { display:flex; flex-direction:column; align-items:stretch; justify-content:space-between; gap:10px; padding:10px 6px; border-bottom:2px dashed #e6ecf5; border-radius:12px; }
-  .fila:last-child { border-bottom:0; }
-  .fila.bien { background:#e9faf1; }
-  .fila.mal { background:#fdecec; }
-  .izq { display:flex; align-items:center; gap:10px; flex:1; min-width:0; }
-  .palabra { font-weight:600; font-size:1.08rem; }
-  select {
-    font:inherit; padding:9px 10px; border-radius:12px; border:2px solid #dbe3ef; background:#fff; min-width:160px; color:var(--texto);
-  }
-  select:focus { outline:none; border-color:var(--c, var(--azul)); }
-  input[type=checkbox] { width:22px; height:22px; accent-color:var(--c, var(--azul)); cursor:pointer; }
-  label.check { display:flex; align-items:center; gap:10px; cursor:pointer; font-size:1.05rem; }
-
-  .historia { background:#f5f9ff; border-radius:14px; padding:14px; margin:6px 0 14px; font-size:1.02rem; line-height:1.5; border:2px dashed #cfe0ff; }
+  .retro { margin-top:14px; font-size:1.1rem; font-weight:700; min-height:28px; }
+  .ok { color:var(--verde); } .mal { color:var(--rojo); } .info { color:var(--suave); font-weight:400; }
   .acciones { display:flex; gap:10px; flex-wrap:wrap; margin-top:16px; }
-
-  .resultado { margin-top:14px; font-size:1.1rem; font-weight:700; }
-  .resultado .chip { display:inline-block; padding:6px 14px; border-radius:999px; color:#fff; }
-  .chip.ok { background:var(--verde); }
-  .chip.mal { background:var(--rojo); }
-  .chip.regular { background:var(--naranja); }
-  .pista { font-weight:400; font-size:.95rem; color:var(--suave); margin-top:8px; }
-
-  table { width:100%; border-collapse:separate; border-spacing:0 6px; font-size:.98rem; }
-  th { color:var(--c, var(--azul)); padding:6px; font-weight:700; text-align:center; font-size:.9rem; }
-  th:first-child, td:first-child { text-align:left; }
-  td { padding:8px 6px; background:#f7f9fc; text-align:center; }
-  td:first-child { font-weight:700; border-radius:12px 0 0 12px; }
-  td:last-child { border-radius:0 12px 12px 0; }
-  td input[type=checkbox] { display:block; margin:0 auto; }
-
-  .aviso { font-size:.9rem; color:#8a5a00; margin-top:10px; text-align:center; }
-  .pop { animation:pop .5s ease; }
-  @keyframes pop { 0%{transform:scale(.6);opacity:0} 70%{transform:scale(1.08);opacity:1} 100%{transform:scale(1)} }
+  .final { text-align:center; }
+  .final .grande { font-size:2.4rem; font-weight:700; margin:8px 0; }
 </style>
 </head>
 <body>
 <header>
   <div class="barra">
     <div class="marca">
-      <div class="mascota" id="mascota">🐱</div>
-      <div>
-        <h1>Listening: Helping at home</h1>
-        <p>Escucha, piensa y gana monedas</p>
-      </div>
+      <div class="mascota">🐱</div>
+      <h1>Listening Casa</h1>
     </div>
     <div class="monedas" id="monedas">🪙 0</div>
   </div>
-  <div class="progreso">
-    <div class="progreso-texto" id="progresoTexto">Progreso: 0 de 6</div>
-    <div class="progreso-barra"><div class="progreso-relleno" id="progresoRelleno"></div></div>
-  </div>
+  <div class="progreso"><div class="progreso-barra"><div class="progreso-relleno" id="relleno"></div></div></div>
 </header>
 
 <main>
-  <div class="mensaje-mascota" id="mensaje">
-    <div class="m">🐱</div>
-    <div class="txt">¡Hola! Pulsa 🔊 para escuchar y empezamos.</div>
+  <div class="mensaje" id="mensaje">¡Hola! Pulsa «Escuchar» y escribe lo que oigas en inglés.</div>
+
+  <div class="tarjeta" id="tarjeta">
+    <p class="bloque" id="bloque"></p>
+    <p class="instruccion" id="instruccion"></p>
+    <p class="pista" id="pista"></p>
+    <div class="acciones" style="margin-top:0">
+      <button class="oir" id="btnEscuchar">🔊 Escuchar</button>
+    </div>
+    <div class="fila" style="margin-top:14px">
+      <input type="text" id="respuesta" autocomplete="off" autocapitalize="off" placeholder="Escribe aquí en inglés">
+      <button class="mic" id="btnMic" title="Hablar">🎤 Hablar</button>
+    </div>
+    <div class="acciones">
+      <button id="btnComprobar">Comprobar ✔</button>
+      <button id="btnSiguiente" disabled>Siguiente →</button>
+    </div>
+    <div class="retro" id="retro"></div>
   </div>
 
-  <!-- EJERCICIO 1 -->
-  <section class="tarjeta" style="--c:#3b6fd8">
-    <div class="cabecera"><div class="num">1</div><h2>Verbos en pasado</h2></div>
-    <p class="instruccion">Pulsa 🔊 para oír el verbo y elige su forma en pasado.</p>
-    <div id="ejercicio1"></div>
-    <div class="acciones">
-      <button id="comprobar1">Comprobar ✔</button>
-      <button class="sec" id="reiniciar1">Otra vez ↻</button>
+  <div class="tarjeta final" id="final" style="display:none">
+    <p class="bloque">Resultado</p>
+    <div class="grande" id="resultadoFinal"></div>
+    <p id="resumenFinal"></p>
+    <div class="acciones" style="justify-content:center">
+      <button id="btnReiniciar">Empezar de nuevo ↻</button>
     </div>
-    <div class="resultado" id="resultado1"></div>
-  </section>
-
-  <!-- EJERCICIO 2 -->
-  <section class="tarjeta" style="--c:#22b573">
-    <div class="cabecera"><div class="num">2</div><h2>Verdadero o falso</h2></div>
-    <p class="instruccion">Escucha la historia y marca si cada frase es verdadera o falsa.</p>
-    <div class="historia" id="historia">Ben came home from school at four o'clock. He took off his coat and then he had a rest. After that, he did his homework. At six o'clock he sent a text to his friend Mia. Last of all, he read a book in bed.</div>
-    <div class="acciones" style="margin-top:0">
-      <button class="oir" id="escucharHistoria" title="Escuchar historia">🔊 Escuchar historia</button>
-    </div>
-    <div id="ejercicio2" style="margin-top:12px"></div>
-    <div class="acciones">
-      <button id="comprobar2">Comprobar ✔</button>
-      <button class="sec" id="reiniciar2">Otra vez ↻</button>
-    </div>
-    <div class="resultado" id="resultado2"></div>
-  </section>
-
-  <!-- EJERCICIO 3 -->
-  <section class="tarjeta" style="--c:#ff9f1c">
-    <div class="cabecera"><div class="num">3</div><h2>Marca las tareas que oyes</h2></div>
-    <p class="instruccion">Oirás seis de las diez tareas. Marca solo esas.</p>
-    <div class="acciones" style="margin-top:0">
-      <button class="oir" id="escucharTareas">🔊 Escuchar</button>
-    </div>
-    <div id="ejercicio3" style="margin-top:12px"></div>
-    <div class="acciones">
-      <button id="comprobar3">Comprobar ✔</button>
-      <button class="sec" id="reiniciar3">Otra vez ↻</button>
-    </div>
-    <div class="resultado" id="resultado3"></div>
-  </section>
-
-  <!-- EJERCICIO 4 -->
-  <section class="tarjeta" style="--c:#8a5cf6">
-    <div class="cabecera"><div class="num">4</div><h2>¿Quién hizo qué?</h2></div>
-    <p class="instruccion">Escucha el diálogo y marca lo que hizo cada persona.</p>
-    <div class="acciones" style="margin-top:0">
-      <button class="oir" id="escucharDialogo">🔊 Escuchar diálogo</button>
-    </div>
-    <div style="overflow-x:auto; margin-top:10px">
-      <table id="tabla4"></table>
-    </div>
-    <div class="acciones">
-      <button id="comprobar4">Comprobar ✔</button>
-      <button class="sec" id="reiniciar4">Otra vez ↻</button>
-    </div>
-    <div class="resultado" id="resultado4"></div>
-  </section>
-
-  <!-- EJERCICIO 5 -->
-  <section class="tarjeta" style="--c:#f25c9b">
-    <div class="cabecera"><div class="num">5</div><h2>Pon las acciones en orden</h2></div>
-    <p class="instruccion">Escucha la historia y elige la acción de cada posición.</p>
-    <div class="acciones" style="margin-top:0">
-      <button class="oir" id="escucharOrden">🔊 Escuchar historia</button>
-    </div>
-    <div id="ejercicio5" style="margin-top:12px"></div>
-    <div class="acciones">
-      <button id="comprobar5">Comprobar ✔</button>
-      <button class="sec" id="reiniciar5">Otra vez ↻</button>
-    </div>
-    <div class="resultado" id="resultado5"></div>
-  </section>
-
-  <!-- EJERCICIO 6 -->
-  <section class="tarjeta" style="--c:#14b8a6">
-    <div class="cabecera"><div class="num">6</div><h2>Did you...? (Yes o No)</h2></div>
-    <p class="instruccion">Pulsa 🔊 para escuchar cada pregunta y respuesta. Marca Yes o No.</p>
-    <div id="ejercicio6"></div>
-    <div class="acciones">
-      <button id="comprobar6">Comprobar ✔</button>
-      <button class="sec" id="reiniciar6">Otra vez ↻</button>
-    </div>
-    <div class="resultado" id="resultado6"></div>
-  </section>
-
-  <p class="aviso" id="aviso"></p>
+  </div>
 </main>
 
 <script>
-  // ---------- Estado: monedas y progreso ----------
-  const TOTAL = 6;
-  let monedas = 0;
-  const completados = new Set();
-  const ya = {};
+  // ---------- Contenido (vocabulario, pasado irregular y rutina) ----------
+  const BLOQUES = [
+    { titulo: "Bloque 1: Vocabulario de la casa", items: [
+      ["Sacar la basura", "take the rubbish out"],
+      ["Tender la colada", "hang the washing out"],
+      ["Dar de comer a la mascota", "feed my pet"],
+      ["Hervidor", "kettle"],
+      ["Microondas", "microwave"],
+      ["Nevera", "fridge"],
+      ["Lavadora", "washing machine"],
+      ["Cocina", "cooker"],
+      ["Hacer una lista", "make a list"],
+      ["Aspiradora", "hoover"],
+      ["Fregar los platos", "do the washing up"],
+      ["Poner la mesa", "set the table"]
+    ].map(([pista, en]) => ({ tipo: "escucha", pista, hablar: en, respuesta: en })) },
 
-  function actualizarMarcador() {
-    document.getElementById("monedas").textContent = "🪙 " + monedas;
-    document.getElementById("progresoTexto").textContent = "Progreso: " + completados.size + " de " + TOTAL;
-    document.getElementById("progresoRelleno").style.width = (completados.size / TOTAL * 100) + "%";
-  }
-  function premiar(n, aciertos, total) {
-    completados.add(n);
-    if (!ya[n] || aciertos > ya[n]) {
-      const nuevas = aciertos - (ya[n] || 0);
-      if (nuevas > 0) monedas += nuevas * 5;
-      ya[n] = aciertos;
-    }
-    actualizarMarcador();
-    const perfecto = aciertos === total;
-    decirMascota(perfecto ? "🎉 ¡Muy bien! Todo correcto." : (aciertos >= total * 0.6 ? "👏 ¡Casi! Repasa los fallos." : "💪 ¡Sigue practicando!"));
-  }
-  function decirMascota(texto) {
-    const m = document.getElementById("mensaje");
-    m.querySelector(".txt").textContent = texto;
-    m.classList.remove("pop"); void m.offsetWidth; m.classList.add("pop");
-  }
-  function resumen(id, aciertos, total) {
-    const r = document.getElementById(id);
-    r.innerHTML = "";
-    const clase = aciertos === total ? "ok" : (aciertos >= total * 0.6 ? "regular" : "mal");
-    const chip = document.createElement("span");
-    chip.className = "chip " + clase;
-    chip.textContent = "Aciertos: " + aciertos + " de " + total;
-    r.appendChild(chip);
-  }
+    { titulo: "Bloque 2: Pasado irregular", items: [
+      ...[["do", "did"], ["feed", "fed"], ["set", "set"], ["take", "took"], ["make", "made"], ["hang", "hung"]]
+        .map(([v, p]) => ({ tipo: "pasado", pista: "Pasado de «" + v + "»", hablar: v, respuesta: p })),
+      { tipo: "escucha", pista: "Ellos dieron de comer al conejo", hablar: "They fed the rabbit", respuesta: "They fed the rabbit" },
+      { tipo: "escucha", pista: "Yo no saqué la basura", hablar: "I didn't take the rubbish out", respuesta: "I didn't take the rubbish out" },
+      { tipo: "escucha", pista: "Tú no hiciste una lista", hablar: "You didn't make a list", respuesta: "You didn't make a list" }
+    ] },
 
-  // ---------- Voz: la app Android (AndroidTTS) o el navegador ----------
-  const hayVozNavegador = "speechSynthesis" in window;
+    { titulo: "Bloque 3: Rutina diaria", items: [
+      ["Llegar a casa", "come home"],
+      ["Hacer mis deberes", "do my homework"],
+      ["Enviar un mensaje", "send a text"],
+      ["Leer un libro", "read a book"],
+      ["Quitarme el abrigo", "take off my coat"],
+      ["Descansar", "have a rest"]
+    ].map(([pista, en]) => ({ tipo: "escucha", pista, hablar: en, respuesta: en })) }
+  ];
+
+  const lista = BLOQUES.flatMap((b) => b.items.map((it) => ({ ...it, bloque: b.titulo })));
+
+  // ---------- Estado ----------
+  let idx = 0, intentos = 0, monedas = 0, aciertosPrimera = 0, cerrado = false;
+
+  // ---------- Voz ----------
   function hablar(texto) {
-    if (window.AndroidTTS) {
-      AndroidTTS.speak(texto);
-      return;
-    }
-    if (!hayVozNavegador) {
-      document.getElementById("aviso").textContent = "Tu navegador no tiene voz. Lee el texto en voz alta tú.";
-      return;
-    }
+    if (window.AndroidTTS) { AndroidTTS.speak(texto); return; }
+    if (!("speechSynthesis" in window)) { mensaje("Tu navegador no tiene voz."); return; }
     speechSynthesis.cancel();
     const u = new SpeechSynthesisUtterance(texto);
-    u.lang = "en-GB";
-    u.rate = 0.85;
+    u.lang = "en-GB"; u.rate = 0.85;
     speechSynthesis.speak(u);
   }
+  function mensaje(t) { document.getElementById("mensaje").textContent = t; }
 
-  // ---------- Utilidades ----------
-  function el(tag, props, hijos) {
-    const e = document.createElement(tag);
-    if (props) Object.assign(e, props);
-    (hijos || []).forEach(h => e.appendChild(h));
-    return e;
+  // ---------- Normalizar respuestas ----------
+  function norm(s) {
+    return s.toLowerCase().replace(/[’`]/g, "'").replace(/[^a-z' ]/g, " ").replace(/\s+/g, " ").trim();
   }
-  function mezclar(arr) {
-    const a = arr.slice();
-    for (let i = a.length - 1; i > 0; i--) {
-      const j = Math.floor(Math.random() * (i + 1));
-      [a[i], a[j]] = [a[j], a[i]];
+
+  // ---------- Pintar la pregunta actual ----------
+  function mostrar() {
+    const it = lista[idx];
+    document.getElementById("bloque").textContent = it.bloque + " · " + (idx + 1) + " de " + lista.length;
+    document.getElementById("instruccion").textContent = it.tipo === "pasado"
+      ? "Escucha el verbo y escribe su pasado (past simple)."
+      : "Escucha la frase y escríbela en inglés.";
+    document.getElementById("pista").textContent = it.pista;
+    const r = document.getElementById("respuesta");
+    r.value = ""; r.disabled = false; r.focus();
+    document.getElementById("retro").textContent = "";
+    document.getElementById("btnComprobar").disabled = false;
+    document.getElementById("btnSiguiente").disabled = true;
+    document.getElementById("relleno").style.width = (idx / lista.length * 100) + "%";
+    intentos = 0;
+    setTimeout(() => hablar(it.hablar), 400);
+  }
+
+  function marcarMonedas(n) {
+    monedas += n;
+    document.getElementById("monedas").textContent = "🪙 " + monedas;
+  }
+
+  function comprobar() {
+    const it = lista[idx];
+    const dicho = document.getElementById("respuesta").value;
+    if (!norm(dicho)) { mensaje("Escribe o di tu respuesta primero."); return; }
+    if (norm(dicho) === norm(it.respuesta)) {
+      if (intentos === 0) { aciertosPrimera++; marcarMonedas(10); } else { marcarMonedas(5); }
+      document.getElementById("retro").innerHTML = '<span class="ok">✔ ¡Correcto!</span>';
+      mensaje("🎉 ¡Muy bien!");
+      terminarPregunta();
+      return;
     }
-    return a;
-  }
-
-  // ---------- Ejercicio 1 ----------
-  const pares = [
-    { verbo: "take", pasado: "took" },
-    { verbo: "make", pasado: "made" },
-    { verbo: "feed", pasado: "fed" },
-    { verbo: "hang", pasado: "hung" },
-    { verbo: "do",   pasado: "did" },
-    { verbo: "set",  pasado: "set" }
-  ];
-  function pintarEjercicio1() {
-    const opciones = mezclar(pares.map(p => p.pasado));
-    const cont = document.getElementById("ejercicio1");
-    cont.innerHTML = "";
-    pares.forEach((p, i) => {
-      const sel = el("select", { id: "sel1-" + i }, [el("option", { value: "", textContent: "-- elige --" })]);
-      opciones.forEach(op => sel.appendChild(el("option", { value: op, textContent: op })));
-      cont.appendChild(el("div", { className: "fila", id: "f1-" + i }, [
-        el("div", { className: "izq" }, [
-          el("button", { className: "oir", textContent: "🔊", title: "Escuchar", onclick: () => hablar(p.verbo) }),
-          el("span", { className: "palabra", textContent: p.verbo })
-        ]),
-        sel
-      ]));
-    });
-    document.getElementById("resultado1").textContent = "";
-  }
-  document.getElementById("comprobar1").onclick = () => {
-    let aciertos = 0;
-    pares.forEach((p, i) => {
-      const ok = document.getElementById("sel1-" + i).value === p.pasado;
-      if (ok) aciertos++;
-      document.getElementById("f1-" + i).className = "fila " + (ok ? "bien" : "mal");
-    });
-    resumen("resultado1", aciertos, pares.length);
-    premiar(1, aciertos, pares.length);
-  };
-  document.getElementById("reiniciar1").onclick = pintarEjercicio1;
-
-  // ---------- Ejercicio 2 ----------
-  const frases = [
-    { texto: "Ben came home from school at four o'clock.", respuesta: true },
-    { texto: "He took off his coat.", respuesta: true },
-    { texto: "He made a list.", respuesta: false },
-    { texto: "He did his homework before he had a rest.", respuesta: false },
-    { texto: "He sent a text to his friend Mia.", respuesta: true },
-    { texto: "He read a book before he did his homework.", respuesta: false }
-  ];
-  let elegidas2 = {};
-  function pintarEjercicio2() {
-    elegidas2 = {};
-    const cont = document.getElementById("ejercicio2");
-    cont.innerHTML = "";
-    frases.forEach((f, i) => {
-      const botones = el("div", { style: "display:flex;gap:8px;flex-wrap:wrap" });
-      [["Verdadero", true], ["Falso", false]].forEach(([txt, val]) => {
-        botones.appendChild(el("button", {
-          className: "opcion", textContent: txt,
-          onclick: () => {
-            elegidas2[i] = val;
-            botones.querySelectorAll("button").forEach(x => x.classList.remove("sel"));
-            botones.querySelectorAll("button")[val ? 0 : 1].classList.add("sel");
-          }
-        }));
-      });
-      cont.appendChild(el("div", { className: "fila", id: "f2-" + i }, [
-        el("div", { className: "izq" }, [
-          el("button", { className: "oir", textContent: "🔊", title: "Escuchar frase", onclick: () => hablar(f.texto) }),
-          el("span", { className: "palabra", textContent: (i + 1) + ". " + f.texto })
-        ]),
-        botones
-      ]));
-    });
-    document.getElementById("resultado2").textContent = "";
-  }
-  document.getElementById("escucharHistoria").onclick = () => hablar(document.getElementById("historia").textContent);
-  document.getElementById("comprobar2").onclick = () => {
-    let aciertos = 0;
-    frases.forEach((f, i) => {
-      const ok = elegidas2[i] === f.respuesta;
-      if (ok) aciertos++;
-      document.getElementById("f2-" + i).className = "fila " + (ok ? "bien" : "mal");
-    });
-    resumen("resultado2", aciertos, frases.length);
-    premiar(2, aciertos, frases.length);
-  };
-  document.getElementById("reiniciar2").onclick = pintarEjercicio2;
-
-  // ---------- Ejercicio 3 ----------
-  const tareas = [
-    "take the rubbish out", "feed the pet", "do the washing up", "set the table", "hang the washing out",
-    "make a list", "use the washing machine", "boil the kettle", "use the cooker", "put food in the fridge"
-  ];
-  const tareasOidas = ["take the rubbish out", "hang the washing out", "feed the pet", "do the washing up", "set the table", "make a list"];
-  const audioTareas = "Mum: Right, jobs time! Sam, please take the rubbish out. Lia, can you hang the washing out? Sam: OK. Lia: And I'll feed the pet. Dad: Thanks. Tom, you do the washing up after dinner. Tom: Fine. Mum: Set the table, please, and make a list for tomorrow's shopping. Tom: Okay!";
-  function pintarEjercicio3() {
-    const cont = document.getElementById("ejercicio3");
-    cont.innerHTML = "";
-    tareas.forEach((t, i) => {
-      cont.appendChild(el("div", { className: "fila", id: "f3-" + i }, [
-        el("label", { className: "check" }, [
-          el("input", { type: "checkbox", id: "chk3-" + i }),
-          el("span", { textContent: t })
-        ])
-      ]));
-    });
-    document.getElementById("resultado3").textContent = "";
-  }
-  document.getElementById("escucharTareas").onclick = () => hablar(audioTareas);
-  document.getElementById("comprobar3").onclick = () => {
-    let aciertos = 0;
-    tareas.forEach((t, i) => {
-      const marcada = document.getElementById("chk3-" + i).checked;
-      const ok = marcada === tareasOidas.includes(t);
-      if (ok) aciertos++;
-      document.getElementById("f3-" + i).className = "fila " + (ok ? "bien" : "mal");
-    });
-    resumen("resultado3", aciertos, tareas.length);
-    premiar(3, aciertos, tareas.length);
-  };
-  document.getElementById("reiniciar3").onclick = pintarEjercicio3;
-
-  // ---------- Ejercicio 4 ----------
-  const acciones4 = ["did the washing up", "set the table", "took the rubbish out", "fed the pet", "made a list", "hung the washing out"];
-  const personas4 = [
-    { nombre: "Ana",  correcto: ["did the washing up", "set the table"] },
-    { nombre: "Leo",  correcto: ["took the rubbish out"] },
-    { nombre: "Dad",  correcto: ["fed the pet", "made a list"] },
-    { nombre: "Mum",  correcto: ["hung the washing out"] }
-  ];
-  const audioDialogo = "Mum: Who did the chores yesterday? Ana: I did the washing up. Leo: I didn't do the washing up. I took the rubbish out. Dad: I fed the pet and I made a list for the shopping. Mum: I didn't make the list. I hung the washing out. Ana: And I set the table after that.";
-  function pintarEjercicio4() {
-    const tabla = document.getElementById("tabla4");
-    tabla.innerHTML = "";
-    const cabecera = el("tr", null, [el("th", { textContent: "Persona" })]);
-    acciones4.forEach(a => cabecera.appendChild(el("th", { textContent: a })));
-    tabla.appendChild(el("thead", null, [cabecera]));
-    const cuerpo = el("tbody");
-    personas4.forEach((p, i) => {
-      const fila = el("tr", null, [el("td", { textContent: p.nombre })]);
-      acciones4.forEach((a, j) => {
-        fila.appendChild(el("td", null, [el("input", { type: "checkbox", id: "chk4-" + i + "-" + j })]));
-      });
-      cuerpo.appendChild(fila);
-    });
-    tabla.appendChild(cuerpo);
-    document.getElementById("resultado4").textContent = "";
-  }
-  document.getElementById("escucharDialogo").onclick = () => hablar(audioDialogo);
-  document.getElementById("comprobar4").onclick = () => {
-    let aciertos = 0;
-    const total = personas4.length * acciones4.length;
-    personas4.forEach((p, i) => {
-      acciones4.forEach((a, j) => {
-        const marcada = document.getElementById("chk4-" + i + "-" + j).checked;
-        if (marcada === p.correcto.includes(a)) aciertos++;
-      });
-    });
-    resumen("resultado4", aciertos, total);
-    premiar(4, aciertos, total);
-  };
-  document.getElementById("reiniciar4").onclick = pintarEjercicio4;
-
-  // ---------- Ejercicio 5 ----------
-  const ordenCorrecto = ["come home", "take off my coat", "have a rest", "do my homework", "send a text", "read a book"];
-  const letras = { "come home": "a", "take off my coat": "e", "have a rest": "f", "do my homework": "b", "send a text": "c", "read a book": "d" };
-  const audioOrden = "Ben came home from school at four o'clock. He took off his coat and hung it on the chair. Then he had a rest on the sofa for ten minutes. After that, he did his homework. At six o'clock he sent a text to his friend Mia. Last of all, he read a book in bed.";
-  function pintarEjercicio5() {
-    const opciones = mezclar(ordenCorrecto);
-    const cont = document.getElementById("ejercicio5");
-    cont.innerHTML = "";
-    for (let i = 0; i < 6; i++) {
-      const sel = el("select", { id: "sel5-" + i }, [el("option", { value: "", textContent: "-- elige --" })]);
-      opciones.forEach(op => sel.appendChild(el("option", { value: op, textContent: op })));
-      cont.appendChild(el("div", { className: "fila", id: "f5-" + i }, [
-        el("span", { className: "palabra", textContent: "Posición " + (i + 1) }),
-        sel
-      ]));
+    intentos++;
+    if (intentos < 2) {
+      document.getElementById("retro").innerHTML = '<span class="mal">✘ Inténtalo otra vez</span>';
+      mensaje("💪 Escucha otra vez y prueba.");
+      hablar(it.hablar);
+      return;
     }
-    document.getElementById("resultado5").textContent = "";
+    document.getElementById("retro").innerHTML = '<span class="mal">✘ La respuesta era:</span> <b>' + it.respuesta + '</b>';
+    mensaje("📘 Apunta la respuesta y seguimos.");
+    terminarPregunta();
   }
-  document.getElementById("escucharOrden").onclick = () => hablar(audioOrden);
-  document.getElementById("comprobar5").onclick = () => {
-    let aciertos = 0;
-    for (let i = 0; i < 6; i++) {
-      const ok = document.getElementById("sel5-" + i).value === ordenCorrecto[i];
-      if (ok) aciertos++;
-      document.getElementById("f5-" + i).className = "fila " + (ok ? "bien" : "mal");
+
+  function terminarPregunta() {
+    document.getElementById("respuesta").disabled = true;
+    document.getElementById("btnComprobar").disabled = true;
+    document.getElementById("btnSiguiente").disabled = false;
+    document.getElementById("btnSiguiente").focus();
+  }
+
+  function siguiente() {
+    idx++;
+    if (idx >= lista.length) { mostrarFinal(); return; }
+    mostrar();
+  }
+
+  function mostrarFinal() {
+    document.getElementById("tarjeta").style.display = "none";
+    document.getElementById("final").style.display = "block";
+    document.getElementById("relleno").style.width = "100%";
+    document.getElementById("resultadoFinal").textContent = aciertosPrimera + " de " + lista.length;
+    document.getElementById("resumenFinal").textContent = "A la primera. Monedas ganadas: " + monedas + " 🪙";
+    mensaje("🏆 ¡Terminaste! Repite para mejorar tu marca.");
+  }
+
+  function reiniciar() {
+    idx = 0; monedas = 0; aciertosPrimera = 0;
+    document.getElementById("monedas").textContent = "🪙 0";
+    document.getElementById("final").style.display = "none";
+    document.getElementById("tarjeta").style.display = "block";
+    mostrar();
+  }
+
+  // ---------- Micrófono (la app Android lo resuelve con el reconocimiento de voz) ----------
+  function escuchar() {
+    if (window.AndroidTTS && AndroidTTS.listen) { AndroidTTS.listen(); mensaje("🎤 Di la frase en inglés..."); }
+    else mensaje("El micrófono funciona en la app del móvil. Escribe la respuesta aquí.");
+  }
+  window.onVoz = function (texto) {
+    if (texto) {
+      document.getElementById("respuesta").value = texto;
+      comprobar();
+    } else {
+      mensaje("No te he oído bien. Prueba otra vez.");
     }
-    resumen("resultado5", aciertos, 6);
-    document.getElementById("resultado5").appendChild(el("div", { className: "pista", textContent: "Orden correcto de letras: " + ordenCorrecto.map(x => letras[x]).join(", ") }));
-    premiar(5, aciertos, 6);
   };
-  document.getElementById("reiniciar5").onclick = pintarEjercicio5;
 
-  // ---------- Ejercicio 6 ----------
-  const preguntas6 = [
-    { pregunta: "Teacher: Did you come home early yesterday? Pupil: Yes, I did.", respuesta: "Yes" },
-    { pregunta: "Teacher: Did you do your homework on Sunday? Pupil: No, I didn't.", respuesta: "No" },
-    { pregunta: "Teacher: Did you send a text to a friend after school? Pupil: Yes, I did.", respuesta: "Yes" },
-    { pregunta: "Teacher: Did you have a rest after lunch? Pupil: No, I didn't.", respuesta: "No" }
-  ];
-  let elegidas6 = {};
-  function pintarEjercicio6() {
-    elegidas6 = {};
-    const cont = document.getElementById("ejercicio6");
-    cont.innerHTML = "";
-    preguntas6.forEach((q, i) => {
-      const botones = el("div", { style: "display:flex;gap:8px" });
-      ["Yes", "No"].forEach((txt, k) => {
-        botones.appendChild(el("button", {
-          className: "opcion", textContent: txt,
-          onclick: () => {
-            elegidas6[i] = txt;
-            botones.querySelectorAll("button").forEach(x => x.classList.remove("sel"));
-            botones.querySelectorAll("button")[k].classList.add("sel");
-          }
-        }));
-      });
-      cont.appendChild(el("div", { className: "fila", id: "f6-" + i }, [
-        el("div", { className: "izq" }, [
-          el("button", { className: "oir", textContent: "🔊", title: "Escuchar", onclick: () => hablar(q.pregunta) }),
-          el("span", { className: "palabra", textContent: "Pregunta " + (i + 1) })
-        ]),
-        botones
-      ]));
-    });
-    document.getElementById("resultado6").textContent = "";
-  }
-  document.getElementById("comprobar6").onclick = () => {
-    let aciertos = 0;
-    preguntas6.forEach((q, i) => {
-      const ok = elegidas6[i] === q.respuesta;
-      if (ok) aciertos++;
-      document.getElementById("f6-" + i).className = "fila " + (ok ? "bien" : "mal");
-    });
-    resumen("resultado6", aciertos, preguntas6.length);
-    premiar(6, aciertos, preguntas6.length);
-  };
-  document.getElementById("reiniciar6").onclick = pintarEjercicio6;
+  // ---------- Eventos ----------
+  document.getElementById("btnEscuchar").onclick = () => hablar(lista[idx].hablar);
+  document.getElementById("btnMic").onclick = escuchar;
+  document.getElementById("btnComprobar").onclick = comprobar;
+  document.getElementById("btnSiguiente").onclick = siguiente;
+  document.getElementById("btnReiniciar").onclick = reiniciar;
+  document.getElementById("respuesta").addEventListener("keydown", (e) => {
+    if (e.key === "Enter" && !document.getElementById("btnComprobar").disabled) comprobar();
+  });
 
-  // ---------- Arranque ----------
-  pintarEjercicio1();
-  pintarEjercicio2();
-  pintarEjercicio3();
-  pintarEjercicio4();
-  pintarEjercicio5();
-  pintarEjercicio6();
-  actualizarMarcador();
+  mostrar();
 </script>
 </body>
 </html>
