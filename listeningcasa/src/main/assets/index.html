@@ -16,30 +16,41 @@
   .mascota { font-size:2rem; background:#fff; border-radius:50%; width:50px; height:50px; display:flex; align-items:center; justify-content:center; }
   .marca h1 { margin:0; font-size:1.15rem; }
   .monedas { background:var(--amarillo); color:#6b4a00; font-weight:700; padding:7px 13px; border-radius:999px; box-shadow:0 3px 0 #d9a900; }
+  .menu { max-width:720px; margin:10px auto 0; display:flex; gap:6px; flex-wrap:wrap; }
+  .menu button { flex:1; min-width:120px; font-size:.95rem; }
   .progreso { max-width:720px; margin:10px auto 0; }
   .progreso-barra { height:10px; background:rgba(255,255,255,.35); border-radius:999px; overflow:hidden; }
   .progreso-relleno { height:100%; width:0%; background:linear-gradient(90deg,#ffd23f,#22b573); transition:width .4s; }
 
   main { max-width:720px; margin:0 auto; padding:16px; }
   .mensaje { background:#fff; border-radius:18px; padding:12px 16px; box-shadow:0 4px 12px rgba(36,48,71,.12); margin-bottom:16px; min-height:56px; font-size:1.05rem; }
-  .tarjeta { background:#fff; border-radius:22px; padding:20px; box-shadow:0 6px 18px rgba(36,48,71,.10); border-top:8px solid var(--azul); }
+  .tarjeta { background:#fff; border-radius:22px; padding:20px; box-shadow:0 6px 18px rgba(36,48,71,.10); border-top:8px solid var(--azul); margin-bottom:16px; }
   .bloque { font-size:.95rem; color:var(--suave); margin:0 0 4px; }
   .pista { font-size:1.6rem; font-weight:700; margin:6px 0 4px; }
   .instruccion { color:var(--suave); margin:0 0 14px; }
   .fila { display:flex; gap:10px; align-items:center; flex-wrap:wrap; }
+  .fila-lista { display:flex; align-items:center; justify-content:space-between; gap:10px; padding:8px 0; border-bottom:2px dashed #e6ecf5; flex-wrap:wrap; }
   input[type=text] { flex:1; min-width:180px; font:inherit; font-size:1.2rem; padding:12px 14px; border-radius:14px; border:2px solid #dbe3ef; }
-  input[type=text]:focus { outline:none; border-color:var(--azul); }
+  input[type=text]:focus, select:focus { outline:none; border-color:var(--azul); }
+  select { font:inherit; font-size:1.05rem; padding:10px; border-radius:12px; border:2px solid #dbe3ef; min-width:170px; background:#fff; }
   button { font:inherit; font-weight:600; border:0; border-radius:14px; padding:12px 18px; cursor:pointer; background:var(--azul); color:#fff; box-shadow:0 4px 0 rgba(0,0,0,.18); }
   button:active { transform:translateY(3px); box-shadow:0 1px 0 rgba(0,0,0,.18); }
   button:disabled { opacity:.45; cursor:default; }
   button.oir { background:#eaf2ff; color:var(--azul); box-shadow:0 4px 0 #bcd2f5; }
   button.mic { background:var(--naranja); box-shadow:0 4px 0 #c97a10; }
   button.sec { background:#f1f5f9; color:var(--texto); box-shadow:0 4px 0 #cbd5e1; }
+  button.opcion { background:#f1f5f9; color:var(--texto); box-shadow:0 4px 0 #cbd5e1; flex:1; min-width:120px; }
+  button.opcion.sel { background:var(--azul); color:#fff; }
+  button.chip { background:#f1f5f9; color:var(--texto); box-shadow:0 3px 0 #cbd5e1; padding:10px 14px; }
+  button.chip.sel { background:var(--azul); color:#fff; }
   .retro { margin-top:14px; font-size:1.1rem; font-weight:700; min-height:28px; }
   .ok { color:var(--verde); } .mal { color:var(--rojo); } .info { color:var(--suave); font-weight:400; }
   .acciones { display:flex; gap:10px; flex-wrap:wrap; margin-top:16px; }
+  .texto-frase { font-size:1.25rem; margin:8px 0 12px; line-height:1.6; }
+  .hueco { display:inline-block; min-width:110px; border-bottom:3px solid var(--azul); text-align:center; font-weight:700; color:var(--azul); }
   .final { text-align:center; }
   .final .grande { font-size:2.4rem; font-weight:700; margin:8px 0; }
+  .oculto { display:none; }
 </style>
 </head>
 <body>
@@ -51,82 +62,144 @@
     </div>
     <div class="monedas" id="monedas">🪙 0</div>
   </div>
+  <div class="menu">
+    <button class="sec" data-modo="quiz">🎧 Escuchar y escribir</button>
+    <button class="sec" data-modo="relacionar">🔗 Relacionar</button>
+    <button class="sec" data-modo="completar">✏️ Completar</button>
+    <button class="sec" data-modo="elegir">👂 Elegir lo que oyes</button>
+  </div>
   <div class="progreso"><div class="progreso-barra"><div class="progreso-relleno" id="relleno"></div></div></div>
 </header>
 
 <main>
-  <div class="mensaje" id="mensaje">¡Hola! Pulsa «Escuchar» y escribe lo que oigas en inglés.</div>
+  <div class="mensaje" id="mensaje">¡Hola! Elige un modo arriba para empezar.</div>
 
-  <div class="tarjeta" id="tarjeta">
-    <p class="bloque" id="bloque"></p>
-    <p class="instruccion" id="instruccion"></p>
-    <p class="pista" id="pista"></p>
-    <div class="acciones" style="margin-top:0">
-      <button class="oir" id="btnEscuchar">🔊 Escuchar</button>
+  <!-- MODO 1: Escuchar y escribir (vocabulario, pasado y rutina) -->
+  <div id="modo-quiz" class="oculto">
+    <div class="tarjeta">
+      <p class="bloque" id="bloque"></p>
+      <p class="instruccion" id="instruccion"></p>
+      <p class="pista" id="pista"></p>
+      <div class="acciones" style="margin-top:0">
+        <button class="oir" id="btnEscuchar">🔊 Escuchar</button>
+        <button class="oir" id="btnTraducir">🇪🇸 Traducir</button>
+      </div>
+      <p id="traduccion" class="info" style="font-size:1.2rem;margin:10px 0 0;min-height:1.4em"></p>
+      <div class="fila" style="margin-top:14px">
+        <input type="text" id="respuesta" autocomplete="off" autocapitalize="off" placeholder="Escribe aquí en inglés">
+        <button class="mic" id="btnMic" title="Hablar">🎤 Hablar</button>
+      </div>
+      <div class="acciones">
+        <button id="btnComprobar">Comprobar ✔</button>
+        <button id="btnSiguiente" disabled>Siguiente →</button>
+      </div>
+      <div class="retro" id="retro"></div>
     </div>
-    <div class="fila" style="margin-top:14px">
-      <input type="text" id="respuesta" autocomplete="off" autocapitalize="off" placeholder="Escribe aquí en inglés">
-      <button class="mic" id="btnMic" title="Hablar">🎤 Hablar</button>
+    <div class="tarjeta final oculto" id="final">
+      <p class="bloque">Resultado</p>
+      <div class="grande" id="resultadoFinal"></div>
+      <p id="resumenFinal"></p>
+      <div class="acciones" style="justify-content:center">
+        <button id="btnReiniciar">Empezar de nuevo ↻</button>
+      </div>
     </div>
-    <div class="acciones">
-      <button id="btnComprobar">Comprobar ✔</button>
-      <button id="btnSiguiente" disabled>Siguiente →</button>
-    </div>
-    <div class="retro" id="retro"></div>
   </div>
 
-  <div class="tarjeta final" id="final" style="display:none">
-    <p class="bloque">Resultado</p>
-    <div class="grande" id="resultadoFinal"></div>
-    <p id="resumenFinal"></p>
-    <div class="acciones" style="justify-content:center">
-      <button id="btnReiniciar">Empezar de nuevo ↻</button>
+  <!-- MODO 2: Relacionar español e inglés -->
+  <div id="modo-relacionar" class="oculto">
+    <div class="tarjeta">
+      <p class="bloque">Vocabulario de la casa</p>
+      <p class="instruccion">Une cada frase en español con su frase en inglés.</p>
+      <div id="listaRelacionar"></div>
+      <div class="acciones">
+        <button id="btnComprobarRelacionar">Comprobar ✔</button>
+        <button class="sec" id="btnReiniciarRelacionar">Otra vez ↻</button>
+      </div>
+      <div class="retro" id="retroRelacionar"></div>
+    </div>
+  </div>
+
+  <!-- MODO 3: Completar la frase -->
+  <div id="modo-completar" class="oculto">
+    <div class="tarjeta">
+      <p class="bloque" id="bloqueCompletar"></p>
+      <p class="instruccion">Elige la palabra que falta en la frase.</p>
+      <p class="texto-frase" id="fraseCompletar"></p>
+      <div class="fila" id="opcionesCompletar"></div>
+      <div class="acciones">
+        <button id="btnComprobarCompletar" disabled>Comprobar ✔</button>
+        <button id="btnSiguienteCompletar" disabled>Siguiente →</button>
+      </div>
+      <div class="retro" id="retroCompletar"></div>
+    </div>
+  </div>
+
+  <!-- MODO 4: Elegir lo que oyes -->
+  <div id="modo-elegir" class="oculto">
+    <div class="tarjeta">
+      <p class="bloque" id="bloqueElegir"></p>
+      <p class="instruccion">Pulsa 🔊, escucha la palabra y elige la correcta.</p>
+      <div class="acciones" style="margin-top:0">
+        <button class="oir" id="btnEscucharElegir">🔊 Escuchar otra vez</button>
+      </div>
+      <div class="fila" id="opcionesElegir" style="margin-top:14px"></div>
+      <div class="acciones">
+        <button id="btnSiguienteElegir" disabled>Siguiente →</button>
+      </div>
+      <div class="retro" id="retroElegir"></div>
     </div>
   </div>
 </main>
 
 <script>
-  // ---------- Contenido (vocabulario, pasado irregular y rutina) ----------
-  const BLOQUES = [
-    { titulo: "Bloque 1: Vocabulario de la casa", items: [
-      ["Sacar la basura", "take the rubbish out"],
-      ["Tender la colada", "hang the washing out"],
-      ["Dar de comer a la mascota", "feed my pet"],
-      ["Hervidor", "kettle"],
-      ["Microondas", "microwave"],
-      ["Nevera", "fridge"],
-      ["Lavadora", "washing machine"],
-      ["Cocina", "cooker"],
-      ["Hacer una lista", "make a list"],
-      ["Aspiradora", "hoover"],
-      ["Fregar los platos", "do the washing up"],
-      ["Poner la mesa", "set the table"]
-    ].map(([pista, en]) => ({ tipo: "escucha", pista, hablar: en, respuesta: en })) },
-
-    { titulo: "Bloque 2: Pasado irregular", items: [
-      ...[["do", "did"], ["feed", "fed"], ["set", "set"], ["take", "took"], ["make", "made"], ["hang", "hung"]]
-        .map(([v, p]) => ({ tipo: "pasado", pista: "Pasado de «" + v + "»", hablar: v, respuesta: p })),
-      { tipo: "escucha", pista: "Ellos dieron de comer al conejo", hablar: "They fed the rabbit", respuesta: "They fed the rabbit" },
-      { tipo: "escucha", pista: "Yo no saqué la basura", hablar: "I didn't take the rubbish out", respuesta: "I didn't take the rubbish out" },
-      { tipo: "escucha", pista: "Tú no hiciste una lista", hablar: "You didn't make a list", respuesta: "You didn't make a list" }
-    ] },
-
-    { titulo: "Bloque 3: Rutina diaria", items: [
-      ["Llegar a casa", "come home"],
-      ["Hacer mis deberes", "do my homework"],
-      ["Enviar un mensaje", "send a text"],
-      ["Leer un libro", "read a book"],
-      ["Quitarme el abrigo", "take off my coat"],
-      ["Descansar", "have a rest"]
-    ].map(([pista, en]) => ({ tipo: "escucha", pista, hablar: en, respuesta: en })) }
+  // ---------- Contenido ----------
+  const VOCABULARIO = [
+    { es: "Sacar la basura", en: "take the rubbish out" },
+    { es: "Tender la colada", en: "hang the washing out" },
+    { es: "Dar de comer a la mascota", en: "feed my pet" },
+    { es: "Hervidor", en: "kettle" },
+    { es: "Microondas", en: "microwave" },
+    { es: "Nevera", en: "fridge" },
+    { es: "Lavadora", en: "washing machine" },
+    { es: "Cocina", en: "cooker" },
+    { es: "Hacer una lista", en: "make a list" },
+    { es: "Aspiradora", en: "hoover" },
+    { es: "Fregar los platos", en: "do the washing up" },
+    { es: "Poner la mesa", en: "set the table" }
   ];
 
-  const lista = BLOQUES.flatMap((b) => b.items.map((it) => ({ ...it, bloque: b.titulo })));
+  const HUECOS = [
+    { frase: "Please ___ the rubbish out.", respuesta: "take" },
+    { frase: "Can you ___ the washing out?", respuesta: "hang" },
+    { frase: "Please ___ my pet at six.", respuesta: "feed" },
+    { frase: "Boil some water in the ___.", respuesta: "kettle" },
+    { frase: "Heat the soup in the ___.", respuesta: "microwave" },
+    { frase: "Put the milk in the ___.", respuesta: "fridge" },
+    { frase: "Put the clothes in the ___.", respuesta: "washing machine" },
+    { frase: "Cook the pasta on the ___.", respuesta: "cooker" },
+    { frase: "Please ___ a list of food.", respuesta: "make" },
+    { frase: "Clean the carpet with the ___.", respuesta: "hoover" },
+    { frase: "Please ___ the washing up.", respuesta: "do" },
+    { frase: "Please ___ the table for dinner.", respuesta: "set" }
+  ];
 
-  // ---------- Estado ----------
-  let idx = 0, intentos = 0, monedas = 0, aciertosPrimera = 0, cerrado = false;
+  const AUDIO_QUIZ = [
+    { bloque: "Bloque 1: Vocabulario de la casa", items: VOCABULARIO.map(v => ({ tipo: "escucha", pista: v.es, hablar: v.en, respuesta: v.en })) },
+    { bloque: "Bloque 2: Pasado irregular", items: [
+        ...[["do","did","hacer"],["feed","fed","dar de comer"],["set","set","poner"],["take","took","coger o llevar"],["make","made","hacer o fabricar"],["hang","hung","colgar"]]
+          .map(([v,p,es]) => ({ tipo: "pasado", pista: "Pasado de «" + v + "»", hablar: v, respuesta: p, es: "«" + v + "» significa " + es })),
+        { tipo: "escucha", pista: "Ellos dieron de comer al conejo", hablar: "They fed the rabbit", respuesta: "They fed the rabbit" },
+        { tipo: "escucha", pista: "Yo no saqué la basura", hablar: "I didn't take the rubbish out", respuesta: "I didn't take the rubbish out" },
+        { tipo: "escucha", pista: "Tú no hiciste una lista", hablar: "You didn't make a list", respuesta: "You didn't make a list" }
+      ] },
+    { bloque: "Bloque 3: Rutina diaria", items: [
+        ["Llegar a casa","come home"],["Hacer mis deberes","do my homework"],["Enviar un mensaje","send a text"],
+        ["Leer un libro","read a book"],["Quitarme el abrigo","take off my coat"],["Descansar","have a rest"]
+      ].map(([pista,en]) => ({ tipo: "escucha", pista, hablar: en, respuesta: en })) }
+  ];
+  const LISTA_QUIZ = AUDIO_QUIZ.flatMap(b => b.items.map(it => ({ ...it, bloque: b.bloque })));
 
-  // ---------- Voz ----------
+  // ---------- Utilidades ----------
   function hablar(texto) {
     if (window.AndroidTTS) { AndroidTTS.speak(texto); return; }
     if (!("speechSynthesis" in window)) { mensaje("Tu navegador no tiene voz."); return; }
@@ -136,48 +209,68 @@
     speechSynthesis.speak(u);
   }
   function mensaje(t) { document.getElementById("mensaje").textContent = t; }
-
-  // ---------- Normalizar respuestas ----------
-  function norm(s) {
-    return s.toLowerCase().replace(/[’`]/g, "'").replace(/[^a-z' ]/g, " ").replace(/\s+/g, " ").trim();
+  function norm(s) { return s.toLowerCase().replace(/[’`]/g, "'").replace(/[^a-z' ]/g, " ").replace(/\s+/g, " ").trim(); }
+  function mezclar(arr) { const a = arr.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+  function el(tag, props, hijos) { const e = document.createElement(tag); if (props) Object.assign(e, props); (hijos || []).forEach(h => e.appendChild(h)); return e; }
+  function ponerProgreso(p) { document.getElementById("relleno").style.width = p + "%"; }
+  function sumarMonedas(n) {
+    if (n <= 0) return;
+    const m = document.getElementById("monedas");
+    const actual = parseInt(m.textContent.replace(/\D/g, "")) || 0;
+    m.textContent = "🪙 " + (actual + n);
   }
 
-  // ---------- Pintar la pregunta actual ----------
-  function mostrar() {
-    const it = lista[idx];
-    document.getElementById("bloque").textContent = it.bloque + " · " + (idx + 1) + " de " + lista.length;
+  // ---------- Menú de modos ----------
+  function mostrarModo(modo) {
+    ["quiz", "relacionar", "completar", "elegir"].forEach(m => {
+      document.getElementById("modo-" + m).classList.toggle("oculto", m !== modo);
+    });
+    document.querySelectorAll(".menu button").forEach(b => b.classList.toggle("sel", b.dataset.modo === modo));
+    ponerProgreso(0);
+    if (modo === "quiz") iniciarQuiz();
+    if (modo === "relacionar") iniciarRelacionar();
+    if (modo === "completar") iniciarCompletar();
+    if (modo === "elegir") iniciarElegir();
+  }
+  document.querySelectorAll(".menu button").forEach(b => b.onclick = () => mostrarModo(b.dataset.modo));
+
+  // ---------- Modo 1: Escuchar y escribir ----------
+  let qIdx = 0, qIntentos = 0, qMonedas = 0, qPrimera = 0;
+  function iniciarQuiz() {
+    qIdx = 0; qMonedas = 0; qPrimera = 0;
+    document.getElementById("final").classList.add("oculto");
+    document.querySelector("#modo-quiz .tarjeta").classList.remove("oculto");
+    mostrarQuiz();
+  }
+  function mostrarQuiz() {
+    const it = LISTA_QUIZ[qIdx];
+    document.getElementById("bloque").textContent = it.bloque + " · " + (qIdx + 1) + " de " + LISTA_QUIZ.length;
     document.getElementById("instruccion").textContent = it.tipo === "pasado"
-      ? "Escucha el verbo y escribe su pasado (past simple)."
-      : "Escucha la frase y escríbela en inglés.";
+      ? "Escucha el verbo y escribe su pasado (past simple)." : "Escucha la frase y escríbela en inglés.";
     document.getElementById("pista").textContent = it.pista;
+    document.getElementById("traduccion").textContent = "";
     const r = document.getElementById("respuesta");
     r.value = ""; r.disabled = false; r.focus();
     document.getElementById("retro").textContent = "";
     document.getElementById("btnComprobar").disabled = false;
     document.getElementById("btnSiguiente").disabled = true;
-    document.getElementById("relleno").style.width = (idx / lista.length * 100) + "%";
-    intentos = 0;
+    ponerProgreso(qIdx / LISTA_QUIZ.length * 100);
+    qIntentos = 0;
     setTimeout(() => hablar(it.hablar), 400);
   }
-
-  function marcarMonedas(n) {
-    monedas += n;
-    document.getElementById("monedas").textContent = "🪙 " + monedas;
-  }
-
-  function comprobar() {
-    const it = lista[idx];
+  function comprobarQuiz() {
+    const it = LISTA_QUIZ[qIdx];
     const dicho = document.getElementById("respuesta").value;
     if (!norm(dicho)) { mensaje("Escribe o di tu respuesta primero."); return; }
     if (norm(dicho) === norm(it.respuesta)) {
-      if (intentos === 0) { aciertosPrimera++; marcarMonedas(10); } else { marcarMonedas(5); }
+      if (qIntentos === 0) { qPrimera++; qMonedas += 10; sumarMonedas(10); } else { qMonedas += 5; sumarMonedas(5); }
       document.getElementById("retro").innerHTML = '<span class="ok">✔ ¡Correcto!</span>';
       mensaje("🎉 ¡Muy bien!");
-      terminarPregunta();
+      cerrarQuiz();
       return;
     }
-    intentos++;
-    if (intentos < 2) {
+    qIntentos++;
+    if (qIntentos < 2) {
       document.getElementById("retro").innerHTML = '<span class="mal">✘ Inténtalo otra vez</span>';
       mensaje("💪 Escucha otra vez y prueba.");
       hablar(it.hablar);
@@ -185,64 +278,158 @@
     }
     document.getElementById("retro").innerHTML = '<span class="mal">✘ La respuesta era:</span> <b>' + it.respuesta + '</b>';
     mensaje("📘 Apunta la respuesta y seguimos.");
-    terminarPregunta();
+    cerrarQuiz();
   }
-
-  function terminarPregunta() {
+  function cerrarQuiz() {
     document.getElementById("respuesta").disabled = true;
     document.getElementById("btnComprobar").disabled = true;
     document.getElementById("btnSiguiente").disabled = false;
     document.getElementById("btnSiguiente").focus();
   }
-
-  function siguiente() {
-    idx++;
-    if (idx >= lista.length) { mostrarFinal(); return; }
-    mostrar();
+  function siguienteQuiz() {
+    qIdx++;
+    if (qIdx >= LISTA_QUIZ.length) { mostrarFinalQuiz(); return; }
+    mostrarQuiz();
   }
-
-  function mostrarFinal() {
-    document.getElementById("tarjeta").style.display = "none";
-    document.getElementById("final").style.display = "block";
-    document.getElementById("relleno").style.width = "100%";
-    document.getElementById("resultadoFinal").textContent = aciertosPrimera + " de " + lista.length;
-    document.getElementById("resumenFinal").textContent = "A la primera. Monedas ganadas: " + monedas + " 🪙";
+  function mostrarFinalQuiz() {
+    document.querySelector("#modo-quiz .tarjeta").classList.add("oculto");
+    document.getElementById("final").classList.remove("oculto");
+    ponerProgreso(100);
+    document.getElementById("resultadoFinal").textContent = qPrimera + " de " + LISTA_QUIZ.length;
+    document.getElementById("resumenFinal").textContent = "A la primera. Monedas ganadas en este intento: " + qMonedas + " 🪙";
     mensaje("🏆 ¡Terminaste! Repite para mejorar tu marca.");
   }
-
-  function reiniciar() {
-    idx = 0; monedas = 0; aciertosPrimera = 0;
-    document.getElementById("monedas").textContent = "🪙 0";
-    document.getElementById("final").style.display = "none";
-    document.getElementById("tarjeta").style.display = "block";
-    mostrar();
-  }
-
-  // ---------- Micrófono (la app Android lo resuelve con el reconocimiento de voz) ----------
-  function escuchar() {
+  document.getElementById("btnEscuchar").onclick = () => hablar(LISTA_QUIZ[qIdx].hablar);
+  document.getElementById("btnTraducir").onclick = () => {
+    const it = LISTA_QUIZ[qIdx];
+    document.getElementById("traduccion").textContent = "🇪🇸 " + (it.es || it.pista);
+  };
+  document.getElementById("btnMic").onclick = () => {
     if (window.AndroidTTS && AndroidTTS.listen) { AndroidTTS.listen(); mensaje("🎤 Di la frase en inglés..."); }
     else mensaje("El micrófono funciona en la app del móvil. Escribe la respuesta aquí.");
-  }
+  };
+  document.getElementById("btnComprobar").onclick = comprobarQuiz;
+  document.getElementById("btnSiguiente").onclick = siguienteQuiz;
+  document.getElementById("btnReiniciar").onclick = iniciarQuiz;
+  document.getElementById("respuesta").addEventListener("keydown", (e) => {
+    if (e.key === "Enter" && !document.getElementById("btnComprobar").disabled) comprobarQuiz();
+  });
   window.onVoz = function (texto) {
-    if (texto) {
-      document.getElementById("respuesta").value = texto;
-      comprobar();
-    } else {
-      mensaje("No te he oído bien. Prueba otra vez.");
-    }
+    if (texto) { document.getElementById("respuesta").value = texto; comprobarQuiz(); }
+    else mensaje("No te he oído bien. Prueba otra vez.");
   };
 
-  // ---------- Eventos ----------
-  document.getElementById("btnEscuchar").onclick = () => hablar(lista[idx].hablar);
-  document.getElementById("btnMic").onclick = escuchar;
-  document.getElementById("btnComprobar").onclick = comprobar;
-  document.getElementById("btnSiguiente").onclick = siguiente;
-  document.getElementById("btnReiniciar").onclick = reiniciar;
-  document.getElementById("respuesta").addEventListener("keydown", (e) => {
-    if (e.key === "Enter" && !document.getElementById("btnComprobar").disabled) comprobar();
-  });
+  // ---------- Modo 2: Relacionar ----------
+  function iniciarRelacionar() {
+    document.getElementById("retroRelacionar").textContent = "";
+    const cont = document.getElementById("listaRelacionar");
+    cont.innerHTML = "";
+    const opciones = mezclar(VOCABULARIO.map(v => v.en));
+    VOCABULARIO.forEach((v, i) => {
+      const sel = el("select", { id: "rel-" + i }, [el("option", { value: "", textContent: "-- elige --" })]);
+      opciones.forEach(op => sel.appendChild(el("option", { value: op, textContent: op })));
+      cont.appendChild(el("div", { className: "fila-lista", id: "frel-" + i }, [
+        el("span", { className: "pista", style: "font-size:1.15rem;margin:0", textContent: v.es }),
+        sel
+      ]));
+    });
+    ponerProgreso(0);
+  }
+  document.getElementById("btnComprobarRelacionar").onclick = () => {
+    let aciertos = 0;
+    VOCABULARIO.forEach((v, i) => {
+      const ok = document.getElementById("rel-" + i).value === v.en;
+      if (ok) aciertos++;
+      document.getElementById("frel-" + i).style.background = ok ? "#e9faf1" : "#fdecec";
+    });
+    const r = document.getElementById("retroRelacionar");
+    r.innerHTML = "";
+    const chip = el("span", { className: aciertos === VOCABULARIO.length ? "ok" : "mal", textContent: "Aciertos: " + aciertos + " de " + VOCABULARIO.length });
+    r.appendChild(chip);
+    if (aciertos === VOCABULARIO.length) mensaje("🎉 ¡Todas bien!");
+    else mensaje("💪 Revisa las que están en rojo.");
+    ponerProgreso(aciertos / VOCABULARIO.length * 100);
+    sumarMonedas(aciertos * 2);
+  };
+  document.getElementById("btnReiniciarRelacionar").onclick = iniciarRelacionar;
 
-  mostrar();
+  // ---------- Modo 3: Completar ----------
+  let cIdx = 0, cElegida = null;
+  function iniciarCompletar() { cIdx = 0; mostrarCompletar(); }
+  function mostrarCompletar() {
+    const h = HUECOS[cIdx];
+    cElegida = null;
+    document.getElementById("bloqueCompletar").textContent = "Pregunta " + (cIdx + 1) + " de " + HUECOS.length;
+    document.getElementById("fraseCompletar").textContent = h.frase.replace("___", "______");
+    const cont = document.getElementById("opcionesCompletar");
+    cont.innerHTML = "";
+    const señuelos = HUECOS.map(x => x.respuesta).filter(x => x !== h.respuesta);
+    const opciones = mezclar([h.respuesta, ...mezclar(señuelos).slice(0, 3)]);
+    opciones.forEach(op => {
+      cont.appendChild(el("button", { className: "chip", textContent: op, onclick: (e) => {
+        cElegida = op;
+        cont.querySelectorAll("button").forEach(b => b.classList.remove("sel"));
+        e.target.classList.add("sel");
+        document.getElementById("btnComprobarCompletar").disabled = false;
+      } }));
+    });
+    document.getElementById("retroCompletar").textContent = "";
+    document.getElementById("btnComprobarCompletar").disabled = true;
+    document.getElementById("btnSiguienteCompletar").disabled = true;
+    ponerProgreso(cIdx / HUECOS.length * 100);
+  }
+  document.getElementById("btnComprobarCompletar").onclick = () => {
+    const h = HUECOS[cIdx];
+    const ok = cElegida === h.respuesta;
+    document.getElementById("fraseCompletar").textContent = h.frase.replace("___", "[" + h.respuesta + "]");
+    document.getElementById("retroCompletar").innerHTML = ok
+      ? '<span class="ok">✔ ¡Correcto!</span>'
+      : '<span class="mal">✘ La palabra era «' + h.respuesta + '»</span>';
+    if (ok) sumarMonedas(5);
+    document.getElementById("btnComprobarCompletar").disabled = true;
+    document.getElementById("btnSiguienteCompletar").disabled = false;
+  };
+  document.getElementById("btnSiguienteCompletar").onclick = () => {
+    cIdx++;
+    if (cIdx >= HUECOS.length) { mensaje("🏆 ¡Terminaste las frases!"); ponerProgreso(100); cIdx = 0; }
+    mostrarCompletar();
+  };
+
+  // ---------- Modo 4: Elegir lo que oyes ----------
+  let eIdx = 0, eOrden = [];
+  function iniciarElegir() { eOrden = mezclar(VOCABULARIO); eIdx = 0; mostrarElegir(); }
+  function mostrarElegir() {
+    const v = eOrden[eIdx];
+    document.getElementById("bloqueElegir").textContent = "Palabra " + (eIdx + 1) + " de " + eOrden.length;
+    const cont = document.getElementById("opcionesElegir");
+    cont.innerHTML = "";
+    const señuelos = mezclar(VOCABULARIO.filter(x => x.en !== v.en)).slice(0, 2).map(x => x.en);
+    mezclar([v.en, ...señuelos]).forEach(op => {
+      cont.appendChild(el("button", { className: "opcion", textContent: op, onclick: (e) => {
+        const ok = op === v.en;
+        cont.querySelectorAll("button").forEach(b => b.disabled = true);
+        e.target.classList.add("sel");
+        document.getElementById("retroElegir").innerHTML = ok
+          ? '<span class="ok">✔ ¡Correcto!</span>'
+          : '<span class="mal">✘ Era «' + v.en + '»</span>';
+        if (ok) sumarMonedas(5);
+        document.getElementById("btnSiguienteElegir").disabled = false;
+      } }));
+    });
+    document.getElementById("retroElegir").textContent = "";
+    document.getElementById("btnSiguienteElegir").disabled = true;
+    ponerProgreso(eIdx / eOrden.length * 100);
+    setTimeout(() => hablar(v.en), 400);
+  }
+  document.getElementById("btnEscucharElegir").onclick = () => hablar(eOrden[eIdx].en);
+  document.getElementById("btnSiguienteElegir").onclick = () => {
+    eIdx++;
+    if (eIdx >= eOrden.length) { mensaje("🏆 ¡Terminaste las palabras!"); ponerProgreso(100); iniciarElegir(); return; }
+    mostrarElegir();
+  };
+
+  // ---------- Arranque ----------
+  mostrarModo("quiz");
 </script>
 </body>
 </html>
