@@ -25,6 +25,7 @@ class MainActivity : Activity() {
         tts = TextToSpeech(this) { estado ->
             if (estado == TextToSpeech.SUCCESS) {
                 tts?.language = Locale.UK
+                tts?.setSpeechRate(0.7f)
                 ttsListo = true
             }
         }

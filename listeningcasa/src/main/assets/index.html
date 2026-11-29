@@ -132,7 +132,7 @@
     if (!("speechSynthesis" in window)) { mensaje("Tu navegador no tiene voz."); return; }
     speechSynthesis.cancel();
     const u = new SpeechSynthesisUtterance(texto);
-    u.lang = "en-GB"; u.rate = 0.85;
+    u.lang = "en-GB"; u.rate = 0.7;
     speechSynthesis.speak(u);
   }
   function mensaje(t) { document.getElementById("mensaje").textContent = t; }
