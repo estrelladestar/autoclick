@@ -60,10 +60,10 @@
   button:active { transform:translateY(3px); box-shadow:0 1px 0 rgba(0,0,0,.18); }
   button.oir { background:#eaf2ff; color:var(--azul); box-shadow:0 4px 0 #bcd2f5; min-width:48px; padding:8px 12px; font-size:1.1rem; }
   button.sec { background:#f1f5f9; color:var(--texto); box-shadow:0 4px 0 #cbd5e1; }
-  button.opcion { background:#f1f5f9; color:var(--texto); box-shadow:0 4px 0 #cbd5e1; min-width:112px; }
+  button.opcion { background:#f1f5f9; color:var(--texto); box-shadow:0 4px 0 #cbd5e1; min-width:112px; flex:1; }
   button.opcion.sel { background:var(--c, var(--azul)); color:#fff; box-shadow:0 4px 0 rgba(0,0,0,.2); }
 
-  .fila { display:flex; align-items:center; justify-content:space-between; gap:12px; padding:10px 6px; border-bottom:2px dashed #e6ecf5; flex-wrap:wrap; border-radius:12px; }
+  .fila { display:flex; flex-direction:column; align-items:stretch; justify-content:space-between; gap:10px; padding:10px 6px; border-bottom:2px dashed #e6ecf5; border-radius:12px; }
   .fila:last-child { border-bottom:0; }
   .fila.bien { background:#e9faf1; }
   .fila.mal { background:#fdecec; }
