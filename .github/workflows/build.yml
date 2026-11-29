@@ -87,6 +87,10 @@ jobs:
           path: listeningcasa/build/outputs/apk/debug/*.apk
       - uses: actions/upload-artifact@v4
         with:
+          name: RenoCasa-apk
+          path: renocasa/build/outputs/apk/debug/*.apk
+      - uses: actions/upload-artifact@v4
+        with:
           name: Gatidoku-apk
           path: gatidoku/build/outputs/apk/debug/*.apk
       - uses: actions/upload-artifact@v4
@@ -181,6 +185,7 @@ jobs:
             ingles/build/outputs/apk/debug/*.apk
             inglesfacil/build/outputs/apk/debug/*.apk
             listeningcasa/build/outputs/apk/debug/*.apk
+            renocasa/build/outputs/apk/debug/*.apk
             sorteos/build/outputs/apk/debug/*.apk
             joyas/build/outputs/apk/debug/*.apk
             calculo/build/outputs/apk/debug/*.apk

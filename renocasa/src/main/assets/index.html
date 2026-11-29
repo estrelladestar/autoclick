@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Reno Casa</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root { --verde:#1e7f5c; --azul:#2d6fd8; --rojo:#e53935; --amarillo:#ffd23f; --texto:#243047; --suave:#64748b; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:"Fredoka", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color:var(--texto);
+         background:linear-gradient(180deg,#cfe9ff 0%,#f4fbff 60%,#ffffff 100%); min-height:100vh; padding-bottom:30px; }
+  header { position:sticky; top:0; z-index:10; background:linear-gradient(90deg,var(--verde),var(--azul)); color:#fff; padding:12px 16px; box-shadow:0 4px 14px rgba(30,127,92,.35); }
+  .barra { display:flex; align-items:center; justify-content:space-between; gap:10px; max-width:760px; margin:0 auto; }
+  .barra h1 { margin:0; font-size:1.2rem; }
+  .contador { background:var(--amarillo); color:#6b4a00; font-weight:700; padding:7px 13px; border-radius:999px; box-shadow:0 3px 0 #d9a900; }
+  main { max-width:760px; margin:0 auto; padding:16px; }
+
+  .escena { display:flex; gap:12px; align-items:flex-end; justify-content:center; background:#fff; border-radius:24px; padding:14px; box-shadow:0 6px 18px rgba(36,48,71,.10); margin-bottom:16px; }
+  .reno { position:relative; width:200px; height:220px; flex-shrink:0; }
+  .reno svg { width:200px; height:220px; }
+  .pegatina { position:absolute; font-size:1.8rem; transform:translate(-50%,-50%); pointer-events:none; }
+  .trineo { text-align:center; flex:1; }
+  .trineo .tren { font-size:2.6rem; }
+  .cargados { font-size:1.6rem; min-height:2.2rem; letter-spacing:4px; }
+  .etiqueta { font-size:.9rem; color:var(--suave); }
+
+  .tarjeta { background:#fff; border-radius:22px; padding:18px; box-shadow:0 6px 18px rgba(36,48,71,.10); margin-bottom:16px; }
+  .bloque { font-size:.9rem; color:var(--suave); margin:0 0 4px; }
+  .pista { font-size:1.5rem; font-weight:700; margin:6px 0 10px; }
+  .fila { display:flex; gap:10px; align-items:center; flex-wrap:wrap; }
+  input[type=text] { flex:1; min-width:170px; font:inherit; font-size:1.15rem; padding:12px 14px; border-radius:14px; border:2px solid #dbe3ef; }
+  input[type=text]:focus { outline:none; border-color:var(--azul); }
+  button { font:inherit; font-weight:600; border:0; border-radius:14px; padding:11px 16px; cursor:pointer; background:var(--azul); color:#fff; box-shadow:0 4px 0 rgba(0,0,0,.18); }
+  button:active { transform:translateY(3px); box-shadow:0 1px 0 rgba(0,0,0,.18); }
+  button:disabled { opacity:.45; cursor:default; }
+  button.oir { background:#eaf2ff; color:var(--azul); box-shadow:0 4px 0 #bcd2f5; }
+  button.mic { background:#ff9f1c; box-shadow:0 4px 0 #c97a10; }
+  button.item { background:#f1f5f9; color:var(--texto); box-shadow:0 3px 0 #cbd5e1; font-size:1.6rem; padding:8px 12px; }
+  .acciones { display:flex; gap:10px; flex-wrap:wrap; margin-top:12px; }
+  .retro { margin-top:12px; font-size:1.05rem; font-weight:700; min-height:26px; }
+  .ok { color:var(--verde); } .mal { color:var(--rojo); }
+  .seccion-titulo { font-weight:700; margin:4px 0 8px; font-size:1rem; color:var(--texto); }
+  .bandeja { display:flex; gap:8px; flex-wrap:wrap; min-height:50px; }
+  .aviso { text-align:center; color:var(--suave); font-size:.95rem; min-height:24px; margin-top:6px; }
+</style>
+</head>
+<body>
+<header>
+  <div class="barra">
+    <h1>🦌 Reno Casa</h1>
+    <div class="contador" id="contador">⭐ 0</div>
+  </div>
+</header>
+
+<main>
+  <!-- Escena: el reno con sus pegatinas y el trineo con juguetes -->
+  <div class="escena">
+    <div class="reno" id="reno">
+      <svg viewBox="0 0 200 220" aria-hidden="true">
+        <path d="M70 62 L44 18 M70 50 L56 14 M130 62 L156 18 M130 50 L144 14" stroke="#7a4a1f" stroke-width="7" stroke-linecap="round" fill="none"/>
+        <ellipse cx="100" cy="110" rx="58" ry="48" fill="#c98a4b"/>
+        <ellipse cx="100" cy="168" rx="40" ry="28" fill="#c98a4b"/>
+        <ellipse cx="54" cy="60" rx="10" ry="18" fill="#c98a4b" transform="rotate(-30 54 60)"/>
+        <ellipse cx="146" cy="60" rx="10" ry="18" fill="#c98a4b" transform="rotate(30 146 60)"/>
+        <circle cx="80" cy="102" r="7" fill="#243047"/>
+        <circle cx="120" cy="102" r="7" fill="#243047"/>
+        <circle cx="100" cy="132" r="11" fill="#e53935"/>
+        <rect x="78" y="186" width="10" height="26" rx="5" fill="#7a4a1f"/>
+        <rect x="112" y="186" width="10" height="26" rx="5" fill="#7a4a1f"/>
+      </svg>
+      <div id="pegatinas"></div>
+    </div>
+    <div class="trineo">
+      <div class="tren">🛷</div>
+      <div class="cargados" id="cargados"></div>
+      <div class="etiqueta">Juguetes en el trineo</div>
+    </div>
+  </div>
+
+  <div class="tarjeta">
+    <p class="seccion-titulo">🎁 Juguetes que tienes (pulsa para cargarlos)</p>
+    <div class="bandeja" id="cajaJuguetes"></div>
+    <p class="seccion-titulo" style="margin-top:12px">🌟 Pegatinas (cada 3 aciertos, una nueva; pulsa para ponerla en el reno)</p>
+    <div class="bandeja" id="bandejaPegatinas"></div>
+  </div>
+
+  <div class="tarjeta">
+    <p class="bloque" id="bloque"></p>
+    <p class="pista" id="pista"></p>
+    <div class="acciones" style="margin-top:0">
+      <button class="oir" id="btnEscuchar">🔊 Escuchar</button>
+      <button class="oir" id="btnTortuga" title="Más lento">🐢</button>
+    </div>
+    <div class="fila" style="margin-top:12px">
+      <input type="text" id="respuesta" autocomplete="off" autocapitalize="off" placeholder="Escribe aquí en inglés">
+      <button class="mic" id="btnMic">🎤 Hablar</button>
+    </div>
+    <div class="acciones">
+      <button id="btnComprobar">Comprobar ✔</button>
+      <button id="btnSiguiente" disabled>Siguiente →</button>
+    </div>
+    <div class="retro" id="retro"></div>
+  </div>
+  <p class="aviso" id="aviso"></p>
+</main>
+
+<script>
+  // ---------- Preguntas (las que dictaste) ----------
+  const PREGUNTAS = [
+    ...[["Sacar la basura","take the rubbish out"],["Tender la colada","hang the washing out"],["Dar de comer a la mascota","feed my pet"],["Hervidor","kettle"],["Microondas","microwave"],["Nevera","fridge"],["Lavadora","washing machine"],["Cocina","cooker"],["Hacer una lista","make a list"],["Aspiradora","hoover"],["Fregar los platos","do the washing up"],["Poner la mesa","set the table"]]
+      .map(([pista, en]) => ({ bloque: "Vocabulario de la casa", tipo: "escucha", pista, hablar: en, respuesta: en })),
+    ...[["do","did"],["feed","fed"],["set","set"],["take","took"],["make","made"],["hang","hung"]]
+      .map(([v, p]) => ({ bloque: "Pasado irregular", tipo: "pasado", pista: "Pasado de «" + v + "»", hablar: v, respuesta: p })),
+    { bloque: "Pasado irregular", tipo: "escucha", pista: "Ellos dieron de comer al conejo", hablar: "They fed the rabbit", respuesta: "They fed the rabbit" },
+    { bloque: "Pasado irregular", tipo: "escucha", pista: "Yo no saqué la basura", hablar: "I didn't take the rubbish out", respuesta: "I didn't take the rubbish out" },
+    { bloque: "Pasado irregular", tipo: "escucha", pista: "Tú no hiciste una lista", hablar: "You didn't make a list", respuesta: "You didn't make a list" },
+    ...[["Llegar a casa","come home"],["Hacer mis deberes","do my homework"],["Enviar un mensaje","send a text"],["Leer un libro","read a book"],["Quitarme el abrigo","take off my coat"],["Descansar","have a rest"]]
+      .map(([pista, en]) => ({ bloque: "Rutina diaria", tipo: "escucha", pista, hablar: en, respuesta: en }))
+  ];
+
+  const JUGUETES = ["🧸","🎁","⚽","🪀","🎲","🚂","🪆","🛼"];
+  const PEGATINAS = ["⭐","❄️","🎀","🔔","🎄","🌟"];
+  const POSICIONES = [[30,22],[72,18],[22,58],[80,56],[50,8],[50,80]];
+
+  // ---------- Estado (se guarda en esta sesión) ----------
+  let idx = 0, intentos = 0, aciertos = 0;
+  let cajaJuguetes = [], cargados = [], colocadas = [];
+
+  // ---------- Voz ----------
+  function hablar(texto, lento) {
+    if (window.AndroidTTS) { lento ? AndroidTTS.speakRate(texto, 0.4) : AndroidTTS.speak(texto); return; }
+    if (!("speechSynthesis" in window)) { mensaje("Tu navegador no tiene voz."); return; }
+    speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(texto);
+    u.lang = "en-GB"; u.rate = lento ? 0.4 : 0.7;
+    speechSynthesis.speak(u);
+  }
+  function mensaje(t) { document.getElementById("aviso").textContent = t; }
+  function norm(s) { return s.toLowerCase().replace(/[’`]/g, "'").replace(/[^a-z' ]/g, " ").replace(/\s+/g, " ").trim(); }
+
+  // ---------- Pintar la escena ----------
+  function pintarEscena() {
+    document.getElementById("contador").textContent = "⭐ " + aciertos;
+    const capa = document.getElementById("pegatinas");
+    capa.innerHTML = "";
+    colocadas.forEach((p) => {
+      const s = document.createElement("span");
+      s.className = "pegatina";
+      s.textContent = p.emoji;
+      s.style.left = p.x + "%"; s.style.top = p.y + "%";
+      capa.appendChild(s);
+    });
+    document.getElementById("cargados").textContent = cargados.join(" ");
+    const caja = document.getElementById("cajaJuguetes");
+    caja.innerHTML = "";
+    if (cajaJuguetes.length === 0) caja.innerHTML = '<span class="etiqueta">Aún no tienes juguetes. ¡Acierta preguntas!</span>';
+    cajaJuguetes.forEach((j, i) => {
+      const b = document.createElement("button");
+      b.className = "item"; b.textContent = j; b.title = "Cargar en el trineo";
+      b.onclick = () => { cargados.push(j); cajaJuguetes.splice(i, 1); pintarEscena(); };
+      caja.appendChild(b);
+    });
+    const bandeja = document.getElementById("bandejaPegatinas");
+    bandeja.innerHTML = "";
+    const desbloqueadas = Math.min(PEGATINAS.length, Math.floor(aciertos / 3));
+    if (desbloqueadas === 0) bandeja.innerHTML = '<span class="etiqueta">Acierta 3 preguntas para tu primera pegatina.</span>';
+    PEGATINAS.slice(0, desbloqueadas).forEach((p) => {
+      const b = document.createElement("button");
+      b.className = "item"; b.textContent = p; b.title = "Poner en el reno";
+      b.onclick = () => {
+        const pos = POSICIONES[colocadas.length % POSICIONES.length];
+        colocadas.push({ emoji: p, x: pos[0], y: pos[1] });
+        pintarEscena();
+      };
+      bandeja.appendChild(b);
+    });
+  }
+
+  // ---------- Preguntas ----------
+  function mostrar() {
+    const p = PREGUNTAS[idx];
+    document.getElementById("bloque").textContent = p.bloque + " · " + (idx + 1) + " de " + PREGUNTAS.length;
+    document.getElementById("pista").textContent = p.tipo === "pasado"
+      ? p.pista + " (escribe el pasado)" : p.pista;
+    const r = document.getElementById("respuesta");
+    r.value = ""; r.disabled = false; r.focus();
+    document.getElementById("retro").textContent = "";
+    document.getElementById("btnComprobar").disabled = false;
+    document.getElementById("btnSiguiente").disabled = true;
+    intentos = 0;
+    setTimeout(() => hablar(p.hablar, false), 400);
+  }
+  function comprobar() {
+    const p = PREGUNTAS[idx];
+    const dicho = document.getElementById("respuesta").value;
+    if (!norm(dicho)) { mensaje("Escribe o di tu respuesta primero."); return; }
+    if (norm(dicho) === norm(p.respuesta)) {
+      aciertos++;
+      const juguete = JUGUETES[(aciertos - 1) % JUGUETES.length];
+      cajaJuguetes.push(juguete);
+      document.getElementById("retro").innerHTML = '<span class="ok">✔ ¡Correcto! Has ganado ' + juguete + '</span>';
+      mensaje("🎉 ¡Muy bien!");
+      cerrar();
+      pintarEscena();
+      return;
+    }
+    intentos++;
+    if (intentos < 2) {
+      document.getElementById("retro").innerHTML = '<span class="mal">✘ Inténtalo otra vez</span>';
+      hablar(p.hablar, false);
+      return;
+    }
+    document.getElementById("retro").innerHTML = '<span class="mal">✘ La respuesta era:</span> <b>' + p.respuesta + '</b>';
+    cerrar();
+  }
+  function cerrar() {
+    document.getElementById("respuesta").disabled = true;
+    document.getElementById("btnComprobar").disabled = true;
+    document.getElementById("btnSiguiente").disabled = false;
+  }
+  function siguiente() {
+    idx++;
+    if (idx >= PREGUNTAS.length) {
+      idx = 0;
+      document.getElementById("pista").textContent = "🏁 ¡Has terminado! Empezamos otra vuelta.";
+      mensaje("🎄 Tu reno ya tiene " + cargados.length + " juguetes en el trineo.");
+    }
+    mostrar();
+  }
+
+  // ---------- Micrófono ----------
+  window.onVoz = function (texto) {
+    if (texto) { document.getElementById("respuesta").value = texto; comprobar(); }
+    else mensaje("No te he oído bien. Prueba otra vez.");
+  };
+  document.getElementById("btnEscuchar").onclick = () => hablar(PREGUNTAS[idx].hablar, false);
+  document.getElementById("btnTortuga").onclick = () => hablar(PREGUNTAS[idx].hablar, true);
+  document.getElementById("btnMic").onclick = () => {
+    if (window.AndroidTTS && AndroidTTS.listen) { AndroidTTS.listen(); mensaje("🎤 Di la frase en inglés..."); }
+    else mensaje("El micrófono funciona en la app del móvil. Escribe la respuesta aquí.");
+  };
+  document.getElementById("btnComprobar").onclick = comprobar;
+  document.getElementById("btnSiguiente").onclick = siguiente;
+  document.getElementById("respuesta").addEventListener("keydown", (e) => {
+    if (e.key === "Enter" && !document.getElementById("btnComprobar").disabled) comprobar();
+  });
+
+  pintarEscena();
+  mostrar();
+</script>
+</body>
+</html>
