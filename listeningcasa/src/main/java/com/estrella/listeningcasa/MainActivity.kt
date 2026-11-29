@@ -58,7 +58,18 @@ class MainActivity : Activity() {
     inner class Voz {
         @JavascriptInterface
         fun speak(texto: String) {
-            if (ttsListo) tts?.speak(texto, TextToSpeech.QUEUE_FLUSH, null, "listening")
+            if (ttsListo) {
+                tts?.setSpeechRate(0.7f)
+                tts?.speak(texto, TextToSpeech.QUEUE_FLUSH, null, "listening")
+            }
+        }
+
+        @JavascriptInterface
+        fun speakRate(texto: String, velocidad: Double) {
+            if (ttsListo) {
+                tts?.setSpeechRate(velocidad.toFloat())
+                tts?.speak(texto, TextToSpeech.QUEUE_FLUSH, null, "listening")
+            }
         }
 
         @JavascriptInterface

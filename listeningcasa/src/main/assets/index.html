@@ -82,6 +82,7 @@
       <p class="pista" id="pista"></p>
       <div class="acciones" style="margin-top:0">
         <button class="oir" id="btnEscuchar">🔊 Escuchar</button>
+        <button class="oir" id="btnTortuga" title="Escuchar más lento">🐢</button>
         <button class="oir" id="btnTraducir">🇪🇸 Traducir</button>
       </div>
       <p id="traduccion" class="info" style="font-size:1.2rem;margin:10px 0 0;min-height:1.4em"></p>
@@ -141,6 +142,7 @@
       <p class="instruccion">Pulsa 🔊, escucha la palabra y elige la correcta.</p>
       <div class="acciones" style="margin-top:0">
         <button class="oir" id="btnEscucharElegir">🔊 Escuchar otra vez</button>
+        <button class="oir" id="btnTortugaElegir" title="Escuchar más lento">🐢</button>
       </div>
       <div class="fila" id="opcionesElegir" style="margin-top:14px"></div>
       <div class="acciones">
@@ -200,12 +202,12 @@
   const LISTA_QUIZ = AUDIO_QUIZ.flatMap(b => b.items.map(it => ({ ...it, bloque: b.bloque })));
 
   // ---------- Utilidades ----------
-  function hablar(texto) {
-    if (window.AndroidTTS) { AndroidTTS.speak(texto); return; }
+  function hablar(texto, lento) {
+    if (window.AndroidTTS) { lento ? AndroidTTS.speakRate(texto, 0.4) : AndroidTTS.speak(texto); return; }
     if (!("speechSynthesis" in window)) { mensaje("Tu navegador no tiene voz."); return; }
     speechSynthesis.cancel();
     const u = new SpeechSynthesisUtterance(texto);
-    u.lang = "en-GB"; u.rate = 0.7;
+    u.lang = "en-GB"; u.rate = lento ? 0.4 : 0.7;
     speechSynthesis.speak(u);
   }
   function mensaje(t) { document.getElementById("mensaje").textContent = t; }
@@ -299,7 +301,8 @@
     document.getElementById("resumenFinal").textContent = "A la primera. Monedas ganadas en este intento: " + qMonedas + " 🪙";
     mensaje("🏆 ¡Terminaste! Repite para mejorar tu marca.");
   }
-  document.getElementById("btnEscuchar").onclick = () => hablar(LISTA_QUIZ[qIdx].hablar);
+  document.getElementById("btnEscuchar").onclick = () => hablar(LISTA_QUIZ[qIdx].hablar, false);
+  document.getElementById("btnTortuga").onclick = () => hablar(LISTA_QUIZ[qIdx].hablar, true);
   document.getElementById("btnTraducir").onclick = () => {
     const it = LISTA_QUIZ[qIdx];
     document.getElementById("traduccion").textContent = "🇪🇸 " + (it.es || it.pista);
@@ -421,7 +424,8 @@
     ponerProgreso(eIdx / eOrden.length * 100);
     setTimeout(() => hablar(v.en), 400);
   }
-  document.getElementById("btnEscucharElegir").onclick = () => hablar(eOrden[eIdx].en);
+  document.getElementById("btnEscucharElegir").onclick = () => hablar(eOrden[eIdx].en, false);
+  document.getElementById("btnTortugaElegir").onclick = () => hablar(eOrden[eIdx].en, true);
   document.getElementById("btnSiguienteElegir").onclick = () => {
     eIdx++;
     if (eIdx >= eOrden.length) { mensaje("🏆 ¡Terminaste las palabras!"); ponerProgreso(100); iniciarElegir(); return; }
