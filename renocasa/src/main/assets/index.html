@@ -191,16 +191,40 @@
     intentos = 0;
     setTimeout(() => hablar(p.hablar, false), 400);
   }
-  function comprobar() {
+  // Parecido entre 0 y 1 (distancia de edición): sirve para detectar «casi bien».
+  function similitud(a, b) {
+    const m = a.length, n = b.length;
+    if (!m && !n) return 1;
+    const d = [];
+    for (let i = 0; i <= m; i++) { d.push(new Array(n + 1).fill(0)); d[i][0] = i; }
+    for (let j = 0; j <= n; j++) d[0][j] = j;
+    for (let i = 1; i <= m; i++) for (let j = 1; j <= n; j++)
+      d[i][j] = Math.min(d[i-1][j] + 1, d[i][j-1] + 1, d[i-1][j-1] + (a[i-1] === b[j-1] ? 0 : 1));
+    return 1 - d[m][n] / Math.max(m, n);
+  }
+
+  function comprobar(origenVoz) {
     const p = PREGUNTAS[idx];
     const dicho = document.getElementById("respuesta").value;
     if (!norm(dicho)) { mensaje("Escribe o di tu respuesta primero."); return; }
+    if (origenVoz && norm(dicho) !== norm(p.respuesta)) {
+      const oido = norm(dicho);
+      const parecido = similitud(oido, norm(p.respuesta));
+      intentos++;
+      document.getElementById("retro").innerHTML = parecido >= 0.75
+        ? '<span class="mal">🟡 Casi. Se ha oído «' + oido + '». Repite más despacio.</span>'
+        : '<span class="mal">✘ Se ha oído «' + oido + '». Escucha y repite.</span>';
+      if (intentos < 2) { hablar(p.hablar, true); return; }
+      document.getElementById("retro").innerHTML += ' La respuesta era: <b>' + p.respuesta + '</b>';
+      cerrar();
+      return;
+    }
     if (norm(dicho) === norm(p.respuesta)) {
       aciertos++;
       const juguete = JUGUETES[(aciertos - 1) % JUGUETES.length];
       cajaJuguetes.push(juguete);
       document.getElementById("retro").innerHTML = '<span class="ok">✔ ¡Correcto! Has ganado ' + juguete + '</span>';
-      mensaje("🎉 ¡Muy bien!");
+      mensaje(origenVoz ? "🎉 ¡Muy bien! Lo has dicho bien." : "🎉 ¡Muy bien!");
       cerrar();
       pintarEscena();
       return;
@@ -231,7 +255,7 @@
 
   // ---------- Micrófono ----------
   window.onVoz = function (texto) {
-    if (texto) { document.getElementById("respuesta").value = texto; comprobar(); }
+    if (texto) { document.getElementById("respuesta").value = texto; comprobar(true); }
     else mensaje("No te he oído bien. Prueba otra vez.");
   };
   document.getElementById("btnEscuchar").onclick = () => hablar(PREGUNTAS[idx].hablar, false);
@@ -240,10 +264,10 @@
     if (window.AndroidTTS && AndroidTTS.listen) { AndroidTTS.listen(); mensaje("🎤 Di la frase en inglés..."); }
     else mensaje("El micrófono funciona en la app del móvil. Escribe la respuesta aquí.");
   };
-  document.getElementById("btnComprobar").onclick = comprobar;
+  document.getElementById("btnComprobar").onclick = () => comprobar(false);
   document.getElementById("btnSiguiente").onclick = siguiente;
   document.getElementById("respuesta").addEventListener("keydown", (e) => {
-    if (e.key === "Enter" && !document.getElementById("btnComprobar").disabled) comprobar();
+    if (e.key === "Enter" && !document.getElementById("btnComprobar").disabled) comprobar(false);
   });
 
   pintarEscena();
