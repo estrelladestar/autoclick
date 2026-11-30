@@ -341,7 +341,7 @@ class SencillaActivity : Activity() {
 
         seccionNueva("✨ 5. Frases", FUCSIA)
         frasesSpin = lista(
-            listOf("Lista fija (frases de Trono)", "Chris Botti", "Mis frases (escribo abajo)", "📌 Chris Botti fijo (5280 frases)"),
+            listOf("Lista fija (frases de Trono)", "Chris Botti", "Mis frases (escribo abajo)", "📌 Chris Botti fijo (4179 frases)", "📌 Frases fijas nuevas (1101)"),
             prefs.getInt("s_frases_op", 0)
         )
         frasesTextoBox = caja(prefs.getString("s_frases_texto", "") ?: "", multi = true, pista = "Solo si eliges «Mis frases», una por línea")
@@ -353,6 +353,11 @@ class SencillaActivity : Activity() {
         if (!prefs.getBoolean("s_frases_fijadas", false)) {
             frasesSpin.setSelection(3)
             prefs.edit().putBoolean("s_frases_fijadas", true).putInt("s_frases_op", 3).apply()
+        }
+        // La primera vez con la lista nueva, se deja puesta como fija (después manda lo que se elija)
+        if (!prefs.getBoolean("s_frases_nuevas_puestas", false)) {
+            frasesSpin.setSelection(4)
+            prefs.edit().putBoolean("s_frases_nuevas_puestas", true).putInt("s_frases_op", 4).apply()
         }
         frasesSpin.onItemSelectedListener = object : android.widget.AdapterView.OnItemSelectedListener {
             override fun onItemSelected(p: android.widget.AdapterView<*>?, v: View?, pos: Int, id: Long) {
@@ -553,6 +558,7 @@ class SencillaActivity : Activity() {
             1 -> Macro.chrisBottiPhrases(this).size
             2 -> frasesTextoBox.text.toString().lines().count { it.trim().isNotEmpty() }
             3 -> Macro.chrisBotti1000Phrases(this).size
+            4 -> Macro.nuevasPhrases(this).size
             else -> Macro.fixedPhrases(this).size
         }
         botonListas.text = if (listasRecogidas) "🔽 Ver las listas de menciones y frases" else "🔼 Recoger las listas de menciones y frases"
@@ -561,7 +567,7 @@ class SencillaActivity : Activity() {
         // El cuadro de «Mis frases» solo hace falta si se eligen tus frases
         frasesTextoBox.visibility = if (listasRecogidas || frasesSpin.selectedItemPosition != 2) View.GONE else View.VISIBLE
         resumenMenciones.text = "📋 $nMen menciones guardadas" + if (listasRecogidas) " (recogidas: pulsa «Ver las listas» arriba)" else ""
-        resumenFrases.text = "📋 $nFr frases en la lista elegida" + if (frasesSpin.selectedItemPosition == 3) " · 📌 fijas" else ""
+        resumenFrases.text = "📋 $nFr frases en la lista elegida" + if (frasesSpin.selectedItemPosition >= 3) " · 📌 fijas" else ""
     }
 
     // ---- Menciones guardadas por publicación (botón 💾) ----
@@ -743,6 +749,7 @@ class SencillaActivity : Activity() {
             1 -> Macro.chrisBottiPhrases(this).joinToString("\n")
             2 -> frasesTextoBox.text.toString()
             3 -> Macro.chrisBotti1000Phrases(this).joinToString("\n")
+            4 -> Macro.nuevasPhrases(this).joinToString("\n")
             else -> Macro.fixedPhrases(this).joinToString("\n")
         }
         prefs.edit()
