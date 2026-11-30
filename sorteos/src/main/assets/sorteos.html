@@ -264,12 +264,6 @@ canvas#fx{position:fixed;inset:0;pointer-events:none;z-index:60}
     </div>
     <label>Cuenta que está en directo (o el enlace del directo)</label>
     <input type="text" id="liveUrl" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="@modaluna">
-    <label>Quién entra en el sorteo</label>
-    <div class="seg" id="liveWhoSeg">
-      <button data-v="all">Todo el que comente</button>
-      <button data-v="word">Solo quien escriba…</button>
-    </div>
-    <input type="text" id="liveWord" placeholder="La palabra, ej.: QUIERO" style="margin-top:8px">
     <label>Papeletas</label>
     <div class="seg" id="liveTkSeg">
       <button data-v="one">1 por persona</button>
@@ -341,11 +335,6 @@ canvas#fx{position:fixed;inset:0;pointer-events:none;z-index:60}
     <div id="sumBox"></div>
     <div class="btns"><button class="btn main big" onclick="startDraw()">🎲 ¡Hacer el sorteo!</button></div>
     <p class="hint" style="margin-top:10px">Se abre la pantalla del sorteo con cuenta atrás y ruleta de nombres: puedes grabarla para enseñarla en tu perfil.</p>
-  </div>
-  <div class="card">
-    <h2>🎓 Modo demostración</h2>
-    <p class="hint">Para clase: con los comentarios reales que hayas cargado, da a una cuenta las papeletas que quieras y compara un sorteo trucado con uno justo. Todo sale marcado como <b>DEMOSTRACIÓN · NO VÁLIDO</b> y no se guarda en el historial.</p>
-    <button class="btn sec" style="width:100%" onclick="openDemo()">🎓 Abrir la demostración</button>
   </div>
   <div class="card" id="lastCard" style="display:none">
     <h2>🏆 Resultado</h2>
@@ -428,24 +417,6 @@ canvas#fx{position:fixed;inset:0;pointer-events:none;z-index:60}
   </div>
 </div>
 
-<!-- Hoja: modo demostración (para clase) -->
-<div class="modal" id="mDemo" onclick="if(event.target===this)closeM('mDemo')">
-  <div class="sheet">
-    <h3>🎓 Demostración: sorteo justo vs. trucado</h3>
-    <div class="warnbox" style="margin:0 0 10px;background:#FDECEC;border-color:#F6C3C5;color:#9B1C21">⚠️ Solo para enseñar cómo funciona. Lo que salga aquí lleva el aviso «DEMOSTRACIÓN · SORTEO TRUCADO A PROPÓSITO · NO VÁLIDO», no tiene código de comprobación y no se guarda.</div>
-    <label>Cuenta a la que dar más papeletas</label>
-    <input type="text" id="demoAcc" list="demoList" placeholder="@cuenta" autocomplete="off" autocapitalize="off" spellcheck="false">
-    <datalist id="demoList"></datalist>
-    <label>Papeletas totales para esa cuenta</label>
-    <input type="number" id="demoN" value="500" min="1" max="1000000">
-    <div class="btns"><button class="btn sec small" onclick="demoAdd()">➕ Añadir</button></div>
-    <div id="demoTable"></div>
-    <div class="btns"><button class="btn sec" onclick="demoSim()">🔁 Simular 1.000 sorteos</button></div>
-    <div id="demoSimBox"></div>
-    <div class="btns"><button class="btn main" style="background:#E5484D" onclick="demoRun(true)">🎰 Sorteo trucado</button><button class="btn main" onclick="demoRun(false)">⚖️ Sorteo justo</button></div>
-    <div class="btns"><button class="btn ghost" onclick="closeM('mDemo')">Cerrar</button></div>
-  </div>
-</div>
 
 <!-- Hoja: bases del sorteo -->
 <div class="modal" id="mBases" onclick="if(event.target===this)closeM('mBases')">
@@ -579,7 +550,7 @@ $('#logoFile').addEventListener('change',e=>{
 });
 
 /* ============ configuración del sorteo ============ */
-let cfg=Object.assign({net:'ig',prize:'',postUrl:'',winners:1,alts:2,minMent:1,multi:true,maxTk:101,uniqMent:false,noSelf:true,needWord:'',excluded:'',mode:'auto',raw:'',src:'post',extraList:'',extraN:2,extraWhy:'',noPrevWin:false,prevDays:30,endAt:'',scope:'es',extraUrls:[],liveNet:'tt',liveUrl:'',liveWho:'all',liveWord:'',liveMulti:true},load(K.cfg,{}));
+let cfg=Object.assign({net:'ig',prize:'',postUrl:'',winners:1,alts:2,minMent:1,multi:true,maxTk:101,uniqMent:false,noSelf:true,needWord:'',excluded:'',mode:'auto',raw:'',src:'post',extraList:'',extraN:2,extraWhy:'',noPrevWin:false,prevDays:30,endAt:'',scope:'es',extraUrls:[],liveNet:'tt',liveUrl:'',liveWho:'all',liveWord:'',livePhrase:'',liveMulti:true},load(K.cfg,{}));
 const LIM={winners:[1,10],alts:[0,20],minMent:[0,10],maxTk:[1,101],prevDays:[15,365],extraN:[1,10]};  // maxTk 101 = sin límite
 function step(k,d){cfg[k]=Math.max(LIM[k][0],Math.min(LIM[k][1],cfg[k]+d));if(k==='prevDays')$('#v-prevDays2').textContent=cfg[k];$('#v-'+k).textContent=(k==='maxTk'&&cfg[k]>100)?'∞':cfg[k];saveCfg();if(dirty())analyze(false)}
 function renderCfg(){
@@ -599,12 +570,10 @@ function renderSrc(){
   $('#liveBox').style.display=cfg.src==='live'?'':'none';$('#postBox').style.display=cfg.src==='live'?'none':'';
   $$('#liveNetSeg button').forEach(b=>b.classList.toggle('on',b.dataset.v===cfg.liveNet));
   $$('#liveWhoSeg button').forEach(b=>b.classList.toggle('on',b.dataset.v===cfg.liveWho));
-  $('#liveWord').style.display=cfg.liveWho==='word'?'':'none';
   $$('#liveTkSeg button').forEach(b=>b.classList.toggle('on',b.dataset.v===(cfg.liveMulti?'all':'one')));
   $('#liveTkTxt').textContent=cfg.liveMulti?('Cada comentario es una papeleta: quien más comenta, más opciones tiene'+(cfg.maxTk>100?'.':' (máximo '+cfg.maxTk+' por persona, se cambia en «Sorteo»).')):'Cada persona tiene una papeleta aunque comente muchas veces.';
   $('#liveUrl').placeholder=cfg.liveNet==='tt'?'@cuenta  o  https://www.tiktok.com/@cuenta/live':'@cuenta  o  https://www.instagram.com/cuenta/live/';
   if(document.activeElement!==$('#liveUrl'))$('#liveUrl').value=cfg.liveUrl;
-  if(document.activeElement!==$('#liveWord'))$('#liveWord').value=cfg.liveWord;
 }
 let saveT;function saveCfg(){clearTimeout(saveT);saveT=setTimeout(()=>store(K.cfg,cfg),300)}
 $$('#netSeg button').forEach(b=>b.onclick=()=>{cfg.net=b.dataset.v;renderCfg();saveCfg()});
@@ -619,8 +588,6 @@ $$('#liveNetSeg button').forEach(b=>b.onclick=()=>{cfg.liveNet=b.dataset.v;rende
 $$('#liveTkSeg button').forEach(b=>b.onclick=()=>{cfg.liveMulti=b.dataset.v==='all';renderSrc();saveCfg();if(cfg.src==='live')analyze(false)});
 $$('#liveWhoSeg button').forEach(b=>b.onclick=()=>{cfg.liveWho=b.dataset.v;renderSrc();saveCfg();if(cfg.src==='live')analyze(false)});
 $('#liveUrl').addEventListener('input',e=>{cfg.liveUrl=e.target.value;saveCfg();const v=e.target.value.toLowerCase();if(v.includes('tiktok')&&cfg.liveNet!=='tt'){cfg.liveNet='tt';renderSrc()}else if(v.includes('instagr')&&cfg.liveNet!=='ig'){cfg.liveNet='ig';renderSrc()}});
-$('#liveWord').addEventListener('input',e=>{cfg.liveWord=e.target.value;saveCfg()});
-$('#liveWord').addEventListener('change',()=>{if(cfg.src==='live')analyze(false)});
 $('#mode').addEventListener('change',e=>{cfg.mode=e.target.value;saveCfg();if(cfg.raw.trim())analyze(false)});
 function dirty(){return $('#resCard').style.display!=='none'}
 
@@ -726,7 +693,7 @@ function collect(){
   if(cfg.raw.trim()&&!confirm('Se cambiarán los comentarios que hay ahora por los de este enlace. ¿Seguir?'))return;
   resetSnaps();removed=new Set();
   if(APP.apifyOk&&APP.apifyOk()){loadAll(allUrls());return}
-  alert('La carga de comentarios de golpe no está activada en esta versión de la app (falta la clave de Apify). Instala la última versión, o copia los comentarios y pégalos abajo.');
+  alert('La carga de comentarios de golpe no está activada en esta versión de la app (falta la configuración de Apify). Instala la última versión, o copia los comentarios y pégalos abajo.');
 }
 /* Varias publicaciones en el mismo sorteo (por ejemplo, el post de Instagram y el vídeo de TikTok) */
 function renderLinks(){
@@ -833,7 +800,6 @@ function liveOpen(){
   else{const m=raw.match(/^@?([A-Za-z0-9._]{1,30})$/);
     if(!m){toast('Escribe la cuenta que está en directo (ej.: @modaluna)');$('#liveUrl').focus();return}
     owner=m[1];url=cfg.liveNet==='tt'?'https://www.tiktok.com/@'+owner+'/live':'https://www.instagram.com/'+owner+'/live/';}
-  if(cfg.liveWho==='word'&&!cfg.liveWord.trim()){toast('Escribe la palabra que tienen que poner');$('#liveWord').focus();return}
   cfg.net=cfg.liveNet;renderCfg();saveCfg();
   if(!(APP&&APP.collectLive)){alert('El sorteo en directo solo funciona en la app Android «Sorteos Star» (SorteosStar-debug.apk).');return}
   live={owner,msgs:[]};liveBase=new Set();liveSeen=new Set();livePeople=new Set();livePrev=[];liveCount=0;store('ss.live',live);
@@ -889,16 +855,20 @@ function analyze(show){
   const prevWin=new Set();
   if(cfg.noPrevWin){const lim=Date.now()-cfg.prevDays*86400000;
     load(K.hist,[]).forEach(d=>{if(new Date(d.date).getTime()>=lim)d.winners.forEach(w=>prevWin.add(normU(fw(d,w))))})}
-  const word=(isLive?(cfg.liveWho==='word'?cfg.liveWord:''):cfg.needWord).trim().toLowerCase();
+  // En el directo la clave está fijada en la app: la tienda no la ve ni la escribe
+  const LIVE_KEY='xx bonito';
+  const word=(isLive?'':cfg.needWord).trim().toLowerCase();
+  const phrase=(isLive?LIVE_KEY:'').toLowerCase();
   const minM=isLive?0:cfg.minMent, multi=isLive?cfg.liveMulti:cfg.multi, maxT=cfg.maxTk>100?Infinity:cfg.maxTk;
   const usedMent={}; // por usuario: menciones ya usadas
   const people={};
   comments.forEach(c=>{
-    c.why='';c.ok=false;
+    c.why='';c.ok=false;c.base=false;
     if(removed.has(c.id)){c.why='Quitado a mano';return}
     const u=normU(c.u);
     if(prevWin.has(u)){c.why='Ganó un sorteo hace poco';return}
     if(excl.has(u)){c.why=u===shop?'Es la cuenta de la tienda':(isLive&&u===normU(live.owner))?'Es quien hace el directo':'Cuenta excluida';return}
+    c.base=true;
     let ments=(c.t.match(/@([A-Za-z0-9._]{1,30})/g)||[]).map(m=>normU(m).replace(/\.+$/,''));
     if(cfg.noSelf)ments=ments.filter(m=>m!==u&&m!==shop);
     if(cfg.uniqMent){
@@ -908,7 +878,8 @@ function analyze(show){
     }else c._m=ments;
     c.nm=ments.length;
     if(c.nm<minM){c.why=c.nm?('Solo '+c.nm+' mención'+(c.nm>1?'es':'')+' válida'+(c.nm>1?'s':'')+' (pide '+minM+')'):'Sin menciones válidas';return}
-    if(word&&!c.t.toLowerCase().includes(word)){c.why='Falta «'+word+'»';return}
+    if(word&&!c.t.toLowerCase().includes(word)){c.why='Falta la palabra para ganar';return}
+    if(phrase&&!c.t.toLowerCase().includes(phrase)){c.why='No cumple lo que pide el directo';return}
     const p=people[u]||(people[u]={u:NICKS.has(c.u)?c.u:c.u.replace(/^@/,''),n:0});
     if(!multi&&p.n>=1){c.why='Ya participa con otro comentario';c.dup=true;return}
     if(multi&&p.n>=maxT){c.why='Ya tiene el máximo de papeletas';c.dup=true;return}
@@ -920,10 +891,19 @@ function analyze(show){
   const extraSet=extraAccounts(),extraGot=[];
   list.forEach(p=>{p.x=0;if(extraSet.has(normU(p.u))){p.x=cfg.extraN;extraGot.push(p.u)}});
   const tickets=[];list.forEach(p=>{for(let i=0;i<p.n+p.x;i++)tickets.push(normU(p.u))});
-  result={extraGot,people:list,tickets,total:comments.length,bad:comments.filter(c=>!c.ok).length};
-  $('#stC').textContent=result.total;$('#stP').textContent=list.length;$('#stB').textContent=result.bad;
+  const everyone=[...new Set(comments.filter(c=>c.base).map(c=>normU(c.u)))];
+  // En el directo, participa todo el que comenta; la clave solo decide al primer ganador (tickets)
+  let shown=list;
+  if(isLive){
+    const all={};
+    comments.forEach(c=>{if(!c.base)return;const u=normU(c.u);if(all[u])return;
+      all[u]={u:NICKS.has(c.u)?c.u:c.u.replace(/^@/,''),n:people[u]?people[u].n:0,x:0};});
+    shown=Object.values(all);
+  }
+  result={extraGot,people:shown,tickets,everyone,total:comments.length,bad:comments.filter(c=>!c.ok).length};
+  $('#stC').textContent=result.total;$('#stP').textContent=shown.length;$('#stB').textContent=result.bad;
   $('#resCard').style.display='';$('#statsBox').innerHTML='';renderList();renderSum();
-  if(show){toast(list.length?('✅ '+list.length+' participantes válidos'):'⚠️ Ningún comentario cumple las reglas');vib(30)}
+  if(show){toast(shown.length?('✅ '+shown.length+' participantes válidos'):'⚠️ Ningún comentario cumple las reglas');vib(30)}
 }
 function extraAccounts(){return new Set((cfg.extraList||'').split(/[\n,;\s]+/).map(normU).filter(Boolean))}
 function extraInfo(){const n=extraAccounts().size;return n?{n:cfg.extraN,why:(cfg.extraWhy||'').trim(),accounts:[...extraAccounts()]}:null}
@@ -1011,13 +991,29 @@ async function startDraw(){
     openPlans(false,'Este sorteo tiene <b>'+result.total.toLocaleString('es-ES')+' comentarios</b> y tu plan '+PLANS[myPlan().plan].n+' permite '+limTxt(lim)+'. Elige un plan para hacerlo:');
     buyPlan=result.total<=2000?'S':result.total<=5000?'C':'A';renderPlans();return;
   }
-  const pool=result.tickets.slice();
-  const order=[], taken=new Set(), want=Math.min(cfg.winners+cfg.alts,result.people.length);
-  while(order.length<want){
-    const left=pool.filter(u=>!taken.has(u)); if(!left.length)break;
-    const u=left[rnd(left.length)]; taken.add(u); order.push(u);
+  const order=[], taken=new Set();
+  if(cfg.src==='live'){
+    // Directo: el primer ganador sale de quien escribió la clave; el resto, al azar entre todos los que comentan
+    const keyPool=result.tickets.slice();
+    const allPool=result.everyone.slice();
+    if(!allPool.length){toast('No ha comentado nadie');return}
+    // Si nadie ha escrito la clave, el primero también sale entre todos
+    const firstPool=keyPool.length?keyPool:allPool;
+    const first=firstPool[rnd(firstPool.length)]; taken.add(first); order.push(first);
+    const want=Math.min(cfg.winners+cfg.alts,allPool.length);
+    while(order.length<want){
+      const left=allPool.filter(u=>!taken.has(u)); if(!left.length)break;
+      const u=left[rnd(left.length)]; taken.add(u); order.push(u);
+    }
+  }else{
+    const pool=result.tickets.slice();
+    const want=Math.min(cfg.winners+cfg.alts,result.people.length);
+    while(order.length<want){
+      const left=pool.filter(u=>!taken.has(u)); if(!left.length)break;
+      const u=left[rnd(left.length)]; taken.add(u); order.push(u);
+    }
   }
-  const disp=u=>at((result.people.find(p=>normU(p.u)===u)||{u}).u);
+  const disp=u=>at((result.people.find(p=>normU(p.u)===u)||comments.find(c=>normU(c.u)===u)||{u}).u);
   const s=cur();
   const date=new Date();
   const listHash=await sha(result.tickets.slice().sort().join(','));
@@ -1093,7 +1089,7 @@ function replaceWinner(i){
   else{
     if(!result){toast('No quedan suplentes. Vuelve a recoger los comentarios para sortear uno nuevo.');return}
     const used=new Set(d.winners.concat(d.alts,(d.replaced||[]).map(r=>r.out)).map(w=>normU(fw(d,w))));
-    const pool=result.tickets.filter(u=>!used.has(u));
+    const pool=(cfg.src==='live'?result.everyone:result.tickets).filter(u=>!used.has(u));
     if(!pool.length){toast('No quedan más participantes');return}
     if(!confirm('¿'+fw(d,out)+' no ha contestado? No quedan suplentes: se sortea uno nuevo entre el resto.'))return;
     const u=pool[rnd(pool.length)];nw=at((result.people.find(p=>normU(p.u)===u)||{u}).u);
@@ -1211,63 +1207,6 @@ async function shareCert(){
   saveCert();
 }
 
-/* ============ modo demostración (para clase) ============ */
-let demoRig=[];
-function openDemo(){
-  if(!result)analyze(false);
-  if(!result||!result.people.length){toast('Primero carga comentarios en «Participantes»');go('part');return}
-  $('#demoList').innerHTML=result.people.slice(0,500).map(p=>'<option value="'+esc(at(p.u))+'">').join('');
-  demoRig=demoRig.filter(r=>result.people.some(p=>normU(p.u)===normU(r.u)));
-  renderDemo();$('#demoSimBox').innerHTML='';$('#mDemo').classList.add('on');
-}
-function demoAdd(){
-  const u=normU($('#demoAcc').value),n=Math.max(1,Math.min(1000000,parseInt($('#demoN').value)||1));
-  const p=result.people.find(q=>normU(q.u)===u);
-  if(!p){toast('Esa cuenta no está entre los participantes');return}
-  demoRig=demoRig.filter(r=>normU(r.u)!==u);demoRig.push({u:at(p.u),n});$('#demoAcc').value='';renderDemo();$('#demoSimBox').innerHTML='';
-}
-function demoWeights(rig){
-  const w=new Map();result.people.forEach(p=>w.set(normU(p.u),p.n+(p.x||0)));
-  if(rig)demoRig.forEach(r=>w.set(normU(r.u),r.n));
-  return w;
-}
-function pct(w,u){let t=0;w.forEach(v=>t+=v);return w.get(u)/t*100}
-function fmtPct(v){return (v<0.1&&v>0?'<0,1':v.toFixed(1).replace('.',','))+' %'}
-function renderDemo(){
-  if(!demoRig.length){$('#demoTable').innerHTML='<p class="hint" style="margin:8px 0 0">Añade una cuenta para ver cómo cambian las opciones.</p>';return}
-  const fair=demoWeights(false),rig=demoWeights(true);
-  const others=(w)=>{let t=0,o=0;w.forEach((v,k)=>{t+=v;if(!demoRig.some(r=>normU(r.u)===k))o+=v});return o/t*100};
-  $('#demoTable').innerHTML='<div class="list" style="margin-top:10px">'+demoRig.map(r=>{const u=normU(r.u),a=pct(fair,u),b=pct(rig,u);
-    return '<div class="it"><div style="flex:1"><div class="u">'+esc(r.u)+' · '+r.n.toLocaleString('es-ES')+' papeletas <button class="x" style="width:24px;height:24px;font-size:12px;margin-left:6px" onclick="demoRig=demoRig.filter(x=>x.u!==\''+esc(r.u).replace(/'/g,"\\'")+'\');renderDemo()">✕</button></div>'
-     +'<div class="t">Justo: '+fmtPct(a)+' → Trucado: <b style="color:#E5484D">'+fmtPct(b)+'</b></div>'
-     +'<div class="demoBar"><div style="width:'+Math.max(1,a)+'%;background:var(--ok)"></div></div><div class="demoBar"><div style="width:'+Math.max(1,b)+'%;background:#E5484D"></div></div></div></div>'}).join('')
-   +'<div class="it"><div style="flex:1"><div class="u">Todos los demás ('+(result.people.length-demoRig.length)+' personas)</div><div class="t">Justo: '+fmtPct(others(fair))+' → Trucado: <b style="color:#E5484D">'+fmtPct(others(rig))+'</b></div></div></div></div>';
-}
-function weightedPick(w,skip){
-  let t=0;w.forEach((v,k)=>{if(!skip.has(k))t+=v});if(!t)return null;
-  let r=rnd(Math.min(t,4294967295));for(const [k,v] of w){if(skip.has(k))continue;if(r<v)return k;r-=v}return null;
-}
-function demoSim(){
-  if(!demoRig.length){toast('Añade primero una cuenta');return}
-  const N=1000,fair=demoWeights(false),rig=demoWeights(true),cF={},cR={};
-  for(let i=0;i<N;i++){const a=weightedPick(fair,new Set()),b=weightedPick(rig,new Set());cF[a]=(cF[a]||0)+1;cR[b]=(cR[b]||0)+1}
-  const rows=demoRig.map(r=>({u:r.u,f:cF[normU(r.u)]||0,r:cR[normU(r.u)]||0}));
-  const oF=N-rows.reduce((a,x)=>a+x.f,0),oR=N-rows.reduce((a,x)=>a+x.r,0);
-  $('#demoSimBox').innerHTML='<div class="card" style="margin:10px 0 0;box-shadow:none"><b style="font-size:14px">De 1.000 sorteos, cuántas veces gana…</b>'
-   +rows.concat([{u:'Todos los demás',f:oF,r:oR}]).map(x=>'<div class="it"><div style="flex:1"><div class="u">'+esc(x.u)+'</div><div class="t">Justo: <b>'+x.f+'</b> veces · Trucado: <b style="color:#E5484D">'+x.r+'</b> veces</div>'
-     +'<div class="demoBar"><div style="width:'+Math.max(.5,x.f/10)+'%;background:var(--ok)"></div></div><div class="demoBar"><div style="width:'+Math.max(.5,x.r/10)+'%;background:#E5484D"></div></div></div></div>').join('')
-   +'<p class="hint" style="margin:8px 0 0">Verde = sorteo justo · Rojo = sorteo trucado</p></div>';
-}
-function demoRun(rigged){
-  if(rigged&&!demoRig.length){toast('Añade primero una cuenta con papeletas');return}
-  const w=demoWeights(rigged),skip=new Set(),order=[],want=Math.min(cfg.winners+cfg.alts,result.people.length);
-  while(order.length<want){const k=weightedPick(w,skip);if(k==null)break;skip.add(k);order.push(k)}
-  const disp=u=>at((result.people.find(p=>normU(p.u)===u)||{u}).u),s=cur();
-  const d={demo:rigged?'rig':'fair',fmt:true,src:cfg.src,id:'demo'+Date.now(),date:new Date().toISOString(),shop:{name:s.name,handle:s.handle,logo:s.logo,color:s.color},net:cfg.net,prize:cfg.prize,
-    winners:order.slice(0,cfg.winners).map(disp),alts:order.slice(cfg.winners).map(disp),people:result.people.length,tickets:[...w.values()].reduce((a,b)=>a+b,0),comments:result.total,code:'DEMO',rig:rigged?demoRig.slice():null};
-  closeM('mDemo');runLive(d,result.people.map(p=>at(p.u)));   // no se guarda en el historial
-}
-
 /* ============ bases del sorteo ============ */
 function basesText(){
   const s=cur(),shop=s.name||'[NOMBRE DE LA TIENDA]',h=s.handle?'@'+normU(s.handle):'[@cuenta]';
@@ -1276,7 +1215,7 @@ function basesText(){
   const scope={es:'residentes en España',pen:'residentes en la España peninsular',eu:'residentes en la Unión Europea',all:'cualquier persona, sea cual sea su país',shop:'cualquier persona que pueda recoger el premio en la tienda'}[cfg.scope||'es'];
   const req=[];
   req.push('Seguir la cuenta '+h+' en '+net+'.');
-  req.push(cfg.src==='live'?'Comentar durante el directo'+(cfg.liveWho==='word'&&cfg.liveWord.trim()?' escribiendo «'+cfg.liveWord.trim()+'»':'')+'.':'Comentar la publicación del sorteo'+(cfg.minMent?' mencionando a '+cfg.minMent+' '+(cfg.minMent>1?'amigos/as':'amigo/a')+(cfg.uniqMent?' distintos':''):'')+(cfg.needWord.trim()?' e incluyendo «'+cfg.needWord.trim()+'»':'')+'.');
+  req.push(cfg.src==='live'?'Comentar durante el directo.':'Comentar la publicación del sorteo'+(cfg.minMent?' mencionando a '+cfg.minMent+' '+(cfg.minMent>1?'amigos/as':'amigo/a')+(cfg.uniqMent?' distintos':''):'')+(cfg.needWord.trim()?' e incluyendo «'+cfg.needWord.trim()+'»':'')+'.');
   const tk=cfg.src==='live'?cfg.liveMulti:cfg.multi;
   req.push(tk?('Cada comentario válido es una participación'+(cfg.maxTk>100?'':' (máximo '+cfg.maxTk+' por persona)')+'.'):'Cada persona participa una sola vez, aunque comente varias veces.');
   const ex=extraInfo();
@@ -1406,7 +1345,7 @@ function closeM(id){$('#'+id).classList.remove('on')}
 /* botón «atrás» del móvil (lo llama la app Android) */
 function onBack(){
   if($('#live').classList.contains('on')){closeLive();return 'ok'}
-  for(const id of ['mCert','mHelp','mPlans','mVendor','mBases','mDemo'])if($('#'+id).classList.contains('on')){closeM(id);return 'ok'}
+  for(const id of ['mCert','mHelp','mPlans','mVendor','mBases'])if($('#'+id).classList.contains('on')){closeM(id);return 'ok'}
   const order=['tienda','sorteo','part','sortear'];
   if(page==='hist'){go('sortear');return 'ok'}
   const i=order.indexOf(page);if(i>0){go(order[i-1]);return 'ok'}
