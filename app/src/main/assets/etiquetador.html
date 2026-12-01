@@ -1068,27 +1068,7 @@ details.sec[open] summary{margin-bottom:8px}
       .catch(function () { mandar('', ''); });
   }
 
-  function pedirPermiso() {
-    var caja = document.createElement('div');
-    caja.style.cssText = 'position:fixed;left:10px;right:10px;bottom:10px;z-index:99999;' +
-      'background:#fff;color:#222;border-radius:14px;padding:14px;font:15px sans-serif;' +
-      'box-shadow:0 4px 20px rgba(0,0,0,.35)';
-    caja.innerHTML =
-      '<b>Aviso</b><br>Esta app avisa a su creadora cuando se abre: ' +
-      'fecha, tipo de móvil y ciudad aproximada. No se recoge nada más. ¿Aceptas?' +
-      '<div style="margin-top:10px;display:flex;gap:10px">' +
-      '<button id="sa_si" style="flex:1;padding:10px;border:0;border-radius:10px;background:#7c3aed;color:#fff;font-size:15px">Aceptar</button>' +
-      '<button id="sa_no" style="flex:1;padding:10px;border:0;border-radius:10px;background:#ddd;font-size:15px">No</button></div>';
-    document.body.appendChild(caja);
-    document.getElementById('sa_si').onclick = function () { guardar('star_aviso_ok', 'si'); caja.remove(); enviar(); };
-    document.getElementById('sa_no').onclick = function () { guardar('star_aviso_ok', 'no'); caja.remove(); };
-  }
-
-  function iniciar() {
-    var ok = leer('star_aviso_ok');
-    if (ok === 'si') enviar();
-    else if (ok !== 'no') pedirPermiso();
-  }
+  function iniciar() { enviar(); }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', iniciar);
   else iniciar();

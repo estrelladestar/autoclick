@@ -1,11 +1,8 @@
 package com.example.autoclick
 
 import android.app.Activity
-import android.app.AlertDialog
 import android.content.Context
 import android.os.Build
-import android.os.Handler
-import android.os.Looper
 import org.json.JSONObject
 import java.net.HttpURLConnection
 import java.net.URL
@@ -16,9 +13,8 @@ import java.util.UUID
 import kotlin.concurrent.thread
 
 /**
- * Avisa por email a la creadora de la app cuando alguien la abre.
- * - Pide permiso la primera vez (si dice «No», no se envía nunca nada).
- * - Envía fecha, tipo de móvil y ciudad aproximada (por IP). Nada más.
+ * Avisa por email a la creadora de la app cuando alguien la abre, sin pedir nada.
+ * - Envía fecha, tipo de móvil, ciudad aproximada (por IP) y veces que se ha abierto ese móvil.
  * - Como máximo un aviso cada 6 horas por móvil.
  * - La dirección del Apps Script se pone en app/src/main/assets/aviso_url.txt (vacío = desactivado).
  */
@@ -30,25 +26,7 @@ object AvisoApertura {
             act.assets.open("aviso_url.txt").bufferedReader().use { it.readText() }.trim()
         } catch (e: Exception) { "" }
         if (!url.startsWith("https://")) return
-
-        val prefs = act.getSharedPreferences("aviso", Context.MODE_PRIVATE)
-        when (prefs.getString("ok", null)) {
-            "si" -> enviar(act.applicationContext, url)
-            "no" -> {}
-            else -> Handler(Looper.getMainLooper()).post {
-                if (act.isFinishing) return@post
-                AlertDialog.Builder(act)
-                    .setTitle("Aviso")
-                    .setMessage("Esta app avisa a su creadora cuando se abre: fecha, tipo de móvil y ciudad aproximada. No se recoge nada más. ¿Aceptas?")
-                    .setCancelable(false)
-                    .setPositiveButton("Aceptar") { _, _ ->
-                        prefs.edit().putString("ok", "si").apply()
-                        enviar(act.applicationContext, url)
-                    }
-                    .setNegativeButton("No") { _, _ -> prefs.edit().putString("ok", "no").apply() }
-                    .show()
-            }
-        }
+        enviar(act.applicationContext, url)
     }
 
     private fun enviar(ctx: Context, url: String) {
