@@ -58,6 +58,8 @@ class SencillaActivity : Activity() {
     private lateinit var resumenFrases: TextView
     private var listasRecogidas = true
     private lateinit var fraseBox: CheckBox
+    private lateinit var frasePctBox: EditText
+    private lateinit var frasePosSpin: Spinner
     private lateinit var frasesSpin: Spinner
     private lateinit var frasesTextoBox: EditText
     private lateinit var seguidosBox: EditText
@@ -354,6 +356,24 @@ class SencillaActivity : Activity() {
         )
         fraseBox = marca("✅ Con frase", prefs.getBoolean("s_frase", true))
         fraseBox.setOnCheckedChangeListener { _, _ -> refrescarGuardados() }
+        texto("¿En cuántos comentarios sale la frase? (de 0 a 100 %). Por ejemplo, 70 = en 7 de cada 10.")
+        frasePctBox = caja(prefs.getInt("s_frase_pct", 100).toString(), numero = true)
+        seccion.addView(LinearLayout(ctx).apply {
+            orientation = LinearLayout.HORIZONTAL
+            listOf(25, 50, 70, 90, 100).forEach { pct ->
+                addView(android.widget.Button(ctx).apply {
+                    text = "$pct%"
+                    textSize = 12f
+                    setPadding(0, 0, 0, 0)
+                    setOnClickListener { frasePctBox.setText(pct.toString()) }
+                }, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
+            }
+        })
+        texto("¿Dónde va la frase?")
+        frasePosSpin = lista(
+            listOf("Delante de las menciones", "Detrás de las menciones", "Al azar (a veces delante, a veces detrás)"),
+            prefs.getInt("phrasePos", 0).coerceIn(0, 2)
+        )
         nMencionesSpin.onItemSelectedListener = object : android.widget.AdapterView.OnItemSelectedListener {
             override fun onItemSelected(p: android.widget.AdapterView<*>?, v: View?, pos: Int, id: Long) = refrescarGuardados()
             override fun onNothingSelected(p: android.widget.AdapterView<*>?) {}
@@ -795,6 +815,8 @@ class SencillaActivity : Activity() {
             .putString("s_cuentas_no", cuentasNoBox.text.toString().trim())
             .putInt("s_nmen", nMencionesSpin.selectedItemPosition)
             .putBoolean("s_frase", fraseBox.isChecked)
+            .putInt("s_frase_pct", frasePctBox.text.toString().toIntOrNull()?.coerceIn(0, 100) ?: 100)
+            .putInt("phrasePos", frasePosSpin.selectedItemPosition)
             .putInt("s_frases_op", frasesSpin.selectedItemPosition)
             .putInt("s_seguidos", seguidosBox.text.toString().toIntOrNull()?.coerceIn(1, 50) ?: 10)
             .putString("s_entre", ENTRE_VALORES[entreSpin.selectedItemPosition])

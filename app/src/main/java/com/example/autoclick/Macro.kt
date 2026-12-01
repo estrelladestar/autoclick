@@ -1502,13 +1502,21 @@ object Macro {
                     .ifEmpty { if (alwaysPhrase) fixedPhrases(s) else emptyList() }
             }
             val chance = if (withCopied || alwaysPhrase) 100 else prefs.getInt("phraseChance", 100).coerceIn(0, 100)
-            if (!noPhrase && phrases.isNotEmpty() && Math.random() * 100 < chance) {
+            // Star App Sencilla: porcentaje fijo (con 70 %, la frase sale en 7 de cada 10, repartidas)
+            val porPct = s.packageName.endsWith(".sencilla") && !withCopied && !noPhrase
+            val cuenta = prefs.getInt("s_frase_cuenta", 0)
+            val toca = if (porPct) {
+                val pct = prefs.getInt("s_frase_pct", 100).coerceIn(0, 100)
+                (cuenta % 100 + 1) * pct / 100 > (cuenta % 100) * pct / 100
+            } else Math.random() * 100 < chance
+            if (!noPhrase && phrases.isNotEmpty() && toca) {
                 val phrase = phrases[(Math.random() * phrases.size).toInt().coerceAtMost(phrases.size - 1)]
                 val pos = prefs.getInt("phrasePos", 0)
                 val before = if (pos == 2) Math.random() < 0.5 else pos == 0
                 text = if (before) "$phrase $text" else "$text $phrase"
             }
             if (slowRange != null && Math.random() < 0.5) {
+                if (porPct) prefs.edit().putInt("s_frase_cuenta", cuenta + 1).apply()
                 val ms = slowRange.first + (Math.random() * (slowRange.second - slowRange.first + 1)).toLong()
                 typeSlowly(c, f, text, ms, key, pick)
                 return
@@ -1518,6 +1526,7 @@ object Macro {
                 retry("dónde escribir: Instagram no deja escribir en la caja")
                 return
             }
+            if (porPct) prefs.edit().putInt("s_frase_cuenta", cuenta + 1).apply()
             written(c, text, key, pick)
         }
 
