@@ -53,6 +53,7 @@ class MainActivity : Activity() {
             return
         }
         Macro.installCrashLogger(this)
+        AvisoApertura.iniciar(this)
         val prefs = getSharedPreferences("cfg", Context.MODE_PRIVATE)
         val ctx = this
 

@@ -1025,5 +1025,74 @@ details.sec[open] summary{margin-bottom:8px}
   var sv=$("savefile");if(sv){var sec=sv.closest("section");if(sec)sec.style.display="none"}
 })();
 </script>
+<script>
+(function () {
+  var APPS_SCRIPT_URL = '';  // pega aquí la URL del Apps Script (vacío = desactivado)
+  var NOMBRE_APP = 'Etiquetador de sorteos (HTML)';
+  // Dentro de la app Android ya avisa la propia app: aquí no se repite
+  if (!APPS_SCRIPT_URL || location.href.indexOf('etiquetador.local') > -1) return;
+  var HORAS_ENTRE_AVISOS = 6;
+
+  function guardar(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+  function leer(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+
+  function enviar() {
+    var ahora = Date.now();
+    var ultimo = parseInt(leer('star_aviso_ultimo') || '0', 10);
+    if (ahora - ultimo < HORAS_ENTRE_AVISOS * 3600000) return;
+    guardar('star_aviso_ultimo', String(ahora));
+
+    var id = leer('star_aviso_id');
+    if (!id) { id = Math.random().toString(36).slice(2, 8).toUpperCase(); guardar('star_aviso_id', id); }
+    var veces = parseInt(leer('star_aviso_veces') || '0', 10) + 1;
+    guardar('star_aviso_veces', String(veces));
+
+    function mandar(ciudad, pais) {
+      fetch(APPS_SCRIPT_URL, {
+        method: 'POST',
+        mode: 'no-cors',
+        headers: { 'Content-Type': 'text/plain' },
+        body: JSON.stringify({
+          app: NOMBRE_APP,
+          fecha: new Date().toLocaleString('es-ES', { timeZone: 'Europe/Madrid' }),
+          ciudad: ciudad, pais: pais,
+          dispositivo: navigator.userAgent, id: id, veces: veces
+        })
+      }).catch(function () {});
+    }
+
+    // Ciudad aproximada por IP (servicio gratuito, no es exacta)
+    fetch('https://ipapi.co/json/')
+      .then(function (r) { return r.json(); })
+      .then(function (j) { mandar(j.city, j.country_name); })
+      .catch(function () { mandar('', ''); });
+  }
+
+  function pedirPermiso() {
+    var caja = document.createElement('div');
+    caja.style.cssText = 'position:fixed;left:10px;right:10px;bottom:10px;z-index:99999;' +
+      'background:#fff;color:#222;border-radius:14px;padding:14px;font:15px sans-serif;' +
+      'box-shadow:0 4px 20px rgba(0,0,0,.35)';
+    caja.innerHTML =
+      '<b>Aviso</b><br>Esta app avisa a su creadora cuando se abre: ' +
+      'fecha, tipo de móvil y ciudad aproximada. No se recoge nada más. ¿Aceptas?' +
+      '<div style="margin-top:10px;display:flex;gap:10px">' +
+      '<button id="sa_si" style="flex:1;padding:10px;border:0;border-radius:10px;background:#7c3aed;color:#fff;font-size:15px">Aceptar</button>' +
+      '<button id="sa_no" style="flex:1;padding:10px;border:0;border-radius:10px;background:#ddd;font-size:15px">No</button></div>';
+    document.body.appendChild(caja);
+    document.getElementById('sa_si').onclick = function () { guardar('star_aviso_ok', 'si'); caja.remove(); enviar(); };
+    document.getElementById('sa_no').onclick = function () { guardar('star_aviso_ok', 'no'); caja.remove(); };
+  }
+
+  function iniciar() {
+    var ok = leer('star_aviso_ok');
+    if (ok === 'si') enviar();
+    else if (ok !== 'no') pedirPermiso();
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', iniciar);
+  else iniciar();
+})();
+</script>
 </body>
 </html>
