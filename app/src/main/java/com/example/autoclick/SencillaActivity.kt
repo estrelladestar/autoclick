@@ -362,7 +362,7 @@ class SencillaActivity : Activity() {
 
         seccionNueva("✨ 5. Frases", FUCSIA)
         frasesSpin = lista(
-            listOf("Lista fija (frases de Trono)", "Chris Botti", "Mis frases (escribo abajo)", "📌 Chris Botti fijo (4179 frases)", "📌 Frases fijas nuevas (2199)"),
+            listOf("Lista fija (frases de Trono)", "Chris Botti", "Mis frases (escribo abajo)", "📌 Chris Botti fijo (4179 frases)", "📌 Frases fijas nuevas (2199)", "📌 Para todo, sin prendas (1000)"),
             prefs.getInt("s_frases_op", 0)
         )
         frasesTextoBox = caja(prefs.getString("s_frases_texto", "") ?: "", multi = true, pista = "Solo si eliges «Mis frases», una por línea")
@@ -595,6 +595,7 @@ class SencillaActivity : Activity() {
             2 -> frasesTextoBox.text.toString().lines().count { it.trim().isNotEmpty() }
             3 -> Macro.chrisBotti1000Phrases(this).size
             4 -> Macro.nuevasPhrases(this).size
+            5 -> Macro.paraTodoPhrases(this).size
             else -> Macro.fixedPhrases(this).size
         }
         botonListas.text = if (listasRecogidas) "🔽 Ver las listas de menciones y frases" else "🔼 Recoger las listas de menciones y frases"
@@ -786,6 +787,7 @@ class SencillaActivity : Activity() {
             2 -> frasesTextoBox.text.toString()
             3 -> Macro.chrisBotti1000Phrases(this).joinToString("\n")
             4 -> Macro.nuevasPhrases(this).joinToString("\n")
+            5 -> Macro.paraTodoPhrases(this).joinToString("\n")
             else -> Macro.fixedPhrases(this).joinToString("\n")
         }
         prefs.edit()

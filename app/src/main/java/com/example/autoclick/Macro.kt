@@ -410,6 +410,12 @@ object Macro {
             .lines().map { it.trim() }.filter { it.isNotEmpty() }
     } catch (e: Exception) { emptyList() }
 
+    /** Lista «Para todo» (sin nombres de prendas) de Star App Sencilla, en assets/frases_para_todo.txt. */
+    fun paraTodoPhrases(ctx: android.content.Context): List<String> = try {
+        ctx.assets.open("frases_para_todo.txt").bufferedReader(Charsets.UTF_8).use { it.readText() }
+            .lines().map { it.trim() }.filter { it.isNotEmpty() }
+    } catch (e: Exception) { emptyList() }
+
     /** Menciones hechas: {"2026-11-11": {"cuentas": {"cory_gm0": 10}, "personas": {"@ana": 3}}} (últimos 30 días). */
     fun loadMentions(ctx: android.content.Context): org.json.JSONObject = try {
         org.json.JSONObject(ctx.getSharedPreferences("cfg", android.content.Context.MODE_PRIVATE).getString("registro_menciones", "{}") ?: "{}")
