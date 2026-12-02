@@ -38,6 +38,7 @@ input:focus{outline:none;border-color:var(--pink);box-shadow:0 0 0 4px #ffd6e8}
 @keyframes pop{0%{transform:scale(.6)}60%{transform:scale(1.15)}100%{transform:scale(1)}}
 .hint-box{background:linear-gradient(135deg,#fff6c7,#ffe6f1);border:2px dashed #ffb86b;border-radius:14px;padding:10px;margin-top:8px;font-size:1.05rem;display:none}
 .hint-box.show{display:block}
+.hint-box.sol{white-space:pre-line;background:linear-gradient(135deg,#e6f7ff,#f0ffe6);border-color:#5bbf8a;text-align:left}
 .board{background:radial-gradient(circle at 30% 20%,#2f6b50,#1f4d3a 70%);border-radius:22px;padding:12px;border:8px solid #b07a3a;box-shadow:0 6px 0 #7a5020,0 12px 24px rgba(0,0,0,.2)}
 .board-head{color:var(--chalk);font-weight:800;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px}
 .board-head .tools{display:flex;gap:6px}
@@ -343,6 +344,53 @@ function startRound() {
   newQuestion();
 }
 
+/* ---------- Solución paso a paso (cuando se falla) ---------- */
+function solucion() {
+  const m = current.text.match(/^(\d+) (\+|−|×|÷) (\d+)$/);
+  if (!m) return `${current.text} = ${current.ans}`;
+  const a = Number(m[1]), b = Number(m[3]), r = current.ans, o = m[2];
+  const L = [];
+  if (o === '+') {
+    if (level === 'facil') {
+      L.push(`Empieza en ${a} y sube ${b}.`, `${a} + ${b} = ${r}`);
+    } else {
+      L.push(`Decenas: ${tens(a)} + ${tens(b)} = ${tens(a) + tens(b)}`,
+             `Unidades: ${a % 10} + ${b % 10} = ${a % 10 + b % 10}`,
+             `Junta todo: ${tens(a) + tens(b)} + ${a % 10 + b % 10} = ${r}`);
+    }
+  } else if (o === '−') {
+    if (level === 'facil') {
+      L.push(`Empieza en ${a} y baja ${b}.`, `${a} − ${b} = ${r}`, `Comprueba: ${r} + ${b} = ${a}`);
+    } else {
+      let cur = a;
+      if (tens(b) > 0) { L.push(`Quita las decenas: ${cur} − ${tens(b)} = ${cur - tens(b)}`); cur -= tens(b); }
+      if (b % 10 > 0) { L.push(`Quita las unidades: ${cur} − ${b % 10} = ${cur - b % 10}`); cur -= b % 10; }
+      L.push(`Resultado: ${a} − ${b} = ${r}`, `Comprueba: ${r} + ${b} = ${a}`);
+    }
+  } else if (o === '×') {
+    if (level === 'experto') {
+      L.push(`Decenas: ${tens(a)} × ${b} = ${tens(a) * b}`,
+             `Unidades: ${a % 10} × ${b} = ${(a % 10) * b}`,
+             `Junta todo: ${tens(a) * b} + ${(a % 10) * b} = ${r}`);
+    } else if (b === 1) {
+      L.push(`${a} × 1 = ${a}`);
+    } else {
+      L.push(`${a} × ${b - 1} = ${a * (b - 1)}`, `Y sumas otra vez ${a}: ${a * (b - 1)} + ${a} = ${r}`);
+    }
+  } else {
+    L.push(`Busca qué número por ${b} da ${a}.`);
+    if (level === 'experto' && tens(r) > 0 && r % 10 > 0) {
+      const big = b * tens(r), rest = a - big;
+      L.push(`${b} × ${tens(r)} = ${big}, te quedan ${a} − ${big} = ${rest}`,
+             `${rest} ÷ ${b} = ${r % 10}`,
+             `Junta todo: ${tens(r)} + ${r % 10} = ${r}`);
+    } else {
+      L.push(`${b} × ${r} = ${a}`, `Por eso ${a} ÷ ${b} = ${r}`);
+    }
+  }
+  return '✏️ Así se hace:\n' + L.join('\n') + `\n👉 Respuesta: ${r}`;
+}
+
 function check() {
   if (answered || current === null) return;
   const v = $('answer').value.trim();
@@ -363,6 +411,8 @@ function check() {
   } else {
     $('feedback').textContent = `¡Casi! La respuesta correcta es ${current.ans}.`;
     $('feedback').className = 'feedback bad';
+    $('hintBox').textContent = solucion();
+    $('hintBox').className = 'hint-box show sol';
   }
   updateStats();
   if (qNum + 1 === TOTAL) $('next').textContent = 'Ver resultado ➜';
