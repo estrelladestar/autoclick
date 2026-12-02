@@ -1340,10 +1340,28 @@ object Macro {
                             t == "publicar" || t == "post" || t == "enviar" || t == "send") &&
                             (rr.exactCenterY() > h * 0.3f || juntoACaja(rr))
                     } ?: if (hayCampo) {
-                        // Último recurso: algo pulsable a la derecha de la caja, a su misma altura (el botón azul con la flecha)
-                        findIg { _, rr, node ->
-                            node.isClickable && !node.isEditable && juntoACaja(rr) && rr.exactCenterX() > s.screenSize().first * 0.7f
+                        // Último recurso: el botón azul con la flecha, que en Instagram a veces NO tiene texto ni descripción.
+                        // Se busca entre lo pulsable, dentro de la fila de la caja (no la fila de emojis de encima) y a su derecha;
+                        // si hay varios, el que está más a la derecha.
+                        val anchoPantalla = s.screenSize().first
+                        var mejor: Rect? = null
+                        for (root in windowRoots()) {
+                            if (root.packageName?.toString() != INSTAGRAM) continue
+                            fun recorrer(n: AccessibilityNodeInfo?, depth: Int) {
+                                if (n == null || depth > 45) return
+                                if (n.isVisibleToUser && n.isClickable && !n.isEditable) {
+                                    val rr = Rect()
+                                    n.getBoundsInScreen(rr)
+                                    val enFila = rr.exactCenterY() >= fr.top - h * 0.01f && rr.exactCenterY() <= fr.bottom + h * 0.01f
+                                    if (rr.width() > 0 && rr.height() > 0 && enFila &&
+                                        rr.exactCenterX() > fr.exactCenterX() && rr.exactCenterX() > anchoPantalla * 0.7f &&
+                                        (mejor == null || rr.exactCenterX() > mejor!!.exactCenterX())) mejor = rr
+                                }
+                                for (k in 0 until n.childCount) recorrer(n.getChild(k), depth + 1)
+                            }
+                            recorrer(root, 0)
                         }
+                        mejor
                     } else null
                 }
                 else -> null
