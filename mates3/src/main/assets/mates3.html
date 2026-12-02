@@ -35,6 +35,13 @@ input:focus{outline:none;border-color:var(--pink);box-shadow:0 0 0 4px #ffd6e8}
 .feedback{min-height:50px;margin-top:12px;font-size:1.2rem;font-weight:900}
 .feedback.ok{color:var(--ok);animation:pop .4s ease}
 .feedback.bad{color:var(--bad)}
+.pot-part{margin:12px 0;text-align:left}
+.pot-part h3{margin:0 0 6px;font-size:1.05rem;color:#4b3bb3}
+.opt.good{background:linear-gradient(135deg,#1fbf7a,#7fe3c0);color:#fff;box-shadow:0 3px 0 #14895a}
+.opt.bad{background:linear-gradient(135deg,#ff6b6b,#ff9a9a);color:#fff;box-shadow:0 3px 0 #c0392b}
+.opt:disabled{cursor:default}
+.feedback.multi{white-space:pre-line}
+.question sup{font-size:.6em}
 @keyframes pop{0%{transform:scale(.6)}60%{transform:scale(1.15)}100%{transform:scale(1)}}
 .hint-box{background:linear-gradient(135deg,#fff6c7,#ffe6f1);border:2px dashed #ffb86b;border-radius:14px;padding:10px;margin-top:8px;font-size:1.05rem;display:none}
 .hint-box.show{display:block}
@@ -67,6 +74,7 @@ canvas{width:100%;height:240px;display:block;touch-action:none;cursor:crosshair;
 
   <div class="chips" id="modes">
     <button data-mode="math" class="active">🧮 Mates</button>
+    <button data-mode="pot">📖 Potencias</button>
     <button data-mode="dress">🦌 Reno</button>
   </div>
 
@@ -108,17 +116,37 @@ canvas{width:100%;height:240px;display:block;touch-action:none;cursor:crosshair;
         <div class="row"><button class="btn" id="again">🔁 Jugar otra vez</button></div>
       </div>
     </div>
+  </div>
 
-    <div class="board">
-      <div class="board-head">
-        <span>✏️ Pizarra para cuentas en sucio</span>
-        <div class="tools">
-          <button id="penBtn" class="active">Tiza</button>
-          <button id="eraserBtn">Goma</button>
-          <button id="clearBtn">Borrar todo</button>
+  <div id="potSection" hidden>
+    <div class="chips" id="potLevels">
+      <button data-plevel="facil" class="active">Fácil (1 🪙)</button>
+      <button data-plevel="dificil">Difícil (2 🪙)</button>
+      <button data-plevel="experto">Experto (3 🪙)</button>
+    </div>
+    <div class="stats">
+      <span id="potProgress"></span>
+      <span id="potScore"></span>
+    </div>
+    <div class="card">
+      <div id="potPlay">
+        <div class="question" id="potQuestion"></div>
+        <div class="pot-part"><h3>📖 Se lee</h3><div class="opts" id="potRead"></div></div>
+        <div class="pot-part"><h3>🧩 Significa</h3><div class="opts" id="potMean"></div></div>
+        <div class="pot-part"><h3>🧮 Se calcula</h3><input type="number" inputmode="numeric" id="potCalc" placeholder="?" autocomplete="off"></div>
+        <div class="row">
+          <button class="btn" id="potCheck">✅ Comprobar</button>
+          <button class="btn sec" id="potNext" disabled>Siguiente ➜</button>
         </div>
+        <div class="feedback multi" id="potFeedback"></div>
+        <div class="hint-box" id="potSol"></div>
       </div>
-      <canvas id="pizarra"></canvas>
+      <div id="potResult" hidden>
+        <div class="question">🎉 ¡Ronda terminada! 🎉</div>
+        <div class="end" id="potEnd"></div>
+        <p id="potEndMsg"></p>
+        <div class="row"><button class="btn" id="potAgain">🔁 Jugar otra vez</button></div>
+      </div>
     </div>
   </div>
 
@@ -134,6 +162,20 @@ canvas{width:100%;height:240px;display:block;touch-action:none;cursor:crosshair;
     <div class="panel" id="panel"></div>
     <div class="row">
       <button class="btn sec" id="reset">🧹 Quitar disfraz</button>
+    </div>
+  </div>
+
+  <div id="boardWrap">
+    <div class="board">
+      <div class="board-head">
+        <span>✏️ Pizarra para cuentas en sucio</span>
+        <div class="tools">
+          <button id="penBtn" class="active">Tiza</button>
+          <button id="eraserBtn">Goma</button>
+          <button id="clearBtn">Borrar todo</button>
+        </div>
+      </div>
+      <canvas id="pizarra"></canvas>
     </div>
   </div>
 </div>
@@ -679,18 +721,157 @@ $('reset').addEventListener('click', () => {
   renderDress();
 });
 
+/* ---------- Potencias: se lee, significa, se calcula ---------- */
+const POT_RANGES = {facil:{b:[2,5], e:[2,3]}, dificil:{b:[2,9], e:[2,4]}, experto:{b:[2,10], e:[2,5]}};
+let plevel = 'facil', pq = null, pAnswered = false, pNum = 0, pCorrect = 0, pEarned = 0, selRead = null, selMean = null;
+const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = rnd(0, i); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+
+function genPot() {
+  const R = POT_RANGES[plevel];
+  const b = rnd(R.b[0], R.b[1]), n = rnd(R.e[0], R.e[1]);
+  const nombre = n === 2 ? ` (${b} al cuadrado)` : n === 3 ? ` (${b} al cubo)` : '';
+  const readOk = `${b} elevado a ${n}${nombre}`;
+  const readBad = [`${n} elevado a ${b}`, `${b} por ${n}`, `${b} más ${n}`, `${b} elevado a ${n + 1}`]
+    .filter(x => x !== `${b} elevado a ${n}`);
+  const meanOk = Array(n).fill(b).join(' × ');
+  const swapped = b <= 6 ? Array(b).fill(n).join(' × ') : `${b} + ${n}`;
+  const meanPool = [`${b} × ${n}`, swapped, `${b} + ${n}`, Array(n).fill(b).join(' + '), `${b} × ${n + 1}`];
+  const meanBad = [...new Set(meanPool)].filter(x => x !== meanOk);
+  return {b, n, ans: Math.pow(b, n), readOk, meanOk,
+    readOpts: shuffle([readOk, ...shuffle([...new Set(readBad)].filter(x => x !== readOk)).slice(0, 2)]),
+    meanOpts: shuffle([meanOk, ...shuffle(meanBad).slice(0, 2)])};
+}
+
+function potLabel() { return `Potencias · ${LEVEL_NAMES[plevel]}`; }
+function potStats() { $('potScore').textContent = `⭐ ${pCorrect} · 🪙 ${save.coins}`; }
+
+function renderOpts(id, opts, which) {
+  const box = $(id);
+  box.innerHTML = '';
+  opts.forEach(t => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'opt';
+    b.textContent = t;
+    b.addEventListener('click', () => {
+      if (pAnswered) return;
+      if (which === 'read') selRead = t; else selMean = t;
+      box.querySelectorAll('.opt').forEach(x => x.classList.toggle('active', x === b));
+    });
+    box.appendChild(b);
+  });
+}
+
+function potNew() {
+  pq = genPot();
+  pAnswered = false; selRead = null; selMean = null;
+  $('potQuestion').innerHTML = `${pq.b}<sup>${pq.n}</sup>`;
+  renderOpts('potRead', pq.readOpts, 'read');
+  renderOpts('potMean', pq.meanOpts, 'mean');
+  $('potCalc').value = ''; $('potCalc').disabled = false;
+  $('potCheck').disabled = false; $('potNext').disabled = true;
+  $('potNext').textContent = 'Siguiente ➜';
+  $('potFeedback').textContent = ''; $('potFeedback').className = 'feedback multi';
+  $('potSol').className = 'hint-box'; $('potSol').textContent = '';
+  $('potProgress').textContent = `${potLabel()} · ${pNum + 1} / ${TOTAL}`;
+  potStats();
+}
+
+function potStart() {
+  pNum = 0; pCorrect = 0; pEarned = 0;
+  $('potPlay').hidden = false; $('potResult').hidden = true;
+  potNew();
+}
+
+function potSolution() {
+  const {b, n, ans} = pq;
+  const steps = [];
+  let cur = b;
+  for (let k = 2; k <= n; k++) { steps.push(`${cur} × ${b} = ${cur * b}`); cur *= b; }
+  return '✏️ Así se hace:\n' +
+    `📖 Se lee: ${pq.readOk}\n` +
+    `🧩 Significa: ${pq.meanOk}\n` +
+    `🧮 Se calcula: ${steps.join(', ')}\n` +
+    `👉 ${b}^${n} = ${ans}`;
+}
+
+function potCheck() {
+  if (pAnswered || !pq) return;
+  const v = $('potCalc').value.trim();
+  if (selRead === null || selMean === null || v === '') {
+    $('potFeedback').textContent = 'Completa las tres partes: se lee, significa y se calcula 😉';
+    $('potFeedback').className = 'feedback multi bad';
+    return;
+  }
+  pAnswered = true;
+  $('potCalc').disabled = true; $('potCheck').disabled = true; $('potNext').disabled = false;
+  const okR = selRead === pq.readOk, okM = selMean === pq.meanOk, okC = Number(v) === pq.ans;
+  [['potRead', pq.readOk, selRead], ['potMean', pq.meanOk, selMean]].forEach(([id, good, sel]) =>
+    $(id).querySelectorAll('.opt').forEach(o => {
+      o.disabled = true;
+      o.classList.remove('active');
+      if (o.textContent === good) o.classList.add('good');
+      else if (o.textContent === sel) o.classList.add('bad');
+    }));
+  if (okR && okM && okC) {
+    pCorrect++;
+    const gain = COINS_PER[plevel];
+    pEarned += gain; save.coins += gain; persist();
+    $('potFeedback').textContent = `¡Muy bien! 🎉 +${gain} 🪙`;
+    $('potFeedback').className = 'feedback multi ok';
+  } else {
+    $('potFeedback').textContent = `¡Casi!\n${okR ? '✅' : '❌'} Se lee   ${okM ? '✅' : '❌'} Significa   ${okC ? '✅' : '❌'} Se calcula`;
+    $('potFeedback').className = 'feedback multi bad';
+    $('potSol').textContent = potSolution();
+    $('potSol').className = 'hint-box show sol';
+  }
+  potStats();
+  if (pNum + 1 === TOTAL) $('potNext').textContent = 'Ver resultado ➜';
+}
+
+function potNext() {
+  if (!pAnswered) return;
+  pNum++;
+  if (pNum >= TOTAL) {
+    $('potEnd').textContent = `${potLabel()}: ${pCorrect} de ${TOTAL} · +${pEarned} 🪙 en esta ronda`;
+    $('potEndMsg').textContent = pCorrect === TOTAL ? '¡Perfecto! Eres un crack 🏆'
+      : pCorrect >= 7 ? '¡Muy bien, sigue así! ⭐'
+      : pCorrect >= 4 ? 'Buen trabajo, puedes mejorar 💪'
+      : 'Vuelve a intentarlo, ¡tú puedes! 🌱';
+    $('potPlay').hidden = true; $('potResult').hidden = false;
+    $('potProgress').textContent = potLabel();
+    potStats();
+    return;
+  }
+  potNew();
+}
+
+document.querySelectorAll('#potLevels button').forEach(btn => btn.addEventListener('click', () => {
+  plevel = btn.dataset.plevel;
+  mark('potLevels', plevel, 'plevel');
+  potStart();
+}));
+$('potCheck').addEventListener('click', potCheck);
+$('potNext').addEventListener('click', potNext);
+$('potAgain').addEventListener('click', potStart);
+$('potCalc').addEventListener('keydown', e => { if (e.key === 'Enter') { pAnswered ? potNext() : potCheck(); } });
+
 /* ---------- Cambio entre Mates y Reno ---------- */
 function setMode(m) {
-  const dress = m === 'dress';
-  $('mathSection').hidden = dress;
+  const dress = m === 'dress', pot = m === 'pot';
+  $('mathSection').hidden = dress || pot;
+  $('potSection').hidden = !pot;
   $('dressSection').hidden = !dress;
+  $('boardWrap').hidden = dress;
   document.querySelectorAll('#modes button').forEach(b => b.classList.toggle('active', b.dataset.mode === m));
-  if (dress) renderDress(); else { resizeBoard(); updateStats(); }
+  if (dress) renderDress();
+  else { resizeBoard(); if (pot) potStats(); else updateStats(); }
 }
 document.querySelectorAll('#modes button').forEach(b => b.addEventListener('click', () => setMode(b.dataset.mode)));
 
 /* ---------- Arranque ---------- */
 startRound();
+potStart();
 </script>
 </body>
 </html>
