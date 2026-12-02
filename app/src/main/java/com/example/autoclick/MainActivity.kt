@@ -43,7 +43,7 @@ class MainActivity : Activity() {
     private val captureCode = 43
 
     /** «Star App Sencilla» no usa esta pantalla: solo pasa a su pantalla sencilla. */
-    private val esSencilla get() = BuildConfig.FLAVOR == "sencilla"
+    private val esSencilla get() = BuildConfig.FLAVOR.startsWith("sencilla")
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)

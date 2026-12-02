@@ -34,7 +34,12 @@ android {
         }
         create("sencilla") {
             dimension = "tipo"
-            // Otro nombre y otro id (termina en ".sencilla") para que se instale como app aparte y no choque con la Sencilla vieja
+            applicationIdSuffix = ".sencilla"
+            manifestPlaceholders["appLabel"] = "Star App Sencilla"
+        }
+        // Misma app con otro nombre y otro id (termina en ".sencilla"): se instala aparte y no choca con la Sencilla de siempre
+        create("sencillanueva") {
+            dimension = "tipo"
             applicationIdSuffix = ".nueva.sencilla"
             manifestPlaceholders["appLabel"] = "Sencilla NUEVA"
         }
