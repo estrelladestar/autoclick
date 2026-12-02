@@ -248,6 +248,7 @@ body.inop .fab{display:block}
       <button type="submit" class="btn green big" style="margin-top:0">OK</button>
     </form>
     <div class="fb" id="qFb"></div>
+    <button class="btn blue" style="width:100%;margin-bottom:8px" onclick="teoria()">📖 Teoría</button>
     <button class="btn gray" style="width:100%" onclick="quitLevel()">Salir al mapa</button>
   </section>
 
@@ -274,6 +275,7 @@ body.inop .fab{display:block}
 
   <section id="v-lee" class="view lee">
     <h2>Se lee, significa, se calcula</h2>
+    <div class="card" style="font-size:14px;line-height:1.4"><b>📖 Teoría:</b> el signo <b>×</b> se lee <b>«por»</b>. <b>4 × 5</b> se lee «cuatro por cinco», significa «cuatro veces cinco» y se calcula <b>5 + 5 + 5 + 5 = 20</b>.</div>
     <div class="card">
       <div class="qbox" id="leeQ"></div>
       <div class="draw" id="leeDraw"></div>
@@ -696,6 +698,7 @@ const TAGS={
 function gen(type,L){
   const r=gen0(type,L);
   if(r&&!r.tag&&TAGS[type])r.tag=TAGS[type];
+  if(r&&!r.tp)r.tp=type;
   return r;
 }
 function gen0(type,L){
@@ -1648,6 +1651,22 @@ function solucion(c,res){
     else if(c.hint)t=c.hint;
   }
   return t?'\n✏️ Así se hace:\n'+t:'';
+}
+
+/* ---------- teoría (en las preguntas y en el Jefe final) ---------- */
+const TEOR=Object.assign({
+  tab:['LAS TABLAS','Las tablas sirven para multiplicar rápido. a × b es sumar b veces el número a, o a veces el b. El signo × se lee «por». 4 × 5 se lee «cuatro por cinco», significa «cuatro veces cinco» y se calcula 5 + 5 + 5 + 5 = 20.'],
+  word:['PROBLEMAS','1º Lee el enunciado. 2º Localiza los datos y la pregunta. 3º Elige la operación. 4º Calcula y comprueba que el resultado tiene sentido.']
+},LESSONS);
+function teoria(){
+  const c=Q&&Q.cur,t=c&&TEOR[c.tp];
+  if(!t)return teoriaTodo();
+  modal(`<h2>📖 ${t[0]}</h2><p style="line-height:1.4">${t[1]}</p>`,[{label:'OK',cls:'green'},{label:'TODA LA TEORÍA',cls:'blue',fn:teoriaTodo}]);
+}
+function teoriaTodo(){
+  const orden=['tab','sum','zeros','mult1','mult2','dec','mental','conm','asoc','dist','comb','word'];
+  const h=orden.filter(k=>TEOR[k]).map(k=>`<h3 style="margin:10px 0 2px;color:#b91c1c;font-size:14px">${TEOR[k][0]}</h3><p style="margin:0;font-size:14px;line-height:1.35">${TEOR[k][1]}</p>`).join('');
+  modal(`<h2>📖 Toda la teoría</h2><div style="max-height:55vh;overflow:auto;text-align:left">${h}</div>`,[{label:'OK',cls:'green'}]);
 }
 
 /* ---------- Se lee, significa, se calcula ---------- */
