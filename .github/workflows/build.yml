@@ -131,7 +131,7 @@ jobs:
             - StarApp.apk → Star App
             - app-debug.apk → la misma Star App (con el nombre de antes, para que el enlace de siempre siga funcionando)
             - StarAppHistorias.apk → Star App Historias (otra app, igual que Star App pero además con el paso «historia»: sube la publicación a tu historia y etiqueta a la cuenta)
-            - StarAppSencilla.apk → Star App Sencilla (otra app con una sola pantalla: pones el enlace y tus menciones, y lo demás va solo: seguir, me gusta, seguir cuentas de la descripción, comentar, mirar historias y cambiar de cuenta)
+            - StarAppSencilla.apk → «Sencilla NUEVA» (app aparte, con otro nombre: no se instala encima de la Star App Sencilla vieja; otra app con una sola pantalla: pones el enlace y tus menciones, y lo demás va solo: seguir, me gusta, seguir cuentas de la descripción, comentar, mirar historias y cambiar de cuenta)
             - MiMundo-debug.apk → Mi Mundo (juego: avatar, mascota y preguntas)
             - MiMundoLengua-debug.apk → Mi Mundo Lengua (el mismo juego con el Tema 3 de Lengua)
             - MiMundo_Lengua_Tema3.html → Mi Mundo Lengua para abrir en el navegador
