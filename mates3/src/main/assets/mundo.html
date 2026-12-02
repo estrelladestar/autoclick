@@ -279,7 +279,7 @@ body.inop .fab{display:block}
     <div id="tqStart" class="card" style="text-align:center">
       <div style="font-weight:900;color:#b91c1c;font-size:15px;margin-bottom:6px">❓ ¿Te sabes la teoría?</div>
       <button class="btn pink big" style="margin-top:0" onclick="teoStart()">PREGUNTAS DE TEORÍA</button>
-      <button class="btn green big" onclick="teoStart('dc')">🧮 DISTRIBUTIVAS Y COMBINADAS</button>
+      <button class="btn green big" onclick="teoStart('dc')">🧮 PROPIEDADES Y COMBINADAS</button>
       <button class="btn orange big" onclick="tcStart()">✏️ COMPLETA LA FRASE</button>
       <button class="btn blue big" onclick="trStart()">🔗 RELACIONA</button>
     </div>
@@ -1755,14 +1755,14 @@ const TQ=[
  ['Al multiplicar por dos cifras, el segundo producto parcial se coloca…','desde las decenas',['desde las unidades','desde las centenas','no se coloca'],'Se multiplica por las decenas del segundo factor y se coloca a partir de las decenas.'],
  ['45 × 30 = (40 × 30) + (…)','5 × 30',['4 × 30','45 × 3','5 × 3'],'Se descompone 45 = 40 + 5: 40 × 30 + 5 × 30 = 1 200 + 150 = 1 350.'],
  ['20 × 10 =','200',['30','2 000','20'],'Decenas exactas: 2 × 1 = 2 y se añaden dos ceros: 200.'],
- ['a × b = b × a es la propiedad…','conmutativa',['asociativa','distributiva','de las combinadas'],'Es la propiedad conmutativa.'],
- ['(a × b) × c = a × (b × c) es la propiedad…','asociativa',['conmutativa','distributiva','de las combinadas'],'Es la propiedad asociativa.'],
- ['a × (b + c) = a × b + a × c es la propiedad…','distributiva',['conmutativa','asociativa','de las combinadas'],'Es la propiedad distributiva.'],
- ['La propiedad conmutativa dice que…','el orden de los factores no cambia el producto',['la forma de agrupar los factores no cambia el producto','se multiplica por una suma sumando los productos','primero se hacen los paréntesis'],'Conmutativa: 4 × 6 = 6 × 4 = 24.'],
- ['La propiedad asociativa dice que…','la forma de agrupar los factores no cambia el producto',['el orden de los factores no cambia el producto','se multiplica por una suma sumando los productos','primero se hacen las sumas'],'Asociativa: 2 × (3 × 50) = (2 × 3) × 50 = 300.'],
- ['4 × 6 = 6 × 4 es un ejemplo de propiedad…','conmutativa',['asociativa','distributiva','combinada'],'Se cambia el orden de los factores: conmutativa.'],
- ['2 × (3 × 5) = (2 × 3) × 5 es la propiedad…','asociativa',['conmutativa','distributiva','combinada'],'Se cambia la forma de agrupar: asociativa.'],
- ['3 × (2 + 4) = 3 × 2 + 3 × 4 es la propiedad…','distributiva',['conmutativa','asociativa','combinada'],'Se reparte la multiplicación entre los sumandos: distributiva (3 × 6 = 18 = 6 + 12).'],
+ ['a × b = b × a es la propiedad…','conmutativa',['asociativa','distributiva','de las combinadas'],'Es la propiedad conmutativa.','dc'],
+ ['(a × b) × c = a × (b × c) es la propiedad…','asociativa',['conmutativa','distributiva','de las combinadas'],'Es la propiedad asociativa.','dc'],
+ ['a × (b + c) = a × b + a × c es la propiedad…','distributiva',['conmutativa','asociativa','de las combinadas'],'Es la propiedad distributiva.','dc'],
+ ['La propiedad conmutativa dice que…','el orden de los factores no cambia el producto',['la forma de agrupar los factores no cambia el producto','se multiplica por una suma sumando los productos','primero se hacen los paréntesis'],'Conmutativa: 4 × 6 = 6 × 4 = 24.','dc'],
+ ['La propiedad asociativa dice que…','la forma de agrupar los factores no cambia el producto',['el orden de los factores no cambia el producto','se multiplica por una suma sumando los productos','primero se hacen las sumas'],'Asociativa: 2 × (3 × 50) = (2 × 3) × 50 = 300.','dc'],
+ ['4 × 6 = 6 × 4 es un ejemplo de propiedad…','conmutativa',['asociativa','distributiva','combinada'],'Se cambia el orden de los factores: conmutativa.','dc'],
+ ['2 × (3 × 5) = (2 × 3) × 5 es la propiedad…','asociativa',['conmutativa','distributiva','combinada'],'Se cambia la forma de agrupar: asociativa.','dc'],
+ ['3 × (2 + 4) = 3 × 2 + 3 × 4 es la propiedad…','distributiva',['conmutativa','asociativa','combinada'],'Se reparte la multiplicación entre los sumandos: distributiva (3 × 6 = 18 = 6 + 12).','dc'],
  ['En una operación combinada se hace primero…','lo que hay entre paréntesis',['las sumas','las restas','lo último escrito'],'Primero los paréntesis.'],
  ['Después de los paréntesis se hacen…','las multiplicaciones y divisiones',['las sumas y restas','nada más','solo las restas'],'Después × y ÷, y al final + y −.'],
  ['Al final de una operación combinada se hacen…','las sumas y restas',['las multiplicaciones','los paréntesis','las divisiones'],'Al final + y −.'],
@@ -1786,6 +1786,13 @@ const TQ=[
  ['20 − (6 + 4) × 2 = ?','0',['12','40','8'],'Paréntesis: 10. Luego 10 × 2 = 20 y 20 − 20 = 0.','dc'],
  ['Las multiplicaciones y divisiones se hacen…','de izquierda a derecha',['de derecha a izquierda','al final','antes que los paréntesis'],'Se hacen en el orden en que aparecen, de izquierda a derecha.','dc'],
  ['2 × (5 × 7) = (2 × 5) × 7 = ?','70',['24','35','14'],'Asociativa: 10 × 7 = 70.','dc'],
+ ['5 × 9 = 9 × 5 = ?','45',['14','95','40'],'Conmutativa: cambia el orden y el producto es el mismo: 45.','dc'],
+ ['Si 7 × 8 = 56, entonces 8 × 7 = …','56',['15','48','78'],'Conmutativa: el orden de los factores no cambia el producto.','dc'],
+ ['(3 × 4) × 5 = 3 × (4 × 5) = ?','60',['35','27','12'],'Asociativa: 12 × 5 = 60 y 3 × 20 = 60.','dc'],
+ ['Para calcular 2 × 7 × 5 fácil, agrupo…','(2 × 5) × 7',['2 + 5 + 7','(2 + 5) × 7','2 × 7 − 5'],'Asociativa y conmutativa: 2 × 5 = 10 y 10 × 7 = 70.','dc'],
+ ['¿Cuál de estas NO es propiedad de la multiplicación?','a + b = a − b',['conmutativa','asociativa','distributiva'],'Las propiedades son conmutativa, asociativa y distributiva.','dc'],
+ ['La propiedad conmutativa cambia…','el orden',['la agrupación','los signos','el resultado'],'Cambia el orden de los factores; el resultado es igual.','dc'],
+ ['La propiedad asociativa cambia…','la agrupación',['el orden','los signos','el resultado'],'Cambia cómo se agrupan los factores con paréntesis; el resultado es igual.','dc'],
  ['8 + 2 × 5 = ?','18',['50','15','20'],'Primero la multiplicación: 2 × 5 = 10. Luego 8 + 10 = 18.','dc'],
  ['(8 + 2) × 5 = ?','50',['18','15','20'],'Primero el paréntesis: 10. Luego 10 × 5 = 50.','dc']
 ];
