@@ -1375,9 +1375,26 @@ object Macro {
                 "bocadillo" in file -> findIg { t, _, node ->
                     node.viewIdResourceName?.let { it.endsWith("row_feed_button_comment") || it.endsWith("comment_button") } == true ||
                         t == "comentar" || t == "comment" || t == "comentarios" || t == "comments" }
-                "flecha" in file -> findIg { t, rr, node ->
-                    (node.viewIdResourceName?.let { "post_button" in it || it.endsWith("send_button") } == true ||
-                        t == "publicar" || t == "post" || t == "enviar" || t == "send") && rr.exactCenterY() > h * 0.3f }
+                "flecha" in file -> {
+                    // La caja de comentarios puede estar abajo (normal) o arriba (cuando Instagram abre la lista de menciones
+                    // y la sube): el botón de publicar vale si está abajo o a la altura de la caja, a su derecha.
+                    val fr = Rect()
+                    val campo = findField()
+                    val hayCampo = campo != null
+                    if (campo != null) campo.getBoundsInScreen(fr)
+                    fun juntoACaja(rr: Rect): Boolean =
+                        hayCampo && Math.abs(rr.exactCenterY() - fr.exactCenterY()) < h * 0.07f && rr.exactCenterX() > fr.exactCenterX()
+                    findIg { t, rr, node ->
+                        (node.viewIdResourceName?.let { "post_button" in it || it.endsWith("send_button") } == true ||
+                            t == "publicar" || t == "post" || t == "enviar" || t == "send") &&
+                            (rr.exactCenterY() > h * 0.3f || juntoACaja(rr))
+                    } ?: if (hayCampo) {
+                        // Último recurso: algo pulsable a la derecha de la caja, a su misma altura (el botón azul con la flecha)
+                        findIg { _, rr, node ->
+                            node.isClickable && !node.isEditable && juntoACaja(rr) && rr.exactCenterX() > s.screenSize().first * 0.7f
+                        }
+                    } else null
+                }
                 else -> null
             } ?: return null
             trace("  imagen $n reconocida por su botón de Instagram")
