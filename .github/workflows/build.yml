@@ -1,9 +1,9 @@
-name: Compilar APK Trineo
-# En esta rama solo se compila el Trineo, para no tocar las descargas de las otras apps.
+name: Compilar APK Mates Navidad
+# En esta rama solo se compila Mates Navidad, para no tocar las descargas de las otras apps.
 on:
   workflow_dispatch:
   push:
-    branches: [trineo-apk]
+    branches: [mates-trineo-apk]
 permissions:
   contents: write
 jobs:
@@ -18,10 +18,10 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: 8.7
-      - run: gradle :trineo:assembleDebug
+      - run: gradle :matestrineo:assembleDebug
       - name: Publicar el APK (descarga directa desde el móvil)
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release view trineo >/dev/null 2>&1 || gh release create trineo --target "$GITHUB_SHA" --title "Trineo Navidad" --notes "APK de la app Trineo Navidad." --prerelease
-          gh release upload trineo trineo/build/outputs/apk/debug/TrineoNavidad-debug.apk --clobber
+          gh release view matesnavidad >/dev/null 2>&1 || gh release create matesnavidad --target "$GITHUB_SHA" --title "Mates Navidad" --notes "APK de la app Mates Navidad." --prerelease
+          gh release upload matesnavidad matestrineo/build/outputs/apk/debug/MatesNavidad-debug.apk --clobber

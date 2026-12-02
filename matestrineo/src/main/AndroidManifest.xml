@@ -13,7 +13,7 @@
     </queries>
 
     <application
-        android:label="Trineo Navidad"
+        android:label="Mates Navidad"
         android:icon="@mipmap/ic_launcher"
         android:roundIcon="@mipmap/ic_launcher"
         android:theme="@style/MundoTheme">

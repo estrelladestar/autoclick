@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
-<title>La materia y las fuerzas · El trineo de Papá Noel</title>
+<title>Mates 3 · El trineo de Papá Noel</title>
 <style>
 :root{--p:#7c4dff;--p2:#ff5fa2;--ink:#2d1b69;--muted:#7a6aa8}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -120,6 +120,14 @@ h2{font-size:17px;margin:16px 2px 8px;color:#6a3de8}
 #belsvg .corriente{animation:corriente 1.4s linear infinite}
 @keyframes corriente{to{stroke-dashoffset:-24}}
 #belcaja.eligiendo{outline:4px dashed #ffbe0b;cursor:crosshair}
+.m3hint{display:none;background:#fff6c7;border:2px dashed #ffb86b;border-radius:14px;padding:10px;margin-top:8px}.m3hint.show{display:block}
+.m3fb{min-height:40px;margin-top:10px;font-size:1.15rem;font-weight:900}.m3fb.ok{color:#1f9d5c}.m3fb.bad{color:#e5484d}
+.m3board{background:radial-gradient(circle at 30% 20%,#2f6b50,#1f4d3a 70%);border-radius:20px;padding:10px;border:7px solid #b07a3a;margin-top:10px}
+.m3board button{padding:5px 10px;border:2px solid #f4f4ef;background:transparent;color:#f4f4ef;border-radius:10px;font-weight:700;margin-left:4px}.m3board button.active{background:#f4f4ef;color:#1f4d3a}
+#m3board{width:100%;height:220px;display:block;touch-action:none;border-radius:10px}
+section#t-mates{display:none}section#t-mates.on{display:block}
+#m3ops button,#m3lv button{flex:1 0 auto;border:0;border-radius:14px;padding:9px 10px;background:#fff;color:#7c4dff;font:inherit;font-weight:800;box-shadow:0 3px 0 #d9ccff}
+#m3ops button.active,#m3lv button.active{background:linear-gradient(135deg,#7c4dff,#ff5fa2);color:#fff;box-shadow:0 3px 0 #5a3fd1}
 @keyframes rise{0%{opacity:0;transform:translateY(10px) scale(.6)}20%{opacity:1;transform:translateY(0) scale(1.15)}100%{opacity:0;transform:translateY(-70px) scale(1)}}
 @keyframes pop{0%{transform:scale(1)}40%{transform:scale(1.35)}100%{transform:scale(1)}}
 @keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
@@ -240,14 +248,25 @@ textarea.pin{min-height:150px;font-size:16px;line-height:1.5}
   </header>
   <nav>
     <button data-t="pet" class="on"><b>🐾</b>Mascota</button>
-    <button data-t="quiz"><b>❓</b>Preguntas</button>
-    <button data-t="apr"><b>📖</b>Aprende</button>
+    <button data-t="mates"><b>🧮</b>Mates</button>
     <button data-t="av"><b>🛷</b>Trineo</button>
     <button data-t="belen"><b>⭐</b>Belén</button>
     <button data-t="shop"><b>🛍️</b>Tienda</button>
     <button data-t="logros"><b>🏅</b>Logros</button>
   </nav>
 
+  <section id="t-mates"><div id="giftbar"></div>
+    <div class="chips" id="m3ops"><button data-op="suma" class="active">➕ Sumar</button><button data-op="resta">➖ Restar</button><button data-op="mult">✖️ Multiplicar</button><button data-op="div">➗ Dividir</button></div>
+    <div class="chips" id="m3lv" style="margin-top:6px"><button data-level="facil" class="active">Fácil (1 🪙)</button><button data-level="dificil">Difícil (2 🪙)</button><button data-level="experto">Experto (3 🪙)</button></div>
+    <div style="display:flex;justify-content:space-between;font-weight:800;margin:10px 2px"><span id="m3prog"></span><span id="m3score"></span></div>
+    <div class="card" style="text-align:center"><div id="m3play">
+      <div id="m3q" style="font-size:2.4rem;font-weight:900;margin:6px 0 12px;color:#4b3bb3"></div>
+      <input type="number" inputmode="numeric" id="m3a" placeholder="?" autocomplete="off" style="width:100%;max-width:200px;font-size:1.8rem;text-align:center;padding:8px;border:3px solid #d9ccff;border-radius:16px;user-select:text;-webkit-user-select:text">
+      <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:12px"><button class="btn green" id="m3check">✅ Comprobar</button><button class="btn orange" id="m3hint">💡 Pista</button><button class="btn blue" id="m3next" disabled>Siguiente ➜</button></div>
+      <div class="m3hint" id="m3hbox"></div><div class="m3fb" id="m3fb"></div></div>
+      <div id="m3res" style="display:none"><div style="font-size:1.5rem;font-weight:900;color:#4b3bb3">🎉 ¡Ronda terminada! 🎉</div><p id="m3end" style="font-weight:800"></p><p id="m3msg"></p><button class="btn green big" id="m3again">🔁 Jugar otra vez</button></div></div>
+    <p style="font-weight:800;font-size:13px;margin:6px 2px">Cada acierto es un regalo para el trineo. ¡A 25, Papá Noel sale a repartir!</p>
+    <div class="m3board"><div style="display:flex;justify-content:space-between;align-items:center;color:#f4f4ef;font-weight:800;margin-bottom:6px;gap:6px;flex-wrap:wrap"><span>✏️ Pizarra para cuentas en sucio</span><span><button id="m3pen" class="active">Tiza</button><button id="m3era">Goma</button><button id="m3clr">Borrar</button></span></div><canvas id="m3board"></canvas></div></section>
   <section id="t-pet" class="on">
     <div class="scene" id="scene">
       <div class="moon">🌙</div>
@@ -265,7 +284,7 @@ textarea.pin{min-height:150px;font-size:16px;line-height:1.5}
 
   <section id="t-quiz">
     <div class="extras" id="extras"><button class="x1" data-x="dict"><b>✍️</b>Dictado</button><button class="x2" data-x="exam"><b>📝</b>Examen</button><button class="x3" data-x="poema"><b>📒</b>Del libro</button><button class="x2" data-x="cole" style="background:linear-gradient(180deg,#4ade80,#16a34a)"><b>🏫</b>Examen cole</button><button class="x3" data-x="clas"><b>🧺</b>Clasifica</button><button class="x1" data-x="write"><b>🖊️</b>Simulacro escrito</button><button class="x2" data-x="map"><b>🗺️</b>Mapa</button><button class="x3" data-x="juegos" style="flex-basis:60%"><b>🎮</b>Juegos de Navidad</button></div>
-    <div id="giftbar"></div>
+    
     <div class="chal" id="qchal"></div>
     <div class="chips" id="qcats"></div>
     <div class="qtop">
@@ -502,7 +521,7 @@ function freshState(){
 }
 function load(){
   var raw = '';
-  try { raw = B && B.load ? B.load() : (localStorage.getItem('mundo_materia') || ''); } catch (e) {}
+  try { raw = B && B.load ? B.load() : (localStorage.getItem('mundo_mates') || ''); } catch (e) {}
   var st = freshState();
   if (raw) {
     try {
@@ -517,7 +536,7 @@ function load(){
 }
 function save(){
   var j = JSON.stringify(S);
-  try { if (B && B.save) B.save(j); else localStorage.setItem('mundo_materia', j); } catch (e) {}
+  try { if (B && B.save) B.save(j); else localStorage.setItem('mundo_mates', j); } catch (e) {}
 }
 function owns(cat, id){
   var list = cat === 'pacc' ? PACC : ITEMS[cat];
@@ -3079,6 +3098,126 @@ updatePet = function(){
   if (p && p.sp !== 'reno') { if (['Michi','Toby','Copito','Chispa','Pío','Draqui','Panchi'].indexOf(p.name) >= 0) p.name = 'Canela'; p.sp = 'reno'; save(); }
   cuidarReno();
 };
+/* ---------- Mates 3 dentro del trineo ---------- */
+var M3 = {op:'suma', level:'facil', q:0, ok:0, earned:0, cur:null, hint:0, done:false, TOTAL:10};
+var M3_OPS = {suma:'Sumar', resta:'Restar', mult:'Multiplicar', div:'Dividir'}, M3_LV = {facil:'Fácil', dificil:'Difícil', experto:'Experto'}, M3_COIN = {facil:1, dificil:2, experto:3};
+function m3rnd(a, b){ return Math.floor(Math.random() * (b - a + 1)) + a; }
+function m3mk(t, a, h){ return {text:t, ans:a, hints:h}; }
+function m3t(n){ return Math.floor(n / 10) * 10; }
+function m3gen(){
+  var l = M3.level, a, b, q;
+  if (M3.op === 'suma') {
+    if (l === 'facil') { a = m3rnd(1, 10); b = m3rnd(1, 10); return m3mk(a + ' + ' + b, a + b, ['Cuenta hacia arriba desde ' + a + ', usando los dedos si hace falta.', a + ' + ' + b + ' = ' + a + ' + ' + Math.floor(b / 2) + ' + ' + (b - Math.floor(b / 2))]); }
+    if (l === 'dificil') { a = m3rnd(10, 60); b = m3rnd(10, 40); return m3mk(a + ' + ' + b, a + b, ['Suma primero las decenas y luego las unidades.', a + ' + ' + b + ' = ' + a + ' + ' + m3t(b) + ' + ' + (b % 10)]); }
+    a = m3rnd(10, 99); b = m3rnd(10, 99); return m3mk(a + ' + ' + b, a + b, ['Suma las unidades; si pasan de 9, llevas 1 a las decenas.', a + ' + ' + b + ' = ' + m3t(a) + ' + ' + m3t(b) + ' + ' + (a % 10) + ' + ' + (b % 10)]);
+  }
+  if (M3.op === 'resta') {
+    if (l === 'facil') { a = m3rnd(1, 20); b = m3rnd(1, a); return m3mk(a + ' − ' + b, a - b, ['Cuenta hacia atrás desde ' + a + ', de uno en uno.', 'Piensa: ¿qué número hay que sumarle a ' + b + ' para llegar a ' + a + '?']); }
+    if (l === 'dificil') { a = m3rnd(20, 100); b = m3rnd(1, a); return m3mk(a + ' − ' + b, a - b, ['Resta primero las decenas y después las unidades.', a + ' − ' + b + ' = ' + a + ' − ' + m3t(b) + ' − ' + (b % 10)]); }
+    a = m3rnd(100, 999); b = m3rnd(10, a); return m3mk(a + ' − ' + b, a - b, ['Resta por partes: primero las decenas y luego las unidades.', a + ' − ' + b + ' = ' + a + ' − ' + m3t(b) + ' − ' + (b % 10)]);
+  }
+  if (M3.op === 'mult') {
+    if (l === 'facil') { a = m3rnd(1, 5); b = m3rnd(1, 10); return m3mk(a + ' × ' + b, a * b, ['Piensa en ' + a + ' grupos de ' + b + ', o recuerda la tabla del ' + a + '.', a + ' × ' + b + ' = ' + a + ' × ' + (b - 1) + ' + ' + a]); }
+    if (l === 'dificil') { a = m3rnd(6, 12); b = m3rnd(6, 12); return m3mk(a + ' × ' + b, a * b, ['Usa una tabla que ya sepas y suma o resta ' + a + ' para llegar.', a + ' × ' + b + ' = ' + a + ' × ' + (b - 1) + ' + ' + a]); }
+    a = m3rnd(11, 99); b = m3rnd(2, 9); return m3mk(a + ' × ' + b, a * b, ['Descompón el número: multiplica las decenas y las unidades por separado.', a + ' × ' + b + ' = ' + m3t(a) + ' × ' + b + ' + ' + (a % 10) + ' × ' + b]);
+  }
+  if (l === 'facil') { b = m3rnd(2, 5); q = m3rnd(1, 10); a = b * q; return m3mk(a + ' ÷ ' + b, q, ['Pregúntate: ¿qué número por ' + b + ' da ' + a + '?', 'Prueba la tabla del ' + b + ' hasta llegar a ' + a + '.']); }
+  if (l === 'dificil') { b = m3rnd(2, 10); q = m3rnd(2, 12); a = b * q; return m3mk(a + ' ÷ ' + b, q, ['Pregúntate: ¿qué número por ' + b + ' da ' + a + '?', 'Prueba la tabla del ' + b + ' hasta llegar a ' + a + '.']); }
+  b = m3rnd(6, 12); q = m3rnd(10, 25); a = b * q; var qt = m3t(q);
+  return m3mk(a + ' ÷ ' + b, q, ['Quita primero una parte grande: busca cuántas veces cabe ' + b + ' en ' + a + '.', 'Prueba ' + b + ' × ' + qt + ' = ' + (b * qt) + '; te quedan ' + (a - b * qt) + ' para dividir.']);
+}
+function m3lab(){ return M3_OPS[M3.op] + ' · ' + M3_LV[M3.level]; }
+function m3stats(){ $('m3score').textContent = '⭐ ' + M3.ok + ' · 🪙 ' + S.coins; }
+function m3new(){
+  M3.cur = m3gen(); M3.hint = 0; M3.done = false;
+  $('m3q').textContent = M3.cur.text + ' = ?';
+  var a = $('m3a'); a.value = ''; a.disabled = false;
+  $('m3check').disabled = false; $('m3next').disabled = true; $('m3next').textContent = 'Siguiente ➜';
+  $('m3hint').disabled = false; $('m3hint').textContent = '💡 Pista';
+  $('m3hbox').className = 'm3hint'; $('m3hbox').textContent = ''; $('m3fb').textContent = ''; $('m3fb').className = 'm3fb';
+  $('m3prog').textContent = m3lab() + ' · ' + (M3.q + 1) + ' / ' + M3.TOTAL;
+  m3stats();
+}
+function m3start(){ M3.q = 0; M3.ok = 0; M3.earned = 0; $('m3play').style.display = 'block'; $('m3res').style.display = 'none'; m3new(); }
+function m3check(){
+  if (M3.done || !M3.cur) return;
+  var v = $('m3a').value.trim(); if (v === '') return;
+  M3.done = true; $('m3a').disabled = true; $('m3check').disabled = true; $('m3hint').disabled = true; $('m3next').disabled = false;
+  S.stats.answered++;
+  if (Number(v) === M3.cur.ans) {
+    var g = M3_COIN[M3.level]; M3.ok++; M3.earned += g;
+    S.stats.correct++; S.stats.streak++; S.stats.best = Math.max(S.stats.best, S.stats.streak);
+    addCoins(g); addXp(5); gift(1); vibrate(30);
+    $('m3fb').textContent = '¡Muy bien! 🎉 +' + g + ' 🪙'; $('m3fb').className = 'm3fb ok'; speak('¡Muy bien!');
+  } else {
+    S.stats.streak = 0; save(); sfx('bad');
+    $('m3fb').textContent = '¡Casi! La respuesta correcta es ' + M3.cur.ans + '.'; $('m3fb').className = 'm3fb bad';
+  }
+  m3stats();
+  if (M3.q + 1 === M3.TOTAL) $('m3next').textContent = 'Ver resultado ➜';
+}
+function m3hint(){
+  if (M3.done || M3.hint >= M3.cur.hints.length) return;
+  $('m3hbox').textContent = '💡 ' + M3.cur.hints[M3.hint]; $('m3hbox').className = 'm3hint show'; M3.hint++;
+  $('m3hint').textContent = M3.hint < M3.cur.hints.length ? '💡 Pista (' + M3.hint + '/' + M3.cur.hints.length + ')' : '💡 Pista (agotada)';
+  if (M3.hint >= M3.cur.hints.length) $('m3hint').disabled = true;
+}
+function m3next(){
+  if (!M3.done) return;
+  M3.q++;
+  if (M3.q >= M3.TOTAL) {
+    var m = M3.ok === M3.TOTAL ? '¡Perfecto! Eres un crack 🏆' : M3.ok >= 7 ? '¡Muy bien, sigue así! ⭐' : M3.ok >= 4 ? 'Buen trabajo, puedes mejorar 💪' : 'Vuelve a intentarlo, ¡tú puedes! 🌱';
+    $('m3end').textContent = m3lab() + ': ' + M3.ok + ' de ' + M3.TOTAL + ' · +' + M3.earned + ' 🪙 en esta ronda'; $('m3msg').textContent = m;
+    $('m3play').style.display = 'none'; $('m3res').style.display = 'block'; m3stats();
+    if (M3.ok === M3.TOTAL) { sfx('fanfare'); burst(['🏆', '⭐', '🎉']); }
+    return;
+  }
+  m3new();
+}
+function m3mark(id, val, key){ [].forEach.call(document.querySelectorAll('#' + id + ' button'), function(b){ b.classList.toggle('active', b.dataset[key] === val); }); }
+/* pizarra */
+var m3cv, m3cx, m3draw = false, m3last = null, m3tool = 'pen';
+function m3size(){
+  if (!m3cv) return; var r = m3cv.getBoundingClientRect(); if (!r.width) return;
+  var img = m3cv.width ? m3cv.toDataURL() : null, d = window.devicePixelRatio || 1;
+  m3cv.width = Math.round(r.width * d); m3cv.height = Math.round(r.height * d);
+  m3cx.setTransform(d, 0, 0, d, 0, 0); m3cx.lineCap = 'round'; m3cx.lineJoin = 'round'; m3cx.strokeStyle = '#f4f4ef';
+  if (img) { var im = new Image(); im.onload = function(){ m3cx.drawImage(im, 0, 0, r.width, r.height); }; im.src = img; }
+}
+function m3pos(e){ var r = m3cv.getBoundingClientRect(); return {x: e.clientX - r.left, y: e.clientY - r.top}; }
+function m3init(){
+  m3cv = $('m3board'); m3cx = m3cv.getContext('2d');
+  m3cv.addEventListener('pointerdown', function(e){ m3draw = true; m3last = m3pos(e); m3cv.setPointerCapture(e.pointerId); });
+  m3cv.addEventListener('pointermove', function(e){
+    if (!m3draw) return; var p = m3pos(e); m3cx.beginPath(); m3cx.moveTo(m3last.x, m3last.y); m3cx.lineTo(p.x, p.y);
+    if (m3tool === 'pen') { m3cx.globalCompositeOperation = 'source-over'; m3cx.lineWidth = 3; } else { m3cx.globalCompositeOperation = 'destination-out'; m3cx.lineWidth = 24; }
+    m3cx.stroke(); m3last = p;
+  });
+  ['pointerup', 'pointercancel', 'pointerleave'].forEach(function(ev){ m3cv.addEventListener(ev, function(){ m3draw = false; }); });
+  $('m3pen').onclick = function(){ m3tool = 'pen'; $('m3pen').classList.add('active'); $('m3era').classList.remove('active'); };
+  $('m3era').onclick = function(){ m3tool = 'eraser'; $('m3era').classList.add('active'); $('m3pen').classList.remove('active'); };
+  $('m3clr').onclick = function(){ m3cx.save(); m3cx.setTransform(1, 0, 0, 1, 0, 0); m3cx.globalCompositeOperation = 'source-over'; m3cx.clearRect(0, 0, m3cv.width, m3cv.height); m3cx.restore(); };
+  [].forEach.call(document.querySelectorAll('#m3ops button'), function(b){ b.onclick = function(){ M3.op = b.dataset.op; m3mark('m3ops', M3.op, 'op'); m3start(); }; });
+  [].forEach.call(document.querySelectorAll('#m3lv button'), function(b){ b.onclick = function(){ M3.level = b.dataset.level; m3mark('m3lv', M3.level, 'level'); m3start(); }; });
+  $('m3check').onclick = m3check; $('m3hint').onclick = m3hint; $('m3next').onclick = m3next; $('m3again').onclick = m3start;
+  $('m3a').addEventListener('keydown', function(e){ if (e.key === 'Enter') { M3.done ? m3next() : m3check(); } });
+  window.addEventListener('resize', m3size);
+}
+/* el antiguo «Preguntas» y «Aprende» llevan a Mates */
+var tabAntes = tab;
+tab = function(t){
+  if (t === 'quiz' || t === 'apr') t = 'mates';
+  tabAntes(t === 'mates' ? 'pet' : t);
+  if (t === 'mates') {
+    curTab = 'mates';
+    [].forEach.call(document.querySelectorAll('section'), function(s){ s.classList.remove('on'); });
+    $('t-mates').classList.add('on');
+    [].forEach.call(document.querySelectorAll('nav button'), function(b){ b.classList.toggle('on', b.dataset.t === 'mates'); });
+    renderGiftBar(); m3size(); if (!M3.cur) m3start(); else m3stats();
+  }
+};
+FACTS = {a:'multiplicar es sumar el mismo número varias veces.', b:'si sumas 0 a un número, el número no cambia.', c:'dividir es repartir en partes iguales.', d:'multiplicar por 10 es poner un cero a la derecha.', e:'sumar y restar son operaciones contrarias.', f:'el orden de los números no cambia el resultado al sumar ni al multiplicar.'};
+m3init();
 function bindExtras(){
   $('extras').addEventListener('click', function(e){ var b = e.target.closest('button'); if (!b) return; var x = b.dataset.x; if (x === 'dict') startDict(); if (x === 'exam') startExam(); if (x === 'poema') openPoema(); if (x === 'cole') startCole(); if (x === 'clas') startClas(); if (x === 'write') startWrite(); if (x === 'map') startMap(0); if (x === 'juegos') startJuegos(); });
   $('dcheck').onclick = checkDict; $('dnext').onclick = nextDict; $('dsay').onclick = function(){ sayWord(false); };

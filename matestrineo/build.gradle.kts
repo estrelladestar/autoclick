@@ -3,18 +3,18 @@ plugins {
     id("org.jetbrains.kotlin.android")
 }
 
-// Trineo de Papá Noel: estudio de Cono (materia y fuerzas) con casas, belén y reno. App aparte.
+// Mates Navidad: sumas, restas, multiplicar y dividir con casas, belén y reno. App aparte.
 android {
     namespace = "com.estrella.mimundo"
     compileSdk = 34
     defaultConfig {
-        applicationId = "com.estrella.mimundo.trineo"
+        applicationId = "com.estrella.mimundo.matestrineo"
         minSdk = 26
         targetSdk = 34
         val runNumber = System.getenv("GITHUB_RUN_NUMBER")?.toIntOrNull() ?: 1
         versionCode = runNumber
         versionName = "1.$runNumber"
-        setProperty("archivesBaseName", "TrineoNavidad")  // el APK se llama TrineoNavidad-debug.apk
+        setProperty("archivesBaseName", "MatesNavidad")  // el APK se llama TrineoNavidad-debug.apk
     }
     signingConfigs {
         getByName("debug") {
