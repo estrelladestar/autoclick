@@ -36,6 +36,11 @@ input:focus{outline:none;border-color:var(--pink);box-shadow:0 0 0 4px #ffd6e8}
 .feedback.ok{color:var(--ok);animation:pop .4s ease}
 .feedback.bad{color:var(--bad)}
 .pot-part{margin:12px 0;text-align:left}
+input.wide{max-width:100%;font-size:1.25rem;text-align:left;padding:10px 12px}
+input.wide.good{border-color:#1fbf7a;background:#e8fff4}
+input.wide.bad{border-color:#ff6b6b;background:#fff0f0}
+.mulrow{display:flex;gap:8px;align-items:center}
+.mulrow .btn{padding:10px 18px;font-size:1.4rem}
 .pot-part h3{margin:0 0 6px;font-size:1.05rem;color:#4b3bb3}
 .opt.good{background:linear-gradient(135deg,#1fbf7a,#7fe3c0);color:#fff;box-shadow:0 3px 0 #14895a}
 .opt.bad{background:linear-gradient(135deg,#ff6b6b,#ff9a9a);color:#fff;box-shadow:0 3px 0 #c0392b}
@@ -131,11 +136,14 @@ canvas{width:100%;height:240px;display:block;touch-action:none;cursor:crosshair;
     <div class="card">
       <div id="potPlay">
         <div class="question" id="potQuestion"></div>
-        <div class="pot-part"><h3>📖 Se lee</h3><div class="opts" id="potRead"></div></div>
-        <div class="pot-part"><h3>🧩 Significa</h3><div class="opts" id="potMean"></div></div>
+        <div class="pot-part"><h3>📖 Se lee</h3><input type="text" class="wide" id="potRead" placeholder="Escribe cómo se lee" autocomplete="off" autocapitalize="none" spellcheck="false"></div>
+        <div class="pot-part"><h3>🧩 Significa</h3>
+          <div class="mulrow"><input type="text" class="wide" id="potMean" placeholder="Escribe la multiplicación" autocomplete="off" autocapitalize="none" spellcheck="false"><button type="button" class="btn sec" id="potTimes" title="Poner el signo por">×</button></div>
+        </div>
         <div class="pot-part"><h3>🧮 Se calcula</h3><input type="number" inputmode="numeric" id="potCalc" placeholder="?" autocomplete="off"></div>
         <div class="row">
           <button class="btn" id="potCheck">✅ Comprobar</button>
+          <button class="btn hint" id="potHint">💡 Pista</button>
           <button class="btn sec" id="potNext" disabled>Siguiente ➜</button>
         </div>
         <div class="feedback multi" id="potFeedback"></div>
@@ -723,58 +731,67 @@ $('reset').addEventListener('click', () => {
 
 /* ---------- Potencias: se lee, significa, se calcula ---------- */
 const POT_RANGES = {facil:{b:[2,5], e:[2,3]}, dificil:{b:[2,9], e:[2,4]}, experto:{b:[2,10], e:[2,5]}};
-let plevel = 'facil', pq = null, pAnswered = false, pNum = 0, pCorrect = 0, pEarned = 0, selRead = null, selMean = null;
+let plevel = 'facil', pq = null, pAnswered = false, pNum = 0, pCorrect = 0, pEarned = 0;
 const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = rnd(0, i); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+
+const PNUM = {cero:0,uno:1,una:1,dos:2,tres:3,cuatro:4,cinco:5,seis:6,siete:7,ocho:8,nueve:9,diez:10,
+  segunda:2,segundo:2,cuadrado:2,tercera:3,tercero:3,cubo:3,cuarta:4,cuarto:4,quinta:5,quinto:5};
+const PDROP = ['elevado','elevada','elevados','la','el','de','potencia','exponente'];
+/* «cinco elevado a la cuarta» → «5 a 4»; «5 al cuadrado» → «5 a 2» */
+function normLee(t) {
+  const out = [];
+  t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9 ]/g, ' ').split(/\s+/).filter(Boolean).forEach(w => {
+    if (w === 'al') { out.push('a'); return; }
+    if (PDROP.includes(w)) return;
+    out.push(w in PNUM ? String(PNUM[w]) : w);
+  });
+  return out.join(' ');
+}
+/* «5x5x5», «5 por 5 por 5», «5 × 5 × 5 = 125» → «5×5×5» */
+function normMean(t) {
+  return t.toLowerCase().replace(/=.*/, '').replace(/\bpor\b/g, '×').replace(/[x*·]/g, '×').replace(/\s+/g, '');
+}
 
 function genPot() {
   const R = POT_RANGES[plevel];
   const b = rnd(R.b[0], R.b[1]), n = rnd(R.e[0], R.e[1]);
   const nombre = n === 2 ? ` (${b} al cuadrado)` : n === 3 ? ` (${b} al cubo)` : '';
-  const readOk = `${b} elevado a ${n}${nombre}`;
-  const readBad = [`${n} elevado a ${b}`, `${b} por ${n}`, `${b} más ${n}`, `${b} elevado a ${n + 1}`]
-    .filter(x => x !== `${b} elevado a ${n}`);
-  const meanOk = Array(n).fill(b).join(' × ');
-  const swapped = b <= 6 ? Array(b).fill(n).join(' × ') : `${b} + ${n}`;
-  const meanPool = [`${b} × ${n}`, swapped, `${b} + ${n}`, Array(n).fill(b).join(' + '), `${b} × ${n + 1}`];
-  const meanBad = [...new Set(meanPool)].filter(x => x !== meanOk);
-  return {b, n, ans: Math.pow(b, n), readOk, meanOk,
-    readOpts: shuffle([readOk, ...shuffle([...new Set(readBad)].filter(x => x !== readOk)).slice(0, 2)]),
-    meanOpts: shuffle([meanOk, ...shuffle(meanBad).slice(0, 2)])};
+  return {b, n, ans: Math.pow(b, n),
+    readOk: `${b} elevado a ${n}${nombre}`,
+    meanOk: Array(n).fill(b).join(' × ')};
 }
 
 function potLabel() { return `Potencias · ${LEVEL_NAMES[plevel]}`; }
 function potStats() { $('potScore').textContent = `⭐ ${pCorrect} · 🪙 ${save.coins}`; }
 
-function renderOpts(id, opts, which) {
-  const box = $(id);
-  box.innerHTML = '';
-  opts.forEach(t => {
-    const b = document.createElement('button');
-    b.type = 'button';
-    b.className = 'opt';
-    b.textContent = t;
-    b.addEventListener('click', () => {
-      if (pAnswered) return;
-      if (which === 'read') selRead = t; else selMean = t;
-      box.querySelectorAll('.opt').forEach(x => x.classList.toggle('active', x === b));
-    });
-    box.appendChild(b);
-  });
-}
-
+let pHint = 0;
 function potNew() {
   pq = genPot();
-  pAnswered = false; selRead = null; selMean = null;
+  pAnswered = false; pHint = 0;
   $('potQuestion').innerHTML = `${pq.b}<sup>${pq.n}</sup>`;
-  renderOpts('potRead', pq.readOpts, 'read');
-  renderOpts('potMean', pq.meanOpts, 'mean');
-  $('potCalc').value = ''; $('potCalc').disabled = false;
+  ['potRead', 'potMean', 'potCalc'].forEach(id => { $(id).value = ''; $(id).disabled = false; $(id).classList.remove('good', 'bad'); });
+  $('potTimes').disabled = false;
   $('potCheck').disabled = false; $('potNext').disabled = true;
+  $('potHint').disabled = false; $('potHint').textContent = '💡 Pista';
   $('potNext').textContent = 'Siguiente ➜';
   $('potFeedback').textContent = ''; $('potFeedback').className = 'feedback multi';
   $('potSol').className = 'hint-box'; $('potSol').textContent = '';
   $('potProgress').textContent = `${potLabel()} · ${pNum + 1} / ${TOTAL}`;
   potStats();
+  $('potRead').focus();
+}
+
+function potHint() {
+  if (pAnswered || !pq) return;
+  const msgs = [
+    `El número de abajo, ${pq.b}, es la base. El pequeño de arriba, ${pq.n}, es el exponente.`,
+    `El exponente dice cuántas veces se escribe la base multiplicándose: ${pq.n} veces el ${pq.b}.`
+  ];
+  $('potSol').textContent = '💡 ' + msgs[pHint];
+  $('potSol').className = 'hint-box show';
+  pHint++;
+  $('potHint').textContent = `💡 Pista (${pHint}/${msgs.length})`;
+  if (pHint >= msgs.length) { $('potHint').disabled = true; $('potHint').textContent = '💡 Pista (agotada)'; }
 }
 
 function potStart() {
@@ -797,28 +814,28 @@ function potSolution() {
 
 function potCheck() {
   if (pAnswered || !pq) return;
-  const v = $('potCalc').value.trim();
-  if (selRead === null || selMean === null || v === '') {
-    $('potFeedback').textContent = 'Completa las tres partes: se lee, significa y se calcula 😉';
+  const r = $('potRead').value.trim(), m = $('potMean').value.trim(), v = $('potCalc').value.trim();
+  if (r === '' || m === '' || v === '') {
+    $('potFeedback').textContent = 'Escribe las tres partes: se lee, significa y se calcula 😉';
     $('potFeedback').className = 'feedback multi bad';
     return;
   }
   pAnswered = true;
-  $('potCalc').disabled = true; $('potCheck').disabled = true; $('potNext').disabled = false;
-  const okR = selRead === pq.readOk, okM = selMean === pq.meanOk, okC = Number(v) === pq.ans;
-  [['potRead', pq.readOk, selRead], ['potMean', pq.meanOk, selMean]].forEach(([id, good, sel]) =>
-    $(id).querySelectorAll('.opt').forEach(o => {
-      o.disabled = true;
-      o.classList.remove('active');
-      if (o.textContent === good) o.classList.add('good');
-      else if (o.textContent === sel) o.classList.add('bad');
-    }));
+  ['potRead', 'potMean', 'potCalc'].forEach(id => { $(id).disabled = true; });
+  $('potTimes').disabled = true; $('potCheck').disabled = true; $('potHint').disabled = true; $('potNext').disabled = false;
+  const okR = normLee(r) === `${pq.b} a ${pq.n}`;
+  const okM = normMean(m) === normMean(pq.meanOk);
+  const okC = Number(v) === pq.ans;
+  $('potRead').classList.add(okR ? 'good' : 'bad');
+  $('potMean').classList.add(okM ? 'good' : 'bad');
+  $('potCalc').classList.add(okC ? 'good' : 'bad');
   if (okR && okM && okC) {
     pCorrect++;
     const gain = COINS_PER[plevel];
     pEarned += gain; save.coins += gain; persist();
     $('potFeedback').textContent = `¡Muy bien! 🎉 +${gain} 🪙`;
     $('potFeedback').className = 'feedback multi ok';
+    $('potSol').className = 'hint-box'; $('potSol').textContent = '';
   } else {
     $('potFeedback').textContent = `¡Casi!\n${okR ? '✅' : '❌'} Se lee   ${okM ? '✅' : '❌'} Significa   ${okC ? '✅' : '❌'} Se calcula`;
     $('potFeedback').className = 'feedback multi bad';
@@ -854,6 +871,15 @@ document.querySelectorAll('#potLevels button').forEach(btn => btn.addEventListen
 $('potCheck').addEventListener('click', potCheck);
 $('potNext').addEventListener('click', potNext);
 $('potAgain').addEventListener('click', potStart);
+$('potHint').addEventListener('click', potHint);
+$('potTimes').addEventListener('click', () => {
+  const i = $('potMean'), a = i.selectionStart ?? i.value.length, z = i.selectionEnd ?? a;
+  i.value = i.value.slice(0, a) + ' × ' + i.value.slice(z);
+  i.focus();
+  i.selectionStart = i.selectionEnd = a + 3;
+});
+$('potRead').addEventListener('keydown', e => { if (e.key === 'Enter') $('potMean').focus(); });
+$('potMean').addEventListener('keydown', e => { if (e.key === 'Enter') $('potCalc').focus(); });
 $('potCalc').addEventListener('keydown', e => { if (e.key === 'Enter') { pAnswered ? potNext() : potCheck(); } });
 
 /* ---------- Cambio entre Mates y Reno ---------- */
