@@ -744,7 +744,7 @@ function normPal(t) {
     .split(/\s+/).filter(Boolean).map(w => PAL.includes(w) ? String(PAL.indexOf(w)) : w).join(' ');
 }
 /* «5+5+5», «5 + 5 + 5 = 15» → «5+5+5» (la parte del = no cuenta aquí) */
-function normSuma(t) { return t.replace(/=.*/, '').replace(/\s+/g, ''); }
+function normSuma(t) { return t.toLowerCase().replace(/=.*/, '').replace(/\bpor\b/g, '×').replace(/[x*·]/g, '×').replace(/\s+/g, ''); }
 
 function genPot() {
   const R = POT_RANGES[plevel];
@@ -752,7 +752,10 @@ function genPot() {
   return {a, b, ans: a * b,
     readOk: `${PAL[a]} por ${PAL[b]}`,
     meanOk: `${PAL[a]} veces ${PAL[b]}`,
-    sumOk: Array(a).fill(b).join(' + ')};
+    sumOk: Array(a).fill(b).join(' + '),
+    /* también vale: la suma al revés (4 + 4 + 4 + 4 + 4) o la multiplicación 5 × 4 */
+    sumAlt: Array(b).fill(a).join(' + '),
+    mulAlt: `${b} × ${a}`};
 }
 
 function potLabel() { return `Se lee, significa… · ${LEVEL_NAMES[plevel]}`; }
@@ -798,7 +801,8 @@ function potSolution() {
   return '✏️ Así se hace:\n' +
     `📖 Se lee: ${pq.readOk}\n` +
     `🧩 Significa: ${pq.meanOk}\n` +
-    `🧮 Se calcula: ${pq.sumOk} = ${pq.ans}`;
+    `🧮 Se calcula: ${pq.sumOk} = ${pq.ans}\n` +
+    `    (también vale ${pq.mulAlt} = ${pq.ans})`;
 }
 
 function potCheck() {
@@ -814,7 +818,7 @@ function potCheck() {
   $('potPlus').disabled = true; $('potCheck').disabled = true; $('potHint').disabled = true; $('potNext').disabled = false;
   const okR = normPal(r) === normPal(pq.readOk);
   const okM = normPal(m) === normPal(pq.meanOk);
-  const okS = normSuma(su) === normSuma(pq.sumOk);
+  const okS = [pq.sumOk, pq.sumAlt, pq.mulAlt].some(x => normSuma(su) === normSuma(x));
   const okC = Number(v) === pq.ans;
   $('potRead').classList.add(okR ? 'good' : 'bad');
   $('potMean').classList.add(okM ? 'good' : 'bad');
