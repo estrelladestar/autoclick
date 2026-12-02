@@ -279,6 +279,29 @@ body.inop .fab{display:block}
     <div id="tqStart" class="card" style="text-align:center">
       <div style="font-weight:900;color:#b91c1c;font-size:15px;margin-bottom:6px">❓ ¿Te sabes la teoría?</div>
       <button class="btn pink big" style="margin-top:0" onclick="teoStart()">PREGUNTAS DE TEORÍA</button>
+      <button class="btn orange big" onclick="tcStart()">✏️ COMPLETA LA FRASE</button>
+      <button class="btn blue big" onclick="trStart()">🔗 RELACIONA</button>
+    </div>
+    <div id="tcPanel" class="card" style="display:none">
+      <div id="tcProg" style="font-weight:900;color:#b91c1c;margin-bottom:6px"></div>
+      <div style="font-size:12px;font-weight:800;color:#6b7280;margin-bottom:4px">Escribe lo que falta en la frase:</div>
+      <div class="qbox" id="tcQ" style="font-size:18px;min-height:80px;line-height:1.4"></div>
+      <input id="tcAns" type="text" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="Escribe lo que falta" style="width:100%;box-sizing:border-box;font:inherit;font-size:18px;padding:12px;border:2px solid #fca5a5;border-radius:14px">
+      <div class="fb" id="tcFb"></div>
+      <div style="display:flex;gap:8px">
+        <button class="btn green" style="flex:1" id="tcCheck" onclick="tcCheck()">COMPROBAR</button>
+        <button class="btn orange" style="flex:1" id="tcHint" onclick="tcHint()">💡 PISTA</button>
+      </div>
+      <button class="btn blue big" id="tcNext" style="display:none" onclick="tcNext()">SIGUIENTE ➜</button>
+      <button class="btn gray" style="width:100%;margin-top:8px" onclick="teoExit()">Volver a la teoría</button>
+    </div>
+    <div id="trPanel" class="card" style="display:none">
+      <div id="trTitle" style="font-weight:900;color:#b91c1c;margin-bottom:4px"></div>
+      <div style="font-size:12px;font-weight:800;color:#6b7280;margin-bottom:8px">Toca uno de la izquierda y su pareja de la derecha.</div>
+      <div id="trGrid" style="display:grid;grid-template-columns:1fr 1fr;gap:8px"></div>
+      <div class="fb" id="trFb"></div>
+      <button class="btn blue big" id="trNext" style="display:none" onclick="trStart()">OTRA RONDA ➜</button>
+      <button class="btn gray" style="width:100%;margin-top:8px" onclick="teoExit()">Volver a la teoría</button>
     </div>
     <div id="tqPanel" class="card" style="display:none">
       <div id="tqProg" style="font-weight:900;color:#b91c1c;margin-bottom:6px"></div>
@@ -1744,17 +1767,20 @@ const TQ=[
 ];
 let TQs=null;
 const tshuf=a=>a.slice().sort(()=>Math.random()-.5);
+function teoHideAll(){
+  $('tqStart').style.display='none';$('teoriaList').style.display='none';
+  ['tqPanel','tcPanel','trPanel'].forEach(id=>$(id).style.display='none');
+  document.querySelectorAll('#v-teoria [data-tqhide]').forEach(b=>b.style.display='none');
+}
 function teoExit(){
   TQs=null;
-  $('tqPanel').style.display='none';$('tqStart').style.display='';
-  $('teoriaList').style.display='';
+  ['tqPanel','tcPanel','trPanel'].forEach(id=>$(id).style.display='none');
+  $('tqStart').style.display='';$('teoriaList').style.display='';
   document.querySelectorAll('#v-teoria [data-tqhide]').forEach(b=>b.style.display='');
 }
 function teoStart(){
   TQs={list:tshuf(TQ).slice(0,10),i:0,ok:0,locked:false};
-  $('tqStart').style.display='none';$('teoriaList').style.display='none';
-  document.querySelectorAll('#v-teoria [data-tqhide]').forEach(b=>b.style.display='none');
-  $('tqPanel').style.display='';
+  teoHideAll();$('tqPanel').style.display='';
   teoShow();window.scrollTo(0,0);
 }
 function teoShow(){
@@ -1804,6 +1830,150 @@ function teoNext(){
     return;
   }
   teoShow();
+}
+
+/* ---------- completa la frase ---------- */
+const tn=t=>String(t).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[«»"'.,;:!?¿¡()]/g,' ').replace(/\s+/g,' ').trim();
+const TC=[
+ {q:'El signo × se lee ___.',a:['por']},
+ {q:'4 × 5 significa «cuatro ___ cinco».',a:['veces']},
+ {q:'4 × 5 se calcula 5 + 5 + 5 + 5 = ___.',a:['20','veinte']},
+ {q:'Multiplicar es sumar varias veces el ___ número.',a:['mismo']},
+ {q:'8 + 8 + 8 = 3 × ___.',a:['8','ocho']},
+ {q:'Para multiplicar por 100 se añaden ___ ceros a la derecha.',a:['dos','2']},
+ {q:'Para multiplicar por 1 000 se añaden ___ ceros a la derecha.',a:['tres','3']},
+ {q:'Al multiplicar por una cifra se empieza por las ___.',a:['unidades']},
+ {q:'45 × 30 = (40 × 30) + (5 × ___).',a:['30','treinta']},
+ {q:'En la propiedad ___ el orden de los factores no cambia el producto.',a:['conmutativa']},
+ {q:'En la propiedad ___ la forma de agrupar los factores no cambia el producto.',a:['asociativa']},
+ {q:'La propiedad ___ reparte la multiplicación entre los sumandos.',a:['distributiva']},
+ {q:'a × b = b × ___',a:['a']},
+ {q:'(a × b) × c = a × (b × ___)',a:['c']},
+ {q:'a × (b + c) = a × b + a × ___',a:['c']},
+ {q:'En las operaciones combinadas se hace primero lo que hay entre ___.',a:['parentesis']},
+ {q:'Después de los paréntesis se hacen las ___ y las divisiones.',a:['multiplicaciones']},
+ {q:'Al final de las combinadas se hacen las sumas y las ___.',a:['restas']},
+ {q:'En un problema lo primero es leer el ___.',a:['enunciado']},
+ {q:'Al terminar un problema hay que ___ que el resultado tiene sentido.',a:['comprobar']},
+ /* frases enteras: vale si llevan las ideas importantes */
+ {q:'La propiedad conmutativa dice que ___.',m:'el orden de los factores no cambia el producto',k:[['orden'],['factores'],['no cambia','no altera','no varia'],['producto']]},
+ {q:'La propiedad asociativa dice que ___.',m:'la forma de agrupar los factores no cambia el producto',k:[['agrup'],['factores'],['no cambia','no altera','no varia'],['producto']]},
+ {q:'Multiplicar consiste en ___.',m:'sumar varias veces el mismo número',k:[['sumar','suma'],['veces','varias'],['mismo']]},
+ {q:'El signo × se lee «por». 4 × 5 significa ___.',m:'cuatro veces cinco',k:[['4','cuatro'],['veces'],['5','cinco']]},
+ {q:'Las operaciones combinadas se hacen en este orden: ___.',m:'primero los paréntesis, luego × y ÷, al final + y −',k:[['parentesis'],['multiplic','por','x','×'],['suma','resta','+']]}
+];
+let TCs=null;
+function tcOk(it,v){
+  const t=' '+tn(v)+' ';
+  if(it.k)return it.k.every(g=>g.some(w=>t.includes(w)));
+  return it.a.some(w=>t.includes(' '+w+' '));
+}
+function tcFull(it){return it.q.replace('___','«'+(it.m||it.a[0])+'»')}
+function tcStart(){
+  TCs={list:tshuf(TC).slice(0,10),i:0,ok:0,locked:false};
+  teoHideAll();$('tcPanel').style.display='';
+  tcShow();window.scrollTo(0,0);
+}
+function tcShow(){
+  const it=TCs.list[TCs.i];TCs.locked=false;TCs.hint=0;
+  $('tcProg').textContent=`Frase ${TCs.i+1} de ${TCs.list.length} · ⭐ ${TCs.ok}`;
+  $('tcQ').textContent=it.q;
+  const e=$('tcAns');e.value='';e.disabled=false;e.style.borderColor='#fca5a5';e.style.background='#fff';
+  $('tcFb').textContent='';$('tcFb').className='fb';
+  $('tcCheck').disabled=false;$('tcHint').disabled=false;$('tcNext').style.display='none';
+  e.focus();
+}
+function tcHint(){
+  if(!TCs||TCs.locked)return;
+  const it=TCs.list[TCs.i],w=it.m||it.a[0];
+  $('tcFb').className='fb';
+  $('tcFb').textContent=it.m?`💡 Empieza por «${w.split(' ').slice(0,2).join(' ')}…»`:`💡 Empieza por «${w[0]}» y tiene ${w.length} letras`;
+}
+function tcCheck(){
+  if(!TCs||TCs.locked)return;
+  const it=TCs.list[TCs.i],v=$('tcAns').value.trim(),fb=$('tcFb');
+  if(!v){fb.className='fb bad';fb.textContent='Escribe lo que falta 😉';return}
+  TCs.locked=true;$('tcAns').disabled=true;$('tcCheck').disabled=true;$('tcHint').disabled=true;
+  if(tcOk(it,v)){
+    TCs.ok++;gain(4);sfx.ok();
+    $('tcAns').style.borderColor='#16a34a';$('tcAns').style.background='#ecfdf5';
+    fb.className='fb good';fb.textContent='¡BIEN! +4 monedas\nLa frase entera: '+tcFull(it);
+  }else{
+    sfx.bad();
+    $('tcAns').style.borderColor='#dc2626';$('tcAns').style.background='#fef2f2';
+    fb.className='fb bad';fb.textContent='No era eso.\nLa frase entera: '+tcFull(it);
+  }
+  $('tcProg').textContent=`Frase ${TCs.i+1} de ${TCs.list.length} · ⭐ ${TCs.ok}`;
+  $('tcNext').style.display='';
+  $('tcNext').textContent=TCs.i+1>=TCs.list.length?'VER RESULTADO ➜':'SIGUIENTE ➜';
+}
+function tcNext(){
+  if(!TCs||!TCs.locked)return;
+  TCs.i++;
+  if(TCs.i>=TCs.list.length){
+    const n=TCs.ok,tot=TCs.list.length;
+    $('tcProg').textContent='';$('tcQ').textContent=`🎉 ¡Ronda terminada! ${n} de ${tot}`;
+    $('tcAns').style.display='none';$('tcCheck').style.display='none';$('tcHint').style.display='none';
+    $('tcFb').className='fb '+(n>=7?'good':'bad');
+    $('tcFb').textContent=n===tot?'¡Perfecto! Te sabes la teoría 🏆':n>=7?'¡Muy bien! ⭐':'Repasa la teoría y vuelve a intentarlo 💪';
+    $('tcNext').style.display='';$('tcNext').textContent='OTRA RONDA';
+    $('tcNext').onclick=()=>{$('tcNext').onclick=tcNext;$('tcAns').style.display='';$('tcCheck').style.display='';$('tcHint').style.display='';tcStart()};
+    return;
+  }
+  tcShow();
+}
+$('tcAns').addEventListener('keydown',e=>{if(e.key==='Enter'){TCs&&TCs.locked?tcNext():tcCheck()}});
+
+/* ---------- relaciona ---------- */
+const PALX=['cero','uno','dos','tres','cuatro','cinco','seis','siete','ocho','nueve','diez','once','doce'];
+function trPool(){
+  const pools=[
+    ()=>({t:'Relaciona cada propiedad con su fórmula',p:[['a × b = b × a','Conmutativa'],['(a × b) × c = a × (b × c)','Asociativa'],['a × (b + c) = a × b + a × c','Distributiva'],['Paréntesis, × y ÷, + y −','Combinadas']]}),
+    ()=>{const used=new Set(),p=[];while(p.length<5){const a=R(2,6),b=R(2,9),k=a+'x'+b;if(used.has(k))continue;used.add(k);p.push([`${a} × ${b}`,Array(a).fill(b).join(' + ')])}return {t:'Relaciona cada multiplicación con su suma (se calcula)',p}},
+    ()=>{const used=new Set(),p=[];while(p.length<5){const a=R(2,9),b=R(2,9),k=a+'x'+b;if(used.has(k))continue;used.add(k);p.push([`${a} × ${b}`,`${PALX[a]} por ${PALX[b]}`])}return {t:'Relaciona cada multiplicación con cómo se lee',p}},
+    ()=>{const used=new Set(),p=[];while(p.length<5){const a=R(2,9),b=R(2,9),k=a+'x'+b;if(used.has(k))continue;used.add(k);p.push([`${a} × ${b}`,`${PALX[a]} veces ${PALX[b]}`])}return {t:'Relaciona cada multiplicación con lo que significa',p}},
+    ()=>({t:'Relaciona cada multiplicación con lo que se hace',p:[['× 10','Añadir un cero'],['× 100','Añadir dos ceros'],['× 1 000','Añadir tres ceros'],['Se hace primero','Lo de los paréntesis'],['El signo ×','Se lee «por»']]}),
+    ()=>({t:'Relaciona cada ejemplo con su propiedad',p:[['4 × 6 = 6 × 4','Conmutativa'],['2 × (3 × 5) = (2 × 3) × 5','Asociativa'],['3 × (2 + 4) = 3 × 2 + 3 × 4','Distributiva'],['2 + 3 × 4 = 14','Combinadas'],['8 + 8 + 8 = 3 × 8','Suma repetida']]})
+  ];
+  return pick(pools)();
+}
+let TR=null;
+function trStart(){
+  const r=trPool();
+  TR={p:r.p,left:null,done:0,fails:0,lock:false};
+  teoHideAll();$('trPanel').style.display='';
+  $('trTitle').textContent='🔗 '+r.t;$('trFb').textContent='';$('trFb').className='fb';$('trNext').style.display='none';
+  const L=r.p.map((x,i)=>({i,t:x[0],side:'L'})),Rr=tshuf(r.p.map((x,i)=>({i,t:x[1],side:'R'})));
+  const g=$('trGrid');g.innerHTML='';
+  const colL=document.createElement('div'),colR=document.createElement('div');
+  [colL,colR].forEach(c=>{c.style.cssText='display:flex;flex-direction:column;gap:8px'});
+  const mk=(o,col)=>{const b=document.createElement('button');b.className='btn '+(o.side==='L'?'blue':'orange');b.style.cssText='width:100%;font-size:14px;padding:12px 6px;min-height:52px';b.textContent=o.t;b.dataset.i=o.i;b.dataset.s=o.side;b.onclick=()=>trTap(b);col.appendChild(b)};
+  L.forEach(o=>mk(o,colL));Rr.forEach(o=>mk(o,colR));
+  g.appendChild(colL);g.appendChild(colR);
+  window.scrollTo(0,0);
+}
+function trTap(b){
+  if(!TR||TR.lock||b.disabled)return;
+  if(b.dataset.s==='L'){
+    document.querySelectorAll('#trGrid button[data-s=L]').forEach(x=>x.style.outline='');
+    TR.left=b;b.style.outline='4px solid #facc15';return;
+  }
+  if(!TR.left){$('trFb').className='fb bad';$('trFb').textContent='Toca primero uno de la izquierda 👈';return}
+  const l=TR.left;
+  if(l.dataset.i===b.dataset.i){
+    [l,b].forEach(x=>{x.disabled=true;x.className='btn green';x.style.outline=''});
+    TR.left=null;TR.done++;gain(2);sfx.ok();
+    $('trFb').className='fb good';$('trFb').textContent='¡Pareja! +2 monedas';
+    if(TR.done>=TR.p.length){
+      $('trFb').textContent=TR.fails===0?'🏆 ¡Todo bien a la primera!':`¡Hecho! Con ${TR.fails} fallo${TR.fails>1?'s':''}`;
+      $('trNext').style.display='';
+    }
+  }else{
+    TR.fails++;TR.lock=true;sfx.bad();
+    const old=b.className;b.className='btn gray';
+    $('trFb').className='fb bad';$('trFb').textContent='Esa no es su pareja. Prueba otra.';
+    setTimeout(()=>{b.className=old;TR.lock=false},600);
+  }
 }
 
 /* ---------- Se lee, significa, se calcula ---------- */
