@@ -681,9 +681,26 @@ function renderDif(){
   const g=$('difChips');if(!g)return;
   g.innerHTML=DIFS.map(([k,n])=>'<button class="chip'+((S.dif||'facil')===k?' on':'')+'" onclick="setDif(\''+k+'\')">'+n+'</button>').join('');
 }
+const TAGS={
+  mult1:'Multiplica',
+  mult2:'Multiplica por dos cifras',
+  dec:'Descompón y multiplica',
+  dist:'Propiedad distributiva: reparte la multiplicación entre los sumandos',
+  asoc:'Propiedad asociativa: agrupa los factores de otra forma',
+  comb:'Operaciones combinadas: 1º paréntesis, 2º × y ÷, 3º + y −',
+  zeros:'Unidad seguida de ceros: añade los ceros',
+  mental:'Cálculo mental: multiplica decenas exactas',
+  conm:'Propiedad conmutativa: el orden de los factores no cambia el producto',
+  sum:'Suma repetida: cuenta cuántas veces se repite'
+};
 function gen(type,L){
+  const r=gen0(type,L);
+  if(r&&!r.tag&&TAGS[type])r.tag=TAGS[type];
+  return r;
+}
+function gen0(type,L){
   switch(type){
-    case 'tab':{const a=pick(L.t),b=R(1,10);return mulQ(a,b)}
+    case 'tab':{const a=pick(L.t||[2,3,4,5,6,7,8,9,10]),b=R(1,10);return mulQ(a,b)}
     case 'conm':{const a=R(2,9),b=R(2,12);if(Math.random()<.5)return {q:`${a} × ___ = ${b} × ${a}`,a:b,ex:`Conmutativa: ${a} × ${b} = ${b} × ${a}`};return {q:`${a} × ${b} = ?`,a:a*b,ex:`Al revés: ${b} × ${a} = ${a*b}`}}
     case 'sum':{const n=R(3,9),x=R(2,12);return {q:Array(n).fill(x).join(' + ')+' = ?',a:x*n,ex:`Es ${n} veces ${x}: ${n} × ${x} = ${x*n}`}}
     case 'zeros':{
@@ -794,7 +811,7 @@ function nextQ(){
   if(!Q)return;
   if(Q.done>=Q.need)return finishLevel(true,Q);
   Q.cur=Q.queue.shift();
-  $('qText').innerHTML=Q.cur.q+(Q.cur.hint?`<small>${Q.cur.hint}</small>`:'');
+  $('qText').innerHTML=(Q.cur.tag?`<small>${Q.cur.tag}</small>`:'')+Q.cur.q+(Q.cur.hint?`<small>${Q.cur.hint}</small>`:'');
   $('qText').style.fontSize=Q.cur.q.length>40?'15px':'24px';
   $('qAns').value='';$('qAns').focus();
   Q.locked=false;
