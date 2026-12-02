@@ -276,10 +276,22 @@ body.inop .fab{display:block}
 
   <section id="v-teoria" class="view">
     <h2>📚 Teoría</h2>
+    <div id="tqStart" class="card" style="text-align:center">
+      <div style="font-weight:900;color:#b91c1c;font-size:15px;margin-bottom:6px">❓ ¿Te sabes la teoría?</div>
+      <button class="btn pink big" style="margin-top:0" onclick="teoStart()">PREGUNTAS DE TEORÍA</button>
+    </div>
+    <div id="tqPanel" class="card" style="display:none">
+      <div id="tqProg" style="font-weight:900;color:#b91c1c;margin-bottom:6px"></div>
+      <div class="qbox" id="tqQ" style="font-size:19px;min-height:70px"></div>
+      <div id="tqOpts" style="display:flex;flex-direction:column;gap:8px"></div>
+      <div class="fb" id="tqFb"></div>
+      <button class="btn green big" id="tqNext" style="display:none" onclick="teoNext()">SIGUIENTE ➜</button>
+      <button class="btn gray" style="width:100%;margin-top:8px" onclick="teoExit()">Volver a la teoría</button>
+    </div>
     <div id="teoriaList"></div>
-    <button class="btn" style="width:100%;margin-bottom:8px" onclick="show('book')">📖 Libro de multiplicar (las tablas)</button>
-    <button class="btn green" style="width:100%;margin-bottom:8px" onclick="show('ejer')">✏️ Ejercicios de propiedades</button>
-    <button class="btn blue" style="width:100%" onclick="show('lee')">📝 Practicar: se lee, significa, se calcula</button>
+    <button data-tqhide="1" class="btn" style="width:100%;margin-bottom:8px" onclick="show('book')">📖 Libro de multiplicar (las tablas)</button>
+    <button data-tqhide="1" class="btn green" style="width:100%;margin-bottom:8px" onclick="show('ejer')">✏️ Ejercicios de propiedades</button>
+    <button data-tqhide="1" class="btn blue" style="width:100%" onclick="show('lee')">📝 Practicar: se lee, significa, se calcula</button>
   </section>
 
   <section id="v-lee" class="view lee">
@@ -538,7 +550,7 @@ function show(name){
   if(name==='book')renderBook();
   if(name==='ejer')renderEjer();
   if(name==='lee')leeNew();
-  if(name==='teoria')renderTeoria();
+  if(name==='teoria'){teoExit();renderTeoria()}
   if(name==='avatar'){renderAvatar();renderBgs('bgGrid');renderPets('petGrid');renderToys()}
   if(name==='shop')renderShop();
   updateHUD();
@@ -1695,6 +1707,105 @@ function renderTeoria(){
   });
   $('teoriaList').innerHTML=h;
 }
+/* ---------- preguntas de teoría (dentro de la pestaña Teoría) ---------- */
+const TQ=[
+ ['¿Cómo se lee el signo × ?','«por»',['«más»','«entre»','«menos»'],'El signo × se lee «por».'],
+ ['4 × 5 se lee…','«cuatro por cinco»',['«cuatro más cinco»','«cuatro entre cinco»','«cuatro menos cinco»'],'Se lee «cuatro por cinco».'],
+ ['3 × 6 se lee…','«tres por seis»',['«tres más seis»','«seis por tres veces»','«tres entre seis»'],'El signo × se lee «por»: «tres por seis».'],
+ ['4 × 5 significa…','«cuatro veces cinco»',['«cuatro más cinco»','«cuatro menos cinco»','«cuatro entre cinco»'],'Significa «cuatro veces cinco».'],
+ ['7 × 2 significa…','«siete veces dos»',['«siete más dos»','«siete entre dos»','«dos menos siete»'],'7 × 2 significa «siete veces dos».'],
+ ['4 × 5 se calcula…','5 + 5 + 5 + 5 = 20',['4 + 5 = 9','5 + 5 + 5 = 15','5 × 5 = 25'],'Cuatro veces cinco: 5 + 5 + 5 + 5 = 20.'],
+ ['3 × 6 se calcula…','6 + 6 + 6 = 18',['3 + 6 = 9','6 + 6 = 12','3 + 3 = 6'],'Tres veces seis: 6 + 6 + 6 = 18.'],
+ ['Multiplicar es…','sumar varias veces el mismo número',['restar varias veces','repartir en partes iguales','sumar números distintos'],'Multiplicar consiste en sumar varias veces el mismo número.'],
+ ['8 + 8 + 8 es lo mismo que…','3 × 8',['8 × 8','8 + 3','3 + 8'],'Son tres veces el 8: 3 × 8 = 24.'],
+ ['Para multiplicar por 100 se…','añaden dos ceros a la derecha',['añade un cero a la derecha','quitan dos ceros','suma 100'],'Se añaden a la derecha tantos ceros como ceros hay detrás de la unidad: 47 × 100 = 4 700.'],
+ ['Para multiplicar por 1 000 se añaden…','tres ceros',['dos ceros','un cero','mil unos'],'1 000 tiene tres ceros: 25 × 1 000 = 25 000.'],
+ ['Al multiplicar por una cifra se empieza por…','las unidades',['las decenas','las centenas','el resultado'],'Se multiplica cada cifra empezando por las unidades y se suman los productos parciales.'],
+ ['Al multiplicar por dos cifras, el segundo producto parcial se coloca…','desde las decenas',['desde las unidades','desde las centenas','no se coloca'],'Se multiplica por las decenas del segundo factor y se coloca a partir de las decenas.'],
+ ['45 × 30 = (40 × 30) + (…)','5 × 30',['4 × 30','45 × 3','5 × 3'],'Se descompone 45 = 40 + 5: 40 × 30 + 5 × 30 = 1 200 + 150 = 1 350.'],
+ ['20 × 10 =','200',['30','2 000','20'],'Decenas exactas: 2 × 1 = 2 y se añaden dos ceros: 200.'],
+ ['a × b = b × a es la propiedad…','conmutativa',['asociativa','distributiva','de las combinadas'],'Es la propiedad conmutativa.'],
+ ['(a × b) × c = a × (b × c) es la propiedad…','asociativa',['conmutativa','distributiva','de las combinadas'],'Es la propiedad asociativa.'],
+ ['a × (b + c) = a × b + a × c es la propiedad…','distributiva',['conmutativa','asociativa','de las combinadas'],'Es la propiedad distributiva.'],
+ ['La propiedad conmutativa dice que…','el orden de los factores no cambia el producto',['la forma de agrupar los factores no cambia el producto','se multiplica por una suma sumando los productos','primero se hacen los paréntesis'],'Conmutativa: 4 × 6 = 6 × 4 = 24.'],
+ ['La propiedad asociativa dice que…','la forma de agrupar los factores no cambia el producto',['el orden de los factores no cambia el producto','se multiplica por una suma sumando los productos','primero se hacen las sumas'],'Asociativa: 2 × (3 × 50) = (2 × 3) × 50 = 300.'],
+ ['4 × 6 = 6 × 4 es un ejemplo de propiedad…','conmutativa',['asociativa','distributiva','combinada'],'Se cambia el orden de los factores: conmutativa.'],
+ ['2 × (3 × 5) = (2 × 3) × 5 es la propiedad…','asociativa',['conmutativa','distributiva','combinada'],'Se cambia la forma de agrupar: asociativa.'],
+ ['3 × (2 + 4) = 3 × 2 + 3 × 4 es la propiedad…','distributiva',['conmutativa','asociativa','combinada'],'Se reparte la multiplicación entre los sumandos: distributiva (3 × 6 = 18 = 6 + 12).'],
+ ['En una operación combinada se hace primero…','lo que hay entre paréntesis',['las sumas','las restas','lo último escrito'],'Primero los paréntesis.'],
+ ['Después de los paréntesis se hacen…','las multiplicaciones y divisiones',['las sumas y restas','nada más','solo las restas'],'Después × y ÷, y al final + y −.'],
+ ['Al final de una operación combinada se hacen…','las sumas y restas',['las multiplicaciones','los paréntesis','las divisiones'],'Al final + y −.'],
+ ['2 + 3 × 4 = ?','14',['20','24','9'],'Primero 3 × 4 = 12 y luego 2 + 12 = 14.'],
+ ['(2 + 3) × 4 = ?','20',['14','24','9'],'Primero el paréntesis: 2 + 3 = 5 y luego 5 × 4 = 20.'],
+ ['10 − 2 × 3 = ?','4',['24','16','6'],'Primero 2 × 3 = 6 y luego 10 − 6 = 4.'],
+ ['En un problema, lo primero es…','leer el enunciado',['calcular','escribir la respuesta','elegir la operación'],'1º leer el enunciado, 2º localizar datos y pregunta, 3º elegir la operación, 4º calcular y comprobar.'],
+ ['Al terminar un problema hay que…','comprobar que el resultado tiene sentido',['no hacer nada más','cambiar la operación','borrar los datos'],'El último paso es comprobar que el resultado tiene sentido.'],
+ ['5 filas de 9 huevos: ¿qué operación hago?','5 × 9',['5 + 9','9 − 5','9 ÷ 5'],'Cinco veces nueve: 5 × 9 = 45 huevos.']
+];
+let TQs=null;
+const tshuf=a=>a.slice().sort(()=>Math.random()-.5);
+function teoExit(){
+  TQs=null;
+  $('tqPanel').style.display='none';$('tqStart').style.display='';
+  $('teoriaList').style.display='';
+  document.querySelectorAll('#v-teoria [data-tqhide]').forEach(b=>b.style.display='');
+}
+function teoStart(){
+  TQs={list:tshuf(TQ).slice(0,10),i:0,ok:0,locked:false};
+  $('tqStart').style.display='none';$('teoriaList').style.display='none';
+  document.querySelectorAll('#v-teoria [data-tqhide]').forEach(b=>b.style.display='none');
+  $('tqPanel').style.display='';
+  teoShow();window.scrollTo(0,0);
+}
+function teoShow(){
+  const t=TQs.list[TQs.i];
+  TQs.locked=false;
+  $('tqProg').textContent=`Pregunta ${TQs.i+1} de ${TQs.list.length} · ⭐ ${TQs.ok}`;
+  $('tqQ').textContent=t[0];
+  $('tqFb').textContent='';$('tqFb').className='fb';
+  $('tqNext').style.display='none';
+  const cls=['orange','blue','pink','green'];
+  $('tqOpts').innerHTML='';
+  tshuf([t[1],...t[2]]).forEach((o,k)=>{
+    const b=document.createElement('button');
+    b.className='btn '+cls[k%4];b.style.cssText='width:100%;font-size:15px;padding:12px 10px';
+    b.textContent=o;b.dataset.o=o;
+    b.onclick=()=>teoPick(o);
+    $('tqOpts').appendChild(b);
+  });
+}
+function teoPick(o){
+  if(!TQs||TQs.locked)return;
+  TQs.locked=true;
+  const t=TQs.list[TQs.i],ok=o===t[1],fb=$('tqFb');
+  document.querySelectorAll('#tqOpts button').forEach(b=>{
+    b.disabled=true;
+    if(b.dataset.o===t[1])b.className='btn green';
+    else if(b.dataset.o===o)b.className='btn gray';
+  });
+  if(ok){TQs.ok++;gain(3);sfx.ok();fb.className='fb good';fb.textContent='¡BIEN! +3 monedas\n'+t[3]}
+  else{sfx.bad();fb.className='fb bad';fb.textContent='La respuesta es «'+t[1]+'»\n'+t[3]}
+  $('tqProg').textContent=`Pregunta ${TQs.i+1} de ${TQs.list.length} · ⭐ ${TQs.ok}`;
+  $('tqNext').style.display='';
+  $('tqNext').textContent=TQs.i+1>=TQs.list.length?'VER RESULTADO ➜':'SIGUIENTE ➜';
+}
+function teoNext(){
+  if(!TQs||!TQs.locked)return;
+  TQs.i++;
+  if(TQs.i>=TQs.list.length){
+    const n=TQs.ok,tot=TQs.list.length;
+    $('tqProg').textContent='';
+    $('tqQ').textContent=`🎉 ¡Ronda terminada! ${n} de ${tot}`;
+    $('tqOpts').innerHTML='';
+    $('tqFb').className='fb '+(n>=7?'good':'bad');
+    $('tqFb').textContent=n===tot?'¡Perfecto! Te sabes la teoría 🏆':n>=7?'¡Muy bien! Casi te la sabes ⭐':'Repasa la teoría y vuelve a intentarlo 💪';
+    $('tqNext').style.display='';$('tqNext').textContent='OTRA RONDA';
+    $('tqNext').onclick=()=>{$('tqNext').onclick=teoNext;teoStart()};
+    return;
+  }
+  teoShow();
+}
+
 /* ---------- Se lee, significa, se calcula ---------- */
 /* 4 × 5 → se lee «cuatro por cinco», significa «cuatro veces cinco», se calcula 5 + 5 + 5 + 5 = 20 */
 const PAL=['cero','uno','dos','tres','cuatro','cinco','seis','siete','ocho','nueve','diez','once','doce'];
