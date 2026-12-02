@@ -17,9 +17,9 @@ header{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:8px;
 .xpbar i{display:block;height:100%;background:#ffe066;border-radius:6px;transition:width .5s}
 .icon{border:0;background:#ffffff33;color:#fff;border-radius:50%;width:34px;height:34px;font-size:16px;padding:0;flex:none}
 .icon.off{opacity:.45;text-decoration:line-through}
-nav{position:sticky;top:54px;z-index:19;display:flex;gap:6px;padding:8px 10px;background:#fef2f2ee}
-nav button{flex:1;border:0;border-radius:14px;padding:7px 1px;font-weight:800;background:#fff;color:var(--ink);font-size:10.5px;box-shadow:0 2px 0 #0001;line-height:1.2}
-nav button b{display:block;font-size:20px}
+nav{position:sticky;top:54px;z-index:19;display:flex;gap:4px;padding:8px 6px;background:#fef2f2ee}
+nav button{flex:1;min-width:0;border:0;border-radius:14px;padding:7px 0;font-weight:800;background:#fff;color:var(--ink);font-size:9px;box-shadow:0 2px 0 #0001;line-height:1.2}
+nav button b{display:block;font-size:19px}
 nav button.on{background:linear-gradient(180deg,#dc2626,#991b1b);color:#fff}
 .view{display:none;padding:6px 12px 40px}
 .view.on{display:block}
@@ -145,6 +145,7 @@ body.inop .fab{display:block}
     <button data-t="pet" class="on" onclick="show('menu')"><b>🐾</b>Mascota</button>
     <button data-t="play" onclick="show('map')"><b>❓</b>Preguntas</button>
     <button data-t="learn" onclick="show('temario')"><b>📖</b>Aprende</button>
+    <button data-t="teoria" onclick="show('teoria')"><b>📚</b>Teoría</button>
     <button data-t="lee" onclick="show('lee')"><b>📝</b>Se lee</button>
     <button data-t="avatar" onclick="show('avatar')"><b>👗</b>Avatar</button>
     <button data-t="shop" onclick="show('shop')"><b>🛍️</b>Tienda</button>
@@ -271,6 +272,14 @@ body.inop .fab{display:block}
     <button class="btn" style="width:100%;margin-bottom:8px" onclick="show('book')">📖 Libro de multiplicar</button>
     <button class="btn green" style="width:100%;margin-bottom:8px" onclick="show('ejer')">✏️ Ejercicios de propiedades</button>
     <div id="temarioList"></div>
+  </section>
+
+  <section id="v-teoria" class="view">
+    <h2>📚 Teoría</h2>
+    <div id="teoriaList"></div>
+    <button class="btn" style="width:100%;margin-bottom:8px" onclick="show('book')">📖 Libro de multiplicar (las tablas)</button>
+    <button class="btn green" style="width:100%;margin-bottom:8px" onclick="show('ejer')">✏️ Ejercicios de propiedades</button>
+    <button class="btn blue" style="width:100%" onclick="show('lee')">📝 Practicar: se lee, significa, se calcula</button>
   </section>
 
   <section id="v-lee" class="view lee">
@@ -514,8 +523,8 @@ function drawCat(cv,look){
 }
 
 /* ---------- vistas y HUD ---------- */
-const VIEWS={room:'v-room',album:'v-album',cabalgata:'v-cabalgata',globos:'v-globos',memo:'v-memo',tablas:'v-tablas',menu:'v-pet',map:'v-map',quiz:'v-quiz',arcade:'v-arcade',temario:'v-temario',book:'v-book',ejer:'v-ejer',lee:'v-lee',avatar:'v-avatar',shop:'v-shop'};
-const NAV={room:'avatar',album:'play',cabalgata:'play',globos:'play',memo:'play',tablas:'play',menu:'pet',map:'play',quiz:'play',arcade:'play',temario:'learn',book:'learn',ejer:'learn',lee:'lee',avatar:'avatar',shop:'shop'};
+const VIEWS={room:'v-room',album:'v-album',cabalgata:'v-cabalgata',globos:'v-globos',memo:'v-memo',tablas:'v-tablas',menu:'v-pet',map:'v-map',quiz:'v-quiz',arcade:'v-arcade',temario:'v-temario',book:'v-book',ejer:'v-ejer',lee:'v-lee',teoria:'v-teoria',avatar:'v-avatar',shop:'v-shop'};
+const NAV={room:'avatar',album:'play',cabalgata:'play',globos:'play',memo:'play',tablas:'play',menu:'pet',map:'play',quiz:'play',arcade:'play',temario:'learn',book:'learn',ejer:'learn',lee:'lee',teoria:'teoria',avatar:'avatar',shop:'shop'};
 function show(name){
   document.querySelectorAll('.view').forEach(v=>v.classList.remove('on'));
   $(VIEWS[name]).classList.add('on');
@@ -529,6 +538,7 @@ function show(name){
   if(name==='book')renderBook();
   if(name==='ejer')renderEjer();
   if(name==='lee')leeNew();
+  if(name==='teoria')renderTeoria();
   if(name==='avatar'){renderAvatar();renderBgs('bgGrid');renderPets('petGrid');renderToys()}
   if(name==='shop')renderShop();
   updateHUD();
@@ -1669,6 +1679,22 @@ function teoriaTodo(){
   modal(`<h2>📖 Toda la teoría</h2><div style="max-height:55vh;overflow:auto;text-align:left">${h}</div>`,[{label:'OK',cls:'green'}]);
 }
 
+function renderTeoria(){
+  const ej={
+    tab:'Ejemplo: 7 × 8 = 56',
+    sum:'Ejemplo: 8 + 8 + 8 = 3 × 8 = 24',
+    word:'Ejemplo: 5 filas de 9 huevos → 5 × 9 = 45 huevos'
+  };
+  const orden=['tab','sum','zeros','mult1','mult2','dec','mental','conm','asoc','dist','comb','word'];
+  let h=`<div class="card" style="border-left:6px solid #dc2626"><div style="font-weight:900;color:#b91c1c;font-size:15px">📖 SE LEE, SIGNIFICA, SE CALCULA</div>
+    <p style="margin:6px 0;line-height:1.45;font-size:14.5px">El signo <b>×</b> se lee <b>«por»</b>.<br>
+    <b>4 × 5</b> <b>se lee</b> «cuatro por cinco»,<br><b>significa</b> «cuatro veces cinco»<br>y <b>se calcula</b> 5 + 5 + 5 + 5 = 20.</p></div>`;
+  orden.filter(k=>TEOR[k]).forEach(k=>{
+    h+=`<div class="card" style="border-left:6px solid #16a34a"><div style="font-weight:900;color:#166534;font-size:15px">${TEOR[k][0]}</div>
+      <p style="margin:6px 0 0;line-height:1.45;font-size:14.5px">${TEOR[k][1]}${ej[k]&&!TEOR[k][1].includes('Ejemplo')?'<br><i>'+ej[k]+'</i>':''}</p></div>`;
+  });
+  $('teoriaList').innerHTML=h;
+}
 /* ---------- Se lee, significa, se calcula ---------- */
 /* 4 × 5 → se lee «cuatro por cinco», significa «cuatro veces cinco», se calcula 5 + 5 + 5 + 5 = 20 */
 const PAL=['cero','uno','dos','tres','cuatro','cinco','seis','siete','ocho','nueve','diez','once','doce'];
