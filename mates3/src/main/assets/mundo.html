@@ -279,6 +279,7 @@ body.inop .fab{display:block}
     <div id="tqStart" class="card" style="text-align:center">
       <div style="font-weight:900;color:#b91c1c;font-size:15px;margin-bottom:6px">❓ ¿Te sabes la teoría?</div>
       <button class="btn pink big" style="margin-top:0" onclick="teoStart()">PREGUNTAS DE TEORÍA</button>
+      <button class="btn green big" onclick="teoStart('dc')">🧮 DISTRIBUTIVAS Y COMBINADAS</button>
       <button class="btn orange big" onclick="tcStart()">✏️ COMPLETA LA FRASE</button>
       <button class="btn blue big" onclick="trStart()">🔗 RELACIONA</button>
     </div>
@@ -1724,7 +1725,14 @@ function renderTeoria(){
   let h=`<div class="card" style="border-left:6px solid #dc2626"><div style="font-weight:900;color:#b91c1c;font-size:15px">📖 SE LEE, SIGNIFICA, SE CALCULA</div>
     <p style="margin:6px 0;line-height:1.45;font-size:14.5px">El signo <b>×</b> se lee <b>«por»</b>.<br>
     <b>4 × 5</b> <b>se lee</b> «cuatro por cinco»,<br><b>significa</b> «cuatro veces cinco»<br>y <b>se calcula</b> 5 + 5 + 5 + 5 = 20.</p></div>`;
-  orden.filter(k=>TEOR[k]).forEach(k=>{
+  const det=[
+    ['PROPIEDAD DISTRIBUTIVA','Multiplicar por una suma o una resta es multiplicar por cada número y luego sumar o restar.\n\n• Con suma: a × (b + c) = a × b + a × c\n   3 × (2 + 4) = 3 × 2 + 3 × 4 = 6 + 12 = 18\n• Con resta: a × (b − c) = a × b − a × c\n   5 × (8 − 3) = 5 × 8 − 5 × 3 = 40 − 15 = 25\n• Para calcular de cabeza:\n   7 × 12 = 7 × (10 + 2) = 70 + 14 = 84\n• Al revés (sacar factor común):\n   4 × 6 + 4 × 3 = 4 × (6 + 3) = 36'],
+    ['OPERACIONES COMBINADAS','El orden es siempre este:\n1º lo que hay entre paréntesis\n2º las multiplicaciones y divisiones (de izquierda a derecha)\n3º las sumas y restas (de izquierda a derecha)\n\nEjemplo: 25 + 3 × (15 − 8) − 4 × 5\n• Paréntesis: 15 − 8 = 7 → 25 + 3 × 7 − 4 × 5\n• Multiplicaciones: 3 × 7 = 21 y 4 × 5 = 20 → 25 + 21 − 20\n• Sumas y restas: 25 + 21 = 46 y 46 − 20 = 26'],
+    ['PROPIEDAD ASOCIATIVA','Se pueden agrupar los factores de otra forma y el producto no cambia.\n\n(a × b) × c = a × (b × c)\n2 × (5 × 7) = (2 × 5) × 7 = 10 × 7 = 70\nSirve para agrupar los números que dan una cuenta fácil (como 2 × 5 = 10).'],
+    ['PROPIEDAD CONMUTATIVA','Si cambias el orden de los factores, el producto no cambia.\n\na × b = b × a\n4 × 6 = 6 × 4 = 24\n25 × 4 = 4 × 25 = 100\nSirve para empezar por el número que te resulte más fácil.']
+  ];
+  det.forEach(d=>{h+=`<div class="card" style="border-left:6px solid #2563eb"><div style="font-weight:900;color:#1d4ed8;font-size:15px">🧮 ${d[0]}</div><p style="margin:6px 0 0;line-height:1.5;font-size:14.5px;white-space:pre-line">${d[1]}</p></div>`});
+  orden.filter(k=>TEOR[k]&&!['dist','comb','asoc','conm'].includes(k)).forEach(k=>{
     h+=`<div class="card" style="border-left:6px solid #16a34a"><div style="font-weight:900;color:#166534;font-size:15px">${TEOR[k][0]}</div>
       <p style="margin:6px 0 0;line-height:1.45;font-size:14.5px">${TEOR[k][1]}${ej[k]&&!TEOR[k][1].includes('Ejemplo')?'<br><i>'+ej[k]+'</i>':''}</p></div>`;
   });
@@ -1763,7 +1771,23 @@ const TQ=[
  ['10 − 2 × 3 = ?','4',['24','16','6'],'Primero 2 × 3 = 6 y luego 10 − 6 = 4.'],
  ['En un problema, lo primero es…','leer el enunciado',['calcular','escribir la respuesta','elegir la operación'],'1º leer el enunciado, 2º localizar datos y pregunta, 3º elegir la operación, 4º calcular y comprobar.'],
  ['Al terminar un problema hay que…','comprobar que el resultado tiene sentido',['no hacer nada más','cambiar la operación','borrar los datos'],'El último paso es comprobar que el resultado tiene sentido.'],
- ['5 filas de 9 huevos: ¿qué operación hago?','5 × 9',['5 + 9','9 − 5','9 ÷ 5'],'Cinco veces nueve: 5 × 9 = 45 huevos.']
+ ['5 filas de 9 huevos: ¿qué operación hago?','5 × 9',['5 + 9','9 − 5','9 ÷ 5'],'Cinco veces nueve: 5 × 9 = 45 huevos.'],
+ ['5 × (8 − 3) es igual a…','5 × 8 − 5 × 3',['5 × 8 − 3','5 × 8 + 5 × 3','8 × 3 − 5'],'Distributiva con resta: 5 × (8 − 3) = 5 × 8 − 5 × 3 = 40 − 15 = 25.','dc'],
+ ['La propiedad distributiva vale con…','sumas y restas',['solo con sumas','solo con restas','ninguna de las dos'],'Vale con sumas y con restas: a × (b + c) y a × (b − c).','dc'],
+ ['7 × 12 = 7 × (10 + 2) = …','70 + 14',['70 + 2','7 + 12','10 + 14'],'Se reparte el 7: 7 × 10 + 7 × 2 = 70 + 14 = 84.','dc'],
+ ['4 × 6 + 4 × 3 = 4 × (…)','6 + 3',['6 × 3','6 − 3','4 + 6 + 3'],'Al revés (sacar factor común): 4 × 6 + 4 × 3 = 4 × (6 + 3) = 36.','dc'],
+ ['3 × (10 + 5) = 3 × 10 + 3 × 5 = ?','45',['35','30','15'],'30 + 15 = 45.','dc'],
+ ['6 × 9 = 6 × (10 − 1) = …','60 − 6',['60 − 1','6 + 9','60 + 6'],'Se reparte el 6: 6 × 10 − 6 × 1 = 60 − 6 = 54.','dc'],
+ ['Para calcular 15 × 4 de cabeza puedes hacer…','(10 × 4) + (5 × 4)',['10 + 4 + 5 + 4','15 + 4','(10 + 4) × 5'],'Distributiva: 15 = 10 + 5, así que 40 + 20 = 60.','dc'],
+ ['En 25 + 3 × (15 − 8) − 4 × 5, ¿qué se hace primero?','15 − 8',['25 + 3','3 × 15','4 × 5'],'Primero el paréntesis: 15 − 8 = 7.','dc'],
+ ['25 + 3 × (15 − 8) − 4 × 5 = ?','26',['36','46','16'],'Paréntesis: 7. Multiplicaciones: 3 × 7 = 21 y 4 × 5 = 20. Después 25 + 21 − 20 = 26.','dc'],
+ ['12 ÷ 4 + 5 × 2 = ?','13',['16','10','8'],'Primero 12 ÷ 4 = 3 y 5 × 2 = 10. Luego 3 + 10 = 13.','dc'],
+ ['(7 − 2) × (3 + 1) = ?','20',['14','12','28'],'Primero los paréntesis: 5 y 4. Luego 5 × 4 = 20.','dc'],
+ ['20 − (6 + 4) × 2 = ?','0',['12','40','8'],'Paréntesis: 10. Luego 10 × 2 = 20 y 20 − 20 = 0.','dc'],
+ ['Las multiplicaciones y divisiones se hacen…','de izquierda a derecha',['de derecha a izquierda','al final','antes que los paréntesis'],'Se hacen en el orden en que aparecen, de izquierda a derecha.','dc'],
+ ['2 × (5 × 7) = (2 × 5) × 7 = ?','70',['24','35','14'],'Asociativa: 10 × 7 = 70.','dc'],
+ ['8 + 2 × 5 = ?','18',['50','15','20'],'Primero la multiplicación: 2 × 5 = 10. Luego 8 + 10 = 18.','dc'],
+ ['(8 + 2) × 5 = ?','50',['18','15','20'],'Primero el paréntesis: 10. Luego 10 × 5 = 50.','dc']
 ];
 let TQs=null;
 const tshuf=a=>a.slice().sort(()=>Math.random()-.5);
@@ -1778,8 +1802,8 @@ function teoExit(){
   $('tqStart').style.display='';$('teoriaList').style.display='';
   document.querySelectorAll('#v-teoria [data-tqhide]').forEach(b=>b.style.display='');
 }
-function teoStart(){
-  TQs={list:tshuf(TQ).slice(0,10),i:0,ok:0,locked:false};
+function teoStart(f){
+  TQs={list:tshuf(TQ.filter(t=>!f||t[4]===f)).slice(0,10),i:0,ok:0,locked:false,f};
   teoHideAll();$('tqPanel').style.display='';
   teoShow();window.scrollTo(0,0);
 }
@@ -1826,7 +1850,7 @@ function teoNext(){
     $('tqFb').className='fb '+(n>=7?'good':'bad');
     $('tqFb').textContent=n===tot?'¡Perfecto! Te sabes la teoría 🏆':n>=7?'¡Muy bien! Casi te la sabes ⭐':'Repasa la teoría y vuelve a intentarlo 💪';
     $('tqNext').style.display='';$('tqNext').textContent='OTRA RONDA';
-    $('tqNext').onclick=()=>{$('tqNext').onclick=teoNext;teoStart()};
+    const f=TQs.f;$('tqNext').onclick=()=>{$('tqNext').onclick=teoNext;teoStart(f)};
     return;
   }
   teoShow();
@@ -1860,6 +1884,13 @@ const TC=[
  {q:'La propiedad asociativa dice que ___.',m:'la forma de agrupar los factores no cambia el producto',k:[['agrup'],['factores'],['no cambia','no altera','no varia'],['producto']]},
  {q:'Multiplicar consiste en ___.',m:'sumar varias veces el mismo número',k:[['sumar','suma'],['veces','varias'],['mismo']]},
  {q:'El signo × se lee «por». 4 × 5 significa ___.',m:'cuatro veces cinco',k:[['4','cuatro'],['veces'],['5','cinco']]},
+ {q:'a × (b − c) = a × b − a × ___',a:['c']},
+ {q:'3 × (2 + 4) = 3 × 2 + 3 × ___.',a:['4','cuatro']},
+ {q:'7 × 12 = 7 × (10 + ___) = 70 + 14.',a:['2','dos']},
+ {q:'En 2 + 3 × 4 primero se hace la ___.',a:['multiplicacion']},
+ {q:'En 10 − (2 + 3) primero se hace lo que hay entre ___.',a:['parentesis']},
+ {q:'La propiedad distributiva vale con sumas y con ___.',a:['restas']},
+ {q:'La propiedad distributiva dice que ___.',m:'multiplicar por una suma es multiplicar por cada sumando y sumar',k:[['multiplic'],['sum'],['cada','por separado']]},
  {q:'Las operaciones combinadas se hacen en este orden: ___.',m:'primero los paréntesis, luego × y ÷, al final + y −',k:[['parentesis'],['multiplic','por','x','×'],['suma','resta','+']]}
 ];
 let TCs=null;
@@ -1933,6 +1964,12 @@ function trPool(){
     ()=>{const used=new Set(),p=[];while(p.length<5){const a=R(2,9),b=R(2,9),k=a+'x'+b;if(used.has(k))continue;used.add(k);p.push([`${a} × ${b}`,`${PALX[a]} por ${PALX[b]}`])}return {t:'Relaciona cada multiplicación con cómo se lee',p}},
     ()=>{const used=new Set(),p=[];while(p.length<5){const a=R(2,9),b=R(2,9),k=a+'x'+b;if(used.has(k))continue;used.add(k);p.push([`${a} × ${b}`,`${PALX[a]} veces ${PALX[b]}`])}return {t:'Relaciona cada multiplicación con lo que significa',p}},
     ()=>({t:'Relaciona cada multiplicación con lo que se hace',p:[['× 10','Añadir un cero'],['× 100','Añadir dos ceros'],['× 1 000','Añadir tres ceros'],['Se hace primero','Lo de los paréntesis'],['El signo ×','Se lee «por»']]}),
+    ()=>({t:'Relaciona cada cuenta con su resultado (combinadas)',p:[['2 + 3 × 4','14'],['(2 + 3) × 4','20'],['10 − 2 × 3','4'],['12 ÷ 4 + 5 × 2','13'],['20 − (6 + 4) × 2','0']]}),
+    ()=>({t:'Relaciona cada cuenta con su distributiva',p:[['3 × (2 + 4)','3 × 2 + 3 × 4'],['5 × (8 − 3)','5 × 8 − 5 × 3'],['7 × 12','7 × 10 + 7 × 2'],['4 × 6 + 4 × 3','4 × (6 + 3)'],['6 × 9','60 − 6']]}),
+    ()=>({t:'Relaciona cada palabra con su significado',p:[['Propiedad conmutativa','El orden de los factores no cambia el producto'],['Propiedad asociativa','La forma de agrupar los factores no cambia el producto'],['Propiedad distributiva','Se multiplica por cada sumando y se suma'],['Operaciones combinadas','Primero ( ), luego × y ÷, al final + y −'],['Multiplicar','Sumar varias veces el mismo número']]}),
+    ()=>({t:'Relaciona: se lee, significa, se calcula (4 × 5)',p:[['El signo ×','Se lee «por»'],['Se lee','«cuatro por cinco»'],['Significa','«cuatro veces cinco»'],['Se calcula','5 + 5 + 5 + 5 = 20']]}),
+    ()=>({t:'Relaciona cada palabra con su significado',p:[['Factor','Cada número que se multiplica'],['Producto','El resultado de multiplicar'],['Sumando','Cada número que se suma'],['Paréntesis','Se resuelven primero'],['Suma repetida','Es una multiplicación']]}),
+    ()=>({t:'Relaciona cada paso del problema con lo que se hace',p:[['1º paso','Leer el enunciado'],['2º paso','Localizar los datos y la pregunta'],['3º paso','Elegir la operación'],['4º paso','Calcular y comprobar']]}),
     ()=>({t:'Relaciona cada ejemplo con su propiedad',p:[['4 × 6 = 6 × 4','Conmutativa'],['2 × (3 × 5) = (2 × 3) × 5','Asociativa'],['3 × (2 + 4) = 3 × 2 + 3 × 4','Distributiva'],['2 + 3 × 4 = 14','Combinadas'],['8 + 8 + 8 = 3 × 8','Suma repetida']]})
   ];
   return pick(pools)();
