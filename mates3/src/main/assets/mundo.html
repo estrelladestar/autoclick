@@ -282,9 +282,10 @@ body.inop .fab{display:block}
       <label>🧩 Significa</label>
       <input id="leeMean" type="text" placeholder="Escribe qué significa" autocomplete="off" autocapitalize="none" spellcheck="false">
       <label>🧮 Se calcula</label>
-      <input id="leeSum" type="text" placeholder="Escribe la suma" autocomplete="off" autocapitalize="none" spellcheck="false">
-      <div class="signs"><button type="button" onclick="signIns('leeSum','+')">+</button><button type="button" onclick="signIns('leeSum','×')">×</button><button type="button" onclick="signIns('leeSum','=')">=</button><button type="button" class="del" onclick="signDel('leeSum')">⌫</button></div>
-      <div class="row2"><b>=</b><input id="leeRes" type="text" inputmode="numeric" placeholder="?" autocomplete="off"></div>
+      <input id="leeSum" type="text" inputmode="none" placeholder="Escribe la suma" autocomplete="off" autocapitalize="none" spellcheck="false">
+      <div class="signs nums"><button type="button" onclick="leeIns('0')">0</button><button type="button" onclick="leeIns('1')">1</button><button type="button" onclick="leeIns('2')">2</button><button type="button" onclick="leeIns('3')">3</button><button type="button" onclick="leeIns('4')">4</button><button type="button" onclick="leeIns('5')">5</button><button type="button" onclick="leeIns('6')">6</button><button type="button" onclick="leeIns('7')">7</button><button type="button" onclick="leeIns('8')">8</button><button type="button" onclick="leeIns('9')">9</button></div>
+      <div class="signs"><button type="button" onclick="leeIns('×')">×</button><button type="button" onclick="leeIns('+')">+</button><button type="button" onclick="leeIns('=')">=</button><button type="button" onclick="leeIns('−')">−</button><button type="button" class="del" onclick="leeDel()">⌫</button></div>
+      <div class="row2"><b>=</b><input id="leeRes" type="text" inputmode="none" placeholder="?" autocomplete="off"></div>
       <div class="fb" id="leeFb"></div>
       <div style="display:flex;gap:8px">
         <button class="btn green" style="flex:1" id="leeCheck" onclick="leeCheck()">COMPROBAR</button>
@@ -1638,6 +1639,9 @@ const normPal=t=>t.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace
   .split(/\s+/).filter(Boolean).map(w=>PAL.includes(w)?String(PAL.indexOf(w)):w).join(' ');
 const normSuma=t=>t.toLowerCase().replace(/=.*/,'').replace(/\bpor\b/g,'×').replace(/[x*·]/g,'×').replace(/\s+/g,'');
 let LEE=null,leeDone=false,leeH=0;
+let leeTarget='leeSum';
+const leeIns=sg=>{if(!leeDone)signIns(leeTarget,sg)};
+const leeDel=()=>{if(!leeDone)signDel(leeTarget)};
 function leeNew(){
   const a=R(2,9),b=R(2,12);
   LEE={a,b,ans:a*b,read:`${PAL[a]} por ${PAL[b]}`,mean:`${PAL[a]} veces ${PAL[b]}`,sum:Array(a).fill(b).join(' + '),sumAlt:Array(b).fill(a).join(' + '),mulAlt:`${b} × ${a}`};
@@ -1645,6 +1649,7 @@ function leeNew(){
   $('leeQ').textContent=`${a} × ${b}`;
   leeDraw(a,b);
   ['leeRead','leeMean','leeSum','leeRes'].forEach(id=>{const e=$(id);e.value='';e.disabled=false;e.classList.remove('good','bad')});
+  leeTarget='leeSum';
   $('leeFb').textContent='';$('leeFb').className='fb';
   $('leeCheck').disabled=false;$('leeHint').disabled=false;
 }
@@ -1689,6 +1694,8 @@ function leeCheck(){
   }
 }
 
+$('leeSum').addEventListener('focus',()=>{leeTarget='leeSum'});
+$('leeRes').addEventListener('focus',()=>{leeTarget='leeRes'});
 /* ---------- inicio ---------- */
 dailyCheck();
 show('menu');
