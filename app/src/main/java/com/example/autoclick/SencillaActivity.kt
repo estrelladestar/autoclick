@@ -59,6 +59,8 @@ class SencillaActivity : Activity() {
     private lateinit var frasesSpin: Spinner
     private lateinit var frasesTextoBox: EditText
     private lateinit var seguidosBox: EditText
+    private lateinit var rapidoBox: CheckBox
+    private lateinit var rapidoNBox: EditText
     private lateinit var entreSpin: Spinner
     private lateinit var historiasSpin: Spinner
     private lateinit var subirHistoriaBox: CheckBox
@@ -384,6 +386,21 @@ class SencillaActivity : Activity() {
         subirHistoriaBox = marca("📤 Subir historia etiquetando a la tienda", prefs.getBoolean("s_subir_hist", true))
         texto("La historia solo lleva la etiqueta de la tienda, sin frase ni menciones.")
         historiasSpin = lista(HIST_TEXTOS, HIST_VALORES.indexOf(prefs.getString("s_hist", "1-2") ?: "1-2").coerceAtLeast(0))
+
+        seccionNueva("⚡ Modo rápido", ROJO)
+        rapidoBox = marca("⚡ Solo cambiar de cuenta, volver al enlace, mencionar y publicar (sin historia, me gusta ni repost)", prefs.getBoolean("s_rapido", false))
+        texto("Cuántos comentarios seguidos en cada cuenta, uno tras otro en la misma publicación (hasta 50):")
+        rapidoNBox = caja(prefs.getInt("s_rapido_n", 10).toString(), numero = true)
+        seccion.addView(LinearLayout(ctx).apply {
+            orientation = LinearLayout.HORIZONTAL
+            listOf(5, 10, 20, 30, 50).forEach { n ->
+                addView(Button(ctx).apply {
+                    isAllCaps = false
+                    text = "$n"
+                    setOnClickListener { rapidoNBox.setText(n.toString()) }
+                }, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f).apply { leftMargin = dp(3); rightMargin = dp(3) })
+            }
+        }, lpRaiz(arriba = 6))
 
         seccionNueva("❤️ 9. En cada publicación", ROJO)
         megustaBox = marca("❤️ Dar me gusta si el corazón está vacío", prefs.getBoolean("s_megusta", true))
@@ -758,6 +775,8 @@ class SencillaActivity : Activity() {
             .putBoolean("s_guardarpub", guardarPubBox.isChecked)
             .putBoolean("s_repost", repostBox.isChecked)
             .putBoolean("s_subir_hist", subirHistoriaBox.isChecked)
+            .putBoolean("s_rapido", rapidoBox.isChecked)
+            .putInt("s_rapido_n", rapidoNBox.text.toString().toIntOrNull()?.coerceIn(1, 50) ?: 10)
             // Lo que lee el motor: las frases elegidas
             .putString("phrases", frases)
             .apply()
@@ -772,20 +791,24 @@ class SencillaActivity : Activity() {
             frase -> "escribir menciones $n frase"
             else -> "escribir menciones $n sinfrase"
         }
-        val seguidos = seguidosBox.text.toString().toIntOrNull()?.coerceIn(1, 50) ?: 10
+        val rapido = rapidoBox.isChecked
+        val seguidos = (if (rapido) rapidoNBox else seguidosBox).text.toString().toIntOrNull()?.coerceIn(1, 50) ?: 10
         val entre = ENTRE_VALORES[entreSpin.selectedItemPosition]
-        val hist = HIST_VALORES[historiasSpin.selectedItemPosition]
+        val hist = if (rapido) "" else HIST_VALORES[historiasSpin.selectedItemPosition]
         val cuentas = cuentasBox.text.toString().trim().split(Regex("[\\s,;]+")).map { it.removePrefix("@") }.filter { it.isNotEmpty() }
         val sb = StringBuilder()
         if (cuentas.size >= 2) sb.append("cuentas ${cuentas.joinToString(" ")}\n")
         // Lo primero tras abrir el enlace: subir la historia etiquetando a la tienda (y a las cuentas de la descripción)
         sb.append("enlace\nesperar 8\n")
-        if (subirHistoriaBox.isChecked) sb.append("historia\nesperar 3-5\n")
-        sb.append("seguir\nesperar 1-3\n")
-        if (megustaBox.isChecked) sb.append("megusta\nesperar 1-2\n")
-        if (guardarPubBox.isChecked) sb.append("guardar\nesperar 1-2\n")
-        if (repostBox.isChecked) sb.append("repost\nesperar 2-4\n")
-        if (seguirDescBox.isChecked) sb.append("seguir descripcion\nesperar 2-4\n")
+        // Modo rápido: sin historia, seguir, me gusta, guardar ni repost; solo comentar y cambiar de cuenta
+        if (!rapido) {
+            if (subirHistoriaBox.isChecked) sb.append("historia\nesperar 3-5\n")
+            sb.append("seguir\nesperar 1-3\n")
+            if (megustaBox.isChecked) sb.append("megusta\nesperar 1-2\n")
+            if (guardarPubBox.isChecked) sb.append("guardar\nesperar 1-2\n")
+            if (repostBox.isChecked) sb.append("repost\nesperar 2-4\n")
+            if (seguirDescBox.isChecked) sb.append("seguir descripcion\nesperar 2-4\n")
+        }
         for (k in 1..seguidos) {
             // Entre un comentario y el siguiente, los segundos que hayas elegido
             sb.append("imagen 1 opcional | 1-2\n$linea\nesperar 2-4\nimagen 2 | ${if (k < seguidos) entre else "2-4"}\n")
