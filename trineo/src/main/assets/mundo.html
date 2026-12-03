@@ -3192,5 +3192,390 @@ else {
   }
 }
 </script>
+<script>
+/* ======================= novedades del trineo ======================= */
+(function(){
+var css = [
+'.jmas{display:flex;gap:8px;align-items:center;background:#fff;border-radius:20px;padding:8px 10px;box-shadow:0 4px 14px #7c4dff22;margin-bottom:10px}',
+'.jmas .mp{width:62px;flex:none;line-height:0}.jmas .mp svg{width:62px;height:62px}',
+'.jmas .mt{flex:1;font-weight:800;font-size:13.5px}',
+'.dib{display:flex;flex-wrap:wrap;gap:6px;justify-content:space-around;background:#f4efff;border-radius:16px;padding:8px 4px;margin:6px 0 8px}',
+'.dib div{text-align:center;font-weight:800;font-size:11.5px;color:#5b3fd1;flex:1;min-width:64px}.dib b{display:block;font-size:34px;line-height:1.15}',
+'.cuenta{background:linear-gradient(90deg,#1f8a4c,#e5383b);color:#fff;border-radius:18px;padding:10px;text-align:center;font-weight:900;margin-bottom:10px;font-size:16px}',
+'.advp{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}',
+'.advp button{aspect-ratio:1;border:0;border-radius:12px;font-weight:900;font-size:16px;background:linear-gradient(180deg,#e5383b,#a4161a);color:#fff;box-shadow:0 2px 0 #0003;padding:0}',
+'.advp button.open{background:#fff3c4;color:#6b4a00}.advp button.lock{background:#cfc8e6;opacity:.75}',
+'.trk{position:relative;height:74px;border-radius:14px;margin-top:8px;overflow:hidden;border:3px solid #fff;box-shadow:0 2px 8px #0002}',
+'.trk .meta{position:absolute;top:0;bottom:0;background:#4ade8099;border-left:3px dashed #16a34a;border-right:3px dashed #16a34a;text-align:center;font-size:22px;line-height:74px}',
+'.trk .trn{position:absolute;bottom:8px;left:0;font-size:34px;transition:left 1.3s cubic-bezier(.2,.7,.3,1)}',
+'.muscene{background:linear-gradient(180deg,#bfe3ff,#eaf6ff);border-radius:18px;height:170px;position:relative;overflow:hidden;text-align:center}',
+'.muscene .sun{position:absolute;top:6px;right:12px;font-size:34px}',
+'.muscene .mm{position:absolute;left:0;right:0;bottom:22px;line-height:1}',
+'.muscene .pud{position:absolute;bottom:6px;left:50%;transform:translateX(-50%);height:16px;border-radius:50%;background:#58b6ff;transition:width .4s}',
+'.diplo{position:fixed;inset:0;z-index:70;background:#fff;overflow:auto;padding:10px}',
+'.diplo .tools{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}',
+'.diplo .tools input{flex:1;min-width:130px;font:inherit;font-weight:800;padding:9px;border:2px solid #d9ccff;border-radius:12px}',
+'.dipbox{border:10px double #c98a00;background:#fffdf2;border-radius:6px;padding:22px 14px;text-align:center;font-family:Georgia,"Times New Roman",serif;color:#4a2f00}',
+'.dipbox h1{margin:4px 0;font-size:40px;letter-spacing:4px;color:#b97900}.dipbox .nom{font-size:34px;font-weight:700;margin:10px 0;border-bottom:2px solid #c98a00;display:inline-block;padding:0 18px}',
+'.dipbox p{font-size:17px;margin:8px 0}.dipbox .sello{font-size:54px}',
+'@media print{body>*:not(.diplo){display:none!important}.diplo{position:static!important;padding:0!important}.diplo .tools{display:none!important}.dipbox{border-width:12px}}'
+].join('');
+var st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
+
+/* ---------- mascota que explica y da pistas ---------- */
+var jj = $('t-juegos');
+jj.insertBefore(Object.assign(document.createElement('div'), {id:'jmasbox'}), $('jplay'));
+function jMascota(txt){
+  $('jmasbox').innerHTML = '<div class="jmas"><div class="mp">' + petMiniSVG('pensar') + '</div><div class="mt" id="jmt">' + txt + '</div><button class="btn orange" style="padding:8px 10px;font-size:12.5px" onclick="jPista()">💡 Pista</button></div>';
+  speak(txt);
+}
+window.jPista = function(){
+  if (!J || !J.hint) { toast('💡 ¡Tú puedes, lo estás haciendo genial!'); return; }
+  var h = typeof J.hint === 'function' ? J.hint() : J.hint;
+  var el = $('jmt'); if (el) el.textContent = '💡 ' + h;
+  speak(h);
+};
+
+/* ---------- menú de juegos ---------- */
+var MENU = [
+  ['🎄 Bolas del árbol','jBolas','green'], ['⏱️ Carrera de elfos (60 s)','jCarrera','orange'], ['🎁 Parejas de regalos','jParejas','pink'], ['⛄ Palabra secreta','jPalabra','blue'],
+  ['🛷 Lanza el trineo','jTrineo','teal'], ['🍫 Estados del chocolate','jChocolate','orange'], ['⛄ Muñeco de nieve','jMuneco','blue'],
+  ['💪 Empuja o tira','jEmpuja','green'], ['⚓ Flota o se hunde','jFlota','teal'], ['🧺 Clasifica los regalos','jRegalos','pink']
+];
+window.startJuegos = function(){
+  jStop(); tab('juegos');
+  $('jmasbox').innerHTML = '';
+  $('jmenu').innerHTML = MENU.map(function(x){ return '<button class="btn big ' + x[2] + '" style="margin-bottom:8px" onclick="' + x[1] + '()">' + x[0] + '</button>'; }).join('');
+  jBox('');
+};
+/* los cuatro juegos de antes también explican y dan pistas */
+[['jBolas','Responde bien a las preguntas para colgar las bolas en el árbol. Si fallas, no pasa nada: ¡aprendes!','Lee la pregunta despacio y quita primero las respuestas que no tengan sentido.'],
+ ['jCarrera','Tienes 60 segundos. Cada acierto es un regalo para los elfos.','No corras tanto: es mejor acertar que contestar a lo loco.'],
+ ['jParejas','Da la vuelta a las cartas y busca cada palabra con su significado.','Fíjate bien en dónde estaba cada carta antes de taparla.'],
+ ['jPalabra','Adivina la palabra secreta letra a letra con ayuda de la pista.','Lee la pista de arriba y prueba primero con las vocales.']
+].forEach(function(g){
+  var orig = window[g[0]];
+  window[g[0]] = function(){ orig(); if (J) { J.hint = g[2]; jMascota(g[1]); } };
+});
+
+/* ---------- motor de preguntas de los juegos nuevos ---------- */
+function jQuiz(rounds, again, intro, hint){
+  jOpen({list:rounds, n:0, ok:0, again:again});
+  J.hint = hint || function(){ return (J.r && J.r.h) || 'Piensa con calma y descarta lo que no encaje.'; };
+  jBox('<div class="pbar"><i id="jbar"></i></div><div class="qbubble" id="jq" style="margin:8px 0"></div><div class="opts" id="jo"></div><div id="jfact"></div>');
+  jMascota(intro);
+  jqShow();
+}
+function jqShow(){
+  if (!J) return;
+  if (J.n >= J.list.length) {
+    var all = J.ok === J.list.length;
+    if (all) addCoins(10);
+    jEnd('<span class="bige">' + (all ? '🏆' : '🎉') + '</span>Has acertado ' + J.ok + ' de ' + J.list.length + (all ? '. ¡Perfecto! +10 🪙' : '. ¡Muy bien!'), J.again);
+    return;
+  }
+  var r = J.list[J.n]; J.r = r; J.lock = false;
+  J.opts = r.sh ? shuffle(r.o) : r.o.slice();
+  $('jq').innerHTML = '<span class="bige">' + r.e + '</span>' + r.q;
+  $('jo').innerHTML = J.opts.map(function(o, i){ return '<button class="opt" onclick="jqAns(' + i + ',this)">' + o + '</button>'; }).join('');
+  $('jfact').innerHTML = '';
+  var t = $('jmt'); if (t) t.textContent = 'Pregunta ' + (J.n + 1) + ' de ' + J.list.length + '. ¡Si dudas, pulsa 💡 Pista!';
+}
+window.jqAns = function(i, btn){
+  if (!J || J.lock) return; J.lock = true;
+  var good = J.opts[i] === J.r.ok;
+  btn.classList.add(good ? 'ok' : 'bad');
+  if (good) { J.ok++; jPts(); }
+  else { sfx('bad'); $('jo').querySelectorAll('.opt')[J.opts.indexOf(J.r.ok)].classList.add('ok'); }
+  $('jbar').style.width = ((J.n + 1) * 100 / J.list.length) + '%';
+  if (J.r.f) $('jfact').innerHTML = '<span class="fact">📘 ' + J.r.f + '</span>';
+  jLater(good ? 1700 : 2800, function(){ J.n++; jqShow(); });
+};
+
+/* 5. ¿flota o se hunde? */
+window.jFlota = function(){
+  var F = 'Flota si pesa poco para su tamaño: es menos densa que el agua.', H = 'Se hunde si pesa mucho para su tamaño: es más densa que el agua.';
+  var base = [['🍾','Un corcho',1],['🪙','Una moneda',0],['🦆','Un patito de goma',1],['🪨','Una piedra',0],['🪵','Un trozo de madera',1],['🔑','Una llave',0],['🍃','Una hoja de abeto',1],['🔮','Una canica de cristal',0],['🎈','Un globo inflado',1],['⚓','Un ancla',0]];
+  var rs = shuffle(base).slice(0, 8).map(function(b){ return {e:b[0], q:'¿' + b[1] + ' flota o se hunde en el agua?', o:['🏊 Flota', '⬇️ Se hunde'], ok:b[2] ? '🏊 Flota' : '⬇️ Se hunde', f:b[2] ? F : H, h:'Piensa si es ligero o pesado para lo grande que es.'}; });
+  jQuiz(rs, 'jFlota', 'Vamos a ver qué hay en la bañera de los elfos. ¿Qué objetos flotan y cuáles se hunden?');
+};
+/* 6. empuja o tira */
+window.jEmpuja = function(){
+  var NAMES = ['👉 Empujón', '🤝 Tirón', '🛑 Rozamiento', '⬇️ Gravedad', '🧲 Magnetismo'];
+  var base = [
+    ['🎅','Papá Noel empuja el trineo para arrancar.',0,'En un empujón la fuerza aleja el objeto de ti.'],
+    ['🦌','Los renos tiran del trineo.',1,'En un tirón la fuerza acerca el objeto hacia ti.'],
+    ['🛑','El trineo se va parando poco a poco sobre la hierba.',2,'El rozamiento frena porque el suelo roza con el trineo.'],
+    ['⛄','Una bola de nieve cae al suelo.',3,'La gravedad atrae todo hacia el centro de la Tierra.'],
+    ['🧲','Un imán atrae un clip de hierro sin tocarlo.',4,'El magnetismo es una fuerza a distancia: actúa sin tocar.'],
+    ['🎀','Estiras de un lazo para abrir un regalo.',1,'Estirar hacia ti es un tirón.'],
+    ['⚽','Chutas un balón.',0,'Al chutar empujas el balón y cambia su movimiento.'],
+    ['🎄','Una bola del árbol se cae de la rama.',3,'Todo lo que se suelta cae por la gravedad.'],
+    ['🥾','Frenas con las botas sobre la nieve.',2,'Las botas rozan con el suelo y por eso frenan.'],
+    ['🧊','Un imán se queda pegado a la nevera.',4,'Los imanes atraen el hierro y el acero.']
+  ];
+  var rs = shuffle(base).slice(0, 8).map(function(b){
+    var ok = NAMES[b[2]], others = shuffle(NAMES.filter(function(n){ return n !== ok; })).slice(0, 3);
+    return {e:b[0], q:b[1] + ' ¿Qué fuerza es?', o:[ok].concat(others), sh:true, ok:ok, f:b[3], h:'Piensa si toca el objeto o actúa a distancia, y si lo acerca, lo aleja o lo frena.'};
+  });
+  jQuiz(rs, 'jEmpuja', 'Los renos y Papá Noel usan fuerzas todo el rato. ¿Sabes cuál es cada una?');
+};
+/* 7. clasifica los regalos */
+window.jRegalos = function(){
+  var S3 = ['Sólido', 'Líquido', 'Gaseoso'];
+  var base = [['🍫','El turrón',0],['🥛','La leche',1],['🎈','El helio del globo',2],['🧊','Un cubito de hielo',0],['🧃','El zumo',1],['🎁','La caja del regalo',0],['💨','El aire que sopla',2],['🫒','El aceite de oliva',1],['🍯','La miel',1],['🍪','Una galleta',0],['🔔','La campana',0],['🔥','El butano de la cocina',2],['🕯️','La cera de la vela apagada',0],['♨️','El vapor de agua de la olla',2]];
+  var rs = shuffle(base).slice(0, 10).map(function(b){ return {e:b[0], q:b[1] + ': ¿en qué estado está?', o:S3, ok:S3[b[2]], f:b[2] === 0 ? 'Los sólidos tienen forma y volumen propios.' : b[2] === 1 ? 'Los líquidos tienen volumen fijo pero toman la forma del recipiente.' : 'Los gases ocupan todo el espacio que tienen.', h:'¿Tiene forma propia? ¿Se puede verter? ¿Se escapa si lo sueltas?'}; });
+  jQuiz(rs, 'jRegalos', 'Los elfos están ordenando el taller. ¿Es sólido, líquido o gaseoso?');
+};
+/* 8. estados del chocolate */
+window.jChocolate = function(){
+  var NOM = ['Fusión', 'Solidificación', 'Evaporación', 'Condensación'];
+  var sc = [
+    ['🍫','El chocolate sólido tiene que pasar a líquido para la fondue.','🔥 Calentar',0,'sólido a líquido','Fusión: pasa de sólido a líquido al calentarlo.'],
+    ['🥶','El chocolate derretido tiene que volver a ser sólido en la nevera.','❄️ Enfriar',1,'líquido a sólido','Solidificación: pasa de líquido a sólido al enfriarlo.'],
+    ['☕','La leche del chocolate caliente se convierte en vapor.','🔥 Calentar',2,'líquido a gas','Evaporación: pasa de líquido a gas al calentarlo.'],
+    ['🪟','El vapor de la taza se convierte en gotitas en la ventana fría.','❄️ Enfriar',3,'gas a líquido','Condensación: pasa de gas a líquido al enfriarlo.'],
+    ['🕯️','La cera de la vela, derretida, se endurece.','❄️ Enfriar',1,'líquido a sólido','Solidificación: pasa de líquido a sólido al enfriarse.']
+  ];
+  var rs = [];
+  shuffle(sc).slice(0, 4).forEach(function(s){
+    rs.push({e:s[0], q:s[1] + ' ¿Calentamos o enfriamos?', o:['🔥 Calentar', '❄️ Enfriar'], ok:s[2], h:'Para que algo se derrita o se haga vapor hay que darle calor.'});
+    rs.push({e:'🔄', q:'El paso de ' + s[4] + ' se llama…', o:NOM, sh:true, ok:NOM[s[3]], f:s[5], h:'Fusión y solidificación van con sólido y líquido; evaporación y condensación, con líquido y gas.'});
+  });
+  jQuiz(rs, 'jChocolate', 'En la cocina de Papá Noel hay chocolate por todas partes. ¿Calentamos o enfriamos?');
+};
+
+/* 9. lanza el trineo (fuerza y rozamiento) */
+window.jTrineo = function(){
+  var SUP = [
+    ['Hielo','🧊',.5,'linear-gradient(180deg,#d8f3ff,#9bdcff)',[30,40,50,60,70,80],'El hielo casi no frena: con poca fuerza llegas lejos.'],
+    ['Nieve','❄️',1,'linear-gradient(180deg,#ffffff,#dfeaf5)',[30,40,50,60,70,80],'La nieve frena un poco: usa una fuerza media.'],
+    ['Barro','🟫',2,'linear-gradient(180deg,#b98a5a,#7c5430)',[20,30,40],'El barro frena mucho: necesitas más fuerza para llegar igual de lejos.']
+  ];
+  var list = shuffle(SUP.concat(SUP)).slice(0, 5).map(function(s){ return {s:s, g:pick(s[4])}; });
+  jOpen({list:list, n:0, ok:0});
+  J.hint = function(){ return J.cur ? J.cur.s[5] : 'Más fuerza, más lejos. Más rozamiento, menos lejos.'; };
+  jBox('<div class="card"><div id="trinfo" style="font-weight:800"></div><div class="trk" id="trk"><div class="meta" id="trmeta">🎯</div><div class="trn" id="trn">🛷</div></div>' +
+    '<div style="font-weight:800;margin-top:10px">💪 Fuerza: <span id="trf">5</span></div><input type="range" id="trs" min="1" max="10" step="0.5" value="5" style="width:100%">' +
+    '<button class="btn green big" id="trgo" style="margin-top:6px">🛷 ¡Lanzar!</button></div><div id="trres"></div>');
+  $('trs').oninput = function(){ $('trf').textContent = this.value; };
+  jMascota('Lleva el trineo hasta la zona verde. Elige la fuerza y mira sobre qué suelo vas: ¡el rozamiento frena!');
+  jtShow();
+};
+function jtShow(){
+  if (!J) return;
+  if (J.n >= J.list.length) { var all = J.ok === J.list.length; if (all) addCoins(10); jEnd('<span class="bige">' + (all ? '🏆' : '🎉') + '</span>Has acertado ' + J.ok + ' de ' + J.list.length + (all ? '. ¡Perfecto! +10 🪙' : '. ¡Muy bien!'), 'jTrineo'); return; }
+  var c = J.list[J.n]; J.cur = c; J.lock = false;
+  $('trinfo').innerHTML = 'Lanzamiento ' + (J.n + 1) + ' de ' + J.list.length + ' · Suelo: <b>' + c.s[1] + ' ' + c.s[0] + '</b>';
+  var trk = $('trk'); trk.style.background = c.s[3];
+  var m = $('trmeta'); m.style.left = (c.g - 7) + '%'; m.style.width = '14%';
+  var tr = $('trn'); tr.style.transition = 'none'; tr.style.left = '0%'; void tr.offsetWidth; tr.style.transition = '';
+  $('trres').innerHTML = ''; $('trgo').disabled = false;
+  $('trgo').onclick = function(){
+    if (!J || J.lock) return; J.lock = true; this.disabled = true;
+    var f = +$('trs').value, d = Math.min(100, f * 10 / c.s[2]);
+    $('trn').style.left = Math.max(0, d - 8) + '%';
+    jLater(1500, function(){
+      var good = Math.abs(d - c.g) <= 7;
+      if (good) { J.ok++; jPts(); } else sfx('bad');
+      $('trres').innerHTML = '<div class="card" style="font-weight:800;text-align:center">' + (good ? '🎯 ¡Justo en la zona verde!' : d < c.g ? '😅 Te has quedado corto: prueba con más fuerza.' : '😅 Te has pasado: prueba con menos fuerza.') + '<span class="fact">📘 A más fuerza, más lejos llega; y a más rozamiento, menos lejos.</span></div>';
+      jLater(good ? 1800 : 3000, function(){ J.n++; jtShow(); });
+    });
+  };
+}
+
+/* 10. muñeco de nieve (fusión y solidificación) */
+window.jMuneco = function(){
+  jOpen({ph:0, temp:0, size:1, ice:0, ok:0});
+  J.hint = function(){ return J.ph === 0 ? 'Pulsa varias veces ☀️ para subir la temperatura por encima de 0 °C.' : J.ph === 2 ? 'Pulsa ❄️ para bajar de 0 °C y que el agua se congele.' : 'Fíjate en qué pasa: de sólido a líquido, o de líquido a sólido.'; };
+  jBox('<div class="card"><div class="muscene"><div class="sun" id="musun">☀️</div><div class="mm" id="mum">⛄</div><div class="pud" id="mupud" style="width:0"></div></div>' +
+    '<div style="font-weight:800;text-align:center;font-size:18px;margin:8px 0" id="mutemp"></div><div id="mumis" style="font-weight:800;text-align:center"></div>' +
+    '<div class="row2" id="mubtn" style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px"><button class="btn orange" onclick="muT(1)">☀️ Más calor</button><button class="btn blue" onclick="muT(-1)">❄️ Más frío</button></div>' +
+    '<div class="opts" id="muq" style="margin-top:8px"></div></div>');
+  jMascota('Es un muñeco de nieve al sol. Cambia la temperatura y mira cómo cambia el agua de estado.');
+  muDraw();
+  J.t = setInterval(function(){
+    if (curTab !== 'juegos' || !J) { jStop(); return; }
+    if (J.ph === 0 && J.temp > 0) { J.size = Math.max(0, J.size - J.temp * 0.03); if (J.size <= 0.06) { J.size = 0; muPregunta(1); } }
+    if (J.ph === 2 && J.temp < 0) { J.ice = Math.min(1, J.ice - J.temp * 0.04); if (J.ice >= 1) muPregunta(3); }
+    muDraw();
+  }, 500);
+};
+window.muT = function(d){ if (!J || (J.ph !== 0 && J.ph !== 2)) return; J.temp = Math.max(-10, Math.min(10, J.temp + d * 2)); muDraw(); };
+function muDraw(){
+  if (!J || !$('mum')) return;
+  var m = $('mum'), p = $('mupud');
+  $('mutemp').innerHTML = '🌡️ ' + J.temp + ' °C';
+  if (J.ph <= 1) { m.innerHTML = J.size > 0 ? '⛄' : ''; m.style.fontSize = (22 + J.size * 78) + 'px'; p.style.width = ((1 - J.size) * 150) + 'px'; p.style.background = '#58b6ff'; }
+  else { m.innerHTML = J.ice >= 1 ? '🧊' : ''; m.style.fontSize = '70px'; p.style.width = '150px'; p.style.background = J.ice >= 1 ? '#d8f3ff' : '#58b6ff'; p.style.opacity = J.ice >= 1 ? 1 : (1 - J.ice * .4); }
+  $('musun').style.opacity = J.temp > 0 ? 1 : .25;
+  if (J.ph === 0 || J.ph === 2) $('mumis').innerHTML = J.ph === 0 ? '🎯 Misión 1: derrite el muñeco con ☀️' : '🎯 Misión 2: congela el charco con ❄️';
+}
+function muPregunta(ph){
+  J.ph = ph;
+  var ok = ph === 1 ? 'Fusión' : 'Solidificación';
+  J.qok = ok; J.qopts = shuffle(['Fusión', 'Solidificación', 'Evaporación']);
+  $('mubtn').style.display = 'none';
+  $('mumis').innerHTML = ph === 1 ? '💧 ¡El muñeco se ha convertido en agua! ¿Cómo se llama ese cambio de sólido a líquido?' : '🧊 ¡El charco se ha convertido en hielo! ¿Cómo se llama ese cambio de líquido a sólido?';
+  $('muq').innerHTML = J.qopts.map(function(o, i){ return '<button class="opt" onclick="muAns(' + i + ',this)">' + o + '</button>'; }).join('');
+  speak(ph === 1 ? '¿Cómo se llama el cambio de sólido a líquido?' : '¿Cómo se llama el cambio de líquido a sólido?');
+}
+window.muAns = function(i, btn){
+  if (!J || J.lock) return; J.lock = true;
+  var good = J.qopts[i] === J.qok; btn.classList.add(good ? 'ok' : 'bad');
+  if (good) { J.ok++; jPts(); } else { sfx('bad'); $('muq').querySelectorAll('.opt')[J.qopts.indexOf(J.qok)].classList.add('ok'); }
+  var ph = J.ph;
+  jLater(2200, function(){
+    J.lock = false; $('muq').innerHTML = '';
+    if (ph === 1) { J.ph = 2; J.temp = 0; J.ice = 0; $('mubtn').style.display = 'grid'; muDraw(); }
+    else { var all = J.ok === 2; if (all) addCoins(10); jEnd('<span class="bige">' + (all ? '🏆' : '🎉') + '</span>Has acertado ' + J.ok + ' de 2' + (all ? '. ¡Perfecto! +10 🪙' : '. ¡Muy bien!'), 'jMuneco'); }
+  });
+};
+
+/* ---------- cuenta atrás y calendario de adviento ---------- */
+function diasNavidad(){
+  var n = new Date(), h = new Date(n.getFullYear(), n.getMonth(), n.getDate()), nav = new Date(n.getFullYear(), 11, 25);
+  var d = Math.round((nav - h) / 86400000);
+  if (d < 0) d = Math.round((new Date(n.getFullYear() + 1, 11, 25) - h) / 86400000);
+  return d;
+}
+function cuentaHTML(){
+  var d = diasNavidad();
+  return d === 0 ? '🎅 ¡Feliz Navidad! 🎄' : '🎄 ' + (d === 1 ? 'Mañana es Navidad' : 'Faltan ' + d + ' días para Navidad') + ' 🎅';
+}
+function advDisp(){ var n = new Date(); return n.getMonth() === 11 ? (n.getDate() >= 25 ? 24 : n.getDate()) : 0; }
+var CURIO = [
+  'La nieve es agua en estado sólido: cada copo es un cristal de hielo.',
+  'Los renos tiran del trineo con una fuerza de tirón.',
+  'El hielo es sólido, pero si lo calientas hace fusión y se vuelve agua.',
+  'La gravedad es la fuerza que hace caer los copos de nieve.',
+  'Un imán puede atraer un clip de hierro sin tocarlo: es una fuerza a distancia.',
+  'El rozamiento frena el trineo: sobre el hielo roza menos que sobre el barro.',
+  'El vapor de agua es agua en estado gaseoso.',
+  'Cuando el vapor toca una ventana fría hace condensación y se hace líquido.'
+];
+function advRender(){
+  if (!S.adv) S.adv = {};
+  var disp = advDisp(), abiertas = Object.keys(S.adv).length, h = '';
+  for (var k = 1; k <= 24; k++) h += '<button data-d="' + k + '" class="' + (S.adv[k] ? 'open' : k > disp ? 'lock' : '') + '">' + (S.adv[k] ? '🎁' : k > disp ? '🔒' : k) + '</button>';
+  $('xadv').innerHTML = '<h2>🎄 Calendario de adviento</h2><div class="card"><p style="font-weight:800;font-size:13.5px;margin:0 0 8px">' + (disp ? 'Cada día se abre una puerta nueva: acierta el reto y gana monedas y un regalo para el trineo. Abiertas: ' + abiertas + '/24' : 'El calendario empieza el 1 de diciembre.') + '</p><div class="advp">' + h + '</div></div>';
+}
+window.advAbrir = function(k){
+  if (!S.adv) S.adv = {};
+  if (S.adv[k]) { showModal('<h3>🎁 Día ' + k + '</h3><p style="font-weight:800">' + CURIO[(k - 1) % CURIO.length] + '</p><button class="btn blue big" onclick="closeModal()">Cerrar</button>'); return; }
+  if (k > advDisp()) { toast('🔒 Esta puerta se abre el ' + k + ' de diciembre'); return; }
+  var pool = []; for (var i = 0; i < Q.length; i++) if (Q[i].length >= 5 && Q[i][1].indexOf('Verdadero o falso') < 0) pool.push(i);
+  var i2 = pick(pool), r = Q[i2], opts = shuffle(r.slice(2, 6));
+  window.ADV = {k:k, ok:r[2], opts:opts, f:QX[i2]};
+  showModal('<h3>🎄 Puerta del día ' + k + '</h3><p style="font-weight:800">' + r[1] + '</p><div class="opts" id="advo">' + opts.map(function(o, j){ return '<button class="opt" onclick="advResp(' + j + ',this)">' + o + '</button>'; }).join('') + '</div><div id="advf"></div>');
+};
+window.advResp = function(j, btn){
+  var A = window.ADV; if (!A || A.done) return; A.done = true;
+  var good = A.opts[j] === A.ok; btn.classList.add(good ? 'ok' : 'bad');
+  var bs = $('advo').querySelectorAll('.opt'); bs[A.opts.indexOf(A.ok)].classList.add('ok');
+  var msg;
+  if (good) {
+    S.adv[A.k] = 1; var win = 5 + A.k + (A.k === 24 ? 30 : 0);
+    addCoins(win); addXp(5); gift(1); burst(['🎁', '🎄', '⭐']); sfx('fanfare');
+    msg = '🎁 ¡Puerta abierta! +' + win + ' 🪙. ' + CURIO[(A.k - 1) % CURIO.length];
+    save(); checkMedals(); setTimeout(advRender, 100);
+  } else { sfx('bad'); msg = '😅 Casi. La respuesta correcta está en verde. La puerta sigue cerrada: ¡prueba otra vez con otra pregunta!'; }
+  $('advf').innerHTML = '<span class="fact">' + msg + '</span>' + (A.f ? '<span class="fact">📘 ' + A.f + '</span>' : '') + '<button class="btn blue big" style="margin-top:8px" onclick="closeModal()">Cerrar</button>';
+};
+
+/* ---------- villancicos ---------- */
+var MEL0 = MEL.slice(), BASS0 = BASS.slice();
+var TUNES = [
+  ['🎼 Música del trineo', MEL0, BASS0],
+  ['🔔 Jingle Bells', [659,0,659,0,659,659,659,0, 659,0,659,0,659,659,659,0, 659,659,784,784,523,523,523,587, 659,659,659,659,659,0,0,0,
+                       698,0,698,0,698,698,698,0, 698,698,659,659,659,0,659,0, 659,587,587,659,587,0,784,0], [131,131,131,131,131,131,131,131,131,131,131,131,131,98,98,131]],
+  ['🌟 Noche de paz', [784,784,784,880,784,784, 659,659,659,659,659,0, 784,784,784,880,784,784, 659,659,659,659,659,0, 1175,1175,1175,988,988,988, 1047,1047,1047,784,784,784,
+                       880,880,880,1047,988,880, 784,784,784,880,784,784, 659,659,659,659,659,0], [131,131,131,131,98,98,131,131,131,131,131,131]],
+  ['🎅 We wish you a merry Christmas', [587,0, 784,0,784,880,784,740, 659,0,659,0,659,0, 880,0,880,988,880,784, 740,0,587,0,587,0, 988,0,988,1047,988,880, 784,0,659,0,587,587, 659,0,880,0,740,0,784,0,0,0], [131,131,98,131,131,98,131,131,98,131,131,131]]
+];
+TUNES.forEach(function(t, i){
+  if (i === 0) return;
+  while (t[1].length % 4) t[1].push(0);
+  var b = []; for (var k = 0; k < t[1].length / 4; k++) b.push(k % 4 === 2 ? 98 : 131);
+  t[2] = b;
+});
+function vApply(i){ var t = TUNES[i] || TUNES[0]; MEL = t[1]; BASS = t[2]; musicStep = 0; }
+window.vSet = function(i){
+  S.vill = i; save(); vApply(i);
+  if (!S.music) { S.music = true; save(); renderHeader(); }
+  musicUpdate(); vRender(); toast('🎶 ' + TUNES[i][0]);
+};
+function vRender(){
+  $('xvill').innerHTML = '<h2>🎶 Villancicos</h2><div class="card"><p style="font-weight:800;font-size:13.5px;margin:0 0 8px">Elige la música de fondo de la app. Se quita y se pone con el botón 🎵 de arriba.</p>' +
+    TUNES.map(function(t, i){ return '<button class="btn ' + ((S.vill || 0) === i ? 'green' : 'gray') + '" style="width:100%;margin-bottom:6px" onclick="vSet(' + i + ')">' + ((S.vill || 0) === i ? '✅ ' : '') + t[0] + '</button>'; }).join('') + '</div>';
+}
+if (S.vill) vApply(S.vill);
+
+/* ---------- diploma ---------- */
+function mejorNota(){ var m = -1; (S.exams || []).forEach(function(x){ if (x.n > m) m = x.n; }); return m; }
+function fechaBonita(){ var m = ['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'], d = new Date(); return d.getDate() + ' de ' + m[d.getMonth()] + ' de ' + d.getFullYear(); }
+window.xDiploma = function(nota){
+  if (nota === undefined) nota = mejorNota();
+  if (nota < 5) { toast('🎓 Para el diploma necesitas un 5 o más en un examen'); return; }
+  var txt = nota >= 9 ? 'con la calificación de SOBRESALIENTE' : nota >= 7 ? 'con la calificación de NOTABLE' : 'con la calificación de APROBADO';
+  var nom = S.dipNom || 'Cono';
+  var d = document.createElement('div'); d.className = 'diplo'; d.id = 'diplo';
+  d.innerHTML = '<div class="tools"><input id="dipnom" maxlength="30" value="' + esc(nom) + '" placeholder="Nombre"><button class="btn green" id="dipprint">🖨️ Imprimir</button><button class="btn gray" id="dipx">✕ Cerrar</button></div>' +
+    '<div class="dipbox"><div class="sello">🎓</div><h1>DIPLOMA</h1><p>El trineo de Papá Noel concede este diploma a</p><div class="nom" id="dipn">' + esc(nom) + '</div>' +
+    '<p>por superar el examen de <b>La materia y las fuerzas</b><br>' + txt + '<br>con una nota de <b>' + nota + '</b> sobre 10.</p><div class="sello">🎅 🎄 ⭐</div><p>' + fechaBonita() + '</p><p><i>Papá Noel</i></p></div>';
+  document.body.appendChild(d);
+  $('dipnom').oninput = function(){ S.dipNom = this.value; save(); $('dipn').textContent = this.value || ' '; };
+  $('dipx').onclick = function(){ d.remove(); };
+  $('dipprint').onclick = function(){ try { if (B && B.printPage) B.printPage(); else window.print(); } catch (e) { toast('No se puede imprimir desde aquí'); } };
+};
+/* medallas de examen y de adviento */
+MEDALS.push(
+  {id:'ex7', e:'🥉', n:'Examen notable', d:'Saca un 7 o más en un examen', ok:function(){ return mejorNota() >= 7; }},
+  {id:'ex9', e:'🥈', n:'Examen sobresaliente', d:'Saca un 9 o más en un examen', ok:function(){ return mejorNota() >= 9; }},
+  {id:'ex10', e:'🥇', n:'¡Un diez!', d:'Saca un 10 en un examen', ok:function(){ return mejorNota() >= 10; }},
+  {id:'adv24', e:'🎄', n:'Adviento completo', d:'Abre las 24 puertas del calendario', ok:function(){ return Object.keys(S.adv || {}).length >= 24; }}
+);
+/* botón de diploma al terminar un examen */
+function conDiploma(nombre, dondeId){
+  var orig = window[nombre];
+  window[nombre] = function(){
+    var antes = (S.exams || []).length;
+    orig.apply(this, arguments);
+    var last = (S.exams || [])[(S.exams || []).length - 1];
+    if (last && (S.exams || []).length > antes && last.n >= 5) {
+      var host = $(dondeId); if (!host) return;
+      host.insertAdjacentHTML(dondeId === 'eres' ? 'afterbegin' : 'beforeend', '<button class="btn orange big" style="margin:8px 0" onclick="xDiploma(' + last.n + ')">🎓 Ver mi diploma</button>');
+    }
+  };
+}
+conDiploma('finishExam', 'eres');
+conDiploma('finishCole', 'cnota');
+
+/* ---------- huecos nuevos en Logros y Trineo ---------- */
+var lg = $('t-logros');
+lg.insertAdjacentHTML('afterbegin', '<div class="cuenta" id="xcuenta"></div><div id="xadv"></div>');
+lg.insertAdjacentHTML('beforeend', '<div id="xvill"></div><h2>🎓 Mi diploma</h2><div class="card"><p style="font-weight:800;font-size:13.5px;margin:0 0 8px">Saca un 5 o más en el 📝 Modo examen o en el 🏫 Examen tipo cole y podrás imprimir tu diploma.</p><button class="btn orange big" onclick="xDiploma()">🎓 Ver mi diploma</button></div>');
+$('xadv').addEventListener('click', function(e){ var b = e.target.closest('button'); if (b) advAbrir(+b.dataset.d); });
+$('t-av').insertAdjacentHTML('afterbegin', '<div class="cuenta" id="xcuenta2"></div>');
+function xRender(){ $('xcuenta').innerHTML = cuentaHTML(); advRender(); vRender(); }
+var rl = window.renderLogros; window.renderLogros = function(){ rl(); xRender(); };
+var ra = window.renderAv; window.renderAv = function(){ ra(); $('xcuenta2').innerHTML = cuentaHTML(); };
+
+/* ---------- dibujitos en el resumen ---------- */
+var DIB = {
+  prop: [['⚖️','Masa'],['📦','Volumen'],['🪨','Dureza'],['🧶','Elasticidad']],
+  est: [['🧊','Sólido'],['💧','Líquido'],['💨','Gas'],['🔥','Calor: fusión y evaporación'],['❄️','Frío: solidificación y condensación']],
+  mez: [['🥣','Heterogénea: se ven las partes'],['🧃','Homogénea: no se ven las partes']],
+  cam: [['✂️','Físico: sigue siendo lo mismo'],['🔥','Químico: sale algo nuevo']],
+  fue: [['🪀','Estirar una goma'],['🍞','Amasar pan'],['⚽','Chutar un balón'],['🚲','Frenar la bici']],
+  tip: [['🏀','Contacto'],['🌍','Gravedad'],['🧲','Imán']]
+};
+Object.keys(DIB).forEach(function(k){
+  var c = document.querySelector('#aprCards .lcard[data-k="' + k + '"]'); if (!c) return;
+  var h = c.querySelector('h2'); if (!h) return;
+  h.insertAdjacentHTML('afterend', '<div class="dib">' + DIB[k].map(function(x){ return '<div><b>' + x[0] + '</b>' + x[1] + '</div>'; }).join('') + '</div>');
+});
+})();
+</script>
 </body>
 </html>

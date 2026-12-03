@@ -28,6 +28,8 @@ object Mundo {
     var pendingMic: PermissionRequest? = null
     const val MIC_CODE = 77
     @Volatile var ttsStatus = "init"
+    /** WebView principal, para imprimir el diploma. */
+    var current: WebView? = null
 
     @SuppressLint("SetJavaScriptEnabled", "JavascriptInterface")
     fun webView(activity: Activity, mini: Boolean, say: (String, String) -> Unit, hush: () -> Unit): WebView {
@@ -38,6 +40,7 @@ object Mundo {
         web.setBackgroundColor(Color.TRANSPARENT)
         web.isVerticalScrollBarEnabled = !mini
         web.addJavascriptInterface(Bridge(activity, mini, say, hush), "MundoApp")
+        if (!mini) current = web
         // Micrófono para «Grabarme recitando» (taller de poemas)
         web.webChromeClient = object : WebChromeClient() {
             override fun onPermissionRequest(request: PermissionRequest) {
@@ -76,6 +79,17 @@ object Mundo {
         @JavascriptInterface fun speak(text: String) { main.post { say(text, "es") } }
         @JavascriptInterface fun speakLang(text: String, lang: String) { main.post { say(text, lang) } }
         @JavascriptInterface fun stopSpeak() { main.post { hush() } }
+        /** Imprime la página (el diploma) con el servicio de impresión de Android. */
+        @JavascriptInterface fun printPage() {
+            main.post {
+                try {
+                    val w = Mundo.current ?: return@post
+                    val pm = activity.getSystemService(Context.PRINT_SERVICE) as android.print.PrintManager
+                    pm.print("Diploma", w.createPrintDocumentAdapter("Diploma"), android.print.PrintAttributes.Builder().build())
+                } catch (e: Exception) {
+                }
+            }
+        }
         /** Estado de la voz: ok, init, noengine, nolang */
         @JavascriptInterface fun ttsStatus(): String = Mundo.ttsStatus
         @JavascriptInterface fun openTtsSettings() {
