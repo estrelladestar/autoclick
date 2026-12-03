@@ -3688,5 +3688,90 @@ function wCheck(){
 }
 })();
 </script>
+<script>
+/* ======================= verdadero o falso ======================= */
+(function(){
+var st = document.createElement('style');
+st.textContent = '.vfrow{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:6px}.vfrow .btn{font-size:19px;padding:18px 6px}.vfrow .btn.fin{opacity:.45}';
+document.head.appendChild(st);
+document.querySelector('#t-escribe').insertAdjacentHTML('afterend',
+ '<section id="t-vf"><div id="vbackW"></div><h2>✅❌ Verdadero o falso</h2><div class="card" style="font-weight:700;font-size:13.5px">Lee la frase y di si es verdadera o falsa. Si fallas, te digo la respuesta correcta. <span id="vcount"></span></div><div id="vbox"></div></section>');
+$('vbackW').innerHTML = backBtn();
+$('extras').insertAdjacentHTML('beforeend', '<button class="x2" data-x="vf"><b>✅</b>V o F</button>');
+$('extras').addEventListener('click', function(e){ var b = e.target.closest('button'); if (b && b.dataset.x === 'vf') startVF(); });
+var otab = window.tab;
+window.tab = function(t){ otab(t); $('t-vf').classList.toggle('on', t === 'vf'); };
+
+/* [frase, es verdadera, explicación] */
+var VQ = [
+ ['El hielo es agua en estado sólido.', 1, 'Al congelarse, el agua pasa a estado sólido.'],
+ ['El paso de líquido a gas se llama condensación.', 0, 'Se llama evaporación. La condensación es de gas a líquido.'],
+ ['La masa es la cantidad de materia de un cuerpo.', 1, 'La masa se mide en kilogramos.'],
+ ['El volumen es lo que pesa un cuerpo.', 0, 'El volumen es el espacio que ocupa; lo que se mide con la balanza es la masa.'],
+ ['Los gases tienen forma propia.', 0, 'Los gases ocupan todo el espacio que tienen y no tienen forma propia.'],
+ ['Los líquidos toman la forma del recipiente.', 1, 'Un líquido se adapta al recipiente, pero conserva su volumen.'],
+ ['Los sólidos tienen forma y volumen propios.', 1, 'Por eso un sólido no cambia de forma si no lo fuerzas.'],
+ ['La fusión es el paso de sólido a líquido.', 1, 'Al calentar un sólido se derrite: fusión.'],
+ ['La solidificación es el paso de sólido a líquido.', 0, 'La solidificación es de líquido a sólido.'],
+ ['Una ensalada es una mezcla heterogénea.', 1, 'En una mezcla heterogénea se distinguen las partes.'],
+ ['El agua con sal disuelta es una mezcla heterogénea.', 0, 'Es homogénea: no se distinguen sus componentes.'],
+ ['Cuando el hierro se oxida es un cambio químico.', 1, 'Aparece una sustancia nueva: el óxido.'],
+ ['Cortar un papel es un cambio químico.', 0, 'Es un cambio físico: el papel sigue siendo papel.'],
+ ['La gravedad atrae los cuerpos hacia el centro de la Tierra.', 1, 'Por eso todo lo que se suelta cae al suelo.'],
+ ['Los imanes atraen la madera.', 0, 'Los imanes atraen el hierro y el acero.'],
+ ['El magnetismo es una fuerza a distancia.', 1, 'Un imán atrae un clip sin tocarlo.'],
+ ['Empujar un carrito es una fuerza de contacto.', 1, 'Hay que tocar el carrito para empujarlo.'],
+ ['El rozamiento ayuda a que un objeto se frene.', 1, 'El suelo roza con el objeto y lo frena.'],
+ ['Amasar pan cambia la forma del pan y no la recupera.', 1, 'Es un cambio de forma permanente, no elástico.'],
+ ['Una goma elástica no recupera su forma al soltarla.', 0, 'Sí la recupera: por eso es elástica.'],
+ ['El vapor de agua está en estado líquido.', 0, 'El vapor de agua es un gas.'],
+ ['Las fuerzas pueden cambiar la forma o el movimiento de los cuerpos.', 1, 'Por ejemplo, chutar un balón cambia su movimiento.'],
+ ['La dureza es la facilidad con la que se raya un material.', 0, 'La dureza es lo difícil que resulta rayarlo.'],
+ ['La combustión es un cambio químico.', 1, 'Al quemarse el papel salen cenizas y humo: sustancias nuevas.'],
+ ['Los renos de Papá Noel tiran del trineo con una fuerza de tirón.', 1, 'Un tirón acerca el objeto hacia quien tira.']
+];
+function delBancoVF(){
+  var out = [];
+  for (var i = 0; i < Q.length; i++) {
+    var r = Q[i];
+    if (r[1].indexOf('Verdadero o falso') < 0 || (r[2] !== 'Verdadero' && r[2] !== 'Falso')) continue;
+    var m = r[1].match(/«([^»]+)»/);
+    out.push([m ? m[1] : r[1], r[2] === 'Verdadero' ? 1 : 0, QX[i] || '']);
+  }
+  return out;
+}
+var V = null;
+window.startVF = function(){
+  var pool = shuffle(VQ).slice(0, 6).concat(shuffle(delBancoVF()).slice(0, 4));
+  V = {list:shuffle(pool), n:0, ok:0, lock:false};
+  tab('vf'); vShow();
+};
+function vShow(){
+  if (!V) return;
+  if (V.n >= V.list.length) {
+    var all = V.ok === V.list.length; if (all) addCoins(15);
+    $('vcount').textContent = '';
+    $('vbox').innerHTML = '<div class="card" style="text-align:center;font-weight:800"><span class="bige">' + (all ? '🏆' : '🎉') + '</span>Has acertado ' + V.ok + ' de ' + V.list.length + (all ? '. ¡Perfecto! +15 🪙' : '. ¡Buen trabajo!') + '</div><button class="btn pink big" onclick="startVF()">🔁 Otras frases</button>';
+    save(); return;
+  }
+  var r = V.list[V.n]; V.lock = false;
+  $('vcount').textContent = 'Frase ' + (V.n + 1) + ' de ' + V.list.length + '.';
+  $('vbox').innerHTML = '<div class="pbar"><i style="width:' + (V.n * 100 / V.list.length) + '%"></i></div><div class="qtop"><div class="qpet">' + petMiniSVG('pensar') + '</div><div class="qbubble">' + esc(r[0]) + '</div></div>' +
+    '<div class="vfrow"><button class="btn green" onclick="vAns(1,this)">✅ Verdadero</button><button class="btn red" onclick="vAns(0,this)">❌ Falso</button></div><div id="vres" style="margin-top:10px"></div>';
+}
+window.vAns = function(v, btn){
+  if (!V || V.lock) return; V.lock = true;
+  var r = V.list[V.n], good = v === r[1];
+  var bs = document.querySelectorAll('.vfrow .btn'); for (var i = 0; i < bs.length; i++) if (bs[i] !== btn) bs[i].classList.add('fin');
+  if (good) { V.ok++; addCoins(10); addXp(10); gift(1); sfx('ok'); burst(['🪙', '✨']); }
+  else { addCoins(1); addXp(3); sfx('bad'); }
+  var corr = r[1] ? 'Verdadero' : 'Falso';
+  $('vres').innerHTML = '<div class="card" style="font-weight:800">' + (good ? '✅ ¡Correcto! +10 🪙' : '❌ La respuesta correcta es: <b>' + corr + '</b>') + (r[2] ? '<span class="fact">📘 ' + esc(r[2]) + '</span>' : '') + '</div><button class="btn pink big" onclick="V_next()">Siguiente ▶</button>';
+  speak(good ? '¡Correcto!' : 'La respuesta correcta es: ' + corr + '. ' + (r[2] || ''));
+  save();
+};
+window.V_next = function(){ if (!V) return; V.n++; vShow(); };
+})();
+</script>
 </body>
 </html>
