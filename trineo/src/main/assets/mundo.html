@@ -302,7 +302,7 @@ textarea.pin{min-height:150px;font-size:16px;line-height:1.5}
 <p>Las <b>fuerzas</b> son acciones capaces de cambiar la <b>forma</b> de los cuerpos y su <b>estado de movimiento o reposo</b>.</p>
 <ul><li><b class="k">Cambios de forma:</b> estirar una goma (recupera su forma), amasar pan o pelar un plátano (no la recuperan).</li><li><b class="k">Cambios de movimiento:</b> tirar de una maleta, frenar la bici, chutar un balón.</li></ul></div>
 <div class="card lcard c6" data-k="tip"><h2>6. Tipos de fuerzas</h2>
-<ul><li><b class="k">De contacto:</b> se aplican tocando el cuerpo (lanzar a canasta).</li><li><b class="k">A distancia:</b> sin tocarlo: gravedad y magnetismo.</li><li><b>Gravedad:</b> atrae todo hacia el centro de la Tierra.</li><li><b>Magnetismo:</b> los imanes atraen hierro y acero. Tienen <b>polo norte</b> y <b>polo sur</b>, donde atraen más.</li><li>Entre imanes hay <b>atracción</b> (polos distintos) o <b>repulsión</b> (polos iguales).</li></ul></div>
+<ul><li><b class="k">De contacto:</b> se aplican tocando el cuerpo (lanzar a canasta).</li><li><b class="k">A distancia:</b> sin tocarlo: gravedad y magnetismo.</li><li><b>Gravedad:</b> atrae todo hacia el centro de la Tierra.</li><li><b>Magnetismo:</b> los imanes atraen hierro y acero. Tienen <b>polo norte</b> y <b>polo sur</b>, donde atraen más.</li><li>Entre imanes hay <b>atracción</b> (polos distintos) o <b>repulsión</b> (polos iguales).</li><li><b>Rozamiento:</b> fuerza que aparece cuando dos superficies se tocan y rozan. Frena el movimiento: por eso un trineo se para antes sobre barro que sobre hielo.</li></ul></div>
 </div>
   </section>
 
@@ -3568,7 +3568,7 @@ var DIB = {
   mez: [['🥣','Heterogénea: se ven las partes'],['🧃','Homogénea: no se ven las partes']],
   cam: [['✂️','Físico: sigue siendo lo mismo'],['🔥','Químico: sale algo nuevo']],
   fue: [['🪀','Estirar una goma'],['🍞','Amasar pan'],['⚽','Chutar un balón'],['🚲','Frenar la bici']],
-  tip: [['🏀','Contacto'],['🌍','Gravedad'],['🧲','Imán']]
+  tip: [['🏀','Contacto'],['🌍','Gravedad'],['🧲','Imán'],['🛷','Rozamiento']]
 };
 Object.keys(DIB).forEach(function(k){
   var c = document.querySelector('#aprCards .lcard[data-k="' + k + '"]'); if (!c) return;
@@ -3986,6 +3986,24 @@ window.tImanes = function(){
 
 Object.defineProperty(window, '__T', {get:function(){ return T; }});
 MEDALS.push({id:'temas6', e:'🎯', n:'Campeón de los temas', d:'Supera con un 70 % los 6 juegos de «Por tema»', ok:function(){ var t = S.tema || {}; return ['prop','est','mez','cam','fue','tip'].every(function(k){ return t[k]; }); }});
+})();
+</script>
+<script>
+
+/* ---------- rozamiento en el banco de preguntas ---------- */
+(function(){
+  var N = [
+   ['¿Cómo se llama la fuerza que aparece al rozar dos superficies y frena el movimiento?','El rozamiento','La gravedad','El magnetismo','El empuje','El rozamiento aparece cuando dos superficies se tocan y rozan. Frena el movimiento.'],
+   ['Un trineo se frena antes sobre barro que sobre hielo. ¿Por qué?','Hay más rozamiento en el barro','Hay menos gravedad en el barro','El hielo atrae más al trineo','El barro es un imán','Con más rozamiento, el objeto se frena antes.'],
+   ['¿Qué hace el rozamiento con un objeto en movimiento?','Lo frena','Lo hace más rápido','Lo atrae como un imán','Lo hace flotar','El rozamiento se opone al movimiento y lo frena.'],
+   ['¿Es el rozamiento una fuerza de contacto o a distancia?','De contacto','A distancia','Las dos a la vez','Ninguna','Para que haya rozamiento las superficies tienen que tocarse.'],
+   ['Frenar la bici con los frenos usa la fuerza de…','Rozamiento','Magnetismo','Gravedad','Fusión','Las zapatas rozan con la rueda y la frenan.']
+  ];
+  N.forEach(function(r){
+    var k = qhash(r[0] + '|' + r[1]); if (QIDX[k] !== undefined) return;
+    QIDX[k] = Q.length; QK.push(k); QX.push(r[5] || '');
+    Q.push(['tip', r[0], r[1], r[2], r[3], r[4]]);
+  });
 })();
 </script>
 </body>
