@@ -3578,7 +3578,7 @@ var WQ = [
 function delBanco(){
   var out = [];
   for (var i = 0; i < Q.length; i++) {
-    var r = Q[i], ok = r[2], q = r[1];
+    var r = Q[i], ok = r[2], q = r[1]; if (window.__fp && r[0] !== window.__fp) continue;
     if (q.indexOf('Verdadero o falso') >= 0 || ok.length > 20 || ok.length < 3 || /estas|siguientes|excepto|cuál de|cuáles de|¿cuál no|sirve de ejemplo/i.test(q) || /^(sí|no|verdadero|falso)$/i.test(ok)) continue;
     out.push([q, [ok], QX[i] || '']);
   }
@@ -3586,7 +3586,7 @@ function delBanco(){
 }
 var W = null;
 window.startEscribe = function(){
-  var pool = shuffle(WQ).slice(0, 5).concat(shuffle(delBanco()).slice(0, 3));
+  var pool = shuffle(WQ.filter(function(x){ return window.wpOK(x[0] + ' ' + (x[2] || '')); })).slice(0, window.__fp ? 7 : 5).concat(shuffle(delBanco()).slice(0, window.__fp ? 4 : 3));
   W = {list:shuffle(pool), n:0, ok:0, done:false};
   tab('escribe'); wShow();
 };
@@ -3662,7 +3662,7 @@ var VQ = [
 function delBancoVF(){
   var out = [];
   for (var i = 0; i < Q.length; i++) {
-    var r = Q[i];
+    var r = Q[i]; if (window.__fp && r[0] !== window.__fp) continue;
     if (r[1].indexOf('Verdadero o falso') < 0 || (r[2] !== 'Verdadero' && r[2] !== 'Falso')) continue;
     var m = r[1].match(/«([^»]+)»/);
     out.push([m ? m[1] : r[1], r[2] === 'Verdadero' ? 1 : 0, QX[i] || '']);
@@ -3671,7 +3671,7 @@ function delBancoVF(){
 }
 var V = null;
 window.startVF = function(){
-  var pool = shuffle(VQ).slice(0, 6).concat(shuffle(delBancoVF()).slice(0, 4));
+  var pool = shuffle(VQ.filter(function(x){ return window.wpOK(x[0] + ' ' + (x[2] || '')); })).slice(0, window.__fp ? 7 : 6).concat(shuffle(delBancoVF()).slice(0, window.__fp ? 4 : 4));
   V = {list:shuffle(pool), n:0, ok:0, lock:false};
   tab('vf'); vShow();
 };
@@ -3722,6 +3722,7 @@ var otab = window.tab, T = null;
 function tStop(){ if (T && T.t) clearInterval(T.t); if (T && T.tm) clearTimeout(T.tm); T = null; }
 window.tab = function(t){ if (t !== 'tema') tStop(); otab(t); $('t-tema').classList.toggle('on', t === 'tema'); };
 
+window.tStop = tStop; window.tQuiz = tQuiz;
 var JUEGOS = [
   ['prop','⚖️ Propiedades: une las parejas','tParejas','green'],
   ['est','🧊 Estados: rellena la tabla','tTabla','blue'],
@@ -3915,6 +3916,63 @@ window.tImanes = function(){
 
 Object.defineProperty(window, '__T', {get:function(){ return T; }});
 MEDALS.push({id:'temas6', e:'🎯', n:'Campeón de los temas', d:'Supera con un 70 % los 6 juegos de «Por tema»', ok:function(){ var t = S.tema || {}; return ['prop','est','mez','cam','fue','tip'].every(function(k){ return t[k]; }); }});
+})();
+</script>
+<script>
+(function(){
+var PUNTOS = [
+  ['prop','⚖️ La materia y sus propiedades','green','tParejas'],
+  ['est','🧊 Estados de la materia y cambios de estado','blue','tTabla'],
+  ['mez','🥗 Sustancias puras y mezclas','orange','tMezclas'],
+  ['cam','🔥 Cambios físicos y químicos','pink','tCaja'],
+  ['fue','💪 Las fuerzas y sus efectos','teal','tEfectos'],
+  ['tip','🧲 Tipos de fuerzas: contacto, distancia, gravedad e imanes','green','tImanes']
+];
+var RX = [
+  ['mez', /mezcla|homog[eé]n|heterog[eé]n|sustancia pura|disuel/i],
+  ['tip', /contacto|a distancia|gravedad|im[aá]n|magnet/i],
+  ['fue', /fuerza|efecto|deform|movimiento|newton/i],
+  ['cam', /f[ií]sico|qu[ií]mico|oxida|combusti|fermenta|reversible|irreversible|cambio de forma/i],
+  ['est', /fusi|solidific|vaporiz|evaporaci|condensa|s[oó]lido|l[ií]quido|gas|estado|recipiente|temperatura/i],
+  ['prop', /masa|volumen|propiedad|dureza|conduct|aislante|kilogramo|litro|materia|balanza|espec[ií]fic|generales|color|olor/i]
+];
+window.wpOK = function(t){ if (!window.__fp) return true; for (var i = 0; i < RX.length; i++) if (RX[i][1].test(t)) return RX[i][0] === window.__fp; return false; };
+$('extras').addEventListener('click', function(e){ var b = e.target.closest('button'); if (b && (b.dataset.x === 'escribe' || b.dataset.x === 'vf')) window.__fp = null; }, true);
+window.startTema = function(){
+  tStop(); tab('tema'); window.__fp = null;
+  var done = S.tema || {};
+  $('tmenu').innerHTML = '<div class="card" style="font-weight:700;font-size:13.5px">Elige un punto del libro. Cada punto tiene lo que dice el libro, preguntas, escribir, verdadero o falso y un juego.</div>' +
+    PUNTOS.map(function(p){ return '<button class="btn big ' + p[2] + '" style="margin-bottom:8px" onclick="startPunto(\'' + p[0] + '\')">' + (done[p[0]] ? '✅ ' : '') + p[1] + '</button>'; }).join('');
+  $('tmasbox').innerHTML = ''; $('tbox').innerHTML = '';
+};
+window.startPunto = function(c){
+  tStop(); tab('tema'); window.__fp = c;
+  var P = PUNTOS.filter(function(x){ return x[0] === c; })[0], done = S.tema || {};
+  $('tmenu').innerHTML = '<div class="card" style="font-weight:800;text-align:center">' + P[1] + '</div>' +
+    '<button class="btn blue big" style="margin-bottom:8px" onclick="pFacts(\'' + c + '\')">📖 Lo que dice el libro</button>' +
+    '<button class="btn pink big" style="margin-bottom:8px" onclick="pQ_' + c + '()">❓ Preguntas</button>' +
+    '<button class="btn orange big" style="margin-bottom:8px" onclick="startEscribe()">✏️ Escribir la respuesta</button>' +
+    '<button class="btn green big" style="margin-bottom:8px" onclick="startVF()">✅ Verdadero o falso</button>' +
+    '<button class="btn teal big" style="margin-bottom:8px" onclick="' + P[3] + '()">' + (done[c] ? '✅ ' : '🎮 ') + 'Juego</button>' +
+    '<button class="btn" style="margin-bottom:8px" onclick="startTema()">⬅️ Todos los puntos</button>';
+  $('tmasbox').innerHTML = ''; $('tbox').innerHTML = '';
+};
+window.pFacts = function(c){
+  var seen = {}, out = [];
+  for (var i = 0; i < Q.length; i++) { var f = QX[i]; if (Q[i][0] === c && f && !seen[f]) { seen[f] = 1; out.push(f); } }
+  $('tmenu').innerHTML = '<div class="card" style="font-weight:700;font-size:14px"><b>📖 Lo que dice el libro</b><ul style="padding-left:18px;margin:8px 0 0">' + out.map(function(f){ return '<li style="margin-bottom:6px">' + esc(f) + '</li>'; }).join('') + '</ul></div><button class="btn" onclick="startPunto(\'' + c + '\')">⬅️ Volver</button>';
+};
+PUNTOS.forEach(function(P){
+  var c = P[0];
+  window['pQ_' + c] = function(){
+    var rs = [];
+    shuffle(Q.map(function(r, i){ return i; }).filter(function(i){ return Q[i][0] === c; })).slice(0, 10).forEach(function(i){
+      var r = Q[i]; rs.push({e:'❓', q:r[1], o:r.slice(2, 6).filter(function(x){ return x != null; }), sh:true, ok:r[2], f:QX[i] || '', h:'Piensa con calma y descarta lo que no encaje.'});
+    });
+    window.__fp = c;
+    tQuiz('q_' + c, rs, 'pQ_' + c, 'Diez preguntas de este punto. ¡Tú puedes!');
+  };
+});
 })();
 </script>
 </body>
