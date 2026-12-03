@@ -3722,7 +3722,7 @@ var otab = window.tab, T = null;
 function tStop(){ if (T && T.t) clearInterval(T.t); if (T && T.tm) clearTimeout(T.tm); T = null; }
 window.tab = function(t){ if (t !== 'tema') tStop(); otab(t); $('t-tema').classList.toggle('on', t === 'tema'); };
 
-window.tStop = tStop; window.tQuiz = tQuiz;
+window.tStop = tStop; window.tQuiz = tQuiz; window.tOpen = tOpen; window.tFin = tFin;
 var JUEGOS = [
   ['prop','⚖️ Propiedades: une las parejas','tParejas','green'],
   ['est','🧊 Estados: rellena la tabla','tTabla','blue'],
@@ -3922,7 +3922,7 @@ MEDALS.push({id:'temas6', e:'🎯', n:'Campeón de los temas', d:'Supera con un 
 (function(){
 var PUNTOS = [
   ['prop','⚖️ La materia y sus propiedades','green','tParejas'],
-  ['est','🧊 Estados de la materia y cambios de estado','blue','tTabla'],
+  ['est','🧊 Estados de la materia y cambios de estado','blue','jLab'],
   ['mez','🥗 Sustancias puras y mezclas','orange','tMezclas'],
   ['cam','🔥 Cambios físicos y químicos','pink','tCaja'],
   ['fue','💪 Las fuerzas y sus efectos','teal','tEfectos'],
@@ -3973,6 +3973,150 @@ PUNTOS.forEach(function(P){
     tQuiz('q_' + c, rs, 'pQ_' + c, 'Diez preguntas de este punto. ¡Tú puedes!');
   };
 });
+})();
+</script>
+<script>
+(function(){
+var SUB = {
+  choc:{n:'Chocolate', e:'🍫', t0:5, min:0, max:70, fus:34, vap:null, cs:'#6b3b1f', cl:'#4a2511', cg:'#b98b66', unit:12},
+  agua:{n:'Agua', e:'💧', t0:-12, min:-20, max:125, fus:0, vap:100, cs:'#9fdcf5', cl:'#3b9be0', cg:'#dfe9f2', unit:16}
+};
+var NOMBRE = {fus:'Fusión', sol:'Solidificación', vap:'Vaporización', con:'Condensación'};
+var DESC = {
+  fus:['de sólido a líquido', 'Fusión: el sólido pasa a líquido al subir la temperatura.'],
+  sol:['de líquido a sólido', 'Solidificación: el líquido pasa a sólido al bajar la temperatura.'],
+  vap:['de líquido a gas', 'Vaporización: el líquido pasa a gas al subir la temperatura.'],
+  con:['de gas a líquido', 'Condensación: el gas pasa a líquido al bajar la temperatura.']
+};
+var PLANES = {
+  choc:[['choc','fus'],['choc','sol']],
+  agua:[['agua','fus'],['agua','vap'],['agua','con'],['agua','sol']],
+  todo:[['choc','fus'],['choc','sol'],['agua','fus'],['agua','vap'],['agua','con'],['agua','sol']]
+};
+var MIS = {
+  fus:function(s){ return s === 'choc' ? 'Derrite el chocolate: pásalo de sólido a líquido.' : 'Derrite el hielo: pásalo de sólido a líquido.'; },
+  sol:function(s){ return s === 'choc' ? 'Haz que el chocolate vuelva a ser sólido.' : 'Congela el agua: pásala de líquido a sólido.'; },
+  vap:function(){ return 'Calienta el agua hasta que se convierta en gas (vapor).'; },
+  con:function(){ return 'Enfría el vapor hasta que vuelva a ser agua líquida.'; }
+};
+var L = null;
+function stateOf(sub, t, prev){
+  var d = SUB[sub];
+  if (t < d.fus) return 'S';
+  if (d.vap !== null && t >= d.vap) return 'G';
+  return 'L';
+}
+function mkParts(sub){
+  var ps = [], cols = 9, rows = 5, i;
+  for (i = 0; i < cols * rows; i++) {
+    var c = i % cols, r = Math.floor(i / cols);
+    ps.push({hx:34 + c * 28, hy:178 - r * 22, x:34 + c * 28, y:178 - r * 22, vx:0, vy:0});
+  }
+  return ps;
+}
+window.jLab = function(){
+  tStop(); tab('tema');
+  $('tmenu').innerHTML = '<div class="card" style="font-weight:700;font-size:13.5px">🔬 <b>Laboratorio de los estados</b><br>Calienta o enfría y mira cómo se mueven las partículas. Cumple las misiones y ponle nombre a cada cambio.</div>' +
+    '<button class="btn orange big" style="margin-bottom:8px" onclick="jLabGo(\'choc\')">🍫 Chocolate (2 misiones)</button>' +
+    '<button class="btn blue big" style="margin-bottom:8px" onclick="jLabGo(\'agua\')">💧 Agua: hielo, líquido y gas (4 misiones)</button>' +
+    '<button class="btn pink big" style="margin-bottom:8px" onclick="jLabGo(\'todo\')">🏆 Todo seguido (6 misiones)</button>' +
+    '<button class="btn" onclick="startTema()">⬅️ Volver</button>';
+  $('tmasbox').innerHTML = ''; $('tbox').innerHTML = '';
+};
+window.jLabGo = function(plan){
+  var intro = 'Pulsa 🔥 para calentar y ❄️ para enfriar. Fíjate: en un sólido las partículas están juntas y quietas, en un líquido se mueven y en un gas van por todas partes.';
+  tOpen({key:'est', n:0, ok:0, lab:true}, intro, function(){ return L && L.mis ? 'Misión: ' + MIS[L.mis[1]](L.mis[0]) : 'Calienta o enfría.'; });
+  $('tmenu').innerHTML = '';
+  L = {plan:PLANES[plan], i:0, ok:0, dir:0, pause:false, sub:null, t:0, st:'S', ps:null, banner:'', bt:0, quiz:null};
+  $('tbox').innerHTML = '<div class="card" id="lmis" style="font-weight:800"></div>' +
+    '<div style="position:relative"><canvas id="lcv" width="320" height="250" style="width:100%;max-width:340px;display:block;margin:0 auto;border-radius:16px;background:linear-gradient(#fff7e6,#ffe9c9)"></canvas></div>' +
+    '<div class="card" id="lst" style="text-align:center;font-weight:800;margin-top:8px"></div>' +
+    '<div id="lctl" style="display:flex;gap:8px;margin-top:6px"><button class="btn orange" style="flex:1" onclick="jLabDir(1)">🔥 Calentar</button><button class="btn" style="flex:1" onclick="jLabDir(0)">⏸️ Parar</button><button class="btn blue" style="flex:1" onclick="jLabDir(-1)">❄️ Enfriar</button></div>' +
+    '<div id="lq"></div>';
+  jLabMis();
+  __T.t = setInterval(jLabTick, 50);
+};
+window.jLabDir = function(d){ if (L && !L.pause) { L.dir = d; } };
+function jLabMis(){
+  var m = L.plan[L.i];
+  if (!m) { L = null; return; }
+  L.mis = m;
+  if (L.sub !== m[0]) { L.sub = m[0]; L.t = SUB[m[0]].t0; L.ps = mkParts(m[0]); L.st = stateOf(m[0], L.t); L.dir = 0; }
+  if (m[1] === 'con' && L.st !== 'G') { /* ya debería estar en gas por la misión anterior */ }
+  $('lmis').innerHTML = '🎯 Misión ' + (L.i + 1) + ' de ' + L.plan.length + ': ' + MIS[m[1]](m[0]);
+  L.pause = false; $('lq').innerHTML = ''; $('lctl').style.display = 'flex';
+}
+function jLabTick(){
+  if (!L || !__T || curTab !== 'tema') { if (typeof __T !== 'undefined' && __T && __T.t) clearInterval(__T.t); return; }
+  var d = SUB[L.sub], cv = $('lcv'); if (!cv) return;
+  var cx = cv.getContext('2d');
+  if (!L.pause && L.dir) {
+    L.t += L.dir * d.unit * 0.05 * 1.0;
+    if (L.t < d.min) { L.t = d.min; L.dir = 0; }
+    if (L.t > d.max) { L.t = d.max; L.dir = 0; }
+    var ns = stateOf(L.sub, L.t);
+    if (ns !== L.st) {
+      var ev = L.st === 'S' && ns === 'L' ? 'fus' : L.st === 'L' && ns === 'S' ? 'sol' : L.st === 'L' && ns === 'G' ? 'vap' : 'con';
+      L.st = ns; L.banner = '✨ ¡' + NOMBRE[ev].toUpperCase() + '! ' + DESC[ev][0]; L.bt = 40; sfx('ok');
+      if (ev === L.mis[1] && L.sub === L.mis[0]) { L.dir = 0; L.pause = true; jLabPregunta(ev); }
+    }
+  }
+  /* partículas */
+  var W = 320, H = 250, bx0 = 16, bx1 = 304, by0 = 40, by1 = 200, k, p;
+  var sp = L.st === 'S' ? 0.5 : L.st === 'L' ? 1.6 : 3.6;
+  for (k = 0; k < L.ps.length; k++) {
+    p = L.ps[k];
+    if (L.st === 'S') {
+      p.vx = (p.vx + (p.hx - p.x) * 0.15) * 0.6 + (Math.random() - .5) * sp * 0.5; p.vy = (p.vy + (p.hy - p.y) * 0.15) * 0.6 + (Math.random() - .5) * sp * 0.5;
+    } else {
+      var n = Math.hypot(p.vx, p.vy) || 1, tgt = sp * (0.8 + Math.random() * 0.4);
+      p.vx += (p.vx / n * tgt - p.vx) * 0.1 + (Math.random() - .5) * 0.6; p.vy += (p.vy / n * tgt - p.vy) * 0.1 + (Math.random() - .5) * 0.6;
+      if (L.st === 'L') p.vy += 0.22;
+    }
+    p.x += p.vx; p.y += p.vy;
+    var top = L.st === 'G' ? by0 : 120;
+    if (p.x < bx0 + 6) { p.x = bx0 + 6; p.vx = Math.abs(p.vx); } if (p.x > bx1 - 6) { p.x = bx1 - 6; p.vx = -Math.abs(p.vx); }
+    if (p.y > by1 - 6) { p.y = by1 - 6; p.vy = -Math.abs(p.vy) * (L.st === 'L' ? .5 : 1); } if (p.y < top) { p.y = top; p.vy = Math.abs(p.vy); }
+  }
+  /* dibujo */
+  cx.clearRect(0, 0, W, H);
+  cx.fillStyle = 'rgba(255,255,255,.55)'; cx.fillRect(bx0, by0, bx1 - bx0, by1 - by0);
+  cx.strokeStyle = '#8a6a4a'; cx.lineWidth = 4; cx.beginPath(); cx.moveTo(bx0, by0 - 8); cx.lineTo(bx0, by1); cx.lineTo(bx1, by1); cx.lineTo(bx1, by0 - 8); cx.stroke();
+  var col = L.st === 'S' ? d.cs : L.st === 'L' ? d.cl : d.cg;
+  if (L.st === 'L') { cx.fillStyle = col + '55'; cx.fillRect(bx0 + 2, 118, bx1 - bx0 - 4, by1 - 120); }
+  cx.fillStyle = col;
+  for (k = 0; k < L.ps.length; k++) { p = L.ps[k]; cx.beginPath(); cx.arc(p.x, p.y, L.st === 'G' ? 5 : 8, 0, 6.3); cx.fill(); if (L.st !== 'G') { cx.strokeStyle = 'rgba(0,0,0,.25)'; cx.lineWidth = 1; cx.stroke(); } }
+  cx.font = '26px serif'; cx.textAlign = 'center';
+  if (L.dir > 0) cx.fillText('🔥🔥🔥', 160, 232); if (L.dir < 0) cx.fillText('❄️❄️❄️', 160, 232);
+  /* termómetro */
+  var tx = 308, ty0 = 44, ty1 = 196, f = (L.t - d.min) / (d.max - d.min);
+  cx.fillStyle = '#fff'; cx.fillRect(tx - 3, ty0, 6, ty1 - ty0); cx.fillStyle = L.t >= (d.vap !== null ? d.vap : d.fus) ? '#e53935' : L.t >= d.fus ? '#fb8c00' : '#42a5f5'; cx.fillRect(tx - 3, ty1 - f * (ty1 - ty0), 6, f * (ty1 - ty0));
+  cx.font = '800 14px sans-serif'; cx.fillStyle = '#333'; cx.textAlign = 'left'; cx.fillText(Math.round(L.t) + ' °C', 12, 22);
+  cx.textAlign = 'right'; cx.fillText(d.e + ' ' + d.n, 300, 22);
+  if (L.bt > 0) { L.bt--; cx.fillStyle = 'rgba(255,255,255,.92)'; cx.fillRect(20, 92, 270, 34); cx.fillStyle = '#c2185b'; cx.textAlign = 'center'; cx.font = '800 15px sans-serif'; cx.fillText(L.banner, 155, 114); }
+  var nom = L.st === 'S' ? '🧊 Sólido: forma fija y volumen constante' : L.st === 'L' ? '💧 Líquido: volumen fijo, forma del recipiente' : '☁️ Gas: sin forma ni volumen fijos';
+  var el = $('lst'); if (el && el.dataset.s !== L.st + L.sub) { el.dataset.s = L.st + L.sub; el.textContent = nom; }
+}
+function jLabPregunta(ev){
+  $('lctl').style.display = 'none';
+  var opts = shuffle(['Fusión', 'Solidificación', 'Vaporización', 'Condensación']);
+  L.quiz = ev;
+  $('lq').innerHTML = '<div class="qbubble" style="margin:8px 0">¡Lo conseguiste! Este cambio, ' + DESC[ev][0] + ', ¿cómo se llama?</div><div class="opts">' + opts.map(function(o){ return '<button class="opt" onclick="jLabAns(this)">' + o + '</button>'; }).join('') + '</div><div id="lf"></div>';
+}
+window.jLabAns = function(btn){
+  if (!L || L.answered) return; L.answered = true;
+  var ev = L.quiz, good = btn.textContent === NOMBRE[ev];
+  var all = document.querySelectorAll('#lq .opt'), i;
+  for (i = 0; i < all.length; i++) { all[i].disabled = true; if (all[i].textContent === NOMBRE[ev]) all[i].classList.add('ok'); }
+  if (!good) btn.classList.add('bad'); else { L.ok++; addCoins(3); sfx('ok'); }
+  $('lf').innerHTML = '<div class="card"><span class="fact">' + (good ? '✅ ' : '❌ La correcta era ' + NOMBRE[ev] + '. ') + DESC[ev][1] + '</span></div><button class="btn pink big" onclick="jLabNext()">Siguiente ➡️</button>';
+  speak(DESC[ev][1]);
+};
+window.jLabNext = function(){
+  if (!L) return; L.answered = false; L.i++;
+  if (L.i >= L.plan.length) { var ok = L.ok, tot = L.plan.length; if (__T && __T.t) clearInterval(__T.t); L = null; tFin('est', ok, tot, 'jLab', 'Has puesto bien el nombre a ' + ok + ' de ' + tot + ' cambios'); return; }
+  jLabMis();
+};
 })();
 </script>
 </body>
