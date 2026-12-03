@@ -41,6 +41,15 @@ object Macro {
     private val main = Handler(Looper.getMainLooper())
     private var token = 0
     private var svc: ClickService? = null
+    /** El guion en marcha (para el botón ⏭ del botón flotante). */
+    private var runner: Runner? = null
+
+    /** Botón ⏭: se salta el paso en el que va y sigue con el siguiente. */
+    fun skip() {
+        val r = runner
+        if (!running || r == null) return
+        main.post { r.skipStep() }
+    }
 
     private const val MIN_GAP_MS = 10_000L
     private const val MAX_TRIES = 25
@@ -266,6 +275,7 @@ object Macro {
         service.setOverlayText("■")
         toast(service, "Guion iniciado. Toca ■ en el botón flotante para parar.")
         val r = Runner(service, cmds, repeats, comments, token, accounts.toList(), dailyLimit)
+        runner = r
         val myToken = token
         val dog = object : Runnable {
             override fun run() {
@@ -287,6 +297,7 @@ object Macro {
         trace("FIN: $msg")
         saveTrace()
         running = false
+        runner = null
         token++
         main.removeCallbacksAndMessages(null)
         val s = svc
@@ -515,7 +526,20 @@ object Macro {
 
         private fun later(ms: Long) {
             nextDue = System.currentTimeMillis() + ms
-            main.postDelayed({ step() }, ms)
+            val g = laterGen
+            main.postDelayed({ if (g == laterGen) step() }, ms)
+        }
+
+        /** Sube cada vez que se salta un paso a mano: los «siguiente paso» que ya estaban programados se anulan. */
+        private var laterGen = 0
+
+        /** Botón ⏭: salta el paso actual (anula lo que estuviera esperando) y pasa al siguiente. */
+        fun skipStep() {
+            if (id != token || !running) return
+            laterGen++
+            stepGen++
+            trace("⏭ el usuario salta el paso ${i + 1}")
+            advance(0L)
         }
 
         /** Busca en todas las ventanas del móvil (también en las de permisos, que no son de Instagram). */

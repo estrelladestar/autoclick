@@ -229,10 +229,28 @@ class ClickService : AccessibilityService() {
             elevation = 6 * d
             setOnClickListener { hideOverlay() }
         }
+        // ⏭ (solo en las Sencilla): salta el paso en el que va el guion y sigue con el siguiente
+        val saltar = Button(this).apply {
+            text = "⏭"
+            textSize = 13f
+            setTextColor(android.graphics.Color.WHITE)
+            minWidth = 0; minimumWidth = 0; minHeight = 0; minimumHeight = 0
+            setPadding((8 * d).toInt(), (6 * d).toInt(), (8 * d).toInt(), (6 * d).toInt())
+            background = android.graphics.drawable.GradientDrawable().apply {
+                shape = android.graphics.drawable.GradientDrawable.OVAL
+                setColor(0xFF1E9BE8.toInt())
+            }
+            elevation = 6 * d
+            setOnClickListener { Macro.skip() }
+        }
         val box = android.widget.LinearLayout(this).apply {
             orientation = android.widget.LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
             addView(b)
+            if (BuildConfig.FLAVOR.startsWith("sencilla")) {
+                addView(saltar, android.widget.LinearLayout.LayoutParams(
+                    (38 * d).toInt(), (38 * d).toInt()).apply { leftMargin = (6 * d).toInt() })
+            }
             addView(close, android.widget.LinearLayout.LayoutParams(
                 (34 * d).toInt(), (34 * d).toInt()).apply { leftMargin = (6 * d).toInt() })
         }
