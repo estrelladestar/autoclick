@@ -3239,7 +3239,7 @@ window.jPista = function(){
 /* ---------- menú de juegos ---------- */
 var MENU = [
   ['🎄 Bolas del árbol','jBolas','green'], ['⏱️ Carrera de elfos (60 s)','jCarrera','orange'], ['🎁 Parejas de regalos','jParejas','pink'], ['⛄ Palabra secreta','jPalabra','blue'],
-  ['⚖️ Taller de medidas','jMedidas','green'], ['🔄 Cambios de estado','jChocolate','orange'], ['⛄ Muñeco de nieve','jMuneco','blue'], ['🧺 Clasifica: sólido, líquido, gas o nada','jRegalos','pink']
+  ['⚖️ Taller de medidas','jMedidas','green'], ['🍳 ¿Qué pasa en la cocina?','jCocina','orange'], ['🔄 Cambios de estado','jChocolate','orange'], ['⛄ Muñeco de nieve','jMuneco','blue'], ['🧺 Clasifica: sólido, líquido, gas o nada','jRegalos','pink']
 ];
 window.startJuegos = function(){
   jStop(); tab('juegos');
@@ -3954,7 +3954,7 @@ window.startPunto = function(c){
     '<button class="btn orange big" style="margin-bottom:8px" onclick="startEscribe()">✏️ Escribir la respuesta</button>' +
     '<button class="btn green big" style="margin-bottom:8px" onclick="startVF()">✅ Verdadero o falso</button>' +
     '<button class="btn teal big" style="margin-bottom:8px" onclick="' + P[3] + '()">' + (done[c] ? '✅ ' : '🎮 ') + 'Juego</button>' +
-    (c === 'prop' ? '<button class="btn pink big" style="margin-bottom:8px" onclick="jMedidas()">⚖️ Taller de medidas</button>' : '') +
+    (c === 'prop' ? '<button class="btn pink big" style="margin-bottom:8px" onclick="jMedidas()">⚖️ Taller de medidas</button>' : '') + (c === 'est' ? '<button class="btn pink big" style="margin-bottom:8px" onclick="jCocina()">🍳 ¿Qué pasa en la cocina?</button>' : '') +
     '<button class="btn" style="margin-bottom:8px" onclick="startTema()">⬅️ Todos los puntos</button>';
   $('tmasbox').innerHTML = ''; $('tbox').innerHTML = '';
 };
@@ -4372,6 +4372,33 @@ Object.keys(HELP).forEach(function(n){
     speak(H[1].join(' ').replace(/<[^>]+>/g, ''));
   };
 });
+})();
+</script>
+<script>
+(function(){
+var NOMS = ['Fusión', 'Solidificación', 'Vaporización', 'Condensación'];
+var SIT = [
+  ['🍲','Pones una olla con agua al fuego y, al calentarla mucho, sale vapor.','Se calienta',2,'Gaseoso','Vaporización: el agua líquida pasa a gas al subir la temperatura.'],
+  ['🧊','Metes una botella de agua en el congelador.','Se enfría',1,'Sólido','Solidificación: el agua líquida pasa a sólido (hielo) al bajar la temperatura.'],
+  ['🍦','Un helado se queda al sol y se convierte en un charco.','Se calienta',0,'Líquido','Fusión: el helado sólido pasa a líquido al subir la temperatura.'],
+  ['🪞','El vapor de la ducha toca el espejo frío y aparecen gotitas de agua.','Se enfría',3,'Líquido','Condensación: el vapor (gas) pasa a líquido al bajar la temperatura.'],
+  ['🧈','Pones un trozo de mantequilla en la sartén caliente y se deshace.','Se calienta',0,'Líquido','Fusión: el sólido pasa a líquido al subir la temperatura.'],
+  ['👕','Cuelgas ropa mojada al sol y se seca: el agua se va en forma de vapor.','Se calienta',2,'Gaseoso','Vaporización: el agua líquida pasa a gas al subir la temperatura.'],
+  ['🥤','Un vaso con hielo se llena de gotitas de agua por fuera: el vapor del aire toca el vaso frío.','Se enfría',3,'Líquido','Condensación: el vapor (gas) pasa a líquido al bajar la temperatura.'],
+  ['🍫','Metes chocolate derretido en la nevera y se pone duro.','Se enfría',1,'Sólido','Solidificación: el líquido pasa a sólido al bajar la temperatura.'],
+  ['🕯️','La llama de una vela derrite la cera.','Se calienta',0,'Líquido','Fusión: la cera sólida pasa a líquido al subir la temperatura.'],
+  ['🥛','Hierves leche en un cazo y se escapa vapor.','Se calienta',2,'Gaseoso','Vaporización: el líquido pasa a gas al subir la temperatura.']
+];
+window.jCocina = function(){
+  var rs = [];
+  shuffle(SIT).slice(0, 5).forEach(function(s){
+    var sc = '<div style="text-align:center"><span style="font-size:64px;line-height:1.1;display:block">' + s[0] + '</span></div><div style="font-weight:800;margin-top:4px">' + s[1] + '</div>';
+    rs.push({html:sc + '<div style="margin-top:8px">❓ ¿Se calienta o se enfría?</div>', o:['Se calienta', 'Se enfría'], ok:s[2], f:s[5], h:'Fusión y vaporización pasan al calentar. Condensación y solidificación, al enfriar.'});
+    rs.push({html:sc + '<div style="margin-top:8px">❓ ¿Cómo se llama el cambio de estado?</div>', o:NOMS, sh:true, ok:NOMS[s[3]], f:s[5], h:'Sólido a líquido: fusión. Líquido a gas: vaporización. Gas a líquido: condensación. Líquido a sólido: solidificación.'});
+    rs.push({html:sc + '<div style="margin-top:8px">❓ ¿En qué estado queda al final?</div>', o:['Sólido', 'Líquido', 'Gaseoso'], ok:s[4], f:s[5], h:'Mira a qué estado pasa al final.'});
+  });
+  tQuiz('est', rs, 'jCocina', '¡A la cocina! Lee la situación de la vida real: ¿se calienta o se enfría? ¿cómo se llama el cambio? ¿en qué estado queda?');
+};
 })();
 </script>
 </body>
