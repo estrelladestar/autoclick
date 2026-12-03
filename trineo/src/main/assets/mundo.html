@@ -3288,7 +3288,7 @@ window.jqAns = function(i, btn){
   if (good) { J.ok++; jPts(); }
   else { sfx('bad'); $('jo').querySelectorAll('.opt')[J.opts.indexOf(J.r.ok)].classList.add('ok'); }
   $('jbar').style.width = ((J.n + 1) * 100 / J.list.length) + '%';
-  if (J.r.f) $('jfact').innerHTML = '<span class="fact">📘 ' + J.r.f + '</span>';
+  $('jfact').innerHTML = (good ? '' : '<span class="fact" style="background:#ffe0e0;color:#8a1c1c">❌ La respuesta correcta es: <b>' + J.r.ok + '</b></span>') + (J.r.f ? '<span class="fact">📘 ' + J.r.f + '</span>' : '');
   jLater(good ? 1700 : 2800, function(){ J.n++; jqShow(); });
 };
 
@@ -3378,7 +3378,7 @@ function jtShow(){
     jLater(1500, function(){
       var good = Math.abs(d - c.g) <= 7;
       if (good) { J.ok++; jPts(); } else sfx('bad');
-      $('trres').innerHTML = '<div class="card" style="font-weight:800;text-align:center">' + (good ? '🎯 ¡Justo en la zona verde!' : d < c.g ? '😅 Te has quedado corto: prueba con más fuerza.' : '😅 Te has pasado: prueba con menos fuerza.') + '<span class="fact">📘 A más fuerza, más lejos llega; y a más rozamiento, menos lejos.</span></div>';
+      $('trres').innerHTML = '<div class="card" style="font-weight:800;text-align:center">' + (good ? '🎯 ¡Justo en la zona verde!' : (d < c.g ? '😅 Te has quedado corto.' : '😅 Te has pasado.') + ' Con fuerza <b>' + (Math.round(c.g * c.s[2] / 10 * 2) / 2) + '</b> llegabas justo.') + '<span class="fact">📘 A más fuerza, más lejos llega; y a más rozamiento, menos lejos.</span></div>';
       jLater(good ? 1800 : 3000, function(){ J.n++; jtShow(); });
     });
   };
@@ -3423,7 +3423,7 @@ function muPregunta(ph){
 window.muAns = function(i, btn){
   if (!J || J.lock) return; J.lock = true;
   var good = J.qopts[i] === J.qok; btn.classList.add(good ? 'ok' : 'bad');
-  if (good) { J.ok++; jPts(); } else { sfx('bad'); $('muq').querySelectorAll('.opt')[J.qopts.indexOf(J.qok)].classList.add('ok'); }
+  if (good) { J.ok++; jPts(); } else { sfx('bad'); $('muq').querySelectorAll('.opt')[J.qopts.indexOf(J.qok)].classList.add('ok'); $('mumis').innerHTML = '❌ La respuesta correcta es: <b>' + J.qok + '</b>'; }
   var ph = J.ph;
   jLater(2200, function(){
     J.lock = false; $('muq').innerHTML = '';
@@ -3479,7 +3479,7 @@ window.advResp = function(j, btn){
     addCoins(win); addXp(5); gift(1); burst(['🎁', '🎄', '⭐']); sfx('fanfare');
     msg = '🎁 ¡Puerta abierta! +' + win + ' 🪙. ' + CURIO[(A.k - 1) % CURIO.length];
     save(); checkMedals(); setTimeout(advRender, 100);
-  } else { sfx('bad'); msg = '😅 Casi. La respuesta correcta está en verde. La puerta sigue cerrada: ¡prueba otra vez con otra pregunta!'; }
+  } else { sfx('bad'); msg = '😅 Casi. La respuesta correcta es: <b>' + A.ok + '</b>. La puerta sigue cerrada: ¡prueba otra vez con otra pregunta!'; }
   $('advf').innerHTML = '<span class="fact">' + msg + '</span>' + (A.f ? '<span class="fact">📘 ' + A.f + '</span>' : '') + '<button class="btn blue big" style="margin-top:8px" onclick="closeModal()">Cerrar</button>';
 };
 
@@ -3575,6 +3575,117 @@ Object.keys(DIB).forEach(function(k){
   var h = c.querySelector('h2'); if (!h) return;
   h.insertAdjacentHTML('afterend', '<div class="dib">' + DIB[k].map(function(x){ return '<div><b>' + x[0] + '</b>' + x[1] + '</div>'; }).join('') + '</div>');
 });
+})();
+</script>
+<script>
+/* ======================= preguntas para escribir ======================= */
+(function(){
+var st = document.createElement('style');
+st.textContent = '.wans{width:100%;font:inherit;font-size:18px;font-weight:800;padding:12px;border:2px solid #d9ccff;border-radius:14px;color:var(--ink);margin:8px 0;-webkit-user-select:text;user-select:text}.wans.ok{border-color:#16a34a;background:#e8fff0}.wans.bad{border-color:#dc2626;background:#fff0f0}';
+document.head.appendChild(st);
+document.querySelector('#t-juegos').insertAdjacentHTML('afterend',
+ '<section id="t-escribe"><div id="ebackW"></div><h2>✏️ Escribe la respuesta</h2><div class="card" style="font-weight:700;font-size:13.5px">Aquí no hay opciones: escribe tú la respuesta. Si fallas, te digo cuál era la correcta. <span id="wcount"></span></div><div id="wbox"></div></section>');
+$('ebackW').innerHTML = backBtn();
+$('extras').insertAdjacentHTML('beforeend', '<button class="x1" data-x="escribe"><b>✏️</b>Escribir</button>');
+$('extras').addEventListener('click', function(e){ var b = e.target.closest('button'); if (b && b.dataset.x === 'escribe') startEscribe(); });
+var otab = window.tab;
+window.tab = function(t){ otab(t); $('t-escribe').classList.toggle('on', t === 'escribe'); };
+
+function norm(t){
+  t = String(t).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9 ]/g, ' ').replace(/\s+/g, ' ').trim();
+  return t.replace(/^(el|la|los|las|un|una|unos|unas) /, '');
+}
+function lev(a, b){
+  var m = [], i, j;
+  for (i = 0; i <= a.length; i++) m[i] = [i];
+  for (j = 1; j <= b.length; j++) m[0][j] = j;
+  for (i = 1; i <= a.length; i++) for (j = 1; j <= b.length; j++) m[i][j] = Math.min(m[i-1][j] + 1, m[i][j-1] + 1, m[i-1][j-1] + (a[i-1] === b[j-1] ? 0 : 1));
+  return m[a.length][b.length];
+}
+function acierta(txt, oks){
+  var t = norm(txt); if (!t) return false;
+  for (var i = 0; i < oks.length; i++) {
+    var o = norm(oks[i]);
+    if (t === o) return true;
+    var tol = o.length >= 10 ? 2 : o.length >= 6 ? 1 : 0;
+    if (tol && lev(t, o) <= tol) return true;
+    if (o.length >= 3 && t.split(' ').length <= 4 && (' ' + t + ' ').indexOf(' ' + o + ' ') >= 0) return true;
+  }
+  return false;
+}
+/* [pregunta, [respuestas válidas], explicación, respuesta que se enseña] */
+var WQ = [
+ ['¿Cómo se llama el paso de sólido a líquido?', ['fusión'], 'Al calentar un sólido, se derrite: fusión.'],
+ ['¿Cómo se llama el paso de líquido a sólido?', ['solidificación'], 'Al enfriar un líquido, se endurece: solidificación.'],
+ ['¿Cómo se llama el paso de líquido a gas?', ['evaporación', 'ebullición'], 'Al calentar un líquido, se convierte en vapor: evaporación.'],
+ ['¿Cómo se llama el paso de gas a líquido?', ['condensación'], 'El vapor se enfría y se hace gotitas: condensación.'],
+ ['¿Qué propiedad es la cantidad de materia que tiene un cuerpo?', ['masa'], 'La masa se mide en kilogramos.'],
+ ['¿Qué propiedad es el espacio que ocupa un cuerpo?', ['volumen'], 'El volumen de un líquido se mide en litros.'],
+ ['¿Con qué instrumento medimos la masa?', ['balanza', 'báscula'], 'La balanza o la báscula miden la masa.'],
+ ['¿En qué unidad se mide la masa? (la palabra, no el símbolo)', ['kilogramo', 'kilogramos', 'kilo', 'kilos', 'gramo', 'gramos'], 'La unidad principal es el kilogramo (kg).', 'kilogramo'],
+ ['¿Qué fuerza atrae todos los cuerpos hacia el centro de la Tierra?', ['gravedad'], 'Por la gravedad los objetos caen al suelo.'],
+ ['¿Qué metal atraen los imanes? (uno de los dos que se estudian)', ['hierro', 'acero'], 'Los imanes atraen hierro y acero.', 'hierro (o acero)'],
+ ['¿Cómo se llama la fuerza que frena un objeto al rozar con el suelo?', ['rozamiento', 'fuerza de rozamiento'], 'Con más rozamiento, el objeto se frena antes.'],
+ ['¿Qué estado de la materia tiene forma y volumen propios?', ['sólido'], 'Los sólidos no cambian de forma si no los fuerzas.'],
+ ['¿Qué estado de la materia ocupa todo el espacio que tiene y no tiene forma propia?', ['gas', 'gaseoso'], 'Los gases se expanden y llenan el recipiente.', 'gas'],
+ ['¿Qué estado de la materia toma la forma del recipiente pero conserva su volumen?', ['líquido'], 'Un líquido se adapta al recipiente, pero no se comprime.'],
+ ['Una mezcla en la que no se distinguen sus componentes, ¿es homogénea o heterogénea?', ['homogénea'], 'En las homogéneas (como el agua con sal) no se ven las partes.'],
+ ['Una mezcla en la que se distinguen sus componentes, ¿es homogénea o heterogénea?', ['heterogénea'], 'En las heterogéneas (como una ensalada) se ven las partes.'],
+ ['Cuando aparece una sustancia nueva, ¿el cambio es físico o químico?', ['químico', 'cambio químico'], 'En un cambio químico se forman sustancias nuevas (oxidación, combustión…).', 'químico'],
+ ['Cuando no aparece ninguna sustancia nueva (como cortar papel), ¿el cambio es físico o químico?', ['físico', 'cambio físico'], 'En un cambio físico la sustancia sigue siendo la misma.', 'físico'],
+ ['¿Cómo se llama lo que se forma cuando el hierro se oxida?', ['óxido'], 'El hierro más el oxígeno del aire forma óxido.'],
+ ['Un imán atrae un clip sin tocarlo. ¿Es una fuerza de contacto o a distancia?', ['a distancia', 'distancia'], 'El magnetismo y la gravedad actúan a distancia.', 'a distancia'],
+ ['Lanzar un balón a canasta es una fuerza… ¿de contacto o a distancia?', ['de contacto', 'contacto'], 'Hay que tocar el balón para empujarlo.', 'de contacto'],
+ ['¿Cómo se llama la propiedad de un material que cuesta rayar?', ['dureza'], 'El diamante tiene mucha dureza.'],
+ ['¿Cómo se llama la propiedad de recuperar la forma después de estirar?', ['elasticidad', 'elástico'], 'Una goma es elástica: recupera su forma.', 'elasticidad'],
+ ['¿En qué estado está el vapor de agua?', ['gaseoso', 'gas'], 'El vapor de agua es agua en estado gaseoso.', 'gaseoso'],
+ ['¿En qué estado está el hielo?', ['sólido'], 'El hielo es agua en estado sólido.'],
+ ['Si calentamos mucho una sustancia sólida, ¿qué le pasa?', ['se derrite', 'se funde', 'fusión', 'derrite', 'funde'], 'Al calentarse, el sólido se derrite: hace fusión.', 'se derrite (fusión)'],
+ ['La oxidación y la combustión, ¿son cambios físicos o químicos?', ['químicos', 'químico', 'cambios químicos'], 'Los dos son cambios químicos.', 'químicos']
+];
+/* y las preguntas cortas del banco de preguntas */
+function delBanco(){
+  var out = [];
+  for (var i = 0; i < Q.length; i++) {
+    var r = Q[i], ok = r[2], q = r[1];
+    if (q.indexOf('Verdadero o falso') >= 0 || ok.length > 20 || ok.length < 3 || /estas|siguientes|excepto|cuál de|cuáles de|¿cuál no|sirve de ejemplo/i.test(q) || /^(sí|no|verdadero|falso)$/i.test(ok)) continue;
+    out.push([q, [ok], QX[i] || '']);
+  }
+  return out;
+}
+var W = null;
+window.startEscribe = function(){
+  var pool = shuffle(WQ).slice(0, 5).concat(shuffle(delBanco()).slice(0, 3));
+  W = {list:shuffle(pool), n:0, ok:0, done:false};
+  tab('escribe'); wShow();
+};
+function wShow(){
+  if (!W) return;
+  if (W.n >= W.list.length) {
+    var all = W.ok === W.list.length; if (all) addCoins(15);
+    $('wcount').textContent = '';
+    $('wbox').innerHTML = '<div class="card" style="text-align:center;font-weight:800"><span class="bige">' + (all ? '🏆' : '🎉') + '</span>Has acertado ' + W.ok + ' de ' + W.list.length + (all ? '. ¡Perfecto! +15 🪙' : '. ¡Buen trabajo!') + '</div><button class="btn pink big" onclick="startEscribe()">🔁 Otras preguntas</button>';
+    save(); return;
+  }
+  var r = W.list[W.n]; W.done = false;
+  $('wcount').textContent = 'Pregunta ' + (W.n + 1) + ' de ' + W.list.length + '.';
+  $('wbox').innerHTML = '<div class="qtop"><div class="qpet">' + petMiniSVG('pensar') + '</div><div class="qbubble">' + esc(r[0]) + '</div></div><input class="wans" id="wans" type="text" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="Escribe aquí tu respuesta">' +
+    '<button class="btn green big" id="wgo">✅ Comprobar</button><div id="wres" style="margin-top:10px"></div>';
+  $('wans').onkeydown = function(e){ if (e.key === 'Enter') wCheck(); };
+  $('wgo').onclick = wCheck;
+}
+function wCheck(){
+  if (!W || W.done) { if (W && W.done) { W.n++; wShow(); } return; }
+  var r = W.list[W.n], inp = $('wans'), txt = inp.value;
+  if (!txt.trim()) { toast('✏️ Escribe tu respuesta primero'); return; }
+  W.done = true; inp.disabled = true;
+  var good = acierta(txt, r[1]), show = r[3] || r[1][0];
+  if (good) { W.ok++; inp.classList.add('ok'); addCoins(10); addXp(10); gift(1); sfx('ok'); burst(['🪙', '✨']); }
+  else { inp.classList.add('bad'); addCoins(1); addXp(3); sfx('bad'); }
+  $('wres').innerHTML = '<div class="card" style="font-weight:800">' + (good ? '✅ ¡Correcto! +10 🪙' : '❌ La respuesta correcta es: <b>' + esc(show) + '</b>') + (r[2] ? '<span class="fact">📘 ' + esc(r[2]) + '</span>' : '') + '</div>';
+  speak(good ? '¡Correcto!' : 'La respuesta correcta es: ' + show);
+  $('wgo').textContent = 'Siguiente ▶'; save();
+}
 })();
 </script>
 </body>
