@@ -1465,7 +1465,7 @@ function answer(i){
   if (S.pet) { S.pet.happy = clamp(S.pet.happy + (good ? 3 : 1)); S.pet.energy = clamp(S.pet.energy - .5); }
   var inWrong = q.key ? S.wrong.indexOf(q.key) : -1;
   var extra = q.bigAfter ? '<span class="bige">' + q.bigAfter + '</span>' : '';
-  var fact = q.fact ? '<span class="fact">📘 ' + q.fact + '</span>' : '';
+  var fact = q.fact ? '<span class="fact">' + (q.opts[i] === q.ok ? '📘 ' : '💡 Por qué: ') + q.fact + '</span>' : '';
   var voice;
   if (good) {
     S.stats.correct++; S.stats.streak++; S.stats.best = Math.max(S.stats.best, S.stats.streak);
@@ -1484,7 +1484,7 @@ function answer(i){
   } else {
     btns[i].classList.add('bad'); S.stats.streak = 0; quizMood = 'triste';
     if (q.key && inWrong < 0) { S.wrong.push(q.key); if (S.wrong.length > 60) S.wrong.shift(); }
-    var m2 = '¡Casi! La respuesta era: <b>' + q.ok + '</b>.' + (q.key ? ' Te la volveré a preguntar más adelante 📝' : '') + ' (+1 🪙)';
+    var m2 = '¡Casi! Tu respuesta «' + esc(q.opts[i]) + '» no es correcta. La respuesta era: <b>' + q.ok + '</b>.' + (q.key ? ' Te la volveré a preguntar más adelante 📝' : '') + ' (+1 🪙)';
     $('qtext').innerHTML = '<small>❌ ' + q.q + '</small>' + extra + m2 + fact;
     voice = '¡Casi! La respuesta era: ' + q.ok;
     sfx('bad'); vibrate(120);
@@ -2245,8 +2245,19 @@ function startJuegos(){
   $('jmenu').innerHTML = [['🎄 Bolas del árbol','jBolas'],['⏱️ Carrera de elfos (60 s)','jCarrera'],['🎁 Parejas de regalos','jParejas'],['⛄ Palabra secreta','jPalabra']].map(function(x, i){ return '<button class="btn big ' + ['green','orange','pink','blue'][i] + '" style="margin-bottom:8px" onclick="' + x[1] + '()">' + x[0] + '</button>'; }).join('');
   jBox('');
 }
-function jOpen(o){ jStop(); J = o; $('jmenu').innerHTML = ''; }
-function jEnd(txt, again){ if (J && J.t) clearInterval(J.t); jBox('<div class="card" style="text-align:center;font-weight:800">' + txt + '</div><button class="btn pink big" onclick="' + again + '()">🔁 Otra vez</button><button class="btn blue big" style="margin-top:8px" onclick="startJuegos()">Otro juego</button>'); J = null; save(); }
+window.__ERR = [];
+function errPush(q, mine, ok, f){ __ERR.push({q:String(q).replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim(), mine:mine, ok:ok, f:f || ''}); }
+function errHtml(){
+  if (!__ERR.length) return '';
+  return '<h2 style="margin:14px 0 6px">📝 Repaso de tus errores</h2>' + __ERR.map(function(e){
+    return '<div class="card" style="font-size:14px"><b>' + e.q + '</b><br><span style="color:#c62828">❌ Tu respuesta: ' + esc(e.mine) + '</span><br><span style="color:#2e7d32">✅ La correcta: <b>' + esc(e.ok) + '</b></span>' + (e.f ? '<br>💡 Por qué: ' + e.f : '') + '</div>';
+  }).join('');
+}
+function errMsg(mine, ok, f){
+  return '<span class="fact" style="background:#ffe0e0;color:#8a1c1c">❌ Tu respuesta «' + mine + '» no es correcta.<br>✅ La correcta es: <b>' + ok + '</b></span>' + (f ? '<span class="fact">💡 Por qué: ' + f + '</span>' : '');
+}
+function jOpen(o){ jStop(); J = o; window.__ERR = []; $('jmenu').innerHTML = ''; }
+function jEnd(txt, again){ if (J && J.t) clearInterval(J.t); jBox('<div class="card" style="text-align:center;font-weight:800">' + txt + '</div><button class="btn pink big" onclick="' + again + '()">🔁 Otra vez</button><button class="btn blue big" style="margin-top:8px" onclick="startJuegos()">Otro juego</button>' + errHtml()); J = null; save(); }
 function jLater(ms, fn){ var cur = J; setTimeout(function(){ if (J === cur && cur && curTab === 'juegos') fn(); }, ms); }
 function jPts(){ addCoins(3); addXp(3); gift(1); sfx('ok'); }
 /* 1. bolas del árbol */
@@ -3285,10 +3296,10 @@ window.jqAns = function(i, btn){
   var good = J.opts[i] === J.r.ok;
   btn.classList.add(good ? 'ok' : 'bad');
   if (good) { J.ok++; jPts(); }
-  else { sfx('bad'); $('jo').querySelectorAll('.opt')[J.opts.indexOf(J.r.ok)].classList.add('ok'); }
+  else { sfx('bad'); $('jo').querySelectorAll('.opt')[J.opts.indexOf(J.r.ok)].classList.add('ok'); errPush(J.r.q || J.r.html || '', J.opts[i], J.r.ok, J.r.f); }
   $('jbar').style.width = ((J.n + 1) * 100 / J.list.length) + '%';
-  $('jfact').innerHTML = (good ? '' : '<span class="fact" style="background:#ffe0e0;color:#8a1c1c">❌ La respuesta correcta es: <b>' + J.r.ok + '</b></span>') + (J.r.f ? '<span class="fact">📘 ' + J.r.f + '</span>' : '');
-  jLater(good ? 1700 : 2800, function(){ J.n++; jqShow(); });
+  $('jfact').innerHTML = good ? (J.r.f ? '<span class="fact">📘 ' + J.r.f + '</span>' : '') : errMsg(J.opts[i], J.r.ok, J.r.f);
+  jLater(good ? 1700 : 4200, function(){ J.n++; jqShow(); });
 };
 
 /* 7. clasifica los regalos */
@@ -3739,7 +3750,7 @@ window.startTema = function(){
   $('tmasbox').innerHTML = ''; $('tbox').innerHTML = '';
 };
 function tOpen(o, intro, hint){
-  tStop(); T = o; T.hint = hint;
+  tStop(); T = o; T.hint = hint; window.__ERR = [];
   $('tmenu').innerHTML = '';
   $('tmasbox').innerHTML = '<div class="tmas"><div class="mp">' + petMiniSVG('pensar') + '</div><div class="mt" id="tmt">' + intro + '</div><button class="btn orange" style="padding:8px 10px;font-size:12.5px" onclick="tPista()">💡 Pista</button></div>';
   speak(intro);
@@ -3756,7 +3767,7 @@ function tFin(key, ok, total, again, extraTxt){
   if (!S.tema) S.tema = {};
   if (frac >= .7 && !S.tema[key]) { S.tema[key] = 1; save(); checkMedals(); }
   $('tbox').innerHTML = '<div class="card" style="text-align:center;font-weight:800"><span class="bige">' + (all ? '🏆' : frac >= .7 ? '🎉' : '💪') + '</span>' + (extraTxt || 'Has acertado ' + ok + ' de ' + total) + (all ? '. ¡Perfecto! +15 🪙' : frac >= .7 ? '. ¡Muy bien!' : '. ¡Inténtalo otra vez!') + '</div>' +
-    '<button class="btn pink big" onclick="' + again + '()">🔁 Otra vez</button><button class="btn blue big" style="margin-top:8px" onclick="startTema()">Otro juego</button>';
+    '<button class="btn pink big" onclick="' + again + '()">🔁 Otra vez</button><button class="btn blue big" style="margin-top:8px" onclick="startTema()">Otro juego</button>' + errHtml();
   T = null; save();
 }
 function tPts(){ addCoins(3); addXp(3); gift(1); sfx('ok'); }
@@ -3790,11 +3801,11 @@ window.tqAns = function(i, btn){
   if (!T || T.lock) return; T.lock = true;
   var good = T.opts[i] === T.r.ok, cur = T;
   btn.classList.add(good ? 'ok' : 'bad');
-  if (good) { T.ok++; tPts(); } else { sfx('bad'); $('to').querySelectorAll('.opt')[T.opts.indexOf(T.r.ok)].classList.add('ok'); }
+  if (good) { T.ok++; tPts(); } else { sfx('bad'); $('to').querySelectorAll('.opt')[T.opts.indexOf(T.r.ok)].classList.add('ok'); errPush(T.r.html || T.r.q || '', T.opts[i], T.r.ok, T.r.f); }
   T.n++;
   if (T.timed) $('tsc').textContent = '🎁 ' + T.ok; else $('tbar').style.width = (T.n * 100 / T.list.length) + '%';
-  $('tfact').innerHTML = (good ? '' : '<span class="fact" style="background:#ffe0e0;color:#8a1c1c">❌ La respuesta correcta es: <b>' + T.r.ok + '</b></span>') + (T.r.f ? '<span class="fact">📘 ' + T.r.f + '</span>' : '');
-  setTimeout(function(){ if (T === cur && curTab === 'tema') tqShow(); }, T.timed ? (good ? 500 : 1500) : (good ? 1700 : 2800));
+  $('tfact').innerHTML = good ? (T.r.f ? '<span class="fact">📘 ' + T.r.f + '</span>' : '') : errMsg(T.opts[i], T.r.ok, T.r.f);
+  setTimeout(function(){ if (T === cur && curTab === 'tema') tqShow(); }, T.timed ? (good ? 500 : 1800) : (good ? 1700 : 4200));
 };
 
 /* 1. propiedades: une las parejas */
@@ -4118,7 +4129,8 @@ window.jLabAns = function(btn){
   var all = document.querySelectorAll('#lq .opt'), i;
   for (i = 0; i < all.length; i++) { all[i].disabled = true; if (all[i].textContent === NOMBRE[ev]) all[i].classList.add('ok'); }
   if (!good) btn.classList.add('bad'); else { L.ok++; addCoins(3); sfx('ok'); }
-  $('lf').innerHTML = '<div class="card"><span class="fact">' + (good ? '✅ ' : '❌ La correcta era ' + NOMBRE[ev] + '. ') + DESC[ev][1] + '</span></div><button class="btn pink big" onclick="jLabNext()">Siguiente ➡️</button>';
+  if (!good) errPush('Este cambio, ' + DESC[ev][0] + ', ¿cómo se llama?', btn.textContent, NOMBRE[ev], DESC[ev][1]);
+  $('lf').innerHTML = (good ? '<div class="card"><span class="fact">✅ ' + DESC[ev][1] + '</span></div>' : errMsg(btn.textContent, NOMBRE[ev], DESC[ev][1])) + '<button class="btn pink big" onclick="jLabNext()">Siguiente ➡️</button>';
   speak(DESC[ev][1]);
 };
 window.jLabNext = function(){
@@ -4186,9 +4198,9 @@ window.gAns = function(btn){
   if (!G || G.locked) return; G.locked = true;
   var good = btn.textContent === G.cur.ok, all = document.querySelectorAll('#gq .opt'), i;
   for (i = 0; i < all.length; i++) { all[i].disabled = true; if (all[i].textContent === G.cur.ok) all[i].classList.add('ok'); }
-  if (!good) btn.classList.add('bad'); else { G.ok++; addCoins(2); sfx('ok'); }
+  if (!good) { btn.classList.add('bad'); errPush(G.cur.q, btn.textContent, G.cur.ok, G.cur.f); } else { G.ok++; addCoins(2); sfx('ok'); }
   G.total++;
-  $('gf').innerHTML = '<div class="card"><span class="fact">' + (good ? '✅ ' : '❌ La correcta era: ' + G.cur.ok + '. ') + G.cur.f + '</span></div><button class="btn pink big" onclick="GM.next()">Siguiente ➡️</button>';
+  $('gf').innerHTML = (good ? '<div class="card"><span class="fact">✅ ' + G.cur.f + '</span></div>' : errMsg(btn.textContent, G.cur.ok, G.cur.f)) + '<button class="btn pink big" onclick="GM.next()">Siguiente ➡️</button>';
   speak(G.cur.f);
 };
 function fin(key, again, msg){
@@ -4364,10 +4376,11 @@ Object.keys(HELP).forEach(function(n){
   window[n] = function(){
     var a = arguments;
     if (seen[n]) { f.apply(null, a); return; }
-    seen[n] = 1; tStop(); tab('tema');
-    $('tmenu').innerHTML = ''; $('tmasbox').innerHTML = '';
-    var H = HELP[n];
-    $('tbox').innerHTML = '<div class="card"><div style="font-weight:800;font-size:17px;margin-bottom:8px">' + H[0] + '</div><div style="font-weight:800;margin-bottom:6px">Cómo se juega:</div><ol style="padding-left:20px;margin:0;font-weight:700;font-size:14.5px;line-height:1.5">' + H[1].map(function(s){ return '<li style="margin-bottom:6px">' + s + '</li>'; }).join('') + '</ol></div><button class="btn pink big" id="hgo">▶️ ¡Entendido, a jugar!</button>';
+    seen[n] = 1;
+    var H = HELP[n], isJ = (n === 'jChocolate' || n === 'jRegalos');
+    if (isJ) { jStop(); tab('juegos'); $('jmenu').innerHTML = ''; } else { tStop(); tab('tema'); $('tmenu').innerHTML = ''; $('tmasbox').innerHTML = ''; }
+    var html = '<div class="card"><div style="font-weight:800;font-size:17px;margin-bottom:8px">' + H[0] + '</div><div style="font-weight:800;margin-bottom:6px">Cómo se juega:</div><ol style="padding-left:20px;margin:0;font-weight:700;font-size:14.5px;line-height:1.5">' + H[1].map(function(s){ return '<li style="margin-bottom:6px">' + s + '</li>'; }).join('') + '</ol></div><button class="btn pink big" id="hgo">▶️ ¡Entendido, a jugar!</button>';
+    if (isJ) jBox(html); else $('tbox').innerHTML = html;
     $('hgo').onclick = function(){ f.apply(null, a); };
     speak(H[1].join(' ').replace(/<[^>]+>/g, ''));
   };
