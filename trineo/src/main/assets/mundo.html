@@ -4346,5 +4346,33 @@ window.jIman = function(){
 };
 })();
 </script>
+<script>
+(function(){
+var seen = {};
+var HELP = {
+  jFuerza:['💪 Juego de las fuerzas', ['Verás un objeto: plastilina, goma, balón o carro.', 'Pulsa el botón naranja <b>💪 Aplicar fuerza</b>.', 'Mira qué le pasa al objeto: ¿cambia su <b>forma</b> o su <b>movimiento</b>?', 'Contesta la pregunta. Si te equivocas, te digo cuál era la correcta.']],
+  jIman:['🧲 Juego del imán', ['Mueve el dedo por la pantalla: el imán 🧲 te sigue.', 'Acércalo a los objetos de abajo.', 'Los de <b>hierro y acero</b> saltan hacia el imán: ¡pescalos todos! La madera y el papel no se mueven.', 'Tienes 30 segundos.']],
+  jMezcla:['🥗 Juego de las mezclas', ['Pulsa <b>Echar</b> para meter la sustancia en el agua.', 'Pulsa <b>🥄 Remover</b>.', 'Mira el vaso: si <b>ya no ves</b> lo que echaste, es <b>homogénea</b>. Si <b>sí lo ves</b>, es <b>heterogénea</b>.', 'Contesta la pregunta.']],
+  jLabGo:['🔬 Laboratorio de los estados', ['Pulsa <b>🔥 Calentar</b> para subir la temperatura y <b>❄️ Enfriar</b> para bajarla.', 'Mira cómo se mueven las partículas: quietas en el sólido, juntas y moviéndose en el líquido, sueltas por todo el recipiente en el gas.', 'Cumple la misión que te pide arriba.', 'Cuando lo consigas, di cómo se llama ese cambio.']],
+  jMedidas:['⚖️ Taller de medidas', ['Mira bien el dibujo: la balanza, el recipiente o las cucharas.', 'Lee la medida con calma (hasta qué raya llega el agua, a qué número apunta la aguja).', 'Pulsa la respuesta correcta.']],
+  jChocolate:['🔄 Cambios de estado', ['Lee la situación.', 'Di si se <b>sube</b> o se <b>baja</b> la temperatura.', 'Después elige el nombre del cambio.']],
+  jRegalos:['🧺 Clasifica', ['Te enseño un objeto.', 'Di si es sólido, líquido, gaseoso o no es materia.']]
+};
+Object.keys(HELP).forEach(function(n){
+  var f = window[n]; if (typeof f !== 'function') return;
+  var args = null;
+  window[n] = function(){
+    var a = arguments;
+    if (seen[n]) { f.apply(null, a); return; }
+    seen[n] = 1; tStop(); tab('tema');
+    $('tmenu').innerHTML = ''; $('tmasbox').innerHTML = '';
+    var H = HELP[n];
+    $('tbox').innerHTML = '<div class="card"><div style="font-weight:800;font-size:17px;margin-bottom:8px">' + H[0] + '</div><div style="font-weight:800;margin-bottom:6px">Cómo se juega:</div><ol style="padding-left:20px;margin:0;font-weight:700;font-size:14.5px;line-height:1.5">' + H[1].map(function(s){ return '<li style="margin-bottom:6px">' + s + '</li>'; }).join('') + '</ol></div><button class="btn pink big" id="hgo">▶️ ¡Entendido, a jugar!</button>';
+    $('hgo').onclick = function(){ f.apply(null, a); };
+    speak(H[1].join(' ').replace(/<[^>]+>/g, ''));
+  };
+});
+})();
+</script>
 </body>
 </html>
