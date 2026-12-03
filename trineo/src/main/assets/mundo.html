@@ -3923,10 +3923,10 @@ MEDALS.push({id:'temas6', e:'🎯', n:'Campeón de los temas', d:'Supera con un 
 var PUNTOS = [
   ['prop','⚖️ La materia y sus propiedades','green','tParejas'],
   ['est','🧊 Estados de la materia y cambios de estado','blue','jLab'],
-  ['mez','🥗 Sustancias puras y mezclas','orange','tMezclas'],
+  ['mez','🥗 Sustancias puras y mezclas','orange','jMezcla'],
   ['cam','🔥 Cambios físicos y químicos','pink','tCaja'],
-  ['fue','💪 Las fuerzas y sus efectos','teal','tEfectos'],
-  ['tip','🧲 Tipos de fuerzas: contacto, distancia, gravedad e imanes','green','tImanes']
+  ['fue','💪 Las fuerzas y sus efectos','teal','jFuerza'],
+  ['tip','🧲 Tipos de fuerzas: contacto, distancia, gravedad e imanes','green','jIman']
 ];
 var RX = [
   ['mez', /mezcla|homog[eé]n|heterog[eé]n|sustancia pura|disuel/i],
@@ -4151,6 +4151,190 @@ window.jMedidas = function(){
   rs.push({e:'📏', q:'¿Con qué se mide la masa?', o:['Con una balanza o una báscula','Con un recipiente graduado','Con un termómetro','Con una regla'], ok:'Con una balanza o una báscula', sh:true, f:'La masa se mide con balanzas y básculas, en kilogramos.', h:'Piensa en pesar un paquete de harina.'});
   rs.push({e:'🧴', q:'¿Con qué se mide el volumen de un líquido?', o:['Con un recipiente graduado','Con una balanza','Con un termómetro','Con una báscula'], ok:'Con un recipiente graduado', sh:true, f:'El volumen de un líquido se mide en litros con recipientes graduados.', h:'Piensa en una jarra con rayitas.'});
   tQuiz('prop', shuffle(rs), 'jMedidas', 'Taller de medidas: lee la balanza y el recipiente como en el libro. ¡Mira bien las rayitas!');
+};
+})();
+</script>
+<script>
+(function(){
+var G = null;
+Object.defineProperty(window, 'GM', {get:function(){ return G; }, configurable:true});
+function box(extraTop){
+  $('tmenu').innerHTML = '';
+  $('tbox').innerHTML = (extraTop || '') + '<canvas id="gcv" width="320" height="270" style="width:100%;max-width:340px;display:block;margin:0 auto;border-radius:16px;background:linear-gradient(#e8f4ff,#fff7e6);touch-action:none"></canvas><div id="gctl" style="margin-top:8px"></div><div id="gq"></div>';
+  return $('gcv').getContext('2d');
+}
+function ask(qs, done){
+  var i = 0;
+  function show(){
+    if (i >= qs.length) { done(); return; }
+    var q = qs[i], opts = shuffle(q.o);
+    $('gq').innerHTML = '<div class="qbubble" style="margin:8px 0">' + q.q + '</div><div class="opts">' + opts.map(function(o){ return '<button class="opt" onclick="gAns(this)">' + o + '</button>'; }).join('') + '</div><div id="gf"></div>';
+    G.cur = q; G.locked = false;
+  }
+  G.next = function(){ i++; show(); };
+  show();
+}
+window.gAns = function(btn){
+  if (!G || G.locked) return; G.locked = true;
+  var good = btn.textContent === G.cur.ok, all = document.querySelectorAll('#gq .opt'), i;
+  for (i = 0; i < all.length; i++) { all[i].disabled = true; if (all[i].textContent === G.cur.ok) all[i].classList.add('ok'); }
+  if (!good) btn.classList.add('bad'); else { G.ok++; addCoins(2); sfx('ok'); }
+  G.total++;
+  $('gf').innerHTML = '<div class="card"><span class="fact">' + (good ? '✅ ' : '❌ La correcta era: ' + G.cur.ok + '. ') + G.cur.f + '</span></div><button class="btn pink big" onclick="GM.next()">Siguiente ➡️</button>';
+  speak(G.cur.f);
+};
+function fin(key, again, msg){
+  if (__T && __T.t) clearInterval(__T.t);
+  var ok = G.ok, tot = G.total; G = null;
+  tFin(key, ok, tot, again, msg ? msg : 'Has acertado ' + ok + ' de ' + tot);
+}
+function start(key, intro, hint){
+  tOpen({key:key, lab:true}, intro, hint);
+  G = {ok:0, total:0, locked:false};
+}
+
+/* ---------- MEZCLAS: echa y remueve ---------- */
+var MX = [
+  ['Azúcar','🍬','#fff',1,'Homogénea','El azúcar se disuelve: no se distinguen sus componentes a simple vista.'],
+  ['Sal','🧂','#fff',1,'Homogénea','La sal se disuelve: no se distinguen sus componentes a simple vista.'],
+  ['Arena','🏖️','#d9b873',0,'Heterogénea','La arena se queda en el fondo: se distinguen sus componentes.'],
+  ['Aceite','🫗','#f2c230',2,'Heterogénea','El aceite no se mezcla y flota: se distinguen sus componentes.'],
+  ['Piedras','🪨','#8d8d8d',0,'Heterogénea','Las piedras se quedan en el fondo: se distinguen sus componentes.']
+];
+window.jMezcla = function(){
+  start('mez', 'Echa cada sustancia en el agua, remueve con la cuchara y fíjate: ¿se ven las partes o no?', 'Si no se distinguen los componentes, es homogénea.');
+  var cx = box(), list = shuffle(MX), n = 0, ph = 0, fr = 0, ps = [];
+  function mk(){ var it = list[n]; ps = []; for (var i = 0; i < 26; i++) ps.push({x:130 + Math.random() * 60, y:20 - Math.random() * 60, vx:0, a:1, d:Math.random()}); fr = 0; ph = 0; }
+  function ctl(){
+    var it = list[n];
+    $('gctl').innerHTML = ph === 0 ? '<button class="btn orange big" onclick="mzEcha()">' + it[1] + ' Echar ' + it[0].toLowerCase() + '</button>' : ph === 1 ? '<button class="btn blue big" onclick="mzRemueve()">🥄 Remover</button>' : '';
+  }
+  window.mzEcha = function(){ if (ph !== 0) return; ph = 1; fr = 0; ctl(); };
+  window.mzRemueve = function(){ if (ph !== 1) return; ph = 2; fr = 0; ctl(); };
+  function nextItem(){
+    n++; if (n >= list.length) { fin('mez', 'jMezcla'); return; }
+    mk(); ctl(); $('gq').innerHTML = '';
+  }
+  function draw(){
+    if (!G || curTab !== 'tema') { if (__T && __T.t) clearInterval(__T.t); return; }
+    var it = list[n]; fr++;
+    cx.clearRect(0, 0, 320, 270);
+    var gx0 = 90, gx1 = 230, gy0 = 80, gy1 = 250, wl = 120;
+    cx.fillStyle = '#7ac7f0'; cx.globalAlpha = .6; cx.fillRect(gx0, wl, gx1 - gx0, gy1 - wl); cx.globalAlpha = 1;
+    var tint = (it[3] === 1 && ph === 2 && fr > 20) ? Math.min(1, (fr - 20) / 40) : 0;
+    if (tint) { cx.fillStyle = 'rgba(255,255,255,' + (0.5 * tint) + ')'; cx.fillRect(gx0, wl, gx1 - gx0, gy1 - wl); }
+    ps.forEach(function(p, i){
+      if (ph === 0) return;
+      var floorY = gy1 - 8 - (i % 6) * 5, k = it[3];
+      if (p.y < 250) {
+        if (k === 2) { var top = wl + 2 + (i % 3) * 3; if (p.y < top) p.y += 3; }
+        else p.y += 2.5 + p.d * 2;
+      }
+      if (k === 0) { if (p.y > floorY) p.y = floorY; }
+      if (k === 2) { if (p.y > wl + 8) p.y = wl + 8 - (i % 3) * 2; }
+      if (k === 1) { if (p.y > floorY) p.y = floorY; if (ph === 2 && fr > 10) { p.a = Math.max(0, 1 - (fr - 10) / 45); p.x += (Math.random() - .5) * 4; p.y -= (Math.random() - .3) * 3; } }
+      if (ph === 2 && k !== 1) { p.x += Math.sin(fr / 3 + i) * 1.2; if (fr > 25) p.x += (gx0 + 12 + (i % 9) * 15 - p.x) * 0.02; }
+      p.x = Math.max(gx0 + 6, Math.min(gx1 - 6, p.x));
+      cx.globalAlpha = p.a; cx.fillStyle = it[2];
+      cx.beginPath(); if (k === 2) cx.ellipse(p.x, p.y, 8, 4, 0, 0, 6.3); else cx.arc(p.x, p.y, k === 0 && it[0] === 'Piedras' ? 7 : 4.5, 0, 6.3); cx.fill(); cx.globalAlpha = 1;
+    });
+    cx.strokeStyle = '#6b7a8c'; cx.lineWidth = 5; cx.beginPath(); cx.moveTo(gx0, gy0); cx.lineTo(gx0, gy1); cx.lineTo(gx1, gy1); cx.lineTo(gx1, gy0); cx.stroke();
+    cx.font = '34px serif'; cx.textAlign = 'center';
+    if (ph === 0) cx.fillText(it[1], 160, 50);
+    if (ph === 2) { var a = fr / 4; cx.fillText('🥄', 160 + Math.cos(a) * 28, 110 + Math.sin(a) * 6); }
+    cx.font = '800 14px sans-serif'; cx.fillStyle = '#334'; cx.fillText('💧 Agua + ' + it[0].toLowerCase(), 160, 20 + (ph === 0 ? 40 : 0) + 0);
+    if (ph === 2 && fr > 60 && !G.asked) {
+      G.asked = true; $('gctl').innerHTML = '';
+      ask([{q:'Agua con ' + it[0].toLowerCase() + ': ¿mezcla homogénea o heterogénea?', o:['Homogénea', 'Heterogénea'], ok:it[4], f:it[5]}], function(){ G.asked = false; nextItem(); });
+    }
+  }
+  mk(); ctl(); __T.t = setInterval(draw, 40);
+};
+
+/* ---------- FUERZAS: efectos ---------- */
+var FE = [
+  ['plastilina','Una bola de plastilina. Pulsa 💪 para apretarla.','Forma','No recupera su forma','Al apretar la plastilina cambia su forma y, al dejar de apretar, no la recupera.'],
+  ['goma','Una goma. Pulsa 💪 para estirarla.','Forma','Recupera su forma','Al estirar la goma cambia su forma y, al soltarla, recupera su forma original.'],
+  ['balon','Un balón quieto. Pulsa 💪 para chutarlo.','Movimiento',null,'La fuerza pone el balón en movimiento.'],
+  ['carro','Un carro en movimiento. Pulsa 💪 para frenarlo.','Movimiento',null,'La fuerza detiene el carro: cambia su movimiento.']
+];
+window.jFuerza = function(){
+  start('fue', 'Aplica una fuerza a cada objeto y mira qué cambia: su forma o su movimiento.', 'Si se deforma cambia la forma; si se mueve, se para o cambia de dirección, cambia el movimiento.');
+  var cx = box(), list = shuffle(FE), n = 0, fr = -1;
+  function reset(){ fr = -1; G.asked = false; $('gq').innerHTML = ''; $('gctl').innerHTML = '<div class="card" style="font-weight:800">' + list[n][1] + '</div><button class="btn orange big" onclick="fzPush()">💪 Aplicar fuerza</button>'; }
+  window.fzPush = function(){ if (fr >= 0) return; fr = 0; $('gctl').innerHTML = ''; };
+  function nextScene(){ n++; if (n >= list.length) { fin('fue', 'jFuerza'); return; } reset(); }
+  function draw(){
+    if (!G || curTab !== 'tema') { if (__T && __T.t) clearInterval(__T.t); return; }
+    var s = list[n][0], f = Math.max(fr, 0); if (fr >= 0) fr++;
+    cx.clearRect(0, 0, 320, 270);
+    cx.fillStyle = '#c8e6c9'; cx.fillRect(0, 200, 320, 70);
+    cx.font = '800 15px sans-serif'; cx.fillStyle = '#334'; cx.textAlign = 'center';
+    var arrow = fr >= 0 && fr < 30;
+    if (s === 'plastilina') {
+      var sq = Math.min(1, f / 25), w = 60 + 55 * sq, hh = 60 - 32 * sq;
+      cx.fillStyle = '#e57373'; cx.beginPath(); cx.ellipse(160, 200 - hh / 2 - 2, w / 2, hh / 2, 0, 0, 6.3); cx.fill();
+      if (arrow) { cx.font = '40px serif'; cx.fillText('⬇️', 160, 110 + sq * 40); }
+    } else if (s === 'goma') {
+      var st = f < 30 ? Math.min(1, f / 25) : Math.max(0, 1 - (f - 30) / 20), w2 = 60 + 120 * st;
+      cx.fillStyle = '#ffb300'; cx.fillRect(160 - w2 / 2, 175, w2, 20 - 8 * st);
+      cx.fillStyle = '#555'; cx.fillRect(55, 160, 10, 50); cx.fillRect(255, 160, 10, 50);
+      if (f < 30 && fr >= 0) { cx.font = '36px serif'; cx.fillText('➡️', 275 + st * 8, 130); }
+    } else if (s === 'balon') {
+      var x = 70 + (f < 6 ? 0 : Math.min(190, (f - 6) * (f - 6) * .12 + (f - 6) * 3));
+      cx.font = '46px serif'; cx.fillText('⚽', x, 205);
+      if (arrow && f < 8) { cx.font = '36px serif'; cx.fillText('➡️', x - 40, 190); }
+    } else {
+      var v = fr < 0 ? 2.2 : Math.max(0, 2.2 - f * .08), cxp = G.cx = ((G.cx || 40) + v);
+      if (fr < 0) { if (cxp > 230) G.cx = 40; } 
+      cx.font = '56px serif'; cx.fillText('🛒', G.cx, 205);
+      if (arrow) { cx.font = '36px serif'; cx.fillText('✋', G.cx + 50, 180); }
+    }
+    var moving = s === 'carro' ? (fr < 0 || f < 28) : false;
+    if (fr > 50 && !G.asked) {
+      G.asked = true; var e = list[n], qs = [{q:'¿Qué ha cambiado la fuerza?', o:['La forma', 'El movimiento'], ok:e[2] === 'Forma' ? 'La forma' : 'El movimiento', f:e[4]}];
+      if (e[3]) qs.push({q:'Cuando dejas de aplicar la fuerza, ¿recupera su forma?', o:['Recupera su forma', 'No recupera su forma'], ok:e[3], f:e[4]});
+      ask(qs, function(){ nextScene(); });
+    }
+  }
+  reset(); __T.t = setInterval(draw, 40);
+};
+
+/* ---------- IMANES: pesca con imán ---------- */
+window.jIman = function(){
+  start('tip', 'Arrastra el imán 🧲 sobre los objetos. ¿Cuáles atrae sin tocarlos? Pesca todos los de hierro y acero.', 'El imán atrae el hierro y el acero, pero no la madera ni el papel.');
+  var cx = box('<div class="card" style="display:flex;justify-content:space-between;font-weight:800"><span id="itm">⏱️ 30 s</span><span id="itc">🧲 0</span></div>'), cv = $('gcv');
+  var mg = {x:160, y:70}, t0 = Date.now(), caught = 0;
+  var IT = [['📎','Clip de hierro',1],['🥄','Cuchara de acero',1],['🔩','Clavo de hierro',1],['📎','Clip de hierro',1],['🔩','Tornillo de acero',1],['🪵','Madera',0],['📄','Papel',0],['🥄','Cuchara de madera',0]];
+  var items = shuffle(IT).map(function(a, i){ return {e:a[0], n:a[1], m:a[2], x:30 + (i * 37) % 260 + (i % 2) * 8, y:232, st:0, vy:0, msg:0}; });
+  var tot = items.filter(function(i){ return i.m; }).length, done = false;
+  function move(ev){ var r = cv.getBoundingClientRect(), t = ev.touches ? ev.touches[0] : ev; mg.x = Math.max(16, Math.min(304, (t.clientX - r.left) * 320 / r.width)); mg.y = Math.max(30, Math.min(220, (t.clientY - r.top) * 270 / r.height)); ev.preventDefault(); }
+  cv.addEventListener('pointermove', move); cv.addEventListener('pointerdown', move); cv.addEventListener('touchmove', move, {passive:false});
+  function end(msg){
+    if (done) return; done = true; if (__T && __T.t) clearInterval(__T.t);
+    var ok = caught; G = null; tFin('tip', ok, tot, 'jIman', msg + ' Has pescado ' + ok + ' de ' + tot + ' objetos de hierro o acero');
+  }
+  function draw(){
+    if (!G || curTab !== 'tema') { if (__T && __T.t) clearInterval(__T.t); return; }
+    var left = 30 - Math.floor((Date.now() - t0) / 1000); $('itm').textContent = '⏱️ ' + Math.max(0, left) + ' s';
+    if (left <= 0) { end('⏱️ ¡Tiempo!'); return; }
+    cx.clearRect(0, 0, 320, 270); cx.fillStyle = '#d7ccc8'; cx.fillRect(0, 245, 320, 25);
+    cx.textAlign = 'center';
+    items.forEach(function(it){
+      if (it.st === 2) return;
+      var dx = mg.x - it.x, dy = mg.y + 14 - it.y, d = Math.hypot(dx, dy);
+      if (it.m) {
+        if (d < 85) { it.st = 1; var sp = 2 + (85 - d) * .12; it.x += dx / d * sp; it.y += dy / d * sp; }
+        else if (it.st === 1) { it.vy += .6; it.y += it.vy; if (it.y >= 232) { it.y = 232; it.vy = 0; it.st = 0; } }
+        if (d < 22 && it.st === 1) { it.st = 2; caught++; $('itc').textContent = '🧲 ' + caught; sfx('ok'); addCoins(1); if (caught >= tot) end('🎉 ¡Los has pescado todos!'); return; }
+      } else if (d < 85) { it.msg = 20; }
+      cx.font = '34px serif'; cx.fillText(it.e, it.x, it.y + (it.m ? 0 : 0));
+      if (it.msg > 0) { it.msg--; cx.font = '800 12px sans-serif'; cx.fillStyle = '#c62828'; cx.fillText('no lo atrae', it.x, it.y - 28); }
+    });
+    cx.strokeStyle = 'rgba(233,30,99,.25)'; cx.lineWidth = 2; cx.beginPath(); cx.arc(mg.x, mg.y + 14, 85, 0, 6.3); cx.stroke();
+    cx.font = '48px serif'; cx.fillStyle = '#000'; cx.fillText('🧲', mg.x, mg.y + 14);
+  }
+  __T.t = setInterval(draw, 40);
 };
 })();
 </script>
