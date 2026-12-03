@@ -3773,5 +3773,220 @@ window.vAns = function(v, btn){
 window.V_next = function(){ if (!V) return; V.n++; vShow(); };
 })();
 </script>
+<script>
+/* ======================= un juego por cada tema ======================= */
+(function(){
+var st = document.createElement('style');
+st.textContent = '.tmas{display:flex;gap:8px;align-items:center;background:#fff;border-radius:20px;padding:8px 10px;box-shadow:0 4px 14px #7c4dff22;margin-bottom:10px}.tmas .mp{width:62px;flex:none;line-height:0}.tmas .mp svg{width:62px;height:62px}.tmas .mt{flex:1;font-weight:800;font-size:13.5px}' +
+ '.prs{display:grid;grid-template-columns:1fr 1fr;gap:8px}.prs button{border:0;border-radius:14px;padding:12px 6px;font-weight:800;font-size:13.5px;background:#fff;color:var(--ink);box-shadow:0 3px 0 #7c4dff33;min-height:58px}.prs button.sel{background:#ffe066}.prs button.done{background:#4ade80;color:#fff}.prs button.err{background:#ff6b6b;color:#fff}' +
+ '.tbl{width:100%;border-collapse:separate;border-spacing:5px}.tbl th{font-size:13px;color:var(--muted)}.tbl td{font-weight:800;font-size:14px}.tbl select{width:100%;font:inherit;font-weight:800;font-size:13px;padding:9px 4px;border:2px solid #d9ccff;border-radius:12px;background:#fff;color:var(--ink)}.tbl select.ok{border-color:#16a34a;background:#e8fff0}.tbl select.bad{border-color:#dc2626;background:#fff0f0}' +
+ '.fall{position:relative;height:250px;background:linear-gradient(180deg,#dff1ff,#f6fbff);border-radius:18px;overflow:hidden;margin-bottom:8px}.fall .it{position:absolute;left:0;right:0;top:-60px;text-align:center;font-weight:800;font-size:15px;transition:top 6.5s linear}.fall .it b{display:block;font-size:44px}' +
+ '.mag{display:inline-flex;border-radius:10px;overflow:hidden;border:3px solid #333;margin:0 4px;vertical-align:middle}.mag span{width:44px;height:40px;line-height:40px;font-weight:900;font-size:22px;color:#fff}.mag .n{background:#e5383b}.mag .s{background:#2563eb}' +
+ '.tgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.tgrid .btn{text-align:left;padding:14px 12px;font-size:15px}';
+document.head.appendChild(st);
+document.querySelector('#t-vf').insertAdjacentHTML('afterend',
+ '<section id="t-tema"><div id="tbackW"></div><h2>🎯 Un juego por tema</h2><div id="tmenu"></div><div id="tmasbox"></div><div id="tbox"></div></section>');
+$('tbackW').innerHTML = backBtn();
+$('extras').insertAdjacentHTML('beforeend', '<button class="x3" data-x="tema"><b>🎯</b>Por tema</button>');
+$('extras').addEventListener('click', function(e){ var b = e.target.closest('button'); if (b && b.dataset.x === 'tema') startTema(); });
+var otab = window.tab, T = null;
+function tStop(){ if (T && T.t) clearInterval(T.t); if (T && T.tm) clearTimeout(T.tm); T = null; }
+window.tab = function(t){ if (t !== 'tema') tStop(); otab(t); $('t-tema').classList.toggle('on', t === 'tema'); };
+
+var JUEGOS = [
+  ['prop','⚖️ Propiedades: une las parejas','tParejas','green'],
+  ['est','🧊 Estados: rellena la tabla','tTabla','blue'],
+  ['mez','🥗 Mezclas: carrera de 45 s','tMezclas','orange'],
+  ['cam','🔥 Cambios: cae la caja','tCaja','pink'],
+  ['fue','💪 Fuerzas: efectos','tEfectos','teal'],
+  ['tip','🧲 Imanes y tipos de fuerzas','tImanes','green']
+];
+window.startTema = function(){
+  tStop(); tab('tema');
+  var done = S.tema || {};
+  $('tmenu').innerHTML = '<div class="card" style="font-weight:700;font-size:13.5px">Un juego para cada punto del tema. Cuando acabes uno con un 70 % o más, se marca con ✅.</div>' +
+    JUEGOS.map(function(j){ return '<button class="btn big ' + j[3] + '" style="margin-bottom:8px" onclick="' + j[2] + '()">' + (done[j[0]] ? '✅ ' : '') + j[1] + '</button>'; }).join('');
+  $('tmasbox').innerHTML = ''; $('tbox').innerHTML = '';
+};
+function tOpen(o, intro, hint){
+  tStop(); T = o; T.hint = hint;
+  $('tmenu').innerHTML = '';
+  $('tmasbox').innerHTML = '<div class="tmas"><div class="mp">' + petMiniSVG('pensar') + '</div><div class="mt" id="tmt">' + intro + '</div><button class="btn orange" style="padding:8px 10px;font-size:12.5px" onclick="tPista()">💡 Pista</button></div>';
+  speak(intro);
+}
+window.tPista = function(){
+  if (!T || !T.hint) { toast('💡 ¡Tú puedes!'); return; }
+  var h = typeof T.hint === 'function' ? T.hint() : T.hint;
+  var el = $('tmt'); if (el) el.textContent = '💡 ' + h; speak(h);
+};
+function tFin(key, ok, total, again, extraTxt){
+  if (T && T.t) clearInterval(T.t);
+  var frac = total ? ok / total : 0, all = ok === total;
+  if (all) addCoins(15);
+  if (!S.tema) S.tema = {};
+  if (frac >= .7 && !S.tema[key]) { S.tema[key] = 1; save(); checkMedals(); }
+  $('tbox').innerHTML = '<div class="card" style="text-align:center;font-weight:800"><span class="bige">' + (all ? '🏆' : frac >= .7 ? '🎉' : '💪') + '</span>' + (extraTxt || 'Has acertado ' + ok + ' de ' + total) + (all ? '. ¡Perfecto! +15 🪙' : frac >= .7 ? '. ¡Muy bien!' : '. ¡Inténtalo otra vez!') + '</div>' +
+    '<button class="btn pink big" onclick="' + again + '()">🔁 Otra vez</button><button class="btn blue big" style="margin-top:8px" onclick="startTema()">Otro juego</button>';
+  T = null; save();
+}
+function tPts(){ addCoins(3); addXp(3); gift(1); sfx('ok'); }
+
+/* motor de preguntas con botones */
+function tQuiz(key, rounds, again, intro, timed){
+  tOpen({key:key, list:rounds, n:0, ok:0, again:again, timed:timed || 0, lock:false}, intro,
+    function(){ return (T && T.r && T.r.h) || 'Piensa con calma y descarta lo que no encaje.'; });
+  $('tbox').innerHTML = (timed ? '<div class="card" style="font-weight:800;display:flex;justify-content:space-between"><span id="ttime">⏱️ ' + timed + ' s</span><span id="tsc">🎁 0</span></div>' : '<div class="pbar"><i id="tbar"></i></div>') +
+    '<div class="qbubble" id="tq" style="margin:8px 0"></div><div class="opts" id="to"></div><div id="tfact"></div>';
+  if (timed) {
+    T.time = timed;
+    T.t = setInterval(function(){
+      if (curTab !== 'tema' || !T) { tStop(); return; }
+      T.time--; $('ttime').textContent = '⏱️ ' + T.time + ' s';
+      if (T.time <= 0) tFin(T.key, T.ok, T.n, T.again, '⏱️ ¡Tiempo! Has acertado ' + T.ok + ' de ' + T.n);
+    }, 1000);
+  }
+  tqShow();
+}
+function tqShow(){
+  if (!T) return;
+  if (!T.timed && T.n >= T.list.length) { tFin(T.key, T.ok, T.list.length, T.again); return; }
+  var r = T.list[T.n % T.list.length]; T.r = r; T.lock = false;
+  T.opts = r.sh ? shuffle(r.o) : r.o.slice();
+  $('tq').innerHTML = r.html || ('<span class="bige">' + r.e + '</span>' + r.q);
+  $('to').innerHTML = T.opts.map(function(o, i){ return '<button class="opt" onclick="tqAns(' + i + ',this)">' + o + '</button>'; }).join('');
+  $('tfact').innerHTML = '';
+}
+window.tqAns = function(i, btn){
+  if (!T || T.lock) return; T.lock = true;
+  var good = T.opts[i] === T.r.ok, cur = T;
+  btn.classList.add(good ? 'ok' : 'bad');
+  if (good) { T.ok++; tPts(); } else { sfx('bad'); $('to').querySelectorAll('.opt')[T.opts.indexOf(T.r.ok)].classList.add('ok'); }
+  T.n++;
+  if (T.timed) $('tsc').textContent = '🎁 ' + T.ok; else $('tbar').style.width = (T.n * 100 / T.list.length) + '%';
+  $('tfact').innerHTML = (good ? '' : '<span class="fact" style="background:#ffe0e0;color:#8a1c1c">❌ La respuesta correcta es: <b>' + T.r.ok + '</b></span>') + (T.r.f ? '<span class="fact">📘 ' + T.r.f + '</span>' : '');
+  setTimeout(function(){ if (T === cur && curTab === 'tema') tqShow(); }, T.timed ? (good ? 500 : 1500) : (good ? 1700 : 2800));
+};
+
+/* 1. propiedades: une las parejas */
+window.tParejas = function(){
+  var P = [['Masa','Cantidad de materia de un cuerpo'],['Volumen','Espacio que ocupa un cuerpo'],['Dureza','Facilidad con la que se raya'],['Conductividad térmica','Deja pasar el calor'],['Color','Lo que vemos cuando refleja la luz'],['Balanza','Mide la masa (en kilogramos)'],['Recipiente graduado','Mide el volumen (en litros)'],['Acero','Material conductor del calor'],['Madera','Material aislante del calor']];
+  var pairs = shuffle(P).slice(0, 6);
+  tOpen({key:'prop', pairs:pairs, left:null, found:0, err:0}, 'Toca una propiedad y después su significado. ¡Une las 6 parejas!', function(){ return 'Piensa: ¿qué mide la balanza? ¿Y el recipiente graduado? La masa es la cantidad de materia.'; });
+  var L = shuffle(pairs.map(function(p, i){ return [p[0], i]; })), R = shuffle(pairs.map(function(p, i){ return [p[1], i]; }));
+  var h = '<div class="prs"><div style="display:grid;gap:8px">' + L.map(function(x){ return '<button data-s="l" data-i="' + x[1] + '">' + x[0] + '</button>'; }).join('') + '</div><div style="display:grid;gap:8px">' + R.map(function(x){ return '<button data-s="r" data-i="' + x[1] + '">' + x[0] + '</button>'; }).join('') + '</div></div><div id="tmsg" style="margin-top:10px"></div>';
+  $('tbox').innerHTML = h;
+  $('tbox').onclick = function(e){
+    var b = e.target.closest('button[data-s]'); if (!b || !T || T.key !== 'prop' || b.classList.contains('done')) return;
+    if (b.dataset.s === 'l') { var o = $('tbox').querySelector('button.sel'); if (o) o.classList.remove('sel'); b.classList.add('sel'); T.left = +b.dataset.i; return; }
+    if (T.left === null) { toast('👈 Primero toca una propiedad'); return; }
+    var lb = $('tbox').querySelector('button.sel');
+    if (+b.dataset.i === T.left) {
+      lb.classList.remove('sel'); lb.classList.add('done'); b.classList.add('done'); T.left = null; T.found++; tPts();
+      $('tmsg').innerHTML = '';
+      if (T.found === 6) { var perfect = T.err === 0; if (perfect) addCoins(0); tFin('prop', Math.max(0, 6 - T.err), 6, 'tParejas', 'Has unido las 6 parejas con ' + T.err + (T.err === 1 ? ' fallo' : ' fallos')); }
+    } else {
+      T.err++; sfx('bad'); b.classList.add('err'); setTimeout(function(){ b.classList.remove('err'); }, 600);
+      $('tmsg').innerHTML = '<span class="fact" style="background:#ffe0e0;color:#8a1c1c">❌ <b>' + T.pairs[T.left][0] + '</b> es: <b>' + T.pairs[T.left][1] + '</b></span>';
+    }
+  };
+};
+
+/* 2. estados: rellena la tabla */
+window.tTabla = function(){
+  var ROWS = [['Sólido','fija','constante','madera, acero'],['Líquido','la del recipiente','fijo','agua, zumo'],['Gaseoso','la del recipiente','ocupa todo el espacio','aire, oxígeno']];
+  var OPT = ['fija','la del recipiente','constante','fijo','ocupa todo el espacio'];
+  tOpen({key:'est'}, 'Rellena la tabla de los estados de la materia: la forma y el volumen de cada uno.', 'Un sólido tiene forma fija. Líquidos y gases toman la forma del recipiente; el gas, además, ocupa todo el espacio.');
+  function sel(r, c){ return '<select data-r="' + r + '" data-c="' + c + '"><option value="">…</option>' + OPT.map(function(o){ return '<option>' + o + '</option>'; }).join('') + '</select>'; }
+  $('tbox').innerHTML = '<div class="card"><table class="tbl"><tr><th></th><th>Forma</th><th>Volumen</th></tr>' + ROWS.map(function(r, i){ return '<tr><td>' + r[0] + '</td><td>' + sel(i, 1) + '</td><td>' + sel(i, 2) + '</td></tr>'; }).join('') + '</table></div>' +
+    '<button class="btn green big" id="tcheck">✅ Comprobar</button><div id="tmsg" style="margin-top:10px"></div>';
+  $('tcheck').onclick = function(){
+    if (!T || T.done) return;
+    var ss = $('tbox').querySelectorAll('select'), ok = 0, mal = [];
+    for (var i = 0; i < ss.length; i++) {
+      var r = +ss[i].dataset.r, c = +ss[i].dataset.c, good = ss[i].value === ROWS[r][c];
+      ss[i].className = good ? 'ok' : 'bad'; ss[i].disabled = true; if (good) ok++; else mal.push(ROWS[r][0] + ' → ' + (c === 1 ? 'forma' : 'volumen') + ': <b>' + ROWS[r][c] + '</b>');
+    }
+    T.done = true; addCoins(ok * 5); addXp(ok * 3); gift(ok); sfx(ok === 6 ? 'level' : 'ok');
+    $('tmsg').innerHTML = (mal.length ? '<div class="card" style="font-weight:800"><span class="fact" style="background:#ffe0e0;color:#8a1c1c">❌ Las correctas eran:<br>' + mal.join('<br>') + '</span></div>' : '') + '<div class="card" style="font-weight:800;text-align:center">Has acertado ' + ok + ' de 6. +' + (ok * 5) + ' 🪙</div><button class="btn pink big" onclick="tTabla()">🔁 Otra vez</button><button class="btn blue big" style="margin-top:8px" onclick="startTema()">Otro juego</button>';
+    if (!S.tema) S.tema = {}; if (ok / 6 >= .7 && !S.tema.est) { S.tema.est = 1; checkMedals(); } save();
+  };
+};
+
+/* 3. mezclas: carrera */
+window.tMezclas = function(){
+  var A = 'Sustancia pura', B = 'Mezcla homogénea', C = 'Mezcla heterogénea';
+  var base = [['🥇','El oro',A],['🥈','La plata',A],['🔩','El hierro',A],['🥗','Una ensalada',C],['🪨','El granito',C],['🍓','Fresas con nata',C],['🧴','El gel de manos',B],['🍬','Agua con azúcar',B],['🔔','El latón',B],['🥄','El cobre',A]];
+  var F = 'Una sustancia pura tiene un solo componente. En las homogéneas no se distinguen las partes; en las heterogéneas, sí.';
+  var rs = shuffle(base).concat(shuffle(base)).map(function(b){ return {e:b[0], q:b[1] + ': ¿qué es?', o:[A, B, C], ok:b[2], f:F, h:'¿Tiene un solo componente? ¿Se distinguen las partes a simple vista?'}; });
+  tQuiz('mez', rs, 'tMezclas', 'Tienes 45 segundos: ¿sustancia pura, mezcla homogénea o heterogénea? ¡Cuantas más, mejor!', 45);
+};
+
+/* 4. cambios: cae la caja */
+window.tCaja = function(){
+  var CAJ = [['🔄 Físico reversible', 'fr', 'blue'], ['💥 Físico irreversible', 'fi', 'orange'], ['🔥 Químico', 'q', 'red']];
+  var base = [['Estirar una goma','🪀','fr','Se puede deshacer: la goma recupera su forma.'],['Derretir un hielo','🧊','fr','Es un cambio de estado: físico, y se puede revertir.'],['Romper un vaso','🥛','fi','Es físico, pero ya no se puede deshacer.'],['Cortar un papel','✂️','fi','Es físico e irreversible.'],['Un clavo que se oxida','🔩','q','La oxidación es un cambio químico: aparece óxido.'],['Un papel que arde','🔥','q','La combustión es química: salen cenizas y humo.'],['Leche que se hace yogur','🥣','q','La fermentación es un cambio químico.'],['Congelar agua','❄️','fr','Solidificación: es física y reversible.'],['Romper un plato','🍽️','fi','Es un cambio físico irreversible.'],['Una vela que arde','🕯️','q','La combustión es un cambio químico.']];
+  tOpen({key:'cam', list:shuffle(base), n:0, ok:0, vidas:3}, 'Cae un cambio de la materia. Toca la caja correcta antes de que llegue abajo. ¡Tienes 3 vidas!', 'Físico: la materia sigue siendo la misma. Químico: se transforma en otra (oxidación, combustión, fermentación).');
+  $('tbox').innerHTML = '<div class="card" style="font-weight:800;display:flex;justify-content:space-between"><span id="tvid">❤️❤️❤️</span><span id="tsc">🎁 0</span></div><div class="fall" id="fall"></div><div class="tgrid" style="grid-template-columns:1fr 1fr 1fr">' + CAJ.map(function(c){ return '<button class="btn ' + c[2] + '" style="font-size:13px;padding:12px 4px;text-align:center" onclick="tCajaAns(\'' + c[1] + '\')">' + c[0] + '</button>'; }).join('') + '</div><div id="tmsg" style="margin-top:8px"></div>';
+  window.tCajaAns = function(c){
+    if (!T || T.key !== 'cam' || T.lock || !T.cur) return;
+    var it = T.cur; T.lock = true; clearTimeout(T.tm);
+    var good = c === it[2];
+    if (good) { T.ok++; tPts(); $('tmsg').innerHTML = ''; } else { sfx('bad'); T.vidas--; cajaRevela(it, false); }
+    cajaSig(good ? 400 : 2200);
+  };
+  function cajaRevela(it, tarde){
+    var nom = {fr:'Físico reversible', fi:'Físico irreversible', q:'Químico'}[it[2]];
+    $('tmsg').innerHTML = '<span class="fact" style="background:#ffe0e0;color:#8a1c1c">' + (tarde ? '⏰ Se te ha caído. ' : '❌ ') + 'La respuesta correcta es: <b>' + nom + '</b></span><span class="fact">📘 ' + it[3] + '</span>';
+    $('tvid').textContent = new Array(Math.max(0, T.vidas) + 1).join('❤️') || '💔';
+  }
+  function cajaSig(ms){
+    var cur = T;
+    setTimeout(function(){
+      if (T !== cur || curTab !== 'tema') return;
+      $('tsc').textContent = '🎁 ' + T.ok;
+      if (T.vidas <= 0 || T.n >= T.list.length) { tFin('cam', T.ok, T.list.length, 'tCaja', 'Has acertado ' + T.ok + ' de ' + T.list.length); return; }
+      var it = T.list[T.n++]; T.cur = it; T.lock = false;
+      var f = $('fall'); f.innerHTML = '<div class="it" id="fit"><b>' + it[1] + '</b>' + it[0] + '</div>';
+      var el = $('fit'); void el.offsetWidth; el.style.top = '190px';
+      T.tm = setTimeout(function(){ if (!T || T.lock || T !== cur) return; T.lock = true; T.vidas--; sfx('bad'); cajaRevela(it, true); cajaSig(2200); }, 6600);
+    }, ms);
+  }
+  cajaSig(600);
+};
+
+/* 5. fuerzas y sus efectos (dos pasos) */
+window.tEfectos = function(){
+  var base = [['🪀','Estiras una goma elástica y la sueltas.','Forma','Recupera su forma','Una goma es elástica: vuelve a su forma.'],['🍞','Amasas el pan.','Forma','No recupera su forma','Al amasar, la forma cambia para siempre.'],['🍌','Pelas un plátano.','Forma','No recupera su forma','La cáscara ya no vuelve a su forma.'],['🧳','Tiras de una maleta.','Movimiento',null,'La maleta pasa de estar quieta a moverse.'],['🚲','Frenas la bici.','Movimiento',null,'Frenar cambia el movimiento.'],['⚽','Chutas un balón.','Movimiento',null,'Chutar cambia el estado de movimiento del balón.']];
+  var rs = [];
+  shuffle(base).forEach(function(b){
+    rs.push({e:b[0], q:b[1] + ' ¿Qué cambia la fuerza?', o:['Forma', 'Movimiento'], ok:b[2], f:b[4], h:'¿El objeto se deforma o empieza a moverse, se para o cambia de dirección?'});
+    if (b[3]) rs.push({e:'🔁', q:'Ahora, ¿recupera el objeto su forma?', o:['Recupera su forma', 'No recupera su forma'], ok:b[3], f:b[4], h:'Si es elástico, la recupera; si se deforma para siempre, no.'});
+  });
+  tQuiz('fue', rs, 'tEfectos', 'Las fuerzas cambian la forma o el movimiento de las cosas. ¿Qué pasa en cada caso?');
+};
+
+/* 6. imanes y tipos de fuerzas */
+window.tImanes = function(){
+  function mag(a, b){ return '<span class="mag"><span class="' + (a === 'N' ? 'n' : 's') + '">' + a + '</span><span class="' + (b === 'N' ? 'n' : 's') + '">' + b + '</span></span>'; }
+  var AT = 'Se atraen', RE = 'Se repelen';
+  var rs = [];
+  [['N','S','N','S'],['N','S','S','N']].forEach(function(){});
+  var polos = [['N','S','S','N'], ['N','S','N','S'], ['S','N','S','N'], ['S','N','N','S']];
+  polos.forEach(function(p){
+    var cara1 = p[1], cara2 = p[2], good = cara1 !== cara2;
+    rs.push({html:'<small>Dos imanes frente a frente</small><div style="text-align:center;margin:6px 0">' + mag(p[0], p[1]) + ' ↔ ' + mag(p[2], p[3]) + '</div>Los polos que se miran son <b>' + cara1 + '</b> y <b>' + cara2 + '</b>. ¿Qué pasa?', o:[AT, RE], ok:good ? AT : RE, f:'Polos distintos se atraen; polos iguales se repelen.', h:'Mira los dos polos que quedan enfrentados: ¿iguales o distintos?'});
+  });
+  var obj = [['📎','Un clip de hierro',1],['🔩','Un tornillo de acero',1],['🪵','Un trozo de madera',0],['🧸','Un muñeco de plástico',0],['🍅','Un tomate',0],['🔑','Una llave de acero',1]];
+  var YES = 'Sí, lo atrae', NO = 'No lo atrae';
+  shuffle(obj).slice(0, 3).forEach(function(o){ rs.push({e:o[0], q:o[1] + ': ¿lo atrae un imán?', o:[YES, NO], ok:o[2] ? YES : NO, f:'Los imanes atraen el hierro y el acero.', h:'Los imanes solo atraen hierro y acero.'}); });
+  var TIPOS = ['De contacto', 'A distancia'];
+  [['🏀','Lanzar una canasta','De contacto'],['🌍','La gravedad que hace caer una manzana','A distancia'],['🧲','Un imán que atrae un clip sin tocarlo','A distancia'],['⚽','Chutar un balón','De contacto']].forEach(function(t){ rs.push({e:t[0], q:t[1] + ': ¿fuerza de contacto o a distancia?', o:TIPOS, ok:t[2], f:'De contacto: tocas el cuerpo. A distancia: gravedad y magnetismo.', h:'¿Hace falta tocar el objeto para que actúe la fuerza?'}); });
+  tQuiz('tip', shuffle(rs), 'tImanes', 'Los imanes tienen polo norte y polo sur. ¿Qué pasa entre ellos? ¿Y qué tipos de fuerzas hay?');
+};
+
+Object.defineProperty(window, '__T', {get:function(){ return T; }});
+MEDALS.push({id:'temas6', e:'🎯', n:'Campeón de los temas', d:'Supera con un 70 % los 6 juegos de «Por tema»', ok:function(){ var t = S.tema || {}; return ['prop','est','mez','cam','fue','tip'].every(function(k){ return t[k]; }); }});
+})();
+</script>
 </body>
 </html>
