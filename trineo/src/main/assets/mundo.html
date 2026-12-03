@@ -3239,8 +3239,7 @@ window.jPista = function(){
 /* ---------- menú de juegos ---------- */
 var MENU = [
   ['🎄 Bolas del árbol','jBolas','green'], ['⏱️ Carrera de elfos (60 s)','jCarrera','orange'], ['🎁 Parejas de regalos','jParejas','pink'], ['⛄ Palabra secreta','jPalabra','blue'],
-  ['🛷 Lanza el trineo','jTrineo','teal'], ['🍫 Estados del chocolate','jChocolate','orange'], ['⛄ Muñeco de nieve','jMuneco','blue'],
-  ['💪 Empuja o tira','jEmpuja','green'], ['⚓ Flota o se hunde','jFlota','teal'], ['🧺 Clasifica los regalos','jRegalos','pink']
+  ['🔄 Cambios de estado','jChocolate','orange'], ['⛄ Muñeco de nieve','jMuneco','blue'], ['🧺 Clasifica: sólido, líquido, gas o nada','jRegalos','pink']
 ];
 window.startJuegos = function(){
   jStop(); tab('juegos');
@@ -3292,91 +3291,32 @@ window.jqAns = function(i, btn){
   jLater(good ? 1700 : 2800, function(){ J.n++; jqShow(); });
 };
 
-/* 5. ¿flota o se hunde? */
-window.jFlota = function(){
-  var F = 'Flota si pesa poco para su tamaño: es menos densa que el agua.', H = 'Se hunde si pesa mucho para su tamaño: es más densa que el agua.';
-  var base = [['🍾','Un corcho',1],['🪙','Una moneda',0],['🦆','Un patito de goma',1],['🪨','Una piedra',0],['🪵','Un trozo de madera',1],['🔑','Una llave',0],['🍃','Una hoja de abeto',1],['🔮','Una canica de cristal',0],['🎈','Un globo inflado',1],['⚓','Un ancla',0]];
-  var rs = shuffle(base).slice(0, 8).map(function(b){ return {e:b[0], q:'¿' + b[1] + ' flota o se hunde en el agua?', o:['🏊 Flota', '⬇️ Se hunde'], ok:b[2] ? '🏊 Flota' : '⬇️ Se hunde', f:b[2] ? F : H, h:'Piensa si es ligero o pesado para lo grande que es.'}; });
-  jQuiz(rs, 'jFlota', 'Vamos a ver qué hay en la bañera de los elfos. ¿Qué objetos flotan y cuáles se hunden?');
-};
-/* 6. empuja o tira */
-window.jEmpuja = function(){
-  var NAMES = ['👉 Empujón', '🤝 Tirón', '⬇️ Gravedad', '🧲 Magnetismo'];
-  var base = [
-    ['🎅','Papá Noel empuja el trineo para arrancar.',0,'En un empujón la fuerza aleja el objeto de ti.'],
-    ['🦌','Los renos tiran del trineo.',1,'En un tirón la fuerza acerca el objeto hacia ti.'],
-    ['⛄','Una bola de nieve cae al suelo.',2,'La gravedad atrae todo hacia el centro de la Tierra.'],
-    ['🧲','Un imán atrae un clip de hierro sin tocarlo.',3,'El magnetismo es una fuerza a distancia: actúa sin tocar.'],
-    ['🎀','Estiras de un lazo para abrir un regalo.',1,'Estirar hacia ti es un tirón.'],
-    ['⚽','Chutas un balón.',0,'Al chutar empujas el balón y cambia su movimiento.'],
-    ['🎄','Una bola del árbol se cae de la rama.',2,'Todo lo que se suelta cae por la gravedad.'],
-    ['🧊','Un imán se queda pegado a la nevera.',3,'Los imanes atraen el hierro y el acero.']
-  ];
-  var rs = shuffle(base).slice(0, 8).map(function(b){
-    var ok = NAMES[b[2]], others = shuffle(NAMES.filter(function(n){ return n !== ok; })).slice(0, 3);
-    return {e:b[0], q:b[1] + ' ¿Qué fuerza es?', o:[ok].concat(others), sh:true, ok:ok, f:b[3], h:'Piensa si toca el objeto o actúa a distancia, y si lo acerca o lo aleja.'};
-  });
-  jQuiz(rs, 'jEmpuja', 'Los renos y Papá Noel usan fuerzas todo el rato. ¿Sabes cuál es cada una?');
-};
 /* 7. clasifica los regalos */
 window.jRegalos = function(){
-  var S3 = ['Sólido', 'Líquido', 'Gaseoso'];
-  var base = [['🍫','El turrón',0],['🥛','La leche',1],['🎈','El helio del globo',2],['🧊','Un cubito de hielo',0],['🧃','El zumo',1],['🎁','La caja del regalo',0],['💨','El aire que sopla',2],['🫒','El aceite de oliva',1],['🍯','La miel',1],['🍪','Una galleta',0],['🔔','La campana',0],['🔥','El butano de la cocina',2],['🕯️','La cera de la vela apagada',0],['♨️','El vapor de agua de la olla',2]];
-  var rs = shuffle(base).slice(0, 10).map(function(b){ return {e:b[0], q:b[1] + ': ¿en qué estado está?', o:S3, ok:S3[b[2]], f:b[2] === 0 ? 'Los sólidos tienen forma y volumen propios.' : b[2] === 1 ? 'Los líquidos tienen volumen fijo pero toman la forma del recipiente.' : 'Los gases ocupan todo el espacio que tienen.', h:'¿Tiene forma propia? ¿Se puede verter? ¿Se escapa si lo sueltas?'}; });
-  jQuiz(rs, 'jRegalos', 'Los elfos están ordenando el taller. ¿Es sólido, líquido o gaseoso?');
+  var S4 = ['Sólido', 'Líquido', 'Gaseoso', 'No es materia'];
+  var base = [['⌚','El reloj',0],['💻','El ordenador',0],['🧃','El zumo',1],['🫧','El oxígeno',2],['🥛','La leche',1],['♨️','El vapor de agua',2],['🌬️','El aire',2],['🍎','Una manzana',0],['📖','Un libro',0],['💧','El agua del grifo',1],['❤️','El amor',3],['🎨','El color',3],['😄','La alegría',3],['🪵','La madera',0],['🔩','El acero',0]];
+  var F = ['Los sólidos tienen una forma fija y un volumen constante.', 'Los líquidos tienen un volumen fijo, pero su forma varía: se adaptan a la del recipiente.', 'Los gases no tienen ni forma ni volumen fijos: llenan todo el recipiente.', 'No es materia: no tiene masa ni ocupa un volumen.'];
+  var rs = shuffle(base).slice(0, 10).map(function(b){ return {e:b[0], q:b[1] + ': ¿qué estado es?', o:S4, ok:S4[b[2]], f:F[b[2]], h:'La materia tiene masa y ocupa un volumen. ¿Se puede tocar o medir? Si no, no es materia.'}; });
+  jQuiz(rs, 'jRegalos', 'Es el ejercicio de clasificar del libro, pero en el taller de los elfos: ¿sólido, líquido, gaseoso o no es materia?');
 };
 /* 8. estados del chocolate */
 window.jChocolate = function(){
-  var NOM = ['Fusión', 'Solidificación', 'Evaporación', 'Condensación'];
+  var NOM = ['Fusión', 'Solidificación', 'Vaporización', 'Condensación'];
+  var UP = '🔺 Subir la temperatura (↑T)', DOWN = '🔻 Bajar la temperatura (↓T)';
   var sc = [
-    ['🍫','El chocolate sólido tiene que pasar a líquido para la fondue.','🔥 Calentar',0,'sólido a líquido','Fusión: pasa de sólido a líquido al calentarlo.'],
-    ['🥶','El chocolate derretido tiene que volver a ser sólido en la nevera.','❄️ Enfriar',1,'líquido a sólido','Solidificación: pasa de líquido a sólido al enfriarlo.'],
-    ['☕','La leche del chocolate caliente se convierte en vapor.','🔥 Calentar',2,'líquido a gas','Evaporación: pasa de líquido a gas al calentarlo.'],
-    ['🪟','El vapor de la taza se convierte en gotitas en la ventana fría.','❄️ Enfriar',3,'gas a líquido','Condensación: pasa de gas a líquido al enfriarlo.'],
-    ['🕯️','La cera de la vela, derretida, se endurece.','❄️ Enfriar',1,'líquido a sólido','Solidificación: pasa de líquido a sólido al enfriarse.']
+    ['🧊','El hielo se derrite.',UP,0,'de sólido a líquido','Fusión: del estado sólido al líquido, al subir la temperatura.'],
+    ['🥤','El agua de un envase se congela.',DOWN,1,'de líquido a sólido','Solidificación: del estado líquido al sólido, al bajar la temperatura.'],
+    ['👕','La ropa se seca al sol.',UP,2,'de líquido a gas','Vaporización: del estado líquido al gaseoso, al subir la temperatura.'],
+    ['🍲','La sopa desprende vapor.',UP,2,'de líquido a gas','Vaporización: del estado líquido al gaseoso, al subir la temperatura.'],
+    ['🪟','El vapor se convierte en gotitas de agua.',DOWN,3,'de gas a líquido','Condensación: del estado gaseoso al líquido, al bajar la temperatura.']
   ];
   var rs = [];
   shuffle(sc).slice(0, 4).forEach(function(s){
-    rs.push({e:s[0], q:s[1] + ' ¿Calentamos o enfriamos?', o:['🔥 Calentar', '❄️ Enfriar'], ok:s[2], h:'Para que algo se derrita o se haga vapor hay que darle calor.'});
-    rs.push({e:'🔄', q:'El paso de ' + s[4] + ' se llama…', o:NOM, sh:true, ok:NOM[s[3]], f:s[5], h:'Fusión y solidificación van con sólido y líquido; evaporación y condensación, con líquido y gas.'});
+    rs.push({e:s[0], q:s[1] + ' ¿Qué le pasa a la temperatura?', o:[UP, DOWN], ok:s[2], h:'Fusión y vaporización pasan al subir la temperatura (↑T). Condensación y solidificación, al bajarla (↓T).'});
+    rs.push({e:'🔄', q:'El paso ' + s[4] + ' se llama…', o:NOM, sh:true, ok:NOM[s[3]], f:s[5], h:'Fusión: sólido a líquido. Vaporización: líquido a gas. Condensación: gas a líquido. Solidificación: líquido a sólido.'});
   });
-  jQuiz(rs, 'jChocolate', 'En la cocina de Papá Noel hay chocolate por todas partes. ¿Calentamos o enfriamos?');
+  jQuiz(rs, 'jChocolate', 'Son los cambios de estado del libro. Mira qué pasa con la temperatura y ponles nombre.');
 };
-
-/* 9. lanza el trineo (fuerza) */
-window.jTrineo = function(){
-  var S0 = ['Nieve','❄️',1,'linear-gradient(180deg,#ffffff,#dfeaf5)'];
-  var list = shuffle([30,40,50,60,70,80]).slice(0, 5).map(function(g){ return {s:S0, g:g}; });
-  jOpen({list:list, n:0, ok:0});
-  J.hint = 'Cuanta más fuerza, más lejos llega el trineo. Mueve la barra y prueba.';
-  jBox('<div class="card"><div id="trinfo" style="font-weight:800"></div><div class="trk" id="trk"><div class="meta" id="trmeta">🎯</div><div class="trn" id="trn">🛷</div></div>' +
-    '<div style="font-weight:800;margin-top:10px">💪 Fuerza: <span id="trf">5</span></div><input type="range" id="trs" min="1" max="10" step="0.5" value="5" style="width:100%">' +
-    '<button class="btn green big" id="trgo" style="margin-top:6px">🛷 ¡Lanzar!</button></div><div id="trres"></div>');
-  $('trs').oninput = function(){ $('trf').textContent = this.value; };
-  jMascota('Lleva el trineo hasta la zona verde. Elige la fuerza con la barra: ¡cuanta más fuerza, más lejos llega!');
-  jtShow();
-};
-function jtShow(){
-  if (!J) return;
-  if (J.n >= J.list.length) { var all = J.ok === J.list.length; if (all) addCoins(10); jEnd('<span class="bige">' + (all ? '🏆' : '🎉') + '</span>Has acertado ' + J.ok + ' de ' + J.list.length + (all ? '. ¡Perfecto! +10 🪙' : '. ¡Muy bien!'), 'jTrineo'); return; }
-  var c = J.list[J.n]; J.cur = c; J.lock = false;
-  $('trinfo').innerHTML = 'Lanzamiento ' + (J.n + 1) + ' de ' + J.list.length;
-  var trk = $('trk'); trk.style.background = c.s[3];
-  var m = $('trmeta'); m.style.left = (c.g - 7) + '%'; m.style.width = '14%';
-  var tr = $('trn'); tr.style.transition = 'none'; tr.style.left = '0%'; void tr.offsetWidth; tr.style.transition = '';
-  $('trres').innerHTML = ''; $('trgo').disabled = false;
-  $('trgo').onclick = function(){
-    if (!J || J.lock) return; J.lock = true; this.disabled = true;
-    var f = +$('trs').value, d = Math.min(100, f * 10 / c.s[2]);
-    $('trn').style.left = Math.max(0, d - 8) + '%';
-    jLater(1500, function(){
-      var good = Math.abs(d - c.g) <= 7;
-      if (good) { J.ok++; jPts(); } else sfx('bad');
-      $('trres').innerHTML = '<div class="card" style="font-weight:800;text-align:center">' + (good ? '🎯 ¡Justo en la zona verde!' : (d < c.g ? '😅 Te has quedado corto.' : '😅 Te has pasado.') + ' Con fuerza <b>' + (Math.round(c.g * c.s[2] / 10 * 2) / 2) + '</b> llegabas justo.') + '<span class="fact">📘 Cuanta más fuerza se aplica, más cambia el movimiento: el trineo llega más lejos.</span></div>';
-      jLater(good ? 1800 : 3000, function(){ J.n++; jtShow(); });
-    });
-  };
-}
 
 /* 10. muñeco de nieve (fusión y solidificación) */
 window.jMuneco = function(){
@@ -3408,7 +3348,7 @@ function muDraw(){
 function muPregunta(ph){
   J.ph = ph;
   var ok = ph === 1 ? 'Fusión' : 'Solidificación';
-  J.qok = ok; J.qopts = shuffle(['Fusión', 'Solidificación', 'Evaporación']);
+  J.qok = ok; J.qopts = shuffle(['Fusión', 'Solidificación', 'Vaporización']);
   $('mubtn').style.display = 'none';
   $('mumis').innerHTML = ph === 1 ? '💧 ¡El muñeco se ha convertido en agua! ¿Cómo se llama ese cambio de sólido a líquido?' : '🧊 ¡El charco se ha convertido en hielo! ¿Cómo se llama ese cambio de líquido a sólido?';
   $('muq').innerHTML = J.qopts.map(function(o, i){ return '<button class="opt" onclick="muAns(' + i + ',this)">' + o + '</button>'; }).join('');
@@ -3439,14 +3379,14 @@ function cuentaHTML(){
 }
 function advDisp(){ var n = new Date(); return n.getMonth() === 11 ? (n.getDate() >= 25 ? 24 : n.getDate()) : 0; }
 var CURIO = [
-  'La nieve es agua en estado sólido: cada copo es un cristal de hielo.',
-  'Los renos tiran del trineo con una fuerza de tirón.',
-  'El hielo es sólido, pero si lo calientas hace fusión y se vuelve agua.',
-  'La gravedad es la fuerza que hace caer los copos de nieve.',
-  'Un imán puede atraer un clip de hierro sin tocarlo: es una fuerza a distancia.',
-  'Papá Noel empuja el trineo para arrancarlo: un empujón cambia el movimiento.',
-  'El vapor de agua es agua en estado gaseoso.',
-  'Cuando el vapor toca una ventana fría hace condensación y se hace líquido.'
+  'La materia es todo lo que tiene masa y ocupa un volumen.',
+  'La masa se mide en kilogramos con balanzas y básculas; el volumen, en litros con recipientes graduados.',
+  'El acero es un buen conductor térmico y la madera es un aislante térmico.',
+  'Los gases no tienen ni forma ni volumen fijos: se adaptan al recipiente hasta llenarlo.',
+  'El latón es una mezcla homogénea de cobre y cinc.',
+  'Fusión, vaporización, condensación y solidificación son cambios de estado, y son cambios físicos.',
+  'Al oxidarse, el hierro se transforma en óxido de hierro: es un cambio químico.',
+  'La gravedad atrae todos los objetos hacia el centro de la Tierra y el magnetismo actúa sin que los imanes se toquen.'
 ];
 function advRender(){
   if (!S.adv) S.adv = {};
@@ -3557,8 +3497,8 @@ var ra = window.renderAv; window.renderAv = function(){ ra(); $('xcuenta2').inne
 
 /* ---------- dibujitos en el resumen ---------- */
 var DIB = {
-  prop: [['⚖️','Masa'],['📦','Volumen'],['🪨','Dureza'],['🧶','Elasticidad']],
-  est: [['🧊','Sólido'],['💧','Líquido'],['💨','Gas'],['🔥','Calor: fusión y evaporación'],['❄️','Frío: solidificación y condensación']],
+  prop: [['⚖️','Masa'],['📦','Volumen'],['🪨','Dureza'],['🎨','Color']],
+  est: [['🧊','Sólido'],['💧','Líquido'],['💨','Gas'],['🔥','Calor: fusión y vaporización'],['❄️','Frío: solidificación y condensación']],
   mez: [['🥣','Heterogénea: se ven las partes'],['🧃','Homogénea: no se ven las partes']],
   cam: [['✂️','Físico: sigue siendo lo mismo'],['🔥','Químico: sale algo nuevo']],
   fue: [['🪀','Estirar una goma'],['🍞','Amasar pan'],['⚽','Chutar un balón'],['🚲','Frenar la bici']],
@@ -3611,7 +3551,7 @@ function acierta(txt, oks){
 var WQ = [
  ['¿Cómo se llama el paso de sólido a líquido?', ['fusión'], 'Al calentar un sólido, se derrite: fusión.'],
  ['¿Cómo se llama el paso de líquido a sólido?', ['solidificación'], 'Al enfriar un líquido, se endurece: solidificación.'],
- ['¿Cómo se llama el paso de líquido a gas?', ['evaporación', 'ebullición'], 'Al calentar un líquido, se convierte en vapor: evaporación.'],
+ ['¿Cómo se llama el paso del estado líquido al gaseoso?', ['vaporización', 'evaporación'], 'Al subir la temperatura, el líquido pasa a gas: vaporización.', 'vaporización'],
  ['¿Cómo se llama el paso de gas a líquido?', ['condensación'], 'El vapor se enfría y se hace gotitas: condensación.'],
  ['¿Qué propiedad es la cantidad de materia que tiene un cuerpo?', ['masa'], 'La masa se mide en kilogramos.'],
  ['¿Qué propiedad es el espacio que ocupa un cuerpo?', ['volumen'], 'El volumen de un líquido se mide en litros.'],
@@ -3619,21 +3559,19 @@ var WQ = [
  ['¿En qué unidad se mide la masa? (la palabra, no el símbolo)', ['kilogramo', 'kilogramos', 'kilo', 'kilos', 'gramo', 'gramos'], 'La unidad principal es el kilogramo (kg).', 'kilogramo'],
  ['¿Qué fuerza atrae todos los cuerpos hacia el centro de la Tierra?', ['gravedad'], 'Por la gravedad los objetos caen al suelo.'],
  ['¿Qué metal atraen los imanes? (uno de los dos que se estudian)', ['hierro', 'acero'], 'Los imanes atraen hierro y acero.', 'hierro (o acero)'],
- ['¿Qué estado de la materia tiene forma y volumen propios?', ['sólido'], 'Los sólidos no cambian de forma si no los fuerzas.'],
- ['¿Qué estado de la materia ocupa todo el espacio que tiene y no tiene forma propia?', ['gas', 'gaseoso'], 'Los gases se expanden y llenan el recipiente.', 'gas'],
- ['¿Qué estado de la materia toma la forma del recipiente pero conserva su volumen?', ['líquido'], 'Un líquido se adapta al recipiente, pero no se comprime.'],
- ['Una mezcla en la que no se distinguen sus componentes, ¿es homogénea o heterogénea?', ['homogénea'], 'En las homogéneas (como el agua con sal) no se ven las partes.'],
+ ['¿Qué estado de la materia tiene una forma fija y un volumen constante?', ['sólido'], 'Por ejemplo, un bloque de madera siempre tiene la misma forma y ocupa el mismo espacio.'],
+ ['¿Qué estado de la materia no tiene ni forma ni volumen fijos?', ['gaseoso', 'gas'], 'Los gases se adaptan a la forma del recipiente hasta llenarlo por completo.', 'gaseoso'],
+ ['¿Qué estado de la materia tiene un volumen fijo, pero su forma varía porque se adapta al recipiente?', ['líquido'], 'Por ejemplo, el zumo y el agua.'],
+ ['Una mezcla en la que no se distinguen sus componentes, ¿es homogénea o heterogénea?', ['homogénea'], 'En las homogéneas (como el agua con azúcar) no se distinguen los componentes a simple vista.'],
  ['Una mezcla en la que se distinguen sus componentes, ¿es homogénea o heterogénea?', ['heterogénea'], 'En las heterogéneas (como una ensalada) se ven las partes.'],
  ['Cuando aparece una sustancia nueva, ¿el cambio es físico o químico?', ['químico', 'cambio químico'], 'En un cambio químico se forman sustancias nuevas (oxidación, combustión…).', 'químico'],
  ['Cuando no aparece ninguna sustancia nueva (como cortar papel), ¿el cambio es físico o químico?', ['físico', 'cambio físico'], 'En un cambio físico la sustancia sigue siendo la misma.', 'físico'],
  ['¿Cómo se llama lo que se forma cuando el hierro se oxida?', ['óxido'], 'El hierro más el oxígeno del aire forma óxido.'],
  ['Un imán atrae un clip sin tocarlo. ¿Es una fuerza de contacto o a distancia?', ['a distancia', 'distancia'], 'El magnetismo y la gravedad actúan a distancia.', 'a distancia'],
  ['Lanzar un balón a canasta es una fuerza… ¿de contacto o a distancia?', ['de contacto', 'contacto'], 'Hay que tocar el balón para empujarlo.', 'de contacto'],
- ['¿Cómo se llama la propiedad de un material que cuesta rayar?', ['dureza'], 'El diamante tiene mucha dureza.'],
- ['¿Cómo se llama la propiedad de recuperar la forma después de estirar?', ['elasticidad', 'elástico'], 'Una goma es elástica: recupera su forma.', 'elasticidad'],
+ ['¿Cómo se llama la mayor o menor facilidad con la que se raya un material?', ['dureza'], 'La materia difícil de rayar es dura.'],
  ['¿En qué estado está el vapor de agua?', ['gaseoso', 'gas'], 'El vapor de agua es agua en estado gaseoso.', 'gaseoso'],
  ['¿En qué estado está el hielo?', ['sólido'], 'El hielo es agua en estado sólido.'],
- ['Si calentamos mucho una sustancia sólida, ¿qué le pasa?', ['se derrite', 'se funde', 'fusión', 'derrite', 'funde'], 'Al calentarse, el sólido se derrite: hace fusión.', 'se derrite (fusión)'],
  ['La oxidación y la combustión, ¿son cambios físicos o químicos?', ['químicos', 'químico', 'cambios químicos'], 'Los dos son cambios químicos.', 'químicos']
 ];
 /* y las preguntas cortas del banco de preguntas */
@@ -3698,7 +3636,7 @@ window.tab = function(t){ otab(t); $('t-vf').classList.toggle('on', t === 'vf');
 /* [frase, es verdadera, explicación] */
 var VQ = [
  ['El hielo es agua en estado sólido.', 1, 'Al congelarse, el agua pasa a estado sólido.'],
- ['El paso de líquido a gas se llama condensación.', 0, 'Se llama evaporación. La condensación es de gas a líquido.'],
+ ['El paso del estado líquido al gaseoso se llama condensación.', 0, 'Se llama vaporización. La condensación es el paso de gas a líquido.'],
  ['La masa es la cantidad de materia de un cuerpo.', 1, 'La masa se mide en kilogramos.'],
  ['El volumen es lo que pesa un cuerpo.', 0, 'El volumen es el espacio que ocupa; lo que se mide con la balanza es la masa.'],
  ['Los gases tienen forma propia.', 0, 'Los gases ocupan todo el espacio que tienen y no tienen forma propia.'],
@@ -3707,20 +3645,19 @@ var VQ = [
  ['La fusión es el paso de sólido a líquido.', 1, 'Al calentar un sólido se derrite: fusión.'],
  ['La solidificación es el paso de sólido a líquido.', 0, 'La solidificación es de líquido a sólido.'],
  ['Una ensalada es una mezcla heterogénea.', 1, 'En una mezcla heterogénea se distinguen las partes.'],
- ['El agua con sal disuelta es una mezcla heterogénea.', 0, 'Es homogénea: no se distinguen sus componentes.'],
+ ['El agua con azúcar disuelta es una mezcla heterogénea.', 0, 'Es homogénea: no se distinguen sus componentes a simple vista.'],
  ['Cuando el hierro se oxida es un cambio químico.', 1, 'Aparece una sustancia nueva: el óxido.'],
  ['Cortar un papel es un cambio químico.', 0, 'Es un cambio físico: el papel sigue siendo papel.'],
  ['La gravedad atrae los cuerpos hacia el centro de la Tierra.', 1, 'Por eso todo lo que se suelta cae al suelo.'],
  ['Los imanes atraen la madera.', 0, 'Los imanes atraen el hierro y el acero.'],
  ['El magnetismo es una fuerza a distancia.', 1, 'Un imán atrae un clip sin tocarlo.'],
  ['Empujar un carrito es una fuerza de contacto.', 1, 'Hay que tocar el carrito para empujarlo.'],
- ['Amasar pan cambia la forma del pan y no la recupera.', 1, 'Es un cambio de forma permanente, no elástico.'],
- ['Una goma elástica no recupera su forma al soltarla.', 0, 'Sí la recupera: por eso es elástica.'],
+ ['Amasar pan cambia la forma del pan y no la recupera.', 1, 'Al dejar de aplicar la fuerza, la masa no recupera su forma original.'],
+ ['Cuando se deja de estirar una goma, no recupera su forma original.', 0, 'Sí la recupera: la goma vuelve a su forma original.'],
  ['El vapor de agua está en estado líquido.', 0, 'El vapor de agua es un gas.'],
  ['Las fuerzas pueden cambiar la forma o el movimiento de los cuerpos.', 1, 'Por ejemplo, chutar un balón cambia su movimiento.'],
  ['La dureza es la facilidad con la que se raya un material.', 0, 'La dureza es lo difícil que resulta rayarlo.'],
  ['La combustión es un cambio químico.', 1, 'Al quemarse el papel salen cenizas y humo: sustancias nuevas.'],
- ['Los renos de Papá Noel tiran del trineo con una fuerza de tirón.', 1, 'Un tirón acerca el objeto hacia quien tira.']
 ];
 function delBancoVF(){
   var out = [];
@@ -3907,7 +3844,7 @@ window.tTabla = function(){
 /* 3. mezclas: carrera */
 window.tMezclas = function(){
   var A = 'Sustancia pura', B = 'Mezcla homogénea', C = 'Mezcla heterogénea';
-  var base = [['🥇','El oro',A],['🥈','La plata',A],['🔩','El hierro',A],['🥗','Una ensalada',C],['🪨','El granito',C],['🍓','Fresas con nata',C],['🧴','El gel de manos',B],['🍬','Agua con azúcar',B],['🔔','El latón',B],['🥄','El cobre',A]];
+  var base = [['🥇','El oro',A],['🔩','El hierro',A],['🥗','Una ensalada',C],['🪨','El granito',C],['🍓','Fresas con nata',C],['🍲','Una sopa de fideos y garbanzos',C],['🥪','Un sándwich',C],['🧴','El gel de manos',B],['🍬','Agua con azúcar',B],['🔔','El latón',B]];
   var F = 'Una sustancia pura tiene un solo componente. En las homogéneas no se distinguen las partes; en las heterogéneas, sí.';
   var rs = shuffle(base).concat(shuffle(base)).map(function(b){ return {e:b[0], q:b[1] + ': ¿qué es?', o:[A, B, C], ok:b[2], f:F, h:'¿Tiene un solo componente? ¿Se distinguen las partes a simple vista?'}; });
   tQuiz('mez', rs, 'tMezclas', 'Tienes 45 segundos: ¿sustancia pura, mezcla homogénea o heterogénea? ¡Cuantas más, mejor!', 45);
@@ -3916,7 +3853,7 @@ window.tMezclas = function(){
 /* 4. cambios: cae la caja */
 window.tCaja = function(){
   var CAJ = [['🔄 Físico reversible', 'fr', 'blue'], ['💥 Físico irreversible', 'fi', 'orange'], ['🔥 Químico', 'q', 'red']];
-  var base = [['Estirar una goma','🪀','fr','Se puede deshacer: la goma recupera su forma.'],['Derretir un hielo','🧊','fr','Es un cambio de estado: físico, y se puede revertir.'],['Romper un vaso','🥛','fi','Es físico, pero ya no se puede deshacer.'],['Cortar un papel','✂️','fi','Es físico e irreversible.'],['Un clavo que se oxida','🔩','q','La oxidación es un cambio químico: aparece óxido.'],['Un papel que arde','🔥','q','La combustión es química: salen cenizas y humo.'],['Leche que se hace yogur','🥣','q','La fermentación es un cambio químico.'],['Congelar agua','❄️','fr','Solidificación: es física y reversible.'],['Romper un plato','🍽️','fi','Es un cambio físico irreversible.'],['Una vela que arde','🕯️','q','La combustión es un cambio químico.']];
+  var base = [['Estirar una goma','🪀','fr','Al soltarla, la goma recupera su forma: es un cambio físico reversible.'],['Romper un vaso de vidrio','🥛','fi','El vaso no recupera su estado: es un cambio físico irreversible.'],['Romper una caja de cartón','📦','fi','La composición no cambia, pero no se puede deshacer: físico irreversible.'],['Un clavo que se oxida','🔩','q','La oxidación es un cambio químico: el hierro se transforma en óxido de hierro.'],['Quemar un taco de madera','🔥','q','La combustión es un cambio químico: se quema una sustancia y desprende luz y calor.'],['Un papel que arde','📄','q','Con la combustión, el papel deja de ser papel y se transforma en cenizas y humo.'],['Leche que se hace yogur','🥣','q','La fermentación es un cambio químico: las bacterias transforman la leche en yogur.'],['Arrugar un papel','🗞️','fi','La composición del papel no cambia: es un cambio físico.']];
   tOpen({key:'cam', list:shuffle(base), n:0, ok:0, vidas:3}, 'Cae un cambio de la materia. Toca la caja correcta antes de que llegue abajo. ¡Tienes 3 vidas!', 'Físico: la materia sigue siendo la misma. Químico: se transforma en otra (oxidación, combustión, fermentación).');
   $('tbox').innerHTML = '<div class="card" style="font-weight:800;display:flex;justify-content:space-between"><span id="tvid">❤️❤️❤️</span><span id="tsc">🎁 0</span></div><div class="fall" id="fall"></div><div class="tgrid" style="grid-template-columns:1fr 1fr 1fr">' + CAJ.map(function(c){ return '<button class="btn ' + c[2] + '" style="font-size:13px;padding:12px 4px;text-align:center" onclick="tCajaAns(\'' + c[1] + '\')">' + c[0] + '</button>'; }).join('') + '</div><div id="tmsg" style="margin-top:8px"></div>';
   window.tCajaAns = function(c){
@@ -3948,11 +3885,11 @@ window.tCaja = function(){
 
 /* 5. fuerzas y sus efectos (dos pasos) */
 window.tEfectos = function(){
-  var base = [['🪀','Estiras una goma elástica y la sueltas.','Forma','Recupera su forma','Una goma es elástica: vuelve a su forma.'],['🍞','Amasas el pan.','Forma','No recupera su forma','Al amasar, la forma cambia para siempre.'],['🍌','Pelas un plátano.','Forma','No recupera su forma','La cáscara ya no vuelve a su forma.'],['🧳','Tiras de una maleta.','Movimiento',null,'La maleta pasa de estar quieta a moverse.'],['🚲','Frenas la bici.','Movimiento',null,'Frenar cambia el movimiento.'],['⚽','Chutas un balón.','Movimiento',null,'Chutar cambia el estado de movimiento del balón.']];
+  var base = [['🪀','Estiras una goma elástica y la sueltas.','Forma','Recupera su forma','Al dejar de aplicarse la fuerza, la goma recupera su forma original.'],['🍞','Amasas el pan.','Forma','No recupera su forma','Al amasar, la forma cambia para siempre.'],['🍌','Pelas un plátano.','Forma','No recupera su forma','La cáscara ya no vuelve a su forma.'],['🧳','Tiras de una maleta.','Movimiento',null,'La fuerza sobre la maleta hace que se mueva.'],['🚲','Frenas la bici.','Movimiento',null,'Frenar cambia el movimiento.'],['⚽','Chutas un balón.','Movimiento',null,'Chutar cambia el estado de movimiento del balón.']];
   var rs = [];
   shuffle(base).forEach(function(b){
     rs.push({e:b[0], q:b[1] + ' ¿Qué cambia la fuerza?', o:['Forma', 'Movimiento'], ok:b[2], f:b[4], h:'¿El objeto se deforma o empieza a moverse, se para o cambia de dirección?'});
-    if (b[3]) rs.push({e:'🔁', q:'Ahora, ¿recupera el objeto su forma?', o:['Recupera su forma', 'No recupera su forma'], ok:b[3], f:b[4], h:'Si es elástico, la recupera; si se deforma para siempre, no.'});
+    if (b[3]) rs.push({e:'🔁', q:'Ahora, ¿recupera el objeto su forma?', o:['Recupera su forma', 'No recupera su forma'], ok:b[3], f:b[4], h:'Piensa: cuando deja de aplicarse la fuerza, ¿vuelve a su forma original?'});
   });
   tQuiz('fue', rs, 'tEfectos', 'Las fuerzas cambian la forma o el movimiento de las cosas. ¿Qué pasa en cada caso?');
 };
@@ -3968,11 +3905,11 @@ window.tImanes = function(){
     var cara1 = p[1], cara2 = p[2], good = cara1 !== cara2;
     rs.push({html:'<small>Dos imanes frente a frente</small><div style="text-align:center;margin:6px 0">' + mag(p[0], p[1]) + ' ↔ ' + mag(p[2], p[3]) + '</div>Los polos que se miran son <b>' + cara1 + '</b> y <b>' + cara2 + '</b>. ¿Qué pasa?', o:[AT, RE], ok:good ? AT : RE, f:'Polos distintos se atraen; polos iguales se repelen.', h:'Mira los dos polos que quedan enfrentados: ¿iguales o distintos?'});
   });
-  var obj = [['📎','Un clip de hierro',1],['🔩','Un tornillo de acero',1],['🪵','Un trozo de madera',0],['🧸','Un muñeco de plástico',0],['🍅','Un tomate',0],['🔑','Una llave de acero',1]];
+  var obj = [['📎','Un clip de hierro',1],['🥄','Una cuchara de acero',1],['🔩','Un clavo de hierro',1],['🥄','Una cuchara de madera',0],['📄','Una hoja de papel',0]];
   var YES = 'Sí, lo atrae', NO = 'No lo atrae';
   shuffle(obj).slice(0, 3).forEach(function(o){ rs.push({e:o[0], q:o[1] + ': ¿lo atrae un imán?', o:[YES, NO], ok:o[2] ? YES : NO, f:'Los imanes atraen el hierro y el acero.', h:'Los imanes solo atraen hierro y acero.'}); });
   var TIPOS = ['De contacto', 'A distancia'];
-  [['🏀','Lanzar una canasta','De contacto'],['🌍','La gravedad que hace caer una manzana','A distancia'],['🧲','Un imán que atrae un clip sin tocarlo','A distancia'],['⚽','Chutar un balón','De contacto']].forEach(function(t){ rs.push({e:t[0], q:t[1] + ': ¿fuerza de contacto o a distancia?', o:TIPOS, ok:t[2], f:'De contacto: tocas el cuerpo. A distancia: gravedad y magnetismo.', h:'¿Hace falta tocar el objeto para que actúe la fuerza?'}); });
+  [['🏀','Lanzar una canasta','De contacto'],['🍎','Una manzana cae al suelo desde una rama','A distancia'],['🧲','Un imán que atrae un clip sin tocarlo','A distancia'],['🛒','Empujar un carro de la compra','De contacto'],['🧩','Presionar una pieza de puzle para que encaje','De contacto']].forEach(function(t){ rs.push({e:t[0], q:t[1] + ': ¿fuerza de contacto o a distancia?', o:TIPOS, ok:t[2], f:'Las fuerzas de contacto se aplican directamente sobre el cuerpo. Las fuerzas a distancia, como la gravedad y el magnetismo, se aplican sin contacto.', h:'¿Hace falta tocar el objeto para que actúe la fuerza?'}); });
   tQuiz('tip', shuffle(rs), 'tImanes', 'Los imanes tienen polo norte y polo sur. ¿Qué pasa entre ellos? ¿Y qué tipos de fuerzas hay?');
 };
 
