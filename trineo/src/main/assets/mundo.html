@@ -3239,7 +3239,7 @@ window.jPista = function(){
 /* ---------- menú de juegos ---------- */
 var MENU = [
   ['🎄 Bolas del árbol','jBolas','green'], ['⏱️ Carrera de elfos (60 s)','jCarrera','orange'], ['🎁 Parejas de regalos','jParejas','pink'], ['⛄ Palabra secreta','jPalabra','blue'],
-  ['🔄 Cambios de estado','jChocolate','orange'], ['⛄ Muñeco de nieve','jMuneco','blue'], ['🧺 Clasifica: sólido, líquido, gas o nada','jRegalos','pink']
+  ['⚖️ Taller de medidas','jMedidas','green'], ['🔄 Cambios de estado','jChocolate','orange'], ['⛄ Muñeco de nieve','jMuneco','blue'], ['🧺 Clasifica: sólido, líquido, gas o nada','jRegalos','pink']
 ];
 window.startJuegos = function(){
   jStop(); tab('juegos');
@@ -3954,6 +3954,7 @@ window.startPunto = function(c){
     '<button class="btn orange big" style="margin-bottom:8px" onclick="startEscribe()">✏️ Escribir la respuesta</button>' +
     '<button class="btn green big" style="margin-bottom:8px" onclick="startVF()">✅ Verdadero o falso</button>' +
     '<button class="btn teal big" style="margin-bottom:8px" onclick="' + P[3] + '()">' + (done[c] ? '✅ ' : '🎮 ') + 'Juego</button>' +
+    (c === 'prop' ? '<button class="btn pink big" style="margin-bottom:8px" onclick="jMedidas()">⚖️ Taller de medidas</button>' : '') +
     '<button class="btn" style="margin-bottom:8px" onclick="startTema()">⬅️ Todos los puntos</button>';
   $('tmasbox').innerHTML = ''; $('tbox').innerHTML = '';
 };
@@ -4116,6 +4117,40 @@ window.jLabNext = function(){
   if (!L) return; L.answered = false; L.i++;
   if (L.i >= L.plan.length) { var ok = L.ok, tot = L.plan.length; if (__T && __T.t) clearInterval(__T.t); L = null; tFin('est', ok, tot, 'jLab', 'Has puesto bien el nombre a ' + ok + ' de ' + tot + ' cambios'); return; }
   jLabMis();
+};
+})();
+</script>
+<script>
+(function(){
+function beaker(v){
+  var y0 = 150, y1 = 20, ly = y0 - (y0 - y1) * v, s = '<svg viewBox="0 0 150 175" width="150" height="175" style="display:block;margin:6px auto"><rect x="30" y="' + ly + '" width="70" height="' + (y0 - ly) + '" fill="#5bb8f0" opacity=".75"/><path d="M30 12 V150 H100 V12" fill="none" stroke="#6b7a8c" stroke-width="4"/>';
+  [0, .25, .5, .75, 1].forEach(function(t){ var y = y0 - (y0 - y1) * t; s += '<line x1="100" y1="' + y + '" x2="' + (t % .5 === 0 ? 86 : 92) + '" y2="' + y + '" stroke="#6b7a8c" stroke-width="2"/>'; if (t % .5 === 0) s += '<text x="108" y="' + (y + 4) + '" font-size="12" font-weight="800" fill="#334">' + (t === 0 ? '0' : t === .5 ? '½' : '1') + ' L</text>'; });
+  return s + '</svg>';
+}
+function balanza(kg){
+  var a = Math.PI * (1 - kg / 10), cx = 90, cy = 95, nx = cx + 62 * Math.cos(a), ny = cy - 62 * Math.sin(a), s = '<svg viewBox="0 0 180 120" width="200" height="133" style="display:block;margin:6px auto"><path d="M20 95 A70 70 0 0 1 160 95" fill="#fff" stroke="#6b7a8c" stroke-width="4"/>', i;
+  for (i = 0; i <= 10; i++) { var b = Math.PI * (1 - i / 10); s += '<line x1="' + (cx + 62 * Math.cos(b)) + '" y1="' + (cy - 62 * Math.sin(b)) + '" x2="' + (cx + 70 * Math.cos(b)) + '" y2="' + (cy - 70 * Math.sin(b)) + '" stroke="#334" stroke-width="2"/>'; if (i % 2 === 0) s += '<text x="' + (cx + 50 * Math.cos(b)) + '" y="' + (cy - 50 * Math.sin(b) + 4) + '" font-size="11" font-weight="800" text-anchor="middle" fill="#334">' + i + '</text>'; }
+  return s + '<line x1="' + cx + '" y1="' + cy + '" x2="' + nx + '" y2="' + ny + '" stroke="#e53935" stroke-width="4" stroke-linecap="round"/><circle cx="' + cx + '" cy="' + cy + '" r="6" fill="#334"/><text x="90" y="115" font-size="12" font-weight="800" text-anchor="middle" fill="#334">kg</text></svg>';
+}
+function taza(){
+  return '<svg viewBox="0 0 200 110" width="230" height="127" style="display:block;margin:6px auto"><rect x="60" y="45" width="80" height="55" rx="10" fill="#8d4b24"/><ellipse cx="100" cy="45" rx="40" ry="7" fill="#5a2c12"/><rect x="62" y="6" width="10" height="55" rx="4" fill="#b0bec5" stroke="#78909c" stroke-width="2" transform="rotate(-12 67 50)"/><rect x="126" y="6" width="10" height="55" rx="4" fill="#c8964f" stroke="#8a6a3a" stroke-width="2" transform="rotate(12 131 50)"/><text x="40" y="22" font-size="11" font-weight="800" fill="#334" text-anchor="middle">acero</text><text x="165" y="22" font-size="11" font-weight="800" fill="#334" text-anchor="middle">madera</text></svg>';
+}
+function opciones(ok, pool, fmt){
+  var o = [ok]; shuffle(pool.filter(function(x){ return x !== ok; })).slice(0, 3).forEach(function(x){ o.push(x); });
+  return o.map(fmt);
+}
+window.jMedidas = function(){
+  var rs = [], L4 = [0.25, 0.5, 0.75, 1], fm = function(x){ return x === 0.5 ? '½ L' : x === 1 ? '1 L' : x === 0.25 ? '¼ L' : '¾ L'; };
+  shuffle(L4).slice(0, 3).forEach(function(v){
+    rs.push({html:'<div>🧪 <b>Volumen</b>: ¿cuánto líquido hay en el recipiente graduado?</div>' + beaker(v), o:opciones(v, L4, fm), ok:fm(v), sh:true, f:'El volumen es el espacio que ocupa la materia y se mide en litros con recipientes graduados.', h:'Mira hasta qué raya llega el agua.'});
+  });
+  shuffle([1,2,3,4,5,6,7,8,9]).slice(0, 3).forEach(function(k){
+    rs.push({html:'<div>⚖️ <b>Masa</b>: ¿cuántos kilogramos marca la balanza?</div>' + balanza(k), o:opciones(k, [1,2,3,4,5,6,7,8,9], function(x){ return x + ' kg'; }), ok:k + ' kg', sh:true, f:'La masa es la cantidad de materia de un cuerpo y se mide en kilogramos con balanzas y básculas.', h:'Mira hacia qué número apunta la aguja roja.'});
+  });
+  rs.push({html:'<div>🥄 Dejas dos cucharas en chocolate caliente. ¿Cuál se calienta más y por qué?</div>' + taza(), o:['La de acero: es un conductor térmico','La de madera: es un conductor térmico','La de acero: es un aislante térmico','Las dos igual'], ok:'La de acero: es un conductor térmico', sh:true, f:'El acero es un buen conductor térmico; la madera es un aislante térmico.', h:'Un conductor deja pasar el calor.'});
+  rs.push({e:'📏', q:'¿Con qué se mide la masa?', o:['Con una balanza o una báscula','Con un recipiente graduado','Con un termómetro','Con una regla'], ok:'Con una balanza o una báscula', sh:true, f:'La masa se mide con balanzas y básculas, en kilogramos.', h:'Piensa en pesar un paquete de harina.'});
+  rs.push({e:'🧴', q:'¿Con qué se mide el volumen de un líquido?', o:['Con un recipiente graduado','Con una balanza','Con un termómetro','Con una báscula'], ok:'Con un recipiente graduado', sh:true, f:'El volumen de un líquido se mide en litros con recipientes graduados.', h:'Piensa en una jarra con rayitas.'});
+  tQuiz('prop', shuffle(rs), 'jMedidas', 'Taller de medidas: lee la balanza y el recipiente como en el libro. ¡Mira bien las rayitas!');
 };
 })();
 </script>
