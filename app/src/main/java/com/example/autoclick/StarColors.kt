@@ -115,8 +115,15 @@ object StarColors {
     fun overlay(b: Button) {
         val d = b.resources.displayMetrics.density
         val running = b.text.toString().trim().startsWith("■")
-        b.background = gradient(if (running) RED else GREEN, 18 * d)
-        b.setTextColor(Color.WHITE)
+        if (BuildConfig.FLAVOR.startsWith("sencilla")) {
+            // Las dos Sencilla: botón rosa (rosa claro con letras rosa oscuro cuando está en marcha)
+            b.background = if (running) gradient(intArrayOf(0xFFFFE3F1.toInt(), 0xFFFFB8DB.toInt()), 18 * d)
+                           else gradient(intArrayOf(0xFFFF5FA2.toInt(), 0xFFE0307A.toInt()), 18 * d)
+            b.setTextColor(if (running) 0xFFB0124F.toInt() else Color.WHITE)
+        } else {
+            b.background = gradient(if (running) RED else GREEN, 18 * d)
+            b.setTextColor(Color.WHITE)
+        }
         b.setTypeface(b.typeface, Typeface.BOLD)
         b.isAllCaps = false
         b.elevation = 6 * d
