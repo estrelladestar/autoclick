@@ -302,7 +302,7 @@ textarea.pin{min-height:150px;font-size:16px;line-height:1.5}
 <p>Las <b>fuerzas</b> son acciones capaces de cambiar la <b>forma</b> de los cuerpos y su <b>estado de movimiento o reposo</b>.</p>
 <ul><li><b class="k">Cambios de forma:</b> estirar una goma (recupera su forma), amasar pan o pelar un plátano (no la recuperan).</li><li><b class="k">Cambios de movimiento:</b> tirar de una maleta, frenar la bici, chutar un balón.</li></ul></div>
 <div class="card lcard c6" data-k="tip"><h2>6. Tipos de fuerzas</h2>
-<ul><li><b class="k">De contacto:</b> se aplican tocando el cuerpo (lanzar a canasta).</li><li><b class="k">A distancia:</b> sin tocarlo: gravedad y magnetismo.</li><li><b>Gravedad:</b> atrae todo hacia el centro de la Tierra.</li><li><b>Magnetismo:</b> los imanes atraen hierro y acero. Tienen <b>polo norte</b> y <b>polo sur</b>, donde atraen más.</li><li>Entre imanes hay <b>atracción</b> (polos distintos) o <b>repulsión</b> (polos iguales).</li><li><b>Rozamiento:</b> fuerza que aparece cuando dos superficies se tocan y rozan. Frena el movimiento: por eso un trineo se para antes sobre barro que sobre hielo.</li></ul></div>
+<ul><li><b class="k">De contacto:</b> se aplican tocando el cuerpo (lanzar a canasta).</li><li><b class="k">A distancia:</b> sin tocarlo: gravedad y magnetismo.</li><li><b>Gravedad:</b> atrae todo hacia el centro de la Tierra.</li><li><b>Magnetismo:</b> los imanes atraen hierro y acero. Tienen <b>polo norte</b> y <b>polo sur</b>, donde atraen más.</li><li>Entre imanes hay <b>atracción</b> (polos distintos) o <b>repulsión</b> (polos iguales).</li></ul></div>
 </div>
   </section>
 
@@ -3301,22 +3301,20 @@ window.jFlota = function(){
 };
 /* 6. empuja o tira */
 window.jEmpuja = function(){
-  var NAMES = ['👉 Empujón', '🤝 Tirón', '🛑 Rozamiento', '⬇️ Gravedad', '🧲 Magnetismo'];
+  var NAMES = ['👉 Empujón', '🤝 Tirón', '⬇️ Gravedad', '🧲 Magnetismo'];
   var base = [
     ['🎅','Papá Noel empuja el trineo para arrancar.',0,'En un empujón la fuerza aleja el objeto de ti.'],
     ['🦌','Los renos tiran del trineo.',1,'En un tirón la fuerza acerca el objeto hacia ti.'],
-    ['🛑','El trineo se va parando poco a poco sobre la hierba.',2,'El rozamiento frena porque el suelo roza con el trineo.'],
-    ['⛄','Una bola de nieve cae al suelo.',3,'La gravedad atrae todo hacia el centro de la Tierra.'],
-    ['🧲','Un imán atrae un clip de hierro sin tocarlo.',4,'El magnetismo es una fuerza a distancia: actúa sin tocar.'],
+    ['⛄','Una bola de nieve cae al suelo.',2,'La gravedad atrae todo hacia el centro de la Tierra.'],
+    ['🧲','Un imán atrae un clip de hierro sin tocarlo.',3,'El magnetismo es una fuerza a distancia: actúa sin tocar.'],
     ['🎀','Estiras de un lazo para abrir un regalo.',1,'Estirar hacia ti es un tirón.'],
     ['⚽','Chutas un balón.',0,'Al chutar empujas el balón y cambia su movimiento.'],
-    ['🎄','Una bola del árbol se cae de la rama.',3,'Todo lo que se suelta cae por la gravedad.'],
-    ['🥾','Frenas con las botas sobre la nieve.',2,'Las botas rozan con el suelo y por eso frenan.'],
-    ['🧊','Un imán se queda pegado a la nevera.',4,'Los imanes atraen el hierro y el acero.']
+    ['🎄','Una bola del árbol se cae de la rama.',2,'Todo lo que se suelta cae por la gravedad.'],
+    ['🧊','Un imán se queda pegado a la nevera.',3,'Los imanes atraen el hierro y el acero.']
   ];
   var rs = shuffle(base).slice(0, 8).map(function(b){
     var ok = NAMES[b[2]], others = shuffle(NAMES.filter(function(n){ return n !== ok; })).slice(0, 3);
-    return {e:b[0], q:b[1] + ' ¿Qué fuerza es?', o:[ok].concat(others), sh:true, ok:ok, f:b[3], h:'Piensa si toca el objeto o actúa a distancia, y si lo acerca, lo aleja o lo frena.'};
+    return {e:b[0], q:b[1] + ' ¿Qué fuerza es?', o:[ok].concat(others), sh:true, ok:ok, f:b[3], h:'Piensa si toca el objeto o actúa a distancia, y si lo acerca o lo aleja.'};
   });
   jQuiz(rs, 'jEmpuja', 'Los renos y Papá Noel usan fuerzas todo el rato. ¿Sabes cuál es cada una?');
 };
@@ -3345,28 +3343,24 @@ window.jChocolate = function(){
   jQuiz(rs, 'jChocolate', 'En la cocina de Papá Noel hay chocolate por todas partes. ¿Calentamos o enfriamos?');
 };
 
-/* 9. lanza el trineo (fuerza y rozamiento) */
+/* 9. lanza el trineo (fuerza) */
 window.jTrineo = function(){
-  var SUP = [
-    ['Hielo','🧊',.5,'linear-gradient(180deg,#d8f3ff,#9bdcff)',[30,40,50,60,70,80],'El hielo casi no frena: con poca fuerza llegas lejos.'],
-    ['Nieve','❄️',1,'linear-gradient(180deg,#ffffff,#dfeaf5)',[30,40,50,60,70,80],'La nieve frena un poco: usa una fuerza media.'],
-    ['Barro','🟫',2,'linear-gradient(180deg,#b98a5a,#7c5430)',[20,30,40],'El barro frena mucho: necesitas más fuerza para llegar igual de lejos.']
-  ];
-  var list = shuffle(SUP.concat(SUP)).slice(0, 5).map(function(s){ return {s:s, g:pick(s[4])}; });
+  var S0 = ['Nieve','❄️',1,'linear-gradient(180deg,#ffffff,#dfeaf5)'];
+  var list = shuffle([30,40,50,60,70,80]).slice(0, 5).map(function(g){ return {s:S0, g:g}; });
   jOpen({list:list, n:0, ok:0});
-  J.hint = function(){ return J.cur ? J.cur.s[5] : 'Más fuerza, más lejos. Más rozamiento, menos lejos.'; };
+  J.hint = 'Cuanta más fuerza, más lejos llega el trineo. Mueve la barra y prueba.';
   jBox('<div class="card"><div id="trinfo" style="font-weight:800"></div><div class="trk" id="trk"><div class="meta" id="trmeta">🎯</div><div class="trn" id="trn">🛷</div></div>' +
     '<div style="font-weight:800;margin-top:10px">💪 Fuerza: <span id="trf">5</span></div><input type="range" id="trs" min="1" max="10" step="0.5" value="5" style="width:100%">' +
     '<button class="btn green big" id="trgo" style="margin-top:6px">🛷 ¡Lanzar!</button></div><div id="trres"></div>');
   $('trs').oninput = function(){ $('trf').textContent = this.value; };
-  jMascota('Lleva el trineo hasta la zona verde. Elige la fuerza y mira sobre qué suelo vas: ¡el rozamiento frena!');
+  jMascota('Lleva el trineo hasta la zona verde. Elige la fuerza con la barra: ¡cuanta más fuerza, más lejos llega!');
   jtShow();
 };
 function jtShow(){
   if (!J) return;
   if (J.n >= J.list.length) { var all = J.ok === J.list.length; if (all) addCoins(10); jEnd('<span class="bige">' + (all ? '🏆' : '🎉') + '</span>Has acertado ' + J.ok + ' de ' + J.list.length + (all ? '. ¡Perfecto! +10 🪙' : '. ¡Muy bien!'), 'jTrineo'); return; }
   var c = J.list[J.n]; J.cur = c; J.lock = false;
-  $('trinfo').innerHTML = 'Lanzamiento ' + (J.n + 1) + ' de ' + J.list.length + ' · Suelo: <b>' + c.s[1] + ' ' + c.s[0] + '</b>';
+  $('trinfo').innerHTML = 'Lanzamiento ' + (J.n + 1) + ' de ' + J.list.length;
   var trk = $('trk'); trk.style.background = c.s[3];
   var m = $('trmeta'); m.style.left = (c.g - 7) + '%'; m.style.width = '14%';
   var tr = $('trn'); tr.style.transition = 'none'; tr.style.left = '0%'; void tr.offsetWidth; tr.style.transition = '';
@@ -3378,7 +3372,7 @@ function jtShow(){
     jLater(1500, function(){
       var good = Math.abs(d - c.g) <= 7;
       if (good) { J.ok++; jPts(); } else sfx('bad');
-      $('trres').innerHTML = '<div class="card" style="font-weight:800;text-align:center">' + (good ? '🎯 ¡Justo en la zona verde!' : (d < c.g ? '😅 Te has quedado corto.' : '😅 Te has pasado.') + ' Con fuerza <b>' + (Math.round(c.g * c.s[2] / 10 * 2) / 2) + '</b> llegabas justo.') + '<span class="fact">📘 A más fuerza, más lejos llega; y a más rozamiento, menos lejos.</span></div>';
+      $('trres').innerHTML = '<div class="card" style="font-weight:800;text-align:center">' + (good ? '🎯 ¡Justo en la zona verde!' : (d < c.g ? '😅 Te has quedado corto.' : '😅 Te has pasado.') + ' Con fuerza <b>' + (Math.round(c.g * c.s[2] / 10 * 2) / 2) + '</b> llegabas justo.') + '<span class="fact">📘 Cuanta más fuerza se aplica, más cambia el movimiento: el trineo llega más lejos.</span></div>';
       jLater(good ? 1800 : 3000, function(){ J.n++; jtShow(); });
     });
   };
@@ -3450,7 +3444,7 @@ var CURIO = [
   'El hielo es sólido, pero si lo calientas hace fusión y se vuelve agua.',
   'La gravedad es la fuerza que hace caer los copos de nieve.',
   'Un imán puede atraer un clip de hierro sin tocarlo: es una fuerza a distancia.',
-  'El rozamiento frena el trineo: sobre el hielo roza menos que sobre el barro.',
+  'Papá Noel empuja el trineo para arrancarlo: un empujón cambia el movimiento.',
   'El vapor de agua es agua en estado gaseoso.',
   'Cuando el vapor toca una ventana fría hace condensación y se hace líquido.'
 ];
@@ -3568,7 +3562,7 @@ var DIB = {
   mez: [['🥣','Heterogénea: se ven las partes'],['🧃','Homogénea: no se ven las partes']],
   cam: [['✂️','Físico: sigue siendo lo mismo'],['🔥','Químico: sale algo nuevo']],
   fue: [['🪀','Estirar una goma'],['🍞','Amasar pan'],['⚽','Chutar un balón'],['🚲','Frenar la bici']],
-  tip: [['🏀','Contacto'],['🌍','Gravedad'],['🧲','Imán'],['🛷','Rozamiento']]
+  tip: [['🏀','Contacto'],['🌍','Gravedad'],['🧲','Imán']]
 };
 Object.keys(DIB).forEach(function(k){
   var c = document.querySelector('#aprCards .lcard[data-k="' + k + '"]'); if (!c) return;
@@ -3625,7 +3619,6 @@ var WQ = [
  ['¿En qué unidad se mide la masa? (la palabra, no el símbolo)', ['kilogramo', 'kilogramos', 'kilo', 'kilos', 'gramo', 'gramos'], 'La unidad principal es el kilogramo (kg).', 'kilogramo'],
  ['¿Qué fuerza atrae todos los cuerpos hacia el centro de la Tierra?', ['gravedad'], 'Por la gravedad los objetos caen al suelo.'],
  ['¿Qué metal atraen los imanes? (uno de los dos que se estudian)', ['hierro', 'acero'], 'Los imanes atraen hierro y acero.', 'hierro (o acero)'],
- ['¿Cómo se llama la fuerza que frena un objeto al rozar con el suelo?', ['rozamiento', 'fuerza de rozamiento'], 'Con más rozamiento, el objeto se frena antes.'],
  ['¿Qué estado de la materia tiene forma y volumen propios?', ['sólido'], 'Los sólidos no cambian de forma si no los fuerzas.'],
  ['¿Qué estado de la materia ocupa todo el espacio que tiene y no tiene forma propia?', ['gas', 'gaseoso'], 'Los gases se expanden y llenan el recipiente.', 'gas'],
  ['¿Qué estado de la materia toma la forma del recipiente pero conserva su volumen?', ['líquido'], 'Un líquido se adapta al recipiente, pero no se comprime.'],
@@ -3721,7 +3714,6 @@ var VQ = [
  ['Los imanes atraen la madera.', 0, 'Los imanes atraen el hierro y el acero.'],
  ['El magnetismo es una fuerza a distancia.', 1, 'Un imán atrae un clip sin tocarlo.'],
  ['Empujar un carrito es una fuerza de contacto.', 1, 'Hay que tocar el carrito para empujarlo.'],
- ['El rozamiento ayuda a que un objeto se frene.', 1, 'El suelo roza con el objeto y lo frena.'],
  ['Amasar pan cambia la forma del pan y no la recupera.', 1, 'Es un cambio de forma permanente, no elástico.'],
  ['Una goma elástica no recupera su forma al soltarla.', 0, 'Sí la recupera: por eso es elástica.'],
  ['El vapor de agua está en estado líquido.', 0, 'El vapor de agua es un gas.'],
@@ -3986,24 +3978,6 @@ window.tImanes = function(){
 
 Object.defineProperty(window, '__T', {get:function(){ return T; }});
 MEDALS.push({id:'temas6', e:'🎯', n:'Campeón de los temas', d:'Supera con un 70 % los 6 juegos de «Por tema»', ok:function(){ var t = S.tema || {}; return ['prop','est','mez','cam','fue','tip'].every(function(k){ return t[k]; }); }});
-})();
-</script>
-<script>
-
-/* ---------- rozamiento en el banco de preguntas ---------- */
-(function(){
-  var N = [
-   ['¿Cómo se llama la fuerza que aparece al rozar dos superficies y frena el movimiento?','El rozamiento','La gravedad','El magnetismo','El empuje','El rozamiento aparece cuando dos superficies se tocan y rozan. Frena el movimiento.'],
-   ['Un trineo se frena antes sobre barro que sobre hielo. ¿Por qué?','Hay más rozamiento en el barro','Hay menos gravedad en el barro','El hielo atrae más al trineo','El barro es un imán','Con más rozamiento, el objeto se frena antes.'],
-   ['¿Qué hace el rozamiento con un objeto en movimiento?','Lo frena','Lo hace más rápido','Lo atrae como un imán','Lo hace flotar','El rozamiento se opone al movimiento y lo frena.'],
-   ['¿Es el rozamiento una fuerza de contacto o a distancia?','De contacto','A distancia','Las dos a la vez','Ninguna','Para que haya rozamiento las superficies tienen que tocarse.'],
-   ['Frenar la bici con los frenos usa la fuerza de…','Rozamiento','Magnetismo','Gravedad','Fusión','Las zapatas rozan con la rueda y la frenan.']
-  ];
-  N.forEach(function(r){
-    var k = qhash(r[0] + '|' + r[1]); if (QIDX[k] !== undefined) return;
-    QIDX[k] = Q.length; QK.push(k); QX.push(r[5] || '');
-    Q.push(['tip', r[0], r[1], r[2], r[3], r[4]]);
-  });
 })();
 </script>
 </body>
