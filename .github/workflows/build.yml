@@ -111,6 +111,10 @@ jobs:
           path: acentos/build/outputs/apk/debug/*.apk
       - uses: actions/upload-artifact@v4
         with:
+          name: GirosCoinMaster-apk
+          path: giros/build/outputs/apk/debug/*.apk
+      - uses: actions/upload-artifact@v4
+        with:
           name: SorteosStar-apk
           path: sorteos/build/outputs/apk/debug/*.apk
       - run: cp app/build/outputs/apk/normal/debug/app-normal-debug.apk StarApp.apk && cp StarApp.apk app-debug.apk && cp app/build/outputs/apk/historias/debug/app-historias-debug.apk StarAppHistorias.apk && cp app/build/outputs/apk/sencilla/debug/app-sencilla-debug.apk StarAppSencilla.apk && cp app/build/outputs/apk/sencillanueva/debug/app-sencillanueva-debug.apk StarAppSencillaNueva.apk  # Star App (también como app-debug.apk, el enlace de siempre), Star App Historias y Star App Sencilla

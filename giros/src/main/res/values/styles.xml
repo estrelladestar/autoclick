@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="GirosTheme" parent="@android:style/Theme.Material.NoActionBar">
+        <item name="android:colorPrimary">#E8590C</item>
+        <item name="android:colorAccent">#FFD23F</item>
+        <item name="android:statusBarColor">#B8430A</item>
+        <item name="android:navigationBarColor">#2B1D0E</item>
+        <item name="android:windowBackground">@drawable/giros_bg</item>
+    </style>
+</resources>
