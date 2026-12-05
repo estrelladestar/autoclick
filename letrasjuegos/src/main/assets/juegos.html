@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Juegos de Letras</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none}
+html,body{margin:0;height:100%;font-family:"Comic Sans MS","Chalkboard SE","Trebuchet MS",sans-serif;background:linear-gradient(180deg,#d9f7ff,#fff8e1 55%,#e8ffd9);color:#2b2d42;overflow:hidden}
+#app{display:flex;flex-direction:column;height:100%;max-width:560px;margin:0 auto}
+#top{display:flex;align-items:center;gap:8px;padding:10px 10px 6px}
+#titulo{flex:1;font-size:19px;font-weight:bold;text-align:center;color:#3a86ff}
+.hb{border:0;border-radius:16px;background:#fff;box-shadow:0 3px 0 #0002;font-size:18px;padding:9px 12px;font-family:inherit;font-weight:bold;color:#2b2d42}
+.hb.letras{background:#ffd23f}
+.hb:active,.op:active,.card:active{transform:translateY(2px)}
+#est{background:#fff;border-radius:16px;padding:9px 11px;font-weight:bold;box-shadow:0 3px 0 #0002}
+#zona{flex:1;overflow-y:auto;padding:6px 14px 20px;display:flex;flex-direction:column}
+.menu{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.card{border:0;border-radius:22px;padding:14px 8px;color:#fff;font-family:inherit;font-weight:bold;font-size:17px;box-shadow:0 5px 0 #0003;display:flex;flex-direction:column;align-items:center;gap:4px}
+.card span{font-size:40px;line-height:1.1}
+.card small{font-weight:normal;font-size:12px;opacity:.95}
+.eleg{background:#fff;border-radius:22px;padding:12px;margin-bottom:12px;box-shadow:0 4px 0 #0002;text-align:center}
+.eleg b{display:block;margin-bottom:6px;font-size:16px}
+.eleg .ch{display:flex;flex-wrap:wrap;gap:5px;justify-content:center;margin-bottom:9px}
+.eleg .ch i{font-style:normal;font-weight:bold;font-size:20px;color:#fff;border-radius:10px;min-width:30px;padding:2px 6px}
+.grande{border:0;border-radius:18px;background:#ffd23f;font-family:inherit;font-weight:bold;font-size:18px;padding:12px 18px;box-shadow:0 4px 0 #0003;color:#2b2d42}
+.prog{display:flex;gap:6px;justify-content:center;margin:6px 0}
+.prog i{width:14px;height:14px;border-radius:50%;background:#0002}
+.prog i.on{background:#3cc46b}.prog i.act{background:#ffd23f}
+.preg{font-size:22px;font-weight:bold;text-align:center;margin:8px 0}
+.big{font-size:90px;text-align:center;line-height:1.1;min-height:100px;margin:4px 0 10px}
+.big .gap{font-size:62px;letter-spacing:6px;font-weight:bold}
+.big .gap u{color:#ff4d6d;text-decoration:none;border-bottom:5px solid #ff4d6d;padding:0 8px}
+.big small{display:block;font-size:20px}
+.ops{display:grid;gap:12px;margin-top:auto}
+.ops.n3{grid-template-columns:1fr 1fr 1fr}.ops.n4{grid-template-columns:1fr 1fr}.ops.n2{grid-template-columns:1fr 1fr}
+.op{border:0;border-radius:22px;background:#fff;box-shadow:0 5px 0 #0002;font-family:inherit;font-size:52px;font-weight:bold;padding:16px 4px;min-height:96px}
+.op.emo{font-size:60px}
+.op.bien{background:#b7f5c4;box-shadow:0 5px 0 #3cc46b}
+.op.mal{background:#ffc9c9;animation:sac .35s}
+@keyframes sac{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+.fin{text-align:center;margin:auto 0}
+.fin h1{font-size:34px;margin:0 0 4px}
+.fin .est{font-size:50px;margin:8px 0 18px}
+.fin .bt{display:flex;flex-direction:column;gap:10px;align-items:center}
+.globos{position:relative;flex:1;display:grid;grid-template-columns:1fr 1fr;gap:6px 10px;align-content:space-around;margin-top:6px}
+.globo{border:0;width:100%;height:112px;border-radius:50% 50% 48% 48%;color:#fff;font-family:inherit;font-weight:bold;font-size:58px;box-shadow:inset -10px -10px 0 #0002,0 4px 0 #0002;animation:bob 2.4s ease-in-out infinite;position:relative}
+.globo::after{content:"";position:absolute;left:50%;bottom:-18px;width:2px;height:18px;background:#0004}
+@keyframes bob{50%{transform:translateY(-9px)}}
+.globo.pum{animation:pum .3s forwards}
+@keyframes pum{to{transform:scale(1.7);opacity:0}}
+.mem{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:8px}
+.mc{border:0;border-radius:18px;height:104px;font-family:inherit;font-weight:bold;font-size:48px;background:#5e60ce;color:#fff;box-shadow:0 4px 0 #0003}
+.mc.v{background:#fff;color:#2b2d42}.mc.ok{background:#b7f5c4}
+#modal{position:fixed;inset:0;background:#0007;display:flex;align-items:flex-end;justify-content:center;z-index:9}
+#modal[hidden]{display:none}
+#caja{background:#fffdf5;border-radius:26px 26px 0 0;width:100%;max-width:560px;padding:14px 14px 20px;max-height:92%;overflow-y:auto}
+#caja h2{margin:0 0 2px;text-align:center;color:#3a86ff}
+#caja p{margin:2px 0 10px;text-align:center;font-size:14px}
+#rej{display:grid;grid-template-columns:repeat(6,1fr);gap:7px}
+#rej button{border:3px solid transparent;border-radius:14px;font-family:inherit;font-weight:bold;font-size:26px;padding:8px 0;background:#e6e6e6;color:#999}
+#rej button.on{color:#fff;border-color:#fff;box-shadow:0 3px 0 #0003}
+.rap{display:flex;gap:7px;justify-content:center;margin:12px 0 10px;flex-wrap:wrap}
+.rap button{border:0;border-radius:14px;padding:9px 12px;font-family:inherit;font-weight:bold;font-size:15px;background:#d9f7ff;box-shadow:0 3px 0 #0002;color:#2b2d42}
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="top">
+    <button class="hb" id="bAtras" style="visibility:hidden">⬅️</button>
+    <div id="titulo">Juegos de Letras</div>
+    <button class="hb letras" id="bLetras">🔤 <span id="nL"></span></button>
+    <div id="est">⭐ 0</div>
+  </div>
+  <div id="zona"></div>
+</div>
+<div id="modal" hidden>
+  <div id="caja">
+    <h2>🔤 ¿Con qué letras jugamos?</h2>
+    <p>Toca las letras que quieras. Las apagadas no salen en los juegos.</p>
+    <div id="rej"></div>
+    <div class="rap">
+      <button id="qVoc">Vocales</button><button id="qBas">Las del cole</button><button id="qTod">Todas</button><button id="qNin">Quitar todas</button>
+    </div>
+    <div style="text-align:center"><button class="grande" id="bListo">¡Listo!</button></div>
+  </div>
+</div>
+<script>
+'use strict';
+const B = window.JuegosLetras || null;
+const $ = id => document.getElementById(id);
+const ALFA = 'abcdefghijklmnñopqrstuvwxyz'.split('');
+const VOC = 'aeiou';
+const NOM = {a:'a',b:'be',c:'ce',d:'de',e:'e',f:'efe',g:'ge',h:'hache',i:'i',j:'jota',k:'ka',l:'ele',m:'eme',n:'ene','ñ':'eñe',o:'o',p:'pe',q:'cu',r:'erre',s:'ese',t:'te',u:'u',v:'uve',w:'uve doble',x:'equis',y:'ye',z:'zeta'};
+const col = L => 'hsl(' + ((ALFA.indexOf(L) * 47) % 360) + ' 70% 48%)';
+const nombreL = L => VOC.indexOf(L) >= 0 ? 'la ' + L : 'la ' + NOM[L];
+const DIB = {
+  a:[['abeja','🐝'],['avión','✈️'],['árbol','🌳'],['ardilla','🐿️']],
+  b:[['barco','⛵'],['ballena','🐳'],['bota','👢'],['bandera','🚩']],
+  c:[['casa','🏠'],['coche','🚗'],['conejo','🐰'],['caracol','🐌']],
+  d:[['dado','🎲'],['dedo','👆'],['diente','🦷'],['delfín','🐬']],
+  e:[['elefante','🐘'],['estrella','⭐'],['escoba','🧹'],['erizo','🦔']],
+  f:[['flor','🌸'],['fresa','🍓'],['fuego','🔥'],['fantasma','👻']],
+  g:[['gato','🐱'],['globo','🎈'],['gorro','🧢'],['gafas','👓']],
+  h:[['helado','🍦'],['huevo','🥚'],['hoja','🍃'],['hormiga','🐜']],
+  i:[['isla','🏝️'],['imán','🧲'],['iguana','🦎']],
+  j:[['jirafa','🦒'],['jamón','🍖'],['jabón','🧼'],['jarra','🫗']],
+  k:[['koala','🐨'],['kiwi','🥝'],['kilo','⚖️']],
+  l:[['luna','🌙'],['león','🦁'],['limón','🍋'],['lápiz','✏️']],
+  m:[['mano','✋'],['mono','🐒'],['mapa','🗺️'],['moto','🏍️'],['manzana','🍎']],
+  n:[['nube','☁️'],['nariz','👃'],['naranja','🍊'],['nieve','❄️']],
+  'ñ':[['ñu','🐃'],['piña','🍍'],['niño','👦'],['uña','💅'],['moño','🎀']],
+  o:[['oso','🐻'],['ojo','👁️'],['oveja','🐑'],['ola','🌊']],
+  p:[['pato','🦆'],['pan','🍞'],['pelota','⚽'],['pino','🌲']],
+  q:[['queso','🧀']],
+  r:[['ratón','🐭'],['rosa','🌹'],['regalo','🎁'],['rana','🐸']],
+  s:[['sol','☀️'],['sapo','🐸'],['silla','🪑'],['sandía','🍉'],['seta','🍄']],
+  t:[['tomate','🍅'],['tren','🚂'],['taza','☕'],['tijeras','✂️']],
+  u:[['uva','🍇'],['unicornio','🦄'],['uno','1️⃣']],
+  v:[['vaca','🐄'],['vela','🕯️'],['vaso','🥛'],['volcán','🌋']],
+  w:[['wifi','📶'],['web','🌐']],
+  x:[['xilófono','🎶']],
+  y:[['yema','🥚'],['yate','🛥️'],['yoyó','🪀'],['yogur','🥛'],['yegua','🐴']],
+  z:[['zapato','👞'],['zorro','🦊'],['zanahoria','🥕'],['zumo','🧃']]
+};
+const base = w => w.toLowerCase().replace(/ñ/g,'§').normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/§/g,'ñ');
+const tiene = (w, L) => L === 'ñ' ? w.indexOf('ñ') >= 0 : base(w)[0] === L;
+const ALLW = []; (function(){ const v = {}; ALFA.forEach(L => (DIB[L]||[]).forEach(p => { if (!v[p[0]]){ v[p[0]] = 1; ALLW.push(p); } })); })();
+const mezclar = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--){ const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const uno = a => a[Math.floor(Math.random() * a.length)];
+
+/* ---------- estado ---------- */
+const DEF = {act:'aeioumpltsdnñjy'.split(''), est:0};
+let S = cargar();
+function cargar(){
+  let t = ''; try { t = B && B.load ? B.load() : (localStorage.getItem('juegosLetras') || ''); } catch(e){}
+  let o = {}; try { o = t ? JSON.parse(t) : {}; } catch(e){}
+  const r = Object.assign({}, DEF, o);
+  if (!Array.isArray(r.act) || !r.act.length) r.act = DEF.act.slice();
+  return r;
+}
+function guardar(){ const t = JSON.stringify(S); try { if (B && B.save) B.save(t); else localStorage.setItem('juegosLetras', t); } catch(e){} }
+const activas = () => ALFA.filter(L => S.act.indexOf(L) >= 0);
+function otras(ok, n, clase){            // letras distintas para las opciones: primero las elegidas
+  const pref = activas().filter(L => L !== ok && (!clase || clase(L)));
+  let res = mezclar(pref).slice(0, n);
+  if (res.length < n) res = res.concat(mezclar(ALFA.filter(L => L !== ok && res.indexOf(L) < 0 && (!clase || clase(L)))).slice(0, n - res.length));
+  return res;
+}
+
+/* ---------- voz y sonido ---------- */
+function hablar(t){
+  try { if (B && B.speak) B.speak(t, 0.85); else if (window.speechSynthesis){ speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(t); u.lang = 'es-ES'; u.rate = 0.85; speechSynthesis.speak(u); } } catch(e){}
+}
+let AC = null;
+function beep(f, d, t){ try { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); const o = AC.createOscillator(), g = AC.createGain(); o.type = t || 'sine'; o.frequency.value = f; g.gain.value = .12; o.connect(g); g.connect(AC.destination); o.start(); g.gain.exponentialRampToValueAtTime(.001, AC.currentTime + d); o.stop(AC.currentTime + d); } catch(e){} }
+const sOk = () => { beep(660, .15); setTimeout(() => beep(880, .2), 120); };
+const sMal = () => beep(200, .25, 'square');
+const vib = ms => { try { if (B && B.vibrate) B.vibrate(ms); } catch(e){} };
+window.pausarTodo = () => { try { speechSynthesis.cancel(); } catch(e){} };
+
+/* ---------- pantallas ---------- */
+const zona = $('zona');
+let enJuego = null, reiniciar = null;
+function marcador(){ $('est').textContent = '⭐ ' + S.est; $('nL').textContent = activas().length; }
+function menu(){
+  enJuego = null; reiniciar = null; marcador();
+  $('titulo').textContent = 'Juegos de Letras'; $('bAtras').style.visibility = 'hidden';
+  const act = activas();
+  const J = [
+    ['globos','🎈','Globos','Pincha la letra','#ff4d6d'],
+    ['escucha','👂','Escucha','¿Qué letra suena?','#3a86ff'],
+    ['empieza','🔍','¿Por qué letra?','Empieza por…','#2ec4b6'],
+    ['dibujo','🖼️','Busca el dibujo','Empieza por…','#ff8a3d'],
+    ['falta','🧩','Letra que falta','Completa la palabra','#9d4edd'],
+    ['sil','🔊','Sílabas','¿Qué sílaba suena?','#3cc46b'],
+    ['mayus','🔠','Mayúsculas','Pequeña y grande','#e056fd'],
+    ['memoria','🃏','Memoria','Letra y dibujo','#f4a300']
+  ];
+  zona.innerHTML = '<div class="eleg"><b>Mis letras (' + act.length + ')</b><div class="ch">' +
+    act.map(L => '<i style="background:' + col(L) + '">' + L + '</i>').join('') + '</div><button class="grande" id="mCambiar">🔤 Elegir letras</button></div><div class="menu"></div>';
+  $('mCambiar').onclick = abrirLetras;
+  const m = zona.querySelector('.menu');
+  J.forEach(j => { const b = document.createElement('button'); b.className = 'card'; b.style.background = j[4]; b.innerHTML = '<span>' + j[1] + '</span>' + j[2] + '<small>' + j[3] + '</small>'; b.onclick = () => jugar(j[0], j[2]); m.appendChild(b); });
+}
+function jugar(id, nombre){
+  enJuego = id; $('titulo').textContent = nombre; $('bAtras').style.visibility = 'visible';
+  reiniciar = () => jugar(id, nombre);
+  marcador();
+  ({globos:globos, escucha:()=>quiz(gEscucha), empieza:()=>quiz(gEmpieza), dibujo:()=>quiz(gDibujo), falta:()=>quiz(gFalta), sil:()=>quiz(gSil), mayus:()=>quiz(gMayus), memoria:memoria})[id]();
+}
+window.atras = () => {
+  if (!$('modal').hidden){ cerrarLetras(); return 1; }
+  if (enJuego){ menu(); return 1; }
+  return 0;
+};
+$('bAtras').onclick = () => menu();
+
+/* ---------- elegir letras (desde cualquier pantalla) ---------- */
+function pintaRejilla(){
+  const r = $('rej'); r.innerHTML = '';
+  ALFA.forEach(L => {
+    const b = document.createElement('button'); b.textContent = L; const on = S.act.indexOf(L) >= 0;
+    b.className = on ? 'on' : ''; if (on) b.style.background = col(L);
+    b.onclick = () => {
+      const i = S.act.indexOf(L);
+      if (i >= 0){ if (S.act.length > 1) S.act.splice(i, 1); } else S.act.push(L);
+      guardar(); marcador(); pintaRejilla(); hablar(NOM[L]);
+    };
+    r.appendChild(b);
+  });
+}
+function abrirLetras(){ pintaRejilla(); $('modal').hidden = false; }
+function cerrarLetras(){ $('modal').hidden = true; guardar(); if (reiniciar) reiniciar(); else menu(); }
+$('bLetras').onclick = abrirLetras;
+$('bListo').onclick = cerrarLetras;
+$('qVoc').onclick = () => { S.act = VOC.split(''); guardar(); marcador(); pintaRejilla(); };
+$('qBas').onclick = () => { S.act = DEF.act.slice(); guardar(); marcador(); pintaRejilla(); };
+$('qTod').onclick = () => { S.act = ALFA.slice(); guardar(); marcador(); pintaRejilla(); };
+$('qNin').onclick = () => { S.act = [S.act[0]]; guardar(); marcador(); pintaRejilla(); };
+
+/* ---------- motor de preguntas ---------- */
+const N = 8;
+function fin(bien, total, otra){
+  guardar(); marcador();
+  const e = bien >= total - 1 ? '🏆' : bien >= total / 2 ? '😀' : '💪';
+  zona.innerHTML = '<div class="fin"><h1>' + e + ' ¡Muy bien!</h1><div>Has acertado a la primera</div><div class="est">' + bien + ' de ' + total + ' ⭐</div><div class="bt"><button class="grande" id="fOtra">🔁 Otra vez</button><button class="grande" id="fMenu" style="background:#d9f7ff">🏠 Menú</button><button class="grande" id="fLet" style="background:#fff">🔤 Cambiar letras</button></div></div>';
+  hablar('¡Muy bien! Has acertado ' + bien + ' de ' + total);
+  $('fOtra').onclick = otra; $('fMenu').onclick = menu; $('fLet').onclick = abrirLetras;
+}
+function puntos(r){ let h = '<div class="prog">'; for (let i = 0; i < N; i++) h += '<i class="' + (i < r ? 'on' : i === r ? 'act' : '') + '"></i>'; return h + '</div>'; }
+function quiz(gen){
+  let r = 0, bien = 0;
+  const otra = () => quiz(gen);
+  function ronda(){
+    const q = gen(); let fallo = false, hecho = false;
+    zona.innerHTML = puntos(r) + '<div class="preg">' + q.p + '</div><div class="big" id="big">' + (q.big || '') + '</div><div class="ops n' + q.ops.length + '" id="ops"></div>';
+    $('big').onclick = () => hablar(q.voz);
+    q.ops.forEach(o => {
+      const b = document.createElement('button'); b.className = 'op' + (o.emo ? ' emo' : ''); b.innerHTML = o.h; if (o.c) b.style.color = o.c;
+      b.onclick = () => {
+        if (hecho) return;
+        if (o.v === q.ok){
+          hecho = true; b.classList.add('bien'); sOk(); vib(30); hablar(q.dice || '¡Muy bien!');
+          if (!fallo){ bien++; S.est++; marcador(); }
+          setTimeout(() => { r++; if (r >= N) fin(bien, N, otra); else ronda(); }, 1300);
+        } else { b.classList.remove('mal'); void b.offsetWidth; b.classList.add('mal'); sMal(); fallo = true; hablar(o.say || 'Prueba otra vez'); }
+      };
+      $('ops').appendChild(b);
+    });
+    setTimeout(() => hablar(q.voz), 250);
+  }
+  ronda();
+}
+const optL = L => ({h:L, v:L, c:col(L), say:'Esa es ' + nombreL(L)});
+/* 1. Escucha y toca la letra */
+function gEscucha(){
+  const L = uno(activas()), o = mezclar([L].concat(otras(L, 3)));
+  return {p:'¿Qué letra suena?', big:'🔊', voz:VOC.indexOf(L) >= 0 ? L : NOM[L], ok:L, ops:o.map(optL), dice:'Sí, ' + nombreL(L)};
+}
+/* 2. ¿Con qué letra empieza? */
+function gEmpieza(){
+  let pool = activas().filter(L => L !== 'ñ'); if (!pool.length) pool = activas();
+  const L = uno(pool), p = uno(DIB[L]);
+  const o = mezclar([L].concat(otras(L, 2)));
+  const ini = L === 'ñ' ? '¿Qué letra lleva' : '¿Con qué letra empieza';
+  return {p:'¿Con qué letra empieza?', big:p[1] + '<small>' + p[0] + '</small>', voz:ini + ' ' + p[0] + '?', ok:L, ops:o.map(optL), dice:p[0] + ' empieza por ' + nombreL(L)};
+}
+/* 3. Busca el dibujo */
+function gDibujo(){
+  const L = uno(activas()), bueno = uno(DIB[L]);
+  const mal = mezclar(ALLW.filter(p => !tiene(p[0], L)));
+  const pref = mal.filter(p => activas().some(A => A !== L && tiene(p[0], A)));
+  const ds = (pref.length >= 2 ? pref : mal).slice(0, 2);
+  const o = mezclar([bueno].concat(ds));
+  const verbo = L === 'ñ' ? 'lleva' : 'empieza por';
+  return {p:'¿Qué dibujo ' + verbo + ' la <b style="color:' + col(L) + '">' + L + '</b>?', big:'<b style="color:' + col(L) + '">' + L + '</b>', voz:'¿Qué dibujo ' + verbo + ' ' + nombreL(L) + '?', ok:bueno[0],
+    ops:o.map(p => ({h:p[1], v:p[0], emo:1, say:p[0]})), dice:bueno[0] + ' ' + verbo + ' ' + nombreL(L)};
+}
+/* 4. La letra que falta */
+function gFalta(){
+  const act = activas();
+  const cand = [];
+  ALLW.forEach(p => { const b = base(p[0]); for (let i = 0; i < b.length; i++) if (act.indexOf(b[i]) >= 0 && ALFA.indexOf(b[i]) >= 0) cand.push([p, i]); });
+  if (!cand.length) return gEscucha();
+  const [p, i] = uno(cand), c = base(p[0])[i];
+  const gap = Array.from(p[0]).map((x, j) => j === i ? '<u>?</u>' : x).join('');
+  const clase = VOC.indexOf(c) >= 0 ? (L => VOC.indexOf(L) >= 0) : (L => VOC.indexOf(L) < 0);
+  const o = mezclar([c].concat(otras(c, 2, clase)));
+  return {p:'¿Qué letra falta?', big:p[1] + '<div class="gap">' + gap + '</div>', voz:'¿Qué letra falta en ' + p[0] + '?', ok:c, ops:o.map(optL), dice:p[0] + ' se escribe con ' + c};
+}
+/* 5. Sílabas */
+function gSil(){
+  const act = activas(), cons = act.filter(L => VOC.indexOf(L) < 0), vocs = act.filter(L => VOC.indexOf(L) >= 0);
+  if (!cons.length) return gEscucha();
+  const C = uno(cons), vv = vocs.length ? vocs : VOC.split('');
+  const vl = C === 'q' ? vv.filter(v => 'ei'.indexOf(v) >= 0) : vv;
+  const v = uno(vl.length ? vl : ['e']);
+  const sil = (c, x) => c === 'q' ? 'qu' + (x === 'e' || x === 'i' ? x : 'e') : c + x;
+  const s = sil(C, v);
+  const ds = [sil(C, uno(VOC.split('').filter(x => x !== v))), sil(uno(otras(C, 3, L => VOC.indexOf(L) < 0)), v)];
+  const o = mezclar([s].concat(ds.filter((x, k) => x !== s && ds.indexOf(x) === k)));
+  while (o.length < 3){ const x = sil(uno(otras(C, 4, L => VOC.indexOf(L) < 0)), uno(VOC.split(''))); if (o.indexOf(x) < 0) o.push(x); }
+  return {p:'¿Qué sílaba suena?', big:'🔊', voz:s, ok:s, ops:o.map(x => ({h:x, v:x, c:col(C), say:'Esa es ' + x})), dice:'Sí, ' + s};
+}
+/* 6. Mayúsculas */
+function gMayus(){
+  const L = uno(activas()), o = mezclar([L].concat(otras(L, 2)));
+  return {p:'¿Cuál es la mayúscula?', big:'<b style="color:' + col(L) + '">' + L + '</b>', voz:'¿Cuál es la mayúscula de ' + nombreL(L) + '?', ok:L, ops:o.map(x => ({h:x.toUpperCase(), v:x, c:col(x), say:'Esa es la ' + (VOC.indexOf(x) >= 0 ? x : NOM[x]) + ' mayúscula'})), dice:'Sí, ' + L.toUpperCase() + ' y ' + L};
+}
+
+/* ---------- Globos ---------- */
+function globos(){
+  let r = 0, bien = 0;
+  function ronda(){
+    const L = uno(activas()), n = 6;
+    const ls = mezclar([L].concat(otras(L, n - 1)));
+    let fallo = false, hecho = false;
+    zona.innerHTML = puntos(r) + '<div class="preg">Pincha la <b style="color:' + col(L) + '">' + (VOC.indexOf(L) >= 0 ? L : NOM[L]) + '</b> 🎈</div><div class="globos" id="gl"></div>';
+    ls.forEach((x, k) => {
+      const b = document.createElement('button'); b.className = 'globo'; b.textContent = x; b.style.background = col(x); b.style.animationDelay = (k * .35) + 's';
+      b.onclick = () => {
+        if (hecho || b.classList.contains('pum')) return;
+        if (x === L){ hecho = true; b.classList.add('pum'); sOk(); vib(30); hablar('¡Pum! ' + nombreL(L)); if (!fallo){ bien++; S.est++; marcador(); } setTimeout(() => { r++; if (r >= N) fin(bien, N, globos); else ronda(); }, 1100); }
+        else { fallo = true; sMal(); b.classList.remove('mal'); void b.offsetWidth; b.classList.add('mal'); hablar('Esa es ' + nombreL(x) + '. Busca ' + nombreL(L)); }
+      };
+      $('gl').appendChild(b);
+    });
+    setTimeout(() => hablar('Pincha ' + nombreL(L)), 250);
+  }
+  ronda();
+}
+
+/* ---------- Memoria: letra con su dibujo ---------- */
+function memoria(){
+  const ls = mezclar(activas()).slice(0, 6);
+  const k = Math.max(2, ls.length);
+  const base2 = ls.length >= 2 ? ls : ls.concat(otras(ls[0], 1));
+  const cards = [];
+  base2.forEach(L => { const p = uno(DIB[L]); cards.push({L, p, t:'l'}); cards.push({L, p, t:'d'}); });
+  const cs = mezclar(cards);
+  zona.innerHTML = '<div class="preg">Une cada letra con su dibujo</div><div class="mem" id="mem"></div>';
+  let abiertas = [], bloqueo = false, hechos = 0;
+  cs.forEach(c => {
+    const b = document.createElement('button'); b.className = 'mc'; b.textContent = '❓'; c.b = b;
+    b.onclick = () => {
+      if (bloqueo || b.classList.contains('v') || b.classList.contains('ok')) return;
+      b.classList.add('v'); b.innerHTML = c.t === 'l' ? '<span style="color:' + col(c.L) + '">' + c.L + '</span>' : c.p[1];
+      hablar(c.t === 'l' ? (VOC.indexOf(c.L) >= 0 ? c.L : NOM[c.L]) : c.p[0]);
+      abiertas.push(c);
+      if (abiertas.length === 2){
+        const [x, y] = abiertas; bloqueo = true;
+        if (x.L === y.L && x.t !== y.t){
+          setTimeout(() => { x.b.classList.add('ok'); y.b.classList.add('ok'); sOk(); vib(30); hablar(x.p[0] + ' empieza por ' + nombreL(x.L)); abiertas = []; bloqueo = false; hechos++; S.est++; marcador(); if (hechos >= base2.length) setTimeout(() => fin(base2.length, base2.length, memoria), 1500); }, 600);
+        } else setTimeout(() => { [x, y].forEach(z => { z.b.classList.remove('v'); z.b.textContent = '❓'; }); abiertas = []; bloqueo = false; sMal(); }, 1100);
+      }
+    };
+    $('mem').appendChild(b);
+  });
+}
+
+marcador(); menu();
+</script>
+</body>
+</html>
