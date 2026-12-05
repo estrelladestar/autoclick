@@ -1,26 +1,37 @@
 package com.estrella.juegosletras
 
+import android.Manifest
 import android.annotation.SuppressLint
 import android.app.Activity
 import android.content.Context
+import android.content.Intent
+import android.content.pm.PackageManager
 import android.graphics.Color
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
 import android.os.VibrationEffect
 import android.os.Vibrator
+import android.speech.RecognitionListener
+import android.speech.RecognizerIntent
+import android.speech.SpeechRecognizer
 import android.speech.tts.TextToSpeech
 import android.webkit.JavascriptInterface
 import android.webkit.WebView
+import org.json.JSONArray
 import java.util.Locale
 
 /**
- * Juegos de Letras: juegos de letras donde el niño elige qué letras quiere practicar (assets/juegos.html).
+ * Juegos de Letras: muchos juegos de letras donde el niño elige con qué letras quiere jugar (assets/juegos.html).
+ * Incluye «Leer en voz alta»: el móvil escucha al niño (reconocimiento de voz) y corrige.
  */
 class MainActivity : Activity() {
     private lateinit var web: WebView
     private var tts: TextToSpeech? = null
     private var ttsReady = false
+    private var recognizer: SpeechRecognizer? = null
+    private var pendingLang = "es-ES"
+    private val listenCode = 78
 
     @SuppressLint("SetJavaScriptEnabled")
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -56,10 +67,14 @@ class MainActivity : Activity() {
             main.post {
                 if (ttsReady) {
                     tts?.setSpeechRate(rate.coerceIn(0.4f, 1.5f))
-                    tts?.speak(text, TextToSpeech.QUEUE_FLUSH, null, "juegos")
+                    tts?.speak(text, TextToSpeech.QUEUE_FLUSH, null, "letras")
                 }
             }
         }
+        @JavascriptInterface fun stopSpeak() { main.post { tts?.stop() } }
+        @JavascriptInterface fun canListen(): Boolean = SpeechRecognizer.isRecognitionAvailable(this@MainActivity)
+        @JavascriptInterface fun listen(lang: String) { main.post { startListening(lang) } }
+        @JavascriptInterface fun stopListen() { main.post { recognizer?.stopListening() } }
         @JavascriptInterface fun vibrate(ms: Int) {
             try {
                 @Suppress("DEPRECATION")
@@ -70,9 +85,55 @@ class MainActivity : Activity() {
         }
     }
 
+    /* ---------- leer en voz alta: escuchar al niño ---------- */
+    private fun heard(json: String) { web.evaluateJavascript("window.onHeard&&onHeard($json)", null) }
+
+    private fun startListening(lang: String) {
+        pendingLang = lang
+        if (checkSelfPermission(Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) {
+            requestPermissions(arrayOf(Manifest.permission.RECORD_AUDIO), listenCode); return
+        }
+        if (!SpeechRecognizer.isRecognitionAvailable(this)) { heard("{\"error\":\"noservice\"}"); return }
+        tts?.stop()
+        recognizer?.destroy()
+        val r = SpeechRecognizer.createSpeechRecognizer(this)
+        recognizer = r
+        r.setRecognitionListener(object : RecognitionListener {
+            override fun onReadyForSpeech(params: Bundle?) { heard("{\"ready\":true}") }
+            override fun onBeginningOfSpeech() {}
+            override fun onRmsChanged(rmsdB: Float) {}
+            override fun onBufferReceived(buffer: ByteArray?) {}
+            override fun onEndOfSpeech() {}
+            override fun onError(error: Int) { heard("{\"error\":\"" + error + "\"}") }
+            override fun onResults(results: Bundle?) {
+                val list = results?.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION) ?: arrayListOf()
+                heard("{\"text\":" + JSONArray(list).toString() + "}")
+            }
+            override fun onPartialResults(partialResults: Bundle?) {}
+            override fun onEvent(eventType: Int, params: Bundle?) {}
+        })
+        val i = Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH)
+        i.putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
+        i.putExtra(RecognizerIntent.EXTRA_LANGUAGE, pendingLang)
+        i.putExtra(RecognizerIntent.EXTRA_LANGUAGE_PREFERENCE, pendingLang)
+        i.putExtra(RecognizerIntent.EXTRA_MAX_RESULTS, 5)
+        // los niños leen despacio: esperar más antes de cortar
+        i.putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_COMPLETE_SILENCE_LENGTH_MILLIS, 2500L)
+        i.putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_POSSIBLY_COMPLETE_SILENCE_LENGTH_MILLIS, 2500L)
+        r.startListening(i)
+    }
+
+    override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<out String>, grantResults: IntArray) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults)
+        if (requestCode == listenCode) {
+            if (grantResults.isNotEmpty() && grantResults[0] == PackageManager.PERMISSION_GRANTED) startListening(pendingLang)
+            else heard("{\"error\":\"permission\"}")
+        }
+    }
+
     @Deprecated("Deprecated in Java")
     override fun onBackPressed() {
-        // El botón atrás del móvil vuelve a la pantalla anterior de la app; desde el camino, sale.
+        // El botón atrás del móvil vuelve a la pantalla anterior de la app; desde el menú, sale.
         web.evaluateJavascript("window.atras?atras():0") { r ->
             if (r != "1") runOnUiThread { super.onBackPressed() }
         }
@@ -85,6 +146,7 @@ class MainActivity : Activity() {
     }
 
     override fun onDestroy() {
+        recognizer?.destroy()
         tts?.shutdown()
         web.destroy()
         super.onDestroy()

@@ -1,11 +1,16 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
     <uses-permission android:name="android.permission.VIBRATE" />
+    <!-- Para «Leer en voz alta»: el móvil escucha al niño -->
+    <uses-permission android:name="android.permission.RECORD_AUDIO" />
 
     <!-- Para leer las letras y palabras en voz alta (voz del móvil) en Android 11 o más nuevo -->
     <queries>
         <intent>
             <action android:name="android.intent.action.TTS_SERVICE" />
+        </intent>
+        <intent>
+            <action android:name="android.speech.RecognitionService" />
         </intent>
     </queries>
 
