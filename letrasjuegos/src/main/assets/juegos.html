@@ -96,6 +96,7 @@ input{font-family:inherit;font-size:22px;padding:10px;border-radius:14px;border:
 .op.pista{outline:5px solid #ffd23f}
 .alb{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:8px}.al{border:0;border-radius:16px;background:#fff;box-shadow:0 3px 0 #0002;padding:8px 2px;font-family:inherit;display:flex;flex-direction:column;align-items:center;font-size:22px}.al span{font-size:20px;min-height:24px}.al.n0{opacity:.55}.al.n1{background:#e9ffe9}.al.n2{background:#fff6cc}.al.n3{background:#ffe0a3}
 .dif .chip{font-size:17px;padding:10px 14px}
+.une{display:flex;gap:30px;justify-content:center;margin-top:10px}.une>div{display:flex;flex-direction:column;gap:10px}.uni{width:100px;height:68px;border:0;border-radius:18px;background:#fff;box-shadow:0 4px 0 #0002;font-family:inherit;font-size:40px;font-weight:bold}.uni.sel{outline:5px solid #ffd23f;background:#fff8d6}.uni.ok{background:#b7f5c4;opacity:.7}.uni.mal{animation:sac .3s}
 </style>
 </head>
 <body>
@@ -223,6 +224,7 @@ function menu(){
     ['empieza','🔍','¿Por qué letra?','Empieza por…','#2ec4b6'],
     ['dibujo','🖼️','Busca el dibujo','Empieza por…','#ff8a3d'],
     ['falta','🧩','Letra que falta','Completa la palabra','#9d4edd'],
+    ['une','🔗','Une grandes y pequeñas','A con a','#e056fd'],
     ['mayus','🔠','Mayúsculas','Pequeña y grande','#e056fd'],
     ['minus','🔡','Minúsculas','Grande y pequeña','#8338ec'],
     ['nombre','🗣️','Nombre de la letra','¿Cuál se llama así?','#fb5607'],
@@ -255,7 +257,7 @@ function jugar(id, nombre){
   reiniciar = () => jugar(id, nombre);
   marcador();
   epoca++; limpia();
-  ({album:album, oidoL:()=>trazo(1), oidoP:()=>escribe(1), conocer:()=>conocer(), trazo:()=>trazo(), escribe:()=>escribe(), silab:silab, leer:leer, cuentasil:()=>quiz(gCuentaSil), primsil:()=>quiz(gPrimSil), rima:()=>quiz(gRima), dictado:()=>quiz(gDictado), palabra:()=>quiz(gPalabra), ultima:()=>quiz(gUltima), intrusa:()=>quiz(gIntrusa), minus:()=>quiz(gMinus), nombre:()=>quiz(gNombre), tipo:()=>quiz(gTipo), sig:()=>quiz(gSig), cuenta:()=>quiz(gCuenta), ordena:ordena, caza:caza, globos:globos, escucha:()=>quiz(gEscucha), empieza:()=>quiz(gEmpieza), dibujo:()=>quiz(gDibujo), falta:()=>quiz(gFalta), sil:()=>quiz(gSil), mayus:()=>quiz(gMayus), memoria:memoria})[id]();
+  ({album:album, une:une, oidoL:()=>trazo(1), oidoP:()=>escribe(1), conocer:()=>conocer(), trazo:()=>trazo(), escribe:()=>escribe(), silab:silab, leer:leer, cuentasil:()=>quiz(gCuentaSil), primsil:()=>quiz(gPrimSil), rima:()=>quiz(gRima), dictado:()=>quiz(gDictado), palabra:()=>quiz(gPalabra), ultima:()=>quiz(gUltima), intrusa:()=>quiz(gIntrusa), minus:()=>quiz(gMinus), nombre:()=>quiz(gNombre), tipo:()=>quiz(gTipo), sig:()=>quiz(gSig), cuenta:()=>quiz(gCuenta), ordena:ordena, caza:caza, globos:globos, escucha:()=>quiz(gEscucha), empieza:()=>quiz(gEmpieza), dibujo:()=>quiz(gDibujo), falta:()=>quiz(gFalta), sil:()=>quiz(gSil), mayus:()=>quiz(gMayus), memoria:memoria})[id]();
 }
 window.atras = () => {
   if (!$('modal').hidden){ cerrarLetras(); return 1; }
@@ -848,6 +850,29 @@ function leer(){
   ronda();
 }
 
+/* ---- Une mayúsculas con minúsculas ---- */
+function une(){
+  let r = 0, bien = 0; const RR = 3, K = pick(3, 4, 6);
+  function ronda(){
+    const ls = mezclar(activas().concat(otras('', Math.max(0, K - activas().length)))).slice(0, K);
+    const dcha = mezclar(ls); let sel = null, hechos = 0, fallo = false;
+    zona.innerHTML = puntos(r, RR) + '<div class="preg">Une la grande con la pequeña</div><div class="une"><div id="uI"></div><div id="uD"></div></div>';
+    const mk = (L, lado, txt) => { const b = document.createElement('button'); b.className = 'uni'; b.textContent = txt; b.style.color = col(L); b.dataset.l = L;
+      b.onclick = () => {
+        if (b.classList.contains('ok')) return;
+        if (lado === 'I'){ zona.querySelectorAll('#uI .uni').forEach(x => x.classList.remove('sel')); sel = b; b.classList.add('sel'); hablar(nombreL(L)); return; }
+        if (!sel){ hablar('Primero toca una letra grande'); return; }
+        if (sel.dataset.l === L){ sel.classList.remove('sel'); sel.classList.add('ok'); b.classList.add('ok'); sel = null; hechos++; sOk(); vib(25); hablar(nombreL(L)); punto(L, 1);
+          if (hechos >= ls.length){ if (!fallo){ bien++; ganar(PT() + 2); } else ganar(1, 0); later(() => { r++; if (r >= RR) fin(bien, RR, une); else ronda(); }, 1200); } }
+        else { fallo = true; sMal(); b.classList.remove('mal'); void b.offsetWidth; b.classList.add('mal'); hablar('Esa no. Prueba otra'); }
+      };
+      return b; };
+    ls.forEach(L => $('uI').appendChild(mk(L, 'I', L.toUpperCase())));
+    dcha.forEach(L => $('uD').appendChild(mk(L, 'D', L)));
+    later(() => hablar('Toca una letra grande y busca su pequeña'), 250);
+  }
+  ronda();
+}
 /* ---- Álbum de letras: qué letras conoce ya ---- */
 function album(){
   const T = ['', '🌱', '⭐', '🏆'];
