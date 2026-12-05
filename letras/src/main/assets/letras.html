@@ -235,10 +235,10 @@ const B = window.CaminandoLetras || null;
 const $ = id => document.getElementById(id);
 
 /* =================== DATOS =================== */
-const ORDEN = ['a','e','i','o','u','m','p','l','s','t','d','n','ñ','j'];
+const ORDEN = ['a','e','i','o','u','m','p','l','s','t','d','n','ñ','j','y'];
 const VOCALES = 'aeiou';
-const NOMBRE = {a:'a',e:'e',i:'i',o:'o',u:'u',m:'eme',p:'pe',l:'ele',s:'ese',t:'te',d:'de',n:'ene','ñ':'eñe',j:'jota'};
-const COLOR = {a:'#ff4d6d',e:'#ff8a3d',i:'#f4b400',o:'#3cc46b',u:'#2ec4b6',m:'#3a86ff',p:'#5e60ce',l:'#9d4edd',s:'#e056fd',t:'#ff5fa2',d:'#ff6b35',n:'#1fa6a0',ñ:'#2d9cdb',j:'#8e5bd8'};
+const NOMBRE = {a:'a',e:'e',i:'i',o:'o',u:'u',m:'eme',p:'pe',l:'ele',s:'ese',t:'te',d:'de',n:'ene','ñ':'eñe',j:'jota',y:'ye'};
+const COLOR = {a:'#ff4d6d',e:'#ff8a3d',i:'#f4b400',o:'#3cc46b',u:'#2ec4b6',m:'#3a86ff',p:'#5e60ce',l:'#9d4edd',s:'#e056fd',t:'#ff5fa2',d:'#ff6b35',n:'#1fa6a0',ñ:'#2d9cdb',j:'#8e5bd8',y:'#e63946'};
 /* Palabras con dibujo para cada letra (la primera es la de la letra) */
 const DIB = {
   a:[['abeja','🐝'],['ajo','🧄'],['avión','✈️'],['ardilla','🐿️']],
@@ -254,7 +254,8 @@ const DIB = {
   d:[['dado','🎲'],['dedo','👆'],['diente','🦷'],['delfín','🐬'],['dinosaurio','🦕'],['dos','2️⃣']],
   n:[['nido','🪺'],['nota','🎵'],['nube','☁️'],['nariz','👃'],['nieve','❄️'],['nueve','9️⃣']],
   'ñ':[['niño','👦'],['piña','🍍'],['uña','💅'],['moño','🎀'],['sueño','😴'],['ñu','🐃']],
-  j:[['jamón','🍖'],['jirafa','🦒'],['jabón','🧼'],['pijama','🩳'],['jarra','🫗'],['ajo','🧄']]
+  j:[['jamón','🍖'],['jirafa','🦒'],['jabón','🧼'],['pijama','🩳'],['jarra','🫗'],['ajo','🧄']],
+  y:[['yema','🥚'],['yate','🛥️'],['yoyó','🪀'],['yogur','🥛'],['yegua','🐴'],['payaso','🤡']]
 };
 /* Palabras para formar y escribir (separadas en sílabas). Solo se usan si todas sus letras están activas. */
 const PAL = [
@@ -268,6 +269,7 @@ const PAL = [
   ['mo-ne-da','🪙'],['se-mi-lla','🌱'],['pe-lo','💇'],['pan-ta-lón','👖'],['dia-man-te','💎'],['plá-ta-no','🍌'],
   ['plu-ma','🪶'],['pla-to','🍽️'],['mon-ta-ña','⛰️'],['pa-tín','🛼'],['pe-pi-no','🥒'],['ma-ní','🥜'],['sal','🧂'],
   ['pa-ta','🐾'],['pa-lo-mi-tas','🍿'],['an-te-na','📡'],['ju-dí-as','🫘'],['le-ña','🪵'],['pei-ne','🪮'],['es-pa-da','🗡️'],
+  ['ye-ma','🥚'],['ya-te','🛥️'],['yo-yó','🪀'],['pa-ya-so','🤡'],['pla-ya','🏖️'],['ma-ya','🐝'],['a-yu-da','🤝'],['ma-yo','📅'],['yo','🙋'],['ya','✅'],
   ['dien-tes','🦷'],['pa-ño','🧽'],['la-tas','🥫'],['mo-nos','🐒'],['pa-tos','🦆'],['o-sos','🐻'],['to-ma-tes','🍅']
 ];
 /* Frases para ordenar. Solo salen si todas sus letras están activas. */
@@ -284,7 +286,8 @@ const FRASES = [
   ['el niño mete un dedo en la miel','🍯'],['Tito se toma un té','☕'],['la seta está en el pino','🍄'],
   ['el mono pela un plátano','🍌'],['mi tía no tiene sueño','😴'],['mete la pasta en la olla','🍝'],
   ['Sami piensa en su mamá','💭'],['la paloma se posa en un pino','🕊️'],['el sapo dio un salto','🐸'],
-  ['mi tío tiene un pino','🌲'],['el ñu está en el lodo','🐃']
+  ['mi tío tiene un pino','🌲'],['el ñu está en el lodo','🐃'],
+  ['yo tengo un yoyó','🪀'],['ya es de día','☀️'],['el payaso se ayuda','🤡'],['la yema está en el plato','🥚'],['Yago pinta un yate','🛥️'],['yo me pongo el pijama','🩳'],['Mayte nada en la playa','🏖️']
 ];
 /* Niveles de dificultad */
 const NIVELES = [
@@ -293,7 +296,7 @@ const NIVELES = [
   {n:3, emo:'🦅', nom:'Difícil', col:'#ff4d6d', txt:'Muchas opciones, sílabas al revés, frases largas y sin pistas.'}
 ];
 const INVERSAS = ['l','n'];          // al, el, il… an, en, in…
-const PARECIDAS = {m:'n',n:'m',p:'d',d:'t',t:'d',l:'s',s:'l','ñ':'n',j:'s',a:'o',o:'a',e:'i',i:'e',u:'o'};
+const PARECIDAS = {m:'n',n:'m',p:'d',d:'t',t:'d',l:'s',s:'l','ñ':'n',j:'s',y:'j',a:'o',o:'a',e:'i',i:'e',u:'o'};
 const PEGATINAS = ['🐶','🐱','🐰','🦊','🐻','🐼','🐨','🐯','🦁','🐮','🐷','🐸','🐵','🐔','🐧','🐦','🦄','🐝','🦋','🐞','🐢','🐙','🐳','🐬','🦕','🦖','🌈','⭐','🌸','🍓','🍉','🍦','🧁','🎈','🚀','🚂','⚽','🎨','👑','💎'];
 
 /* Trazos de cada letra minúscula (letra de imprenta escolar). Caja: ancho 100, alto 120.
@@ -312,16 +315,18 @@ const TRAZOS = {
   d:['M63.6,51 A18,20 0 1 0 63.6,69','M66,10 L66,80'],
   n:['M34,40 L34,80','M34,55 C37,38 66,35 66,55 L66,80'],
   'ñ':['M34,40 L34,80','M34,55 C37,38 66,35 66,55 L66,80','M33,27 C39,18 45,31 51,25 C57,19 62,26 67,21'],
-  j:['M56,42 L56,103 C56,117 40,117 35,108','M56,26 L56,26.5']
+  j:['M56,42 L56,103 C56,117 40,117 35,108','M56,26 L56,26.5'],
+  y:['M32,40 L50,80','M68,40 L47,92 C42,104 38,109 31,108']
 };
 
 /* =================== ESTADO =================== */
-const DEF = {est:0, aciertos:0, peg:[], lt:{}, activas:ORDEN.slice(), voz:0.85, son:true, vib:true, nivel:1};
+const DEF = {conY:1, est:0, aciertos:0, peg:[], lt:{}, activas:ORDEN.slice(), voz:0.85, son:true, vib:true, nivel:1};
 let S = cargar();
 function cargar(){
   let t = '';
   try { t = B && B.load ? B.load() : (localStorage.getItem('caminandoLetras') || ''); } catch(e){}
   let o = {}; try { o = t ? JSON.parse(t) : {}; } catch(e){}
+  if (o.activas && !o.conY){ if (o.activas.indexOf('y') < 0) o.activas.push('y'); o.conY = 1; }
   return Object.assign(JSON.parse(JSON.stringify(DEF)), o);
 }
 function guardar(){
