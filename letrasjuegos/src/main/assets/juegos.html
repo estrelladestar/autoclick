@@ -550,6 +550,20 @@ const TRAZOS = {
   u:['M33,40 L33,63 C33,84 67,84 67,63 L67,40 L67,80'], v:['M30,40 L50,80 L70,40'], w:['M24,40 L36,80 L50,50 L64,80 L76,40'],
   x:['M32,40 L68,80','M68,40 L32,80'], y:['M32,40 L50,80','M68,40 L47,92 C42,104 38,109 31,108'], z:['M34,40 L66,40 L34,80 L66,80']
 };
+const TRAZOSM = {
+  a:['M27,80 L50,15 L73,80','M35,60 L65,60'], b:['M30,15 L30,80','M30,15 L52,15 C72,15 72,46 52,46 L30,46','M52,46 C76,46 76,80 52,80 L30,80'],
+  c:['M72,28 C62,10 28,12 28,47 C28,82 62,86 72,66'], d:['M30,15 L30,80','M30,15 L46,15 C80,15 80,80 46,80 L30,80'],
+  e:['M70,15 L30,15 L30,80 L70,80','M30,47 L62,47'], f:['M70,15 L30,15 L30,80','M30,47 L62,47'],
+  g:['M72,28 C62,10 28,12 28,47 C28,82 64,86 72,66 L72,50 L52,50'], h:['M30,15 L30,80','M70,15 L70,80','M30,47 L70,47'],
+  i:['M50,15 L50,80','M36,15 L64,15','M36,80 L64,80'], j:['M62,15 L62,62 C62,86 30,86 28,66'],
+  k:['M30,15 L30,80','M70,15 L32,50','M44,40 L72,80'], l:['M32,15 L32,80 L68,80'], m:['M26,80 L26,15 L50,55 L74,15 L74,80'],
+  n:['M30,80 L30,15 L70,80 L70,15'], 'ñ':['M30,80 L30,15 L70,80 L70,15','M34,9 C40,2 46,12 52,6 C58,0 62,7 68,3'],
+  o:['M50,15 C20,15 20,80 50,80 C80,80 80,15 50,15'], p:['M30,80 L30,15','M30,15 L52,15 C76,15 76,52 52,52 L30,52'],
+  q:['M50,15 C20,15 20,80 50,80 C80,80 80,15 50,15','M54,62 L74,88'], r:['M30,80 L30,15','M30,15 L52,15 C76,15 76,50 52,50 L30,50','M50,50 L72,80'],
+  s:['M70,28 C64,10 30,12 30,32 C30,52 70,44 70,64 C70,86 34,86 28,66'], t:['M26,15 L74,15','M50,15 L50,80'],
+  u:['M30,15 L30,58 C30,88 70,88 70,58 L70,15'], v:['M27,15 L50,80 L73,15'], w:['M20,15 L35,80 L50,38 L65,80 L80,15'],
+  x:['M28,15 L72,80','M72,15 L28,80'], y:['M27,15 L50,47 L73,15','M50,47 L50,80'], z:['M28,15 L72,15 L28,80 L72,80']
+};
 const letraSVG = (L, c, w) => '<svg viewBox="0 0 100 120" style="width:100%;height:100%">' + TRAZOS[L].map(d => '<path d="' + d + '" fill="none" stroke="' + c + '" stroke-width="' + (w || 11) + '" stroke-linecap="round" stroke-linejoin="round"/>').join('') + '</svg>';
 /* ---- separar en sílabas ---- */
 const INSEP = ['pr','pl','br','bl','fr','fl','gr','gl','cr','cl','tr','dr','kr','kl'];
@@ -623,22 +637,23 @@ function muestrear(d){
 function trazo(oido){
   let r = 0, bien = 0; const META = 5;
   function ronda(){
-    const L = uno(activas()), ep = epoca; let nivel = oido ? 3 : (S.tn || DF()), hecho = false, lineas = [], demo = null, pistaHasta = 0, fallo = false;
-    zona.innerHTML = puntos(r, META) + (oido ? '<div class="preg">Escucha y escribe la letra <button class="grande" id="tOi" style="display:inline;padding:4px 14px">🔊</button></div><div id="nv"></div>' : '<div class="preg">Escribe la <b style="color:' + col(L) + '">' + L + '</b></div><div class="chips" id="nv" style="justify-content:center"><button class="chip" data-n="1">1 · Repasar</button><button class="chip" data-n="2">2 · Puntos</button><button class="chip" data-n="3">3 · Yo solo</button></div>') +
+    const L = uno(activas()), ep = epoca, may = !!S.may, tz = (may ? TRAZOSM : TRAZOS)[L], top = may ? 15 : 40, LL = may ? L.toUpperCase() : L; let nivel = oido ? 3 : (S.tn || DF()), hecho = false, lineas = [], demo = null, pistaHasta = 0, fallo = false;
+    zona.innerHTML = puntos(r, META) + (oido ? '<div class="preg">Escucha y escribe la letra <button class="grande" id="tOi" style="display:inline;padding:4px 14px">🔊</button></div><div id="nv"></div>' : '<div class="preg">Escribe la <b style="color:' + col(L) + '">' + LL + '</b></div><div class="chips" id="nv" style="justify-content:center"><button class="chip" data-n="1">1 · Repasar</button><button class="chip" data-n="2">2 · Puntos</button><button class="chip" data-n="3">3 · Yo solo</button></div>') +
+      '<div class="chips" style="justify-content:center"><button class="chip' + (may ? '' : ' on') + '" data-m="0">a minúscula</button><button class="chip' + (may ? ' on' : '') + '" data-m="1">A MAYÚSCULA</button></div>' +
       '<div class="lienzo"><canvas id="cv"></canvas></div><div class="coins" id="msg" style="min-height:20px"></div><div class="bts"><button class="grande" id="tM" style="background:#fff3c4">👀 Mira</button><button class="grande" id="tB" style="background:#ffe1e6">🧽 Borrar</button><button class="grande" id="tOk" style="background:#3cc46b;color:#fff">✅ Listo</button></div>';
     const cv = $('cv'), ctx = cv.getContext('2d'), W = Math.min(zona.clientWidth - 8, 340), H = W * 1.2, u = W / 100, dpr = window.devicePixelRatio || 1;
     cv.width = W * dpr; cv.height = H * dpr; cv.style.width = W + 'px'; cv.style.height = H + 'px'; cv.style.touchAction = 'none';
-    const mu = TRAZOS[L].map(muestrear), todos = [].concat.apply([], mu), color = col(L);
+    const mu = tz.map(muestrear), todos = [].concat.apply([], mu), color = col(L);
     const marcaNivel = () => zona.querySelectorAll('#nv .chip').forEach(b => b.classList.toggle('on', +b.dataset.n === nivel));
     function pintar(prog){
       ctx.setTransform(dpr * u, 0, 0, dpr * u, 0, 0); ctx.clearRect(0, 0, 100, H / u);
       const lin = (y, c, dash) => { ctx.strokeStyle = c; ctx.lineWidth = .7; ctx.setLineDash(dash || []); ctx.beginPath(); ctx.moveTo(2, y); ctx.lineTo(98, y); ctx.stroke(); };
-      ctx.fillStyle = 'rgba(255,230,120,.28)'; ctx.fillRect(2, 40, 96, 40);
-      lin(10, '#d9d2ee', [2, 3]); lin(112, '#d9d2ee', [2, 3]);
-      ctx.lineWidth = 1.8; ctx.setLineDash([]); ctx.strokeStyle = '#2f6fff'; ctx.beginPath(); ctx.moveTo(2, 40); ctx.lineTo(98, 40); ctx.stroke();
+      ctx.fillStyle = 'rgba(255,230,120,.28)'; ctx.fillRect(2, top, 96, 80 - top);
+      lin(may ? 40 : 10, '#d9d2ee', [2, 3]); lin(112, '#d9d2ee', [2, 3]);
+      ctx.lineWidth = 1.8; ctx.setLineDash([]); ctx.strokeStyle = '#2f6fff'; ctx.beginPath(); ctx.moveTo(2, top); ctx.lineTo(98, top); ctx.stroke();
       ctx.strokeStyle = '#ff3d63'; ctx.beginPath(); ctx.moveTo(2, 80); ctx.lineTo(98, 80); ctx.stroke(); ctx.setLineDash([]);
       ctx.lineCap = 'round'; ctx.lineJoin = 'round';
-      if (nivel === 1){ ctx.strokeStyle = '#ebe5f7'; ctx.lineWidth = 15; TRAZOS[L].forEach(d => ctx.stroke(new Path2D(d))); ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.2; ctx.setLineDash([2.5, 3]); TRAZOS[L].forEach(d => ctx.stroke(new Path2D(d))); ctx.setLineDash([]); }
+      if (nivel === 1){ ctx.strokeStyle = '#ebe5f7'; ctx.lineWidth = 15; tz.forEach(d => ctx.stroke(new Path2D(d))); ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.2; ctx.setLineDash([2.5, 3]); tz.forEach(d => ctx.stroke(new Path2D(d))); ctx.setLineDash([]); }
       else if (nivel === 2){ ctx.fillStyle = '#c9bfe6'; mu.forEach(pts => pts.forEach((q, i) => { if (i % 3 === 0){ ctx.beginPath(); ctx.arc(q[0], q[1], 1.4, 0, 7); ctx.fill(); } })); }
       if (Date.now() < pistaHasta){ ctx.fillStyle = 'rgba(255,200,61,.85)'; todos.forEach(q => { if (!lineas.some(l => l.some(p => Math.hypot(p[0] - q[0], p[1] - q[1]) < 9))){ ctx.beginPath(); ctx.arc(q[0], q[1], 3, 0, 7); ctx.fill(); } }); }
       ctx.strokeStyle = color; ctx.lineWidth = 9;
@@ -649,13 +664,16 @@ function trazo(oido){
     function nota(){
       const pts = [].concat.apply([], lineas); if (pts.length < 3) return {ok:false, cubre:0, fuera:0};
       const rc = pick(15, 13, 11), rf = pick(22, 19, 16), mc = pick(.62, .72, .8), mf = pick(.42, .34, .27);
-      let cub = 1; mu.forEach(tr => { let c = 0; tr.forEach(q => { if (pts.some(p => Math.hypot(p[0] - q[0], p[1] - q[1]) < rc)) c++; }); cub = Math.min(cub, c / tr.length); }); cub *= todos.length;
+      const ini = pick(24, 19, 15);
+      const cov = mu.map(tr => lineas.map(l => { let c = 0; tr.forEach(q => { if (l.some(p => Math.hypot(p[0] - q[0], p[1] - q[1]) < rc)) c++; }); return Math.hypot(l[0][0] - tr[0][0], l[0][1] - tr[0][1]) > ini ? 0 : c / tr.length; }));
+      const mejor = (i, usadas) => { if (i >= mu.length) return 1; let m = 0; for (let j = 0; j < lineas.length; j++){ if (usadas.indexOf(j) >= 0) continue; const v = Math.min(cov[i][j], mejor(i + 1, usadas.concat(j))); if (v > m) m = v; } return m; };
+      const cub = mejor(0, []) * todos.length;
       let fu = 0; pts.forEach(p => { if (!todos.some(q => Math.hypot(p[0] - q[0], p[1] - q[1]) < rf)) fu++; });
       const cubre = cub / todos.length, fuera = fu / pts.length; return {ok:cubre >= mc && fuera <= mf, cubre, fuera};
     }
     function acierta(){
       hecho = true; sOk(); vib(30); punto(L, fallo ? 1 : 2); if (!fallo){ bien++; ganar(oido ? PT() + 1 : PT()); } else ganar(1, 0);
-      if (oido) $('msg').innerHTML = 'Era la <b style="color:' + col(L) + ';font-size:28px">' + L + '</b> · '; else
+      if (oido) $('msg').innerHTML = 'Era la <b style="color:' + col(L) + ';font-size:28px">' + LL + '</b> · '; else
       $('msg').textContent = uno(['¡Muy bien! 🌟', '¡Qué bonita! 💖', '¡Genial! 🎉', '¡Eres un artista! 🎨']); hablar('¡Muy bien! Qué bonita te ha quedado.');
       later(() => { r++; if (r >= META) fin(bien, META, () => trazo(oido)); else ronda(); }, 1500);
     }
@@ -664,6 +682,7 @@ function trazo(oido){
     cv.onpointermove = e => { if (hecho || !lineas.length || e.buttons === 0 && e.pressure === 0) return; lineas[lineas.length - 1].push(pos(e)); pintar(); };
     cv.onpointerup = () => { if (hecho) return; if (lineas.length >= mu.length && nota().ok) acierta(); };
     zona.querySelectorAll('#nv .chip').forEach(b => b.onclick = () => { nivel = +b.dataset.n; S.tn = nivel; marcaNivel(); pintar(); hablar(nivel === 1 ? 'Repasa por encima de la letra.' : nivel === 2 ? 'Ahora sigue los puntitos.' : 'Ahora escríbela tú solo.'); });
+    zona.querySelectorAll('[data-m]').forEach(b => b.onclick = () => { S.may = +b.dataset.m; guardar(); epoca++; trazo(oido); });
     $('tB').onclick = () => { lineas = []; $('msg').textContent = ''; pintar(); };
     $('tM').onclick = () => {
       hablar('Mira cómo se escribe ' + nombreL(L)); lineas = []; let n = 0; const tot = todos.length; clearInterval(demo);
