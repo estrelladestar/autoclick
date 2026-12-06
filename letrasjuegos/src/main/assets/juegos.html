@@ -649,7 +649,7 @@ function trazo(oido){
     function nota(){
       const pts = [].concat.apply([], lineas); if (pts.length < 3) return {ok:false, cubre:0, fuera:0};
       const rc = pick(15, 13, 11), rf = pick(22, 19, 16), mc = pick(.62, .72, .8), mf = pick(.42, .34, .27);
-      let cub = 0; todos.forEach(q => { if (pts.some(p => Math.hypot(p[0] - q[0], p[1] - q[1]) < rc)) cub++; });
+      let cub = 1; mu.forEach(tr => { let c = 0; tr.forEach(q => { if (pts.some(p => Math.hypot(p[0] - q[0], p[1] - q[1]) < rc)) c++; }); cub = Math.min(cub, c / tr.length); }); cub *= todos.length;
       let fu = 0; pts.forEach(p => { if (!todos.some(q => Math.hypot(p[0] - q[0], p[1] - q[1]) < rf)) fu++; });
       const cubre = cub / todos.length, fuera = fu / pts.length; return {ok:cubre >= mc && fuera <= mf, cubre, fuera};
     }
@@ -662,7 +662,7 @@ function trazo(oido){
     const pos = e => { const b = cv.getBoundingClientRect(); return [(e.clientX - b.left) / b.width * 100, (e.clientY - b.top) / b.height * H / u]; };
     cv.onpointerdown = e => { if (hecho) return; e.preventDefault(); try { cv.setPointerCapture(e.pointerId); } catch (x) {} lineas.push([pos(e)]); pintar(); };
     cv.onpointermove = e => { if (hecho || !lineas.length || e.buttons === 0 && e.pressure === 0) return; lineas[lineas.length - 1].push(pos(e)); pintar(); };
-    cv.onpointerup = () => { if (hecho) return; if (nota().ok) acierta(); };
+    cv.onpointerup = () => { if (hecho) return; if (lineas.length >= mu.length && nota().ok) acierta(); };
     zona.querySelectorAll('#nv .chip').forEach(b => b.onclick = () => { nivel = +b.dataset.n; S.tn = nivel; marcaNivel(); pintar(); hablar(nivel === 1 ? 'Repasa por encima de la letra.' : nivel === 2 ? 'Ahora sigue los puntitos.' : 'Ahora escríbela tú solo.'); });
     $('tB').onclick = () => { lineas = []; $('msg').textContent = ''; pintar(); };
     $('tM').onclick = () => {
