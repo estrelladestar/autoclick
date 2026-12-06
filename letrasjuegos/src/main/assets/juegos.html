@@ -633,7 +633,10 @@ function trazo(oido){
     function pintar(prog){
       ctx.setTransform(dpr * u, 0, 0, dpr * u, 0, 0); ctx.clearRect(0, 0, 100, H / u);
       const lin = (y, c, dash) => { ctx.strokeStyle = c; ctx.lineWidth = .7; ctx.setLineDash(dash || []); ctx.beginPath(); ctx.moveTo(2, y); ctx.lineTo(98, y); ctx.stroke(); };
-      lin(10, '#e6e0f5'); lin(40, '#a9c6ff', [3, 2]); lin(80, '#ff9db5'); lin(112, '#e6e0f5'); ctx.setLineDash([]);
+      ctx.fillStyle = 'rgba(255,230,120,.28)'; ctx.fillRect(2, 40, 96, 40);
+      lin(10, '#d9d2ee', [2, 3]); lin(112, '#d9d2ee', [2, 3]);
+      ctx.lineWidth = 1.8; ctx.setLineDash([]); ctx.strokeStyle = '#2f6fff'; ctx.beginPath(); ctx.moveTo(2, 40); ctx.lineTo(98, 40); ctx.stroke();
+      ctx.strokeStyle = '#ff3d63'; ctx.beginPath(); ctx.moveTo(2, 80); ctx.lineTo(98, 80); ctx.stroke(); ctx.setLineDash([]);
       ctx.lineCap = 'round'; ctx.lineJoin = 'round';
       if (nivel === 1){ ctx.strokeStyle = '#ebe5f7'; ctx.lineWidth = 15; TRAZOS[L].forEach(d => ctx.stroke(new Path2D(d))); ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.2; ctx.setLineDash([2.5, 3]); TRAZOS[L].forEach(d => ctx.stroke(new Path2D(d))); ctx.setLineDash([]); }
       else if (nivel === 2){ ctx.fillStyle = '#c9bfe6'; mu.forEach(pts => pts.forEach((q, i) => { if (i % 3 === 0){ ctx.beginPath(); ctx.arc(q[0], q[1], 1.4, 0, 7); ctx.fill(); } })); }
@@ -645,9 +648,10 @@ function trazo(oido){
     }
     function nota(){
       const pts = [].concat.apply([], lineas); if (pts.length < 3) return {ok:false, cubre:0, fuera:0};
-      let cub = 0; todos.forEach(q => { if (pts.some(p => Math.hypot(p[0] - q[0], p[1] - q[1]) < 9)) cub++; });
-      let fu = 0; pts.forEach(p => { if (!todos.some(q => Math.hypot(p[0] - q[0], p[1] - q[1]) < 14)) fu++; });
-      const cubre = cub / todos.length, fuera = fu / pts.length; return {ok:cubre >= .85 && fuera <= .22, cubre, fuera};
+      const rc = pick(15, 13, 11), rf = pick(22, 19, 16), mc = pick(.62, .72, .8), mf = pick(.42, .34, .27);
+      let cub = 0; todos.forEach(q => { if (pts.some(p => Math.hypot(p[0] - q[0], p[1] - q[1]) < rc)) cub++; });
+      let fu = 0; pts.forEach(p => { if (!todos.some(q => Math.hypot(p[0] - q[0], p[1] - q[1]) < rf)) fu++; });
+      const cubre = cub / todos.length, fuera = fu / pts.length; return {ok:cubre >= mc && fuera <= mf, cubre, fuera};
     }
     function acierta(){
       hecho = true; sOk(); vib(30); punto(L, fallo ? 1 : 2); if (!fallo){ bien++; ganar(oido ? PT() + 1 : PT()); } else ganar(1, 0);
@@ -668,7 +672,7 @@ function trazo(oido){
     $('tOk').onclick = () => {
       if (hecho) return; const q = nota();
       if (q.ok) acierta();
-      else { fallo = true; sMal(); const t = q.cubre < .5 ? 'Te falta un trozo. ¡Sigue!' : q.fuera > .22 ? 'Intenta no salirte. ¡Otra vez!' : '¡Casi! Repasa lo que falta.'; $('msg').textContent = t; hablar(t); pistaHasta = Date.now() + 1800; pintar(); setTimeout(pintar, 1900); }
+      else { fallo = true; sMal(); const t = q.cubre < .5 ? 'Te falta un trozo. ¡Sigue!' : q.fuera > .3 ? 'Intenta no salirte. ¡Otra vez!' : '¡Casi! Repasa lo que falta.'; $('msg').textContent = t; hablar(t); pistaHasta = Date.now() + 1800; pintar(); setTimeout(pintar, 1900); }
     };
     marcaNivel(); pintar();
     if (oido){ $('tOi').onclick = () => hablar('Escribe la ' + nombreL(L)); later(() => hablar('Escucha y escribe la letra ' + nombreL(L)), 250); }
