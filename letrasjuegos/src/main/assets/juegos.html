@@ -665,7 +665,8 @@ function trazo(oido){
       const pts = [].concat.apply([], lineas); if (pts.length < 3) return {ok:false, cubre:0, fuera:0};
       const rc = pick(15, 13, 11), rf = pick(22, 19, 16), mc = pick(.62, .72, .8), mf = pick(.42, .34, .27);
       const ini = pick(24, 19, 15);
-      const cov = mu.map(tr => lineas.map(l => { let c = 0; tr.forEach(q => { if (l.some(p => Math.hypot(p[0] - q[0], p[1] - q[1]) < rc)) c++; }); return Math.hypot(l[0][0] - tr[0][0], l[0][1] - tr[0][1]) > ini ? 0 : c / tr.length; }));
+      const cov = mu.map(tr => lineas.map(l => { let c = 0; tr.forEach(q => { if (l.some(p => Math.hypot(p[0] - q[0], p[1] - q[1]) < rc)) c++; }); let near = 0; l.forEach(p => { if (tr.some(q => Math.hypot(p[0] - q[0], p[1] - q[1]) < rf)) near++; });
+        return Math.hypot(l[0][0] - tr[0][0], l[0][1] - tr[0][1]) > ini || near / l.length < 1 - mf ? 0 : c / tr.length; }));
       const mejor = (i, usadas) => { if (i >= mu.length) return 1; let m = 0; for (let j = 0; j < lineas.length; j++){ if (usadas.indexOf(j) >= 0) continue; const v = Math.min(cov[i][j], mejor(i + 1, usadas.concat(j))); if (v > m) m = v; } return m; };
       const cub = mejor(0, []) * todos.length;
       let fu = 0; pts.forEach(p => { if (!todos.some(q => Math.hypot(p[0] - q[0], p[1] - q[1]) < rf)) fu++; });
