@@ -274,6 +274,86 @@ html,body{background:linear-gradient(180deg,#b9ecff 0%,#ffe9a0 38%,#ffc6e4 68%,#
 .vag.puesto::before,.vag.puesto::after{width:10px;height:10px;bottom:-7px;border-width:2px}
 .vag.no{animation:sac .4s}.vag.lat{animation:lat .6s infinite}
 
+/* ===== 2.ª tanda: lee y habla ===== */
+.lletra{display:block;margin:10px auto 4px;border:0;border-radius:30px;background:linear-gradient(160deg,#fff,#fff3d6);box-shadow:0 8px 0 rgba(0,0,0,.2),0 0 0 5px #fff;font-family:inherit;font-weight:bold;font-size:92px;padding:6px 34px;line-height:1.1}
+.lletra:active{transform:translateY(5px);box-shadow:0 3px 0 rgba(0,0,0,.2),0 0 0 5px #fff}
+.lletra.lat{animation:lat .5s}
+.lpala{display:flex;justify-content:center;flex-wrap:wrap;gap:10px;margin:10px 0 6px;padding:14px 8px;background:#fff;border-radius:24px;box-shadow:0 5px 0 rgba(0,0,0,.18)}
+.lsil{display:flex;gap:3px;padding:4px 6px;border-radius:14px;background:#f0f4ff}.lsil.junta{background:none;padding:4px 0}
+.lt{display:inline-block;min-width:34px;text-align:center;font-size:48px;font-weight:bold;line-height:1.1;border-radius:10px;padding:0 2px}
+.lt.lat{animation:lat .5s}
+.lpala.okp{background:linear-gradient(#c8f7d4,#a6f0bd)}.lpala.malp{background:#ffe0e6}
+.vere{font-size:30px;font-weight:bold;padding:2px 0}.vere.si{color:#16a34a}.vere.no{color:#dc2626}
+/* ===== piano ===== */
+.pstrip{display:flex;flex-wrap:wrap;gap:5px;justify-content:center;align-content:center;margin:6px 4px;min-height:84px}
+.pstrip b{min-width:34px;padding:3px 6px;border-radius:12px;background:#fff;font-size:20px;text-align:center;box-shadow:0 3px 0 rgba(0,0,0,.15);transition:transform .15s}
+.pstrip b.hecho{background:#c8f7d4;opacity:.75}.pstrip b.cur{background:#ffe27a;transform:scale(1.2);box-shadow:0 0 0 3px #ff9f1c}.pstrip b.oculta{background:rgba(255,255,255,.45);color:#999}
+.piano{position:relative;display:flex;gap:3px;height:200px;margin:8px 4px;padding:8px 6px 0;background:linear-gradient(#3a3550,#262338);border-radius:18px 18px 10px 10px;box-shadow:0 6px 0 rgba(0,0,0,.3)}
+.pk{flex:1;min-width:0;border:0;border-radius:0 0 12px 12px;background:linear-gradient(#fff,#ececf4 85%,#d6d6e4);box-shadow:0 6px 0 #a9a9bd;display:flex;align-items:flex-end;justify-content:center;padding:0 0 10px;touch-action:none;font-family:inherit}
+.pk span{width:78%;aspect-ratio:1;border-radius:50%;color:#fff;font-weight:bold;font-size:clamp(14px,5.4vw,25px);display:flex;align-items:center;justify-content:center;box-shadow:0 3px 0 rgba(0,0,0,.25)}
+.pk.down{transform:translateY(5px);box-shadow:0 1px 0 #a9a9bd;background:linear-gradient(#fff6c8,#ffe27a)}
+.pk.lit{background:linear-gradient(#fff6c8,#ffd23f)}
+.pk.mal{background:linear-gradient(#ffd0d8,#ffb3bf);animation:sac .35s}
+.pk.sig{animation:psig .9s infinite}
+@keyframes psig{0%,100%{box-shadow:0 6px 0 #a9a9bd,0 0 0 0 #ffd23f}50%{box-shadow:0 6px 0 #a9a9bd,0 0 16px 7px #ffd23f}}
+.pn{position:absolute;top:8px;width:8%;height:58%;transform:translateX(-50%);background:linear-gradient(#4a4a58,#111);border-radius:0 0 7px 7px;box-shadow:0 4px 0 #000;pointer-events:none;z-index:2}
+/* ===== colorea ===== */
+.cbar{width:min(300px,86%);height:12px;margin:4px auto 2px;border-radius:8px;background:rgba(0,0,0,.14);overflow:hidden}
+.cbar i{display:block;height:100%;width:0;border-radius:8px;background:linear-gradient(90deg,#ff5d8f,#ffd23f,#3cc46b);transition:width .25s}
+.paleta{display:flex;gap:5px;justify-content:center;margin:8px 0 2px}
+.colb{width:35px;height:35px;border-radius:50%;border:3px solid #fff;box-shadow:0 3px 0 rgba(0,0,0,.25);font-size:19px;padding:0;line-height:1;font-family:inherit;background:#fff}
+.colb.sel{transform:scale(1.22);border-color:#2b2d42}
+/* ===== encadena ===== */
+.cadena{display:flex;align-items:center;gap:2px;overflow-x:auto;padding:8px 6px;background:rgba(255,255,255,.6);border-radius:18px;min-height:96px;margin:4px 0}
+.eslab{flex:none;border:0;background:#fff;border-radius:16px;padding:4px 9px;box-shadow:0 4px 0 rgba(0,0,0,.18);text-align:center;font-family:inherit}
+.eslab .em{display:block;font-size:38px;line-height:1.1}.eslab b{display:block;font-size:15px}
+.eslab.nuevo{animation:pop .45s}
+.elink{flex:none;font-style:normal;font-size:20px}
+.puente{text-align:center;font-size:19px;margin:4px 0 6px}.puente div{margin-top:3px}
+.bl{border:0;border-radius:16px;background:#fff;box-shadow:0 4px 0 rgba(0,0,0,.2);font-family:inherit;font-weight:bold;font-size:30px;padding:0 12px;vertical-align:middle}
+.bl.lat{animation:lat .5s}
+.eop small{display:block;font-size:16px;font-weight:bold;margin-top:2px}
+/* ===== aventura ===== */
+.mapa{position:relative;margin:6px auto;background:linear-gradient(#c9f2a7,#9be3a0 55%,#7fd6b0);border-radius:24px;box-shadow:0 5px 0 rgba(0,0,0,.2),inset 0 0 0 4px rgba(255,255,255,.55);flex:none}
+.nodo{position:absolute;width:68px;height:68px;border-radius:50%;border:4px solid #fff;background:radial-gradient(circle at 35% 30%,#fff,#e8e8f6);font-family:inherit;font-weight:bold;font-size:34px;padding:0;box-shadow:0 5px 0 rgba(0,0,0,.25);display:flex;align-items:center;justify-content:center}
+.nodo span{position:absolute;bottom:-17px;left:50%;transform:translateX(-50%);font-size:13px;white-space:nowrap;letter-spacing:-2px}
+.nodo.ok{background:radial-gradient(circle at 35% 30%,#fff,#d9f9e0)}
+.nodo.act{animation:latido 1s infinite;border-color:#ffd23f}
+.nodo.cerr{background:#cfd3d8;font-size:26px}
+.nodo.mal{animation:sac .35s}
+@keyframes latido{50%{transform:scale(1.14)}}
+.aavat{position:absolute;font-style:normal;font-size:32px;animation:bob 1.2s infinite;pointer-events:none;z-index:3}
+.adeco{position:absolute;font-style:normal;font-size:26px;pointer-events:none;opacity:.9}
+.aest{display:inline-block;margin:0 4px;animation:pop .5s both}
+/* ===== caramelos ===== */
+.cgrid{position:relative;margin:6px auto;border-radius:20px;background:linear-gradient(#ffe6f2,#e4d9ff);box-shadow:0 5px 0 rgba(0,0,0,.2),inset 0 0 0 4px rgba(255,255,255,.7);overflow:hidden;touch-action:none;flex:none}
+.cnd{position:absolute;left:3px;top:3px;transition:transform .24s cubic-bezier(.3,.7,.4,1);will-change:transform}
+.cb{display:flex;align-items:center;justify-content:center;width:100%;height:100%;border-radius:38%;font-style:normal;font-weight:bold;color:#fff;text-shadow:0 2px 0 rgba(0,0,0,.35);box-shadow:inset 0 -5px 0 rgba(0,0,0,.18),0 3px 0 rgba(0,0,0,.25)}
+.cnd.sel{z-index:2}.cnd.sel .cb{box-shadow:0 0 0 4px #fff,0 0 14px 6px #ffd23f;transform:scale(1.08)}
+.cnd.pop{z-index:3}.cnd.pop .cb{animation:cpop .34s forwards}
+.cnd.pista .cb{animation:cpista .7s infinite}
+@keyframes cpop{40%{transform:scale(1.35)}100%{transform:scale(0);opacity:0}}
+@keyframes cpista{50%{transform:scale(1.2);box-shadow:0 0 0 4px #fff,0 0 12px 5px #ffd23f}}
+/* ===== caballero y dragon ===== */
+.darena{position:relative;height:210px;border-radius:22px;overflow:hidden;background:linear-gradient(#5b3b8c,#3a2466 58%,#2a1a4a);box-shadow:0 5px 0 rgba(0,0,0,.25),inset 0 0 0 3px rgba(255,255,255,.35);margin:4px 0}
+.darena::before{content:"🏰";position:absolute;left:50%;top:34px;transform:translateX(-50%);font-size:74px;opacity:.28}
+.dtop{position:relative;z-index:3;display:flex;justify-content:space-between;padding:7px 12px;font-size:17px;color:#fff;font-weight:bold;text-shadow:0 2px 0 rgba(0,0,0,.4)}
+.dsuelo{position:absolute;left:0;right:0;bottom:0;height:34px;background:linear-gradient(#8a6a4a,#5c4228);border-top:4px solid #6dbb4f}
+.dfig{position:absolute;left:0;right:0;bottom:26px;display:flex;justify-content:space-between;align-items:flex-end;padding:0 22px;z-index:2}
+.dkn{font-size:74px;line-height:1;position:relative;animation:bob2 2.2s infinite;filter:drop-shadow(0 6px 3px rgba(0,0,0,.35))}
+.dkn i{position:absolute;right:-18px;bottom:2px;font-size:36px;font-style:normal}
+.ddr{font-size:104px;line-height:1;animation:flota 3s infinite;filter:drop-shadow(0 6px 3px rgba(0,0,0,.35))}
+.dkn.ata{animation:dataca .75s}.ddr.golpe{animation:dgolpe .52s}.dkn.herido{animation:dherido .52s}.ddr.cae{animation:dcae 1s forwards}
+@keyframes dataca{0%{transform:translateX(0) rotate(0)}40%{transform:translateX(150px) rotate(14deg) scale(1.15)}100%{transform:translateX(0) rotate(0)}}
+@keyframes dgolpe{0%,100%{transform:translateX(0);filter:none}20%{transform:translateX(12px);filter:brightness(1.8) sepia(1) saturate(6) hue-rotate(-30deg)}50%{transform:translateX(-10px)}80%{transform:translateX(8px)}}
+@keyframes dherido{0%,100%{transform:translateX(0)}25%{transform:translateX(-12px);filter:brightness(1.7) sepia(1) saturate(6) hue-rotate(-30deg)}60%{transform:translateX(10px)}}
+@keyframes dcae{to{transform:translateY(40px) rotate(70deg);opacity:.85}}
+.dfuego{position:absolute;right:92px;bottom:70px;font-style:normal;font-size:46px;z-index:4;animation:dfuegoA .8s ease-in forwards;pointer-events:none}
+@keyframes dfuegoA{0%{transform:translateX(0) scale(.5);opacity:1}100%{transform:translateX(-215px) scale(1.5);opacity:.4}}
+.dflot{position:absolute;top:56px;z-index:5;font-size:30px;animation:dflot 1.1s forwards;pointer-events:none;text-shadow:0 2px 0 #fff}
+@keyframes dflot{to{transform:translateY(-48px);opacity:0}}
+.dtesoro{position:absolute;right:50px;bottom:28px;font-style:normal;font-size:50px;z-index:3;animation:pop .6s both}
+
 </style>
 </head>
 <body>
@@ -399,6 +479,10 @@ function menu(){
     ['trazo','✏️','Escribir letras','Con el dedo','#ff5a6e'],
     ['escribe','⌨️','Escribe la palabra','Con las letras','#2ec4b6'],
     ['silab','🧱','Une sílabas','Forma la palabra','#ffb000'],
+    ['sec','🎤 Lee y habla'],
+    ['leeletra','🔤','Di la letra','Toca, escucha y repite','#ff6b6b'],
+    ['leepal','📖','Lee la palabra','Léela en voz alta','#3a86ff'],
+    ['leefra','📜','Lee la frase','¿Está bien o no?','#9d4edd'],
     ['leer','🎤','Leer en voz alta','El móvil te escucha','#9d4edd'],
     ['sec','🎮 Juegos de acción'],
     ['snake','🐍','Serpiente','Come la letra','#2f9e3f'],
@@ -409,6 +493,10 @@ function menu(){
     ['rana','🐸','Rana saltarina','Salta y escribe','#2a9d8f'],
     ['ruleta','🎡','Ruleta','Gira y acierta','#d62828'],
     ['oca','🎲','Juego de la oca','Tira el dado','#7209b7'],
+    ['corre','🏃','Corre y salta','Salta y coge la letra','#2a9d8f'],
+    ['cesta','🧺','Cesta de cosas','Atrapa lo que empieza por…','#f77f00'],
+    ['linterna','🔦','Linterna en la cueva','Busca en la oscuridad','#3d348b'],
+    ['dragon','🐉','Caballero y dragón','Vence al dragón','#c1121f'],
     ['sec','🧠 Juegos para pensar'],
     ['simon','🎹','Simón dice','Repite los sonidos','#ff6b6b'],
     ['bingo','🎱','Bingo','Marca la letra','#3a86ff'],
@@ -422,6 +510,11 @@ function menu(){
     ['mercado','🛒','Mercado','La lista de la compra','#43aa8b'],
     ['sombras','🌑','Sombras','¿De quién es?','#495057'],
     ['tren','🚂','Tren del abecedario','Ordena los vagones','#e5383b'],
+    ['piano','🎶','Piano de letras','Toca y escucha','#ff5d8f'],
+    ['colorea','🎨','Colorea la letra','Pinta con el dedo','#06a77d'],
+    ['encadena','🔗','Palabras encadenadas','La última es la primera','#118ab2'],
+    ['aventura','🗺️','Aventura del abecedario','De la A a la Z','#e07a00'],
+    ['caramelos','🍬','Caramelos de letras','Junta 3 iguales','#d62f8c'],
     ['sec','🔤 Las letras'],
     ['pesca','🎣','Pesca letras','Pesca la letra','#0096c7'],
     ['globos','🎈','Globos','Pincha la letra','#ff4d6d'],
@@ -465,7 +558,7 @@ function jugar(id, nombre){
   reiniciar = () => jugar(id, nombre);
   marcador();
   epoca++; limpia();
-  ({snake:snake, carrera:carrera, topos:topos, meteoros:meteoros, ladrillos:ladrillos, rana:rana, ruleta:ruleta, oca:oca, simon:simon, bingo:bingo, ahorcado:ahorcado, puzle:puzle, casitas:casitas, veoveo:veoveo, gemelas:gemelas, rasca:rasca, tesoro:tesoro, mercado:mercado, sombras:()=>quiz(gSombras), tren:tren, pegas:pegatinas, nombreJ:nombreJ, frases:frasesJ, pesca:pesca, sopa:sopa, album:album, comecoco:comecoco, une:une, oidoL:()=>trazo(1), oidoP:()=>escribe(1), conocer:()=>conocer(), trazo:()=>trazo(), escribe:()=>escribe(), silab:silab, leer:leer, cuentasil:()=>quiz(gCuentaSil), primsil:()=>quiz(gPrimSil), rima:()=>quiz(gRima), dictado:()=>quiz(gDictado), palabra:()=>quiz(gPalabra), ultima:()=>quiz(gUltima), intrusa:()=>quiz(gIntrusa), minus:()=>quiz(gMinus), nombre:()=>quiz(gNombre), tipo:()=>quiz(gTipo), sig:()=>quiz(gSig), cuenta:()=>quiz(gCuenta), ordena:ordena, caza:caza, globos:globos, escucha:()=>quiz(gEscucha), empieza:()=>quiz(gEmpieza), dibujo:()=>quiz(gDibujo), falta:()=>quiz(gFalta), sil:()=>quiz(gSil), mayus:()=>quiz(gMayus), memoria:memoria})[id]();
+  ({leeletra:leeLetra, leepal:leePalabra, leefra:leeFrase, corre:corre, cesta:cesta, linterna:linterna, dragon:dragon, piano:piano, colorea:colorea, encadena:encadena, aventura:aventura, caramelos:caramelos, snake:snake, carrera:carrera, topos:topos, meteoros:meteoros, ladrillos:ladrillos, rana:rana, ruleta:ruleta, oca:oca, simon:simon, bingo:bingo, ahorcado:ahorcado, puzle:puzle, casitas:casitas, veoveo:veoveo, gemelas:gemelas, rasca:rasca, tesoro:tesoro, mercado:mercado, sombras:()=>quiz(gSombras), tren:tren, pegas:pegatinas, nombreJ:nombreJ, frases:frasesJ, pesca:pesca, sopa:sopa, album:album, comecoco:comecoco, une:une, oidoL:()=>trazo(1), oidoP:()=>escribe(1), conocer:()=>conocer(), trazo:()=>trazo(), escribe:()=>escribe(), silab:silab, leer:leer, cuentasil:()=>quiz(gCuentaSil), primsil:()=>quiz(gPrimSil), rima:()=>quiz(gRima), dictado:()=>quiz(gDictado), palabra:()=>quiz(gPalabra), ultima:()=>quiz(gUltima), intrusa:()=>quiz(gIntrusa), minus:()=>quiz(gMinus), nombre:()=>quiz(gNombre), tipo:()=>quiz(gTipo), sig:()=>quiz(gSig), cuenta:()=>quiz(gCuenta), ordena:ordena, caza:caza, globos:globos, escucha:()=>quiz(gEscucha), empieza:()=>quiz(gEmpieza), dibujo:()=>quiz(gDibujo), falta:()=>quiz(gFalta), sil:()=>quiz(gSil), mayus:()=>quiz(gMayus), memoria:memoria})[id]();
 }
 window.atras = () => {
   if (!$('modal').hidden){ cerrarLetras(); return 1; }
@@ -869,6 +962,7 @@ function trazo(oido){
       if (prog){ prog.forEach(l => { if (!l.length) return; ctx.beginPath(); l.forEach((q, i) => i ? ctx.lineTo(q[0], q[1]) : ctx.moveTo(q[0], q[1])); ctx.stroke(); }); }
       if (nivel < 3 && !prog) mu.forEach((pts, i) => { const q = pts[0]; ctx.fillStyle = '#3cc46b'; ctx.beginPath(); ctx.arc(q[0], q[1], 4.6, 0, 7); ctx.fill(); ctx.fillStyle = '#fff'; ctx.font = 'bold 7px sans-serif'; ctx.textAlign = 'center'; ctx.fillText(i + 1, q[0], q[1] + 2.5); });
     }
+    const consejo = () => nivel < 3 ? '👆 Pon el dedo en el punto verde' : '✍️ Escríbela tú solo, entre las dos líneas';
     function nota(){
       const pts = [].concat.apply([], lineas); if (pts.length < 3) return {ok:false, cubre:0, fuera:0};
       const rc = pick(15, 13, 11), rf = pick(22, 19, 16), mc = pick(.62, .72, .8), mf = pick(.42, .34, .27);
@@ -890,7 +984,7 @@ function trazo(oido){
     cv.onpointerdown = e => { if (hecho) return; e.preventDefault(); try { cv.setPointerCapture(e.pointerId); } catch (x) {} lineas.push([pos(e)]); pintar(); };
     cv.onpointermove = e => { if (hecho || !lineas.length || e.buttons === 0 && e.pressure === 0) return; lineas[lineas.length - 1].push(pos(e)); pintar(); };
     cv.onpointerup = () => { if (hecho) return; if (lineas.length >= mu.length && nota().ok) acierta(); };
-    zona.querySelectorAll('#nv .chip').forEach(b => b.onclick = () => { nivel = +b.dataset.n; S.tn = nivel; marcaNivel(); pintar(); hablar(nivel === 1 ? 'Repasa por encima de la letra.' : nivel === 2 ? 'Ahora sigue los puntitos.' : 'Ahora escríbela tú solo.'); });
+    zona.querySelectorAll('#nv .chip').forEach(b => b.onclick = () => { nivel = +b.dataset.n; S.tn = nivel; marcaNivel(); pintar(); $('msg').textContent = consejo(); hablar(nivel === 1 ? 'Repasa por encima de la letra. Pon el dedo en el punto verde.' : nivel === 2 ? 'Ahora sigue los puntitos. Pon el dedo en el punto verde.' : 'Ahora escríbela tú solo, entre las dos líneas.'); });
     zona.querySelectorAll('[data-m]').forEach(b => b.onclick = () => { S.may = +b.dataset.m; guardar(); epoca++; trazo(oido); });
     $('tB').onclick = () => { lineas = []; $('msg').textContent = ''; pintar(); };
     $('tM').onclick = () => {
@@ -904,7 +998,7 @@ function trazo(oido){
     };
     marcaNivel(); pintar();
     if (oido){ $('tOi').onclick = () => hablar('Escribe ' + nombreL(L)); later(() => hablar('Escucha y escribe la letra ' + nm(L)), 250); }
-    else later(() => hablar('Escribe ' + nombreL(L) + '. Pon el dedo en el punto verde.'), 250);
+    else { $('msg').textContent = consejo(); later(() => hablar('Escribe ' + nombreL(L) + '. ' + (nivel < 3 ? 'Pon el dedo en el punto verde.' : 'Hazlo tú solo, entre las dos líneas.')), 250); }
   }
   ronda();
 }
@@ -2220,6 +2314,781 @@ function tren(){
     later(() => hablar(instr), 300);
   }
   ronda();
+}
+
+
+/* ======================================================================
+   12 JUEGOS NUEVOS (2.ª tanda) · utilidades comunes
+   ====================================================================== */
+/* ---- cómo puede sonar el nombre de cada letra cuando el niño la dice (el reconocedor de voz duda con be/ve, ce/se…) ---- */
+const ALIAS = {a:['a'], b:['b','be','ve','uve'], c:['c','ce','se','the','ze'], d:['d','de'], e:['e','eh','he'], f:['f','efe','efes'], g:['g','ge','je','he'], h:['h','hache','ache','ach'], i:['i','y','hi'], j:['j','jota','hota','jotas'], k:['k','ka','ca','kas'], l:['l','ele','el'], m:['m','eme','em'], n:['n','ene','en'], 'ñ':['ñ','eñe','enye','eñes'], o:['o','oh','ho'], p:['p','pe','pes'], q:['q','cu','ku','qu','cus'], r:['r','erre','ere','er'], s:['s','ese','es','eses'], t:['t','te','the'], u:['u','hu','uh'], v:['v','uve','ve','be','b'], w:['w','uve doble','doble ve','doble u','uvedoble'], x:['x','equis','ekis'], y:['y','ye','i griega','igriega','ie'], z:['z','zeta','seta','ceta','zetas']};
+function okNombreL(L, alts){
+  const al = ALIAS[L] || [L, NOM[L]];
+  return (alts || []).some(t => { const x = lNorm(t), toks = x.split(' '); return al.some(a => x === a || toks.indexOf(a) >= 0 || (a.indexOf(' ') > 0 && x.indexOf(a) >= 0)) || (NOM[L].length >= 4 && lDist(x, NOM[L]) <= 1); });
+}
+const okPalabraL = (L, alts) => (alts || []).some(t => { const w = lNorm(t).split(' ').filter(Boolean); return w.length > 0 && w[0][0] === L; });
+
+/* ---- el móvil escucha al niño (Android: puente JuegosLetras.listen · navegador: reconocimiento de voz del navegador) ---- */
+let sRec = null;
+function oirMic(ep, on){                                                       // on({e:'prep'|'listo'|'texto'|'error', text, error})
+  let activo = false, to = 0;
+  const parar = () => { try { if (B && B.stopListen) B.stopListen(); else if (sRec) sRec.stop(); } catch (e) {} };
+  const arma = ms => { clearTimeout(to); to = setTimeout(() => { if (ep === epoca && activo){ activo = false; parar(); on({e:'error', error:'7'}); } }, ms); };   // por si el móvil nunca contesta
+  window.onHeard = r => {
+    if (ep !== epoca) return;
+    if (r.ready){ arma(15000); on({e:'listo'}); return; }
+    if (r.error){ clearTimeout(to); activo = false; on({e:'error', error:r.error}); return; }
+    if (r.text){ clearTimeout(to); activo = false; on({e:'texto', text:r.text}); }
+  };
+  return {
+    empieza(){
+      if (activo){ parar(); return; }
+      activo = true; on({e:'prep'}); arma(9000);
+      try { if (B && B.stopSpeak) B.stopSpeak(); else if (window.speechSynthesis) speechSynthesis.cancel(); } catch (e) {}
+      if (B && B.listen){ B.listen('es-ES'); return; }
+      const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SR){ activo = false; on({e:'error', error:'noservice'}); return; }
+      sRec = new SR(); sRec.lang = 'es-ES'; sRec.maxAlternatives = 5; sRec.interimResults = false;
+      sRec.onstart = () => window.onHeard({ready:true});
+      sRec.onresult = e => { const l = []; for (let k = 0; k < e.results[0].length; k++) l.push(e.results[0][k].transcript); window.onHeard({text:l}); };
+      sRec.onerror = e => window.onHeard({error:e.error === 'not-allowed' ? 'permission' : '7'});
+      sRec.onend = () => { if (activo) window.onHeard({error:'7'}); };
+      try { sRec.start(); } catch (e) { window.onHeard({error:'7'}); }
+    }
+  };
+}
+function micUI(ep, o){                                                         // o = {btn, msg(texto, voz), onTexto(alternativas)}
+  const s = oirMic(ep, r => {
+    if (r.e === 'prep'){ o.btn.classList.add('on'); o.msg('👂 Preparando…'); }
+    else if (r.e === 'listo'){ o.msg('👂 Te escucho… ¡habla ahora!'); }
+    else if (r.e === 'texto'){ o.btn.classList.remove('on'); o.onTexto(r.text); }
+    else { o.btn.classList.remove('on');
+      if (r.error === 'permission') o.msg('Necesito permiso para usar el micrófono.', 'Necesito permiso para usar el micrófono.');
+      else if (r.error === 'noservice') o.msg('Este móvil no tiene reconocimiento de voz.', 'Este móvil no puede escucharte.');
+      else o.msg('No te he oído. Toca el micrófono y habla más fuerte.', 'No te he oído. Habla un poco más fuerte.'); }
+  });
+  o.btn.onclick = () => s.empieza();
+  salidas.push(() => { try { if (B && B.stopListen) B.stopListen(); else if (sRec) sRec.stop(); } catch (e) {} });
+  return s;
+}
+const MICHTML = '<button class="lmic" id="lmic">🎤<b>Tocar y hablar</b></button><div class="coins lres" id="lmsg" style="min-height:64px"></div>';
+const NOMIC = '<div class="coins lres" id="lmsg" style="min-height:64px"></div><div class="coins" style="font-size:15px">🎤 Este móvil no puede escuchar. Un mayor puede decir si está bien:</div><div class="bts"><button class="grande" id="lSi" style="background:#c8f7d4">👍 Está bien</button><button class="grande" id="lNo" style="background:#ffe0e6">🔁 Otra vez</button></div>';
+function veredicto(ok, extra){ $('lmsg').innerHTML = '<div class="vere ' + (ok ? 'si' : 'no') + '">' + (ok ? '✅ ¡Está bien!' : '❌ Todavía no') + '</div>' + (extra || ''); }
+
+/* ---- una pregunta dentro de una ventana, avisando de cada fallo ---- */
+function miniQ2(host, gen, cb, onMal){
+  const q = gen(); let fallo = false, hecho = false; window.__q = q;
+  host.innerHTML = '<div class="preg" style="margin:2px 0 4px">' + q.p + '</div><div class="big" style="min-height:0;font-size:' + (q.big && q.big.length > 12 ? 60 : 70) + 'px">' + (q.big || '') + '</div><div class="ops n' + q.ops.length + '" style="margin-top:8px"></div>';
+  host.querySelector('.big').onclick = () => hablar(q.voz);
+  q.ops.forEach(o => {
+    const b = document.createElement('button'); b.className = 'op' + (o.emo ? ' emo' : '') + (o.txt ? ' txt' : ''); b.innerHTML = o.h; b.style.minHeight = '78px'; if (o.c) b.style.color = o.c;
+    b.onclick = () => {
+      if (hecho) return;
+      if (o.v === q.ok){ hecho = true; b.classList.add('bien'); sOk(); vib(30); hablar(q.dice || '¡Muy bien!'); later(() => cb(fallo), 1200); if (q.rev) q.rev(host.querySelector('.big')); }
+      else { fallo = true; b.classList.remove('mal'); void b.offsetWidth; b.classList.add('mal'); sMal(); hablar(o.say || 'Prueba otra vez'); if (onMal) onMal(); }
+    };
+    host.querySelector('.ops').appendChild(b);
+  });
+  later(() => hablar(q.voz), 200);
+}
+
+/* ---- preguntas sobre UNA letra concreta (k = número de opciones) ---- */
+function qNombre(L, k){ const o = mezclar([L].concat(otras(L, k - 1))); return {p:'Toca la letra que suena', big:'🔊', voz:nm(L), ok:L, ops:o.map(optL), dice:'Sí, ' + nombreL(L)}; }
+function qEmpiezaN(L, k){
+  const bueno = uno(pIni(L)), ds = dedupe(mezclar(sinIni(L))).filter(p => p[1] !== bueno[1]).slice(0, k - 1);
+  return {p:'¿Qué dibujo empieza por la <b style="color:' + col(L) + '">' + L + '</b>?', big:'<b style="color:' + col(L) + '">' + letraGrande(L) + '</b>', voz:'¿Qué dibujo empieza por ' + nombreL(L) + '?', ok:bueno[0],
+    ops:mezclar([bueno].concat(ds)).map(x => ({h:x[1], v:x[0], emo:1, say:x[0] + ' no empieza por ' + nombreL(L)})), dice:bueno[0] + ' empieza por ' + nombreL(L)};
+}
+function qMayuL(L, k){ const o = mezclar([L].concat(otras(L, k - 1))); return {p:'Busca la letra <b>grande</b> de la «' + L + '»', big:'<b style="color:' + col(L) + '">' + L + '</b>', voz:'Busca la letra grande de ' + nombreL(L), ok:L, ops:o.map(x => ({h:x.toUpperCase(), v:x, c:col(x), say:'Esa es ' + nombreL(x)})), dice:'Sí, esa es la grande de ' + nombreL(L)}; }
+function qMinuL(L, k){ const o = mezclar([L].concat(otras(L, k - 1))); return {p:'Busca la letra <b>pequeña</b> de la «' + L.toUpperCase() + '»', big:'<b style="color:' + col(L) + '">' + L.toUpperCase() + '</b>', voz:'Busca la letra pequeña de ' + nombreL(L), ok:L, ops:o.map(x => ({h:x, v:x, c:col(x), say:'Esa es ' + nombreL(x)})), dice:'Sí, esa es la pequeña de ' + nombreL(L)}; }
+function qIntrusoL(L, k){
+  const buenos = dedupe(mezclar(pIni(L))).slice(0, k - 1), malo = uno(dedupe(mezclar(sinIni(L))).filter(p => buenos.every(b => b[1] !== p[1])));
+  return {p:'¿Cuál <b>no</b> empieza por la <b style="color:' + col(L) + '">' + L + '</b>?', big:'🕵️', voz:'¿Cuál no empieza por ' + nombreL(L) + '?', ok:malo[0], ops:mezclar(buenos.concat([malo])).map(x => ({h:x[1], v:x[0], emo:1, say:x[0] + ' sí empieza por ' + nombreL(L)})), dice:malo[0] + ' no empieza por ' + nombreL(L)};
+}
+
+/* ---- nota de piano: dos ondas con ataque y caída suaves ---- */
+function nota(f, d){
+  try { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); const t = AC.currentTime, du = d || .6;
+    [[1, .2, 'triangle'], [2, .06, 'sine']].forEach(a => { const o = AC.createOscillator(), g = AC.createGain(); o.type = a[2]; o.frequency.value = f * a[0]; g.gain.setValueAtTime(.0001, t); g.gain.linearRampToValueAtTime(a[1], t + .012); g.gain.exponentialRampToValueAtTime(.0008, t + du); o.connect(g); g.connect(AC.destination); o.start(t); o.stop(t + du + .05); }); } catch (e) {}
+}
+
+/* ====================================================================
+   LEE Y HABLA · el móvil escucha al niño y dice si está bien o no
+   ==================================================================== */
+/* ---- 1. Di la letra: toca la letra, escucha su nombre y repítelo ---- */
+function leeLetra(){
+  limpia(); const ep = ++epoca; const NR = 5; let n = 0, bien = 0, ant = '';
+  function ronda(){
+    if (n >= NR){ fin(bien, NR, leeLetra); return; }
+    const modo = DF() === 3 ? 'pal' : 'nom', sinMic = !puedeEscuchar();
+    let L = uno(activas()); for (let t = 0; t < 8 && L === ant && activas().length > 1; t++) L = uno(activas()); ant = L;
+    const ej = pIni(L).length ? uno(pIni(L)) : null; let intentos = 0, hecho = false;
+    zona.innerHTML = puntos(n, NR) + '<div class="preg" style="margin:2px 0">' + (modo === 'nom' ? '👆 Toca la letra y escucha' : '🗣️ Palabra que empiece por…') + '</div>' +
+      '<button class="lletra" id="lL" style="color:' + col(L) + '">' + letraGrande(L) + '</button>' +
+      (ej && DF() === 1 && modo === 'nom' ? '<div class="big" style="min-height:0;font-size:56px;margin:0">' + ej[1] + '<small style="display:block;font-size:20px">' + ej[0] + '</small></div>' : '') +
+      (sinMic ? NOMIC : MICHTML) + '<div class="bts"><button class="grande" id="lEs" style="background:#e6f0ff">🔊 Escuchar</button><button class="grande" id="lSa" style="background:#eee">⏭️</button></div>';
+    const msg = (t, v) => { $('lmsg').innerHTML = t; if (v) hablar(v); };
+    msg(modo === 'nom' ? 'Toca la letra, escucha y dila tú.' : 'Toca el micrófono y di una palabra.');
+    $('lL').onclick = () => { const b = $('lL'); b.classList.remove('lat'); void b.offsetWidth; b.classList.add('lat'); beep(300 + ALFA.indexOf(L) * 14, .08, 'triangle'); hablar(nm(L)); };
+    $('lEs').onclick = () => hablar(modo === 'nom' ? 'Esta letra se llama ' + nm(L) : 'Di una palabra que empiece por ' + nombreL(L));
+    $('lSa').onclick = () => { n++; ronda(); };
+    const bueno = oidos => {
+      if (hecho) return; hecho = true; if (!intentos) bien++; ganar(PT(), 1); punto(L, 2); sOk(); vib(40); const dicho = oidos && oidos[0] ? oidos[0] : '';
+      veredicto(true, modo === 'pal' && dicho ? '<small style="display:block;color:#776">He oído: «' + dicho + '»</small>' : '');
+      hablar(modo === 'nom' ? '¡Está bien! Es ' + nombreL(L) : '¡Está bien! ' + (dicho || 'Esa palabra') + ' empieza por ' + nombreL(L)); n++; later(ronda, 2600);
+    };
+    const malo = oidos => {
+      if (hecho) return; intentos++; sMal(); veredicto(false, oidos && oidos[0] ? '<small style="display:block;color:#776">He oído: «' + oidos[0] + '»</small>' : '');
+      if (intentos >= 3){ hecho = true; hablar('No pasa nada. Esta letra se llama ' + nm(L) + '. Vamos con otra.'); n++; later(ronda, 2800); }
+      else hablar(modo === 'nom' ? 'Todavía no. Esta letra se llama ' + nm(L) + '. Dilo otra vez.' : 'Todavía no. Piensa en algo que empiece por ' + nombreL(L) + '.');
+    };
+    if (sinMic){ $('lSi').onclick = () => bueno([]); $('lNo').onclick = () => malo([]); }
+    else micUI(ep, {btn:$('lmic'), msg, onTexto:alts => (modo === 'nom' ? okNombreL(L, alts) : okPalabraL(L, alts)) ? bueno(alts) : malo(alts)});
+    window.__dbg = {L, modo, get n(){ return n; }};
+    later(() => hablar(modo === 'nom' ? (n === 0 ? 'Toca la letra y escucha cómo se llama. Después dila tú.' : 'Toca la letra y dila tú.') : 'Di una palabra que empiece por ' + nombreL(L)), 300);
+  }
+  ronda();
+}
+
+/* ---- 2 y 3. Lee la palabra / Lee la frase ---- */
+function leeTexto(tipo){
+  limpia(); const ep = ++epoca; const NR = tipo === 'pal' ? 6 : 5; let n = 0, bien = 0;
+  const act = activas(), okl = f => Array.from(base(f)).every(c => ' ,.¡!¿?'.indexOf(c) >= 0 || act.indexOf(c) >= 0), len = w => Array.from(base(w)).length, nw = s => s.split(' ').length;
+  let lista;
+  if (tipo === 'pal'){
+    const lo = pick(2, 3, 4), hi = pick(4, 6, 9);
+    let pool = dedupe(ALLW.filter(p => okl(p[0]) && len(p[0]) >= lo && len(p[0]) <= hi));
+    if (pool.length < NR) pool = dedupe(pool.concat(palsAct().filter(p => len(p[0]) <= hi)));
+    if (pool.length < NR) pool = dedupe(pool.concat(ALLW.filter(p => len(p[0]) <= 6)));
+    lista = mezclar(pool);
+  } else {
+    const gen = palsAct().map(p => uno([Cap(ART(p[0])) + ' ' + p[0], 'Yo veo ' + ART(p[0]) + ' ' + p[0], 'Me gusta ' + ART(p[0]) + ' ' + p[0], 'Mira ' + ART(p[0]) + ' ' + p[0] + ' de mamá']));
+    const f2 = LFR['2'].filter(okl), f3 = LFR['3'].filter(okl), cortas = f2.length >= 4 ? f2 : f2.concat(gen.filter(s => nw(s) <= 3)), largas = f3.length >= 4 ? f3 : f3.concat(gen.filter(s => nw(s) >= 3));
+    const medias = largas.filter(s => nw(s) <= 5), grandes = largas.filter(s => nw(s) >= 5);
+    lista = mezclar(DF() === 1 ? cortas : DF() === 2 ? (medias.length >= NR ? medias : largas) : (grandes.length >= NR ? grandes : largas));
+    if (!lista.length) lista = mezclar(gen);
+  }
+  function ronda(){
+    if (n >= NR){ fin(bien, NR, () => leeTexto(tipo)); return; }
+    const item = lista[n % lista.length], texto = tipo === 'pal' ? item[0] : item, emo = tipo === 'pal' ? item[1] : '', pal = texto.split(' '), sinMic = !puedeEscuchar(); let intentos = 0, hecho = false, cuerpo;
+    if (tipo === 'pal'){
+      const sil = silabear(texto); let k = 0;
+      cuerpo = '<div class="lpala" id="lf">' + sil.map(s => '<span class="lsil' + (DF() === 3 ? ' junta' : '') + '">' + Array.from(s).map(ch => { const t = DF() === 3 || (DF() === 2 && k === 0) ? ch.toUpperCase() : ch; k++; return '<b class="lt" data-l="' + ch + '" style="color:' + col(base(ch)) + '">' + t + '</b>'; }).join('') + '</span>').join('') + '</div>' +
+        '<div class="big" id="ldib" style="min-height:0;font-size:64px;margin:0">' + (DF() === 1 ? emo : '❔') + '</div>';
+    } else cuerpo = '<div class="lfrase" id="lf">' + pal.map((w, i) => '<span data-i="' + i + '">' + (DF() === 3 ? w.toUpperCase() : w) + '</span>').join(' ') + '</div>';
+    zona.innerHTML = puntos(n, NR) + '<div class="preg" style="margin:2px 0">' + (tipo === 'pal' ? '📖 Lee la palabra' : '📜 Lee la frase') + '</div>' + cuerpo + (sinMic ? NOMIC : MICHTML) +
+      '<div class="bts"><button class="grande" id="lEs" style="background:#e6f0ff">🔊 Escuchar</button><button class="grande" id="lLe" style="background:#fff3c4">🐢 Despacio</button><button class="grande" id="lSa" style="background:#eee">⏭️</button></div>';
+    const msg = (t, v) => { $('lmsg').innerHTML = t; if (v) hablar(v); };
+    msg('Toca el micrófono y lee en voz alta.');
+    if (tipo === 'pal') zona.querySelectorAll('#lf .lt').forEach(b => b.onclick = () => { b.classList.remove('lat'); void b.offsetWidth; b.classList.add('lat'); const L = base(b.dataset.l); beep(300 + Math.max(0, ALFA.indexOf(L)) * 14, .06, 'triangle'); hablar(nm(L)); });
+    else zona.querySelectorAll('#lf span').forEach(s => s.onclick = () => { const w = pal[+s.dataset.i], sl = silabear(w); hablar(sl.length > 1 ? sl.join(', ') + '. ' + w : w); });
+    $('lEs').onclick = () => hablar(texto);
+    $('lLe').onclick = () => { try { const t = (tipo === 'pal' ? silabear(texto) : pal).join('... '); if (B && B.speak) B.speak(t, .55); else hablar(texto); } catch (e) {} };
+    $('lSa').onclick = () => { n++; ronda(); };
+    const exito = oido => {
+      hecho = true; if (tipo === 'pal') $('ldib').textContent = emo; if (intentos <= 1) bien++; ganar(tipo === 'pal' ? PT() + 1 : PT() + 3, 1); punto(base(texto)[0], 1); sOk(); vib(40);
+      veredicto(true, oido ? '<small style="display:block;color:#776">He oído: «' + oido + '»</small>' : ''); hablar(uno(['¡Está bien! Has leído ' + texto, '¡Muy bien leído!', '¡Genial! Lo has leído perfecto.'])); n++; later(ronda, 2800);
+    };
+    const corregir = alts => {
+      if (hecho) return; intentos++; const c = lComparar(texto, alts), todo = c.n === lNorm(texto).split(' ').length;
+      if (tipo === 'pal'){ const lf = $('lf'); lf.classList.toggle('okp', todo); lf.classList.toggle('malp', !todo); }
+      else zona.querySelectorAll('#lf span').forEach((s, q) => { s.className = c.bien[q] ? 'ok' : 'mal'; });
+      const oido = c.oido ? '<small style="display:block;color:#776">He oído: «' + c.oido + '»</small>' : '';
+      if (todo){ exito(c.oido); return; }
+      sMal(); const mal = pal.filter((w, i) => !c.bien[i]);
+      veredicto(false, oido + (tipo === 'fra' && c.n > 0 ? '<small style="display:block">Repasa: <b style="color:#dc2626">' + mal.join(', ') + '</b></small>' : ''));
+      if (intentos >= 4){ hecho = true; hablar('Vamos con otra. Escucha cómo se lee: ' + texto); n++; later(ronda, 4800); }
+      else if (intentos >= 3) hablar('Escucha cómo se lee: ' + (tipo === 'pal' ? silabear(texto).join(', ') + '. ' : '') + texto + '. Ahora tú.');
+      else if (c.n === 0) hablar('No lo he entendido bien. Lee otra vez, despacito.');
+      else { const sl = silabear(mal[0]); hablar('Casi. Fíjate en ' + (sl.length > 1 ? sl.join(', ') + '. ' : '') + mal[0] + '. Lee otra vez.'); }
+    };
+    if (sinMic){ $('lSi').onclick = () => { if (!hecho){ intentos++; exito(''); } }; $('lNo').onclick = () => { if (hecho) return; intentos++; veredicto(false); sMal(); hablar('Inténtalo otra vez. Escucha: ' + texto); }; }
+    else micUI(ep, {btn:$('lmic'), msg, onTexto:corregir});
+    window.__dbg = {texto, pal, tipo, get n(){ return n; }, get intentos(){ return intentos; }};
+    later(() => hablar(n === 0 ? 'Lee en voz alta lo que pone. Toca el micrófono para empezar.' : 'Toca el micrófono y lee.'), 300);
+  }
+  ronda();
+}
+function leePalabra(){ leeTexto('pal'); }
+function leeFrase(){ leeTexto('fra'); }
+
+/* ====================================================================
+   PIANO · COLOREA · ENCADENA · AVENTURA
+   ==================================================================== */
+/* ---- 4. Piano de letras: cada tecla es una letra, suena una nota y dice su nombre ---- */
+const NOTAS = [262, 294, 330, 349, 392, 440, 494, 523];
+const CANCIONES = [{n:'Estrellita', m:[0, 0, 4, 4, 5, 5, 4, 3, 3, 2, 2, 1, 1, 0]}, {n:'Fray Santiago', m:[0, 1, 2, 0, 0, 1, 2, 0, 2, 3, 4, 2, 3, 4]}, {n:'Oda a la alegría', m:[2, 2, 3, 4, 4, 3, 2, 1, 0, 0, 1, 2, 2, 1, 1]}, {n:'La ovejita', m:[2, 1, 0, 1, 2, 2, 2, 1, 1, 1, 2, 4, 4]}];
+function piano(){
+  limpia(); const ep = ++epoca; const RR = 3, nK = pick(6, 8, 8), tol = pick(4, 3, 1);
+  const letras = rellena(mezclar(activas()).slice(0, nK), nK).slice(0, nK).sort((a, b) => ALFA.indexOf(a) - ALFA.indexOf(b));
+  const lista = mezclar(CANCIONES.filter(c => Math.max.apply(null, c.m) < nK)).slice(0, RR);
+  let r = 0, pos = 0, fallos = 0, bien = 0, demo = false, parado = false, dj = 0, song = lista[0];
+  zona.innerHTML = '<div class="preg" id="cP"></div><div class="pstrip" id="pS"></div><div class="piano" id="pI"></div><div class="bts"><button class="grande" id="pEs" style="background:#e6f0ff">👂 Escuchar</button><button class="grande" id="pSa" style="background:#eee">⏭️</button></div>';
+  const pI = $('pI'), teclas = [];
+  letras.forEach((L, i) => { const k = document.createElement('button'); k.className = 'pk'; k.innerHTML = '<span style="background:' + col(L) + '">' + L.toUpperCase() + '</span>'; k.onpointerdown = e => { e.preventDefault(); toca(i); }; pI.appendChild(k); teclas.push(k); });
+  [0, 1, 3, 4, 5].forEach(i => { if (i + 1 < nK){ const n = document.createElement('i'); n.className = 'pn'; n.style.left = 'calc(6px + (100% - 12px) * ' + ((i + 1) / nK) + ')'; pI.appendChild(n); } });
+  $('cP').onclick = () => hablar('Toca las letras para tocar ' + song.n);
+  function tira(){
+    const cur = demo ? dj : pos;
+    $('pS').innerHTML = song.m.map((n, j) => {
+      const L = letras[n], vis = DF() < 3 || j <= cur + 2 || demo;
+      return vis ? '<b class="' + (j < cur ? 'hecho' : j === cur ? 'cur' : '') + '" style="color:' + col(L) + '">' + L.toUpperCase() + L + '</b>' : '<b class="oculta">·</b>';
+    }).join('');
+    teclas.forEach((k, i) => k.classList.toggle('sig', DF() === 1 && !parado && !demo && song.m[pos] === i));
+    $('cP').innerHTML = '🎵 <b>' + song.n + '</b> <small>' + (r + 1) + ' de ' + RR + '</small>';
+  }
+  function suena(i, ms){ const k = teclas[i]; nota(NOTAS[i], .55); k.classList.add('down'); later(() => k.classList.remove('down'), ms || 170); }
+  function toca(i){
+    if (parado || demo) return;
+    const L = letras[i], k = teclas[i], esp = song.m[pos];
+    suena(i);
+    if (i === esp){
+      pos++; hablar(nm(L));
+      if (pos >= song.m.length){ gana(); return; }
+    } else {
+      fallos++; k.classList.remove('mal'); void k.offsetWidth; k.classList.add('mal'); later(() => k.classList.remove('mal'), 450); vib(60);
+      hablar('Esa es ' + nombreL(L) + (DF() === 3 ? '. Empieza otra vez.' : DF() === 1 ? '. Toca ' + nombreL(letras[esp]) : ''));
+      if (DF() === 3) pos = 0;
+    }
+    tira();
+  }
+  function siguiente(){
+    r++; if (r >= RR){ fin(bien, RR, piano); return; }
+    song = lista[r]; pos = 0; fallos = 0; parado = false; tira(); later(() => { hablar('Ahora toca ' + song.n); if (DF() === 1) later(escucha, 1800); }, 300);
+  }
+  function gana(){
+    parado = true; tira(); if (fallos <= tol) bien++;
+    song.m.forEach(n => punto(letras[n], 1)); ganar(PT() + 2); sOk(); vib(60);
+    letras.forEach((_, j) => later(() => nota(NOTAS[j], .5), 200 + j * 95));
+    chispas(pI, pI.clientWidth / 2, 70, 16); hablar('¡Muy bien! Has tocado ' + song.n);
+    later(siguiente, 2900);
+  }
+  function escucha(){
+    if (parado || demo) return; demo = true; pos = 0; dj = 0; tira(); hablar(song.n);
+    song.m.forEach((n, j) => later(() => { dj = j; tira(); suena(n, 320); }, 1300 + j * 480));
+    later(() => { demo = false; pos = 0; tira(); hablar('Ahora tú. Toca las letras.'); }, 1300 + song.m.length * 480 + 250);
+  }
+  $('pEs').onclick = escucha;
+  $('pSa').onclick = () => { if (!demo && !parado){ parado = true; siguiente(); } };
+  window.__dbg = {letras, get song(){ return song; }, get pos(){ return pos; }, get fallos(){ return fallos; }, get r(){ return r; }, get demo(){ return demo; }};
+  tira(); later(() => { hablar('Toca las letras para tocar ' + song.n + '. Si quieres, pulsa escuchar.'); if (DF() === 1) later(escucha, 3200); }, 300);
+}
+
+/* ---- 5. Colorea la letra: pinta con el dedo dentro de la letra ---- */
+const PALETA = ['#e63946', '#ff9f1c', '#ffd60a', '#2dc653', '#00b4d8', '#3a86ff', '#9d4edd'], NCOL = ['rojo', 'naranja', 'amarillo', 'verde', 'azul claro', 'azul', 'morado'];
+function colorea(){
+  limpia(); const ep = ++epoca; const RR = 4, meta = pick(.55, .7, .82), ancho = pick(.11, .09, .07), orden = mezclar(activas());
+  let r = 0, hechas = 0, L = '', cob = 0, hecho = false, cA = PALETA[0], modo = 'c', dist = 0, ult = null, tVoz = 0, tCob = 0, sucio = true, dib = false;
+  zona.innerHTML = '<div class="preg" id="cP"></div><div class="cc" id="ccw" style="position:relative"><canvas id="cv"></canvas></div><div class="cbar"><i id="cB"></i></div><div class="paleta" id="pal"></div><div class="bts"><button class="grande" id="cSa" style="background:#eee">⏭️</button></div>';
+  const W = Math.min(zona.clientWidth - 10, 340), H = Math.max(200, Math.min(300, zona.clientHeight - 270)), q = Math.min(2, window.devicePixelRatio || 1), cv = $('cv');
+  cv.width = Math.round(W * q); cv.height = Math.round(H * q); cv.style.width = W + 'px'; cv.style.height = H + 'px'; cv.style.touchAction = 'none'; cv.style.background = '#fff';
+  const capa = () => { const c = document.createElement('canvas'); c.width = cv.width; c.height = cv.height; return c; };
+  const ctx = cv.getContext('2d'), mk = capa(), pl = capa(), tm = capa(), mc = mk.getContext('2d', {willReadFrequently:true}), pc = pl.getContext('2d'), tc = tm.getContext('2d');
+  const sw = 64, sh = Math.max(16, Math.round(64 * cv.height / cv.width)), sm = document.createElement('canvas'); sm.width = sw; sm.height = sh;
+  const sc = sm.getContext('2d', {willReadFrequently:true}); sc.imageSmoothingQuality = 'high';
+  const texto = () => DF() === 3 ? L.toUpperCase() + L : DF() === 2 ? L : L.toUpperCase();
+  const titulo = () => { $('cP').innerHTML = 'Colorea la <b style="color:' + col(L) + ';font-size:34px">' + letraGrande(L) + '</b> <small>' + (r + 1) + ' de ' + RR + '</small>'; };
+  $('cP').onclick = () => hablar('Colorea ' + nombreL(L));
+  function glifo(c, como){                                                        // dibuja la letra centrada y grande
+    const T = texto(); let fs = 100; c.font = 'bold ' + fs + 'px sans-serif'; c.textAlign = 'left'; c.textBaseline = 'alphabetic';
+    const m = c.measureText(T), w = (m.actualBoundingBoxLeft + m.actualBoundingBoxRight) || m.width, h = (m.actualBoundingBoxAscent + m.actualBoundingBoxDescent) || fs * .75;
+    fs *= Math.min(cv.width * .84 / w, cv.height * .8 / h); c.font = 'bold ' + fs + 'px sans-serif';
+    const m2 = c.measureText(T), x = cv.width / 2 + ((m2.actualBoundingBoxLeft || 0) - (m2.actualBoundingBoxRight || m2.width)) / 2, y = cv.height / 2 + ((m2.actualBoundingBoxAscent || fs * .37) - (m2.actualBoundingBoxDescent || 0)) / 2;
+    if (como === 'f') c.fillText(T, x, y); else c.strokeText(T, x, y);
+  }
+  function nueva(){
+    L = orden[r % orden.length]; hecho = false; cob = 0; dist = 0; ult = null; dib = false;
+    mc.clearRect(0, 0, mk.width, mk.height); mc.fillStyle = '#000'; glifo(mc, 'f'); pc.globalCompositeOperation = 'source-over'; pc.clearRect(0, 0, pl.width, pl.height);
+    titulo(); $('cB').style.width = '0%'; sucio = true; cv.style.animation = ''; hablar('Colorea ' + nombreL(L) + '. Pinta con el dedo dentro de la letra.');
+  }
+  const pos = e => { const b = cv.getBoundingClientRect(); return {x:(e.clientX - b.left) / b.width * cv.width, y:(e.clientY - b.top) / b.height * cv.height}; };
+  const dentro = p => { try { return mc.getImageData(Math.max(0, Math.min(mk.width - 1, Math.round(p.x))), Math.max(0, Math.min(mk.height - 1, Math.round(p.y))), 1, 1).data[3] > 128; } catch (e) { return true; } };
+  function trazo(a, b){
+    pc.globalCompositeOperation = modo === 'g' ? 'destination-out' : 'source-over'; pc.lineCap = pc.lineJoin = 'round'; pc.lineWidth = ancho * W * q;
+    pc.strokeStyle = modo === 'a' ? 'hsl(' + ((dist * .9) % 360) + ',90%,55%)' : cA;
+    pc.beginPath(); pc.moveTo(a.x, a.y); pc.lineTo(b.x + .01, b.y); pc.stroke(); sucio = true;
+  }
+  function cobertura(){
+    tc.globalCompositeOperation = 'copy'; tc.drawImage(pl, 0, 0); tc.globalCompositeOperation = 'destination-in'; tc.drawImage(mk, 0, 0); tc.globalCompositeOperation = 'source-over';
+    sc.globalCompositeOperation = 'copy'; sc.drawImage(mk, 0, 0, sw, sh); const a = sc.getImageData(0, 0, sw, sh).data;
+    sc.globalCompositeOperation = 'copy'; sc.drawImage(tm, 0, 0, sw, sh); const b = sc.getImageData(0, 0, sw, sh).data;
+    let t = 0, p = 0; for (let i = 3; i < a.length; i += 4) if (a[i] > 110){ t++; if (b[i] > 110) p++; }
+    return t ? p / t : 0;
+  }
+  function mira(){ if (hecho) return; cob = cobertura(); $('cB').style.width = Math.min(100, Math.round(cob / meta * 100)) + '%'; if (cob >= meta) completa(); }
+  function toque(p){ const t = performance.now(); if (t - tVoz > 5000 && dentro(p)){ tVoz = t; hablar(nm(L)); } if (t - tCob > 300){ tCob = t; mira(); } }
+  cv.onpointerdown = e => { if (hecho) return; e.preventDefault(); try { cv.setPointerCapture(e.pointerId); } catch (x) {} const p = pos(e); ult = p; dib = true; trazo(p, p); toque(p); };
+  cv.onpointermove = e => { if (!dib || hecho || !ult) return; const p = pos(e); dist += Math.hypot(p.x - ult.x, p.y - ult.y) / q; trazo(ult, p); ult = p; toque(p); };
+  cv.onpointerup = cv.onpointercancel = () => { dib = false; ult = null; mira(); };
+  function completa(){
+    hecho = true; dib = false; hechas++;
+    pc.globalCompositeOperation = 'destination-over'; const g = pc.createLinearGradient(0, 0, pl.width, pl.height); ['#ffd6e0', '#ffe9b3', '#c8f2d3', '#c4e3ff', '#e2d0ff'].forEach((c, i, a) => g.addColorStop(i / (a.length - 1), c)); pc.fillStyle = g; pc.fillRect(0, 0, pl.width, pl.height); pc.globalCompositeOperation = 'source-over'; sucio = true;
+    $('cB').style.width = '100%'; ganar(PT() + 2); punto(L, 2); sOk(); vib(60); cv.style.animation = 'lat .6s';
+    chispas($('ccw'), $('ccw').clientWidth / 2, cv.clientHeight / 2, 16); hablar('¡Muy bien! Has coloreado ' + nombreL(L));
+    later(avanza, 2400);
+  }
+  function avanza(){ r++; if (r >= RR) fin(hechas, RR, colorea, hechas ? '¡Has coloreado ' + hechas + (hechas === 1 ? ' letra!' : ' letras!') : 'Pinta con el dedo dentro de la letra'); else nueva(); }
+  const pal = $('pal'), elige = b => pal.querySelectorAll('.colb').forEach(z => z.classList.toggle('sel', z === b));
+  PALETA.forEach((c, i) => { const b = document.createElement('button'); b.className = 'colb' + (i === 0 ? ' sel' : ''); b.style.background = c; b.onclick = () => { elige(b); cA = c; modo = 'c'; hablar(NCOL[i]); }; pal.appendChild(b); });
+  [['a', '🌈', 'arcoíris'], ['g', '🧽', 'goma de borrar']].forEach(x => { const b = document.createElement('button'); b.className = 'colb'; b.textContent = x[1]; b.onclick = () => { elige(b); modo = x[0]; hablar(x[2]); }; pal.appendChild(b); });
+  $('cSa').onclick = () => { if (!hecho){ hecho = true; avanza(); } };
+  function dibuja(){
+    ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, cv.width, cv.height);
+    tc.globalCompositeOperation = 'copy'; tc.drawImage(mk, 0, 0); tc.globalCompositeOperation = 'source-in'; tc.fillStyle = '#e9e6f5'; tc.fillRect(0, 0, tm.width, tm.height); ctx.drawImage(tm, 0, 0);
+    tc.globalCompositeOperation = 'copy'; tc.drawImage(pl, 0, 0); tc.globalCompositeOperation = 'destination-in'; tc.drawImage(mk, 0, 0); tc.globalCompositeOperation = 'source-over'; ctx.drawImage(tm, 0, 0);
+    ctx.strokeStyle = '#3b3560'; ctx.lineWidth = 3 * q; ctx.lineJoin = 'round'; glifo(ctx, 's');
+  }
+  function bucle(){ if (ep !== epoca) return; if (sucio){ sucio = false; dibuja(); } requestAnimationFrame(bucle); }
+  window.__dbg = {get L(){ return L; }, get cob(){ return cob; }, meta, get hechas(){ return hechas; }, get r(){ return r; }};
+  nueva(); requestAnimationFrame(bucle);
+}
+
+/* ---- 6. Palabras encadenadas: la última letra de una es la primera de la siguiente ---- */
+function encadena(){
+  limpia(); const ep = ++epoca; const LEN = pick(5, 7, 9), K = pick(3, 3, 4), act = activas();
+  const pri = w => base(w)[0], ult = w => base(w).slice(-1), simple = w => /^[a-zñ]+$/.test(base(w));
+  const todas = dedupe(ALLW.filter(p => simple(p[0])));
+  function genera(pool, len){
+    const por = {}; pool.forEach(p => { (por[pri(p[0])] = por[pri(p[0])] || []).push(p); });
+    let mejor = [], pasos = 0;
+    function dfs(c){
+      if (c.length > mejor.length) mejor = c;
+      if (c.length >= len) return true; if (pasos++ > 3000) return false;
+      const cs = mezclar((por[ult(c[c.length - 1][0])] || []).filter(p => c.every(x => x[1] !== p[1] && x[0] !== p[0])));
+      for (let i = 0; i < Math.min(cs.length, 5); i++) if (dfs(c.concat([cs[i]]))) return true;
+      return false;
+    }
+    for (let t = 0; t < 14 && mejor.length < len; t++){ pasos = 0; dfs([uno(pool)]); }
+    return mejor;
+  }
+  let cad = [];
+  [todas.filter(p => Array.from(base(p[0])).every(c => act.indexOf(c) >= 0)), todas.filter(p => act.indexOf(pri(p[0])) >= 0), todas].some(pool => { if (pool.length < 4) return false; cad = genera(pool, LEN); return cad.length >= Math.min(LEN, 4); });
+  const TOT = cad.length - 1; let n = 1, bien = 0;
+  zona.innerHTML = '<div class="preg" id="cP"></div><div class="cadena" id="cad"></div><div class="puente" id="pue"></div><div class="ops n' + K + '" id="eo"></div>';
+  const color2 = w => { const a = base(w); return '<span style="color:' + col(a[0]) + '">' + w[0] + '</span>' + w.slice(1, -1) + '<span style="color:' + col(a.slice(-1)) + '">' + w.slice(-1) + '</span>'; };
+  function cadena(){
+    $('cad').innerHTML = cad.slice(0, n).map((p, j) => (j ? '<i class="elink">🔗</i>' : '') + '<button class="eslab' + (j === n - 1 ? ' nuevo' : '') + '"><span class="em">' + p[1] + '</span><b>' + (DF() < 3 ? color2(p[0]) : p[0]) + '</b></button>').join('');
+    $('cad').querySelectorAll('.eslab').forEach((b, j) => b.onclick = () => hablar(cad[j][0])); $('cad').scrollLeft = $('cad').scrollWidth;
+  }
+  function paso(){
+    if (n >= cad.length){ ganar(PT() + 2); fin(bien, TOT, encadena); return; }
+    const prev = cad[n - 1], sig = cad[n], L = ult(prev[0]); let mal = 0, hecho = false;
+    const usados = cad.map(p => p[1]), ds = dedupe(mezclar(todas.filter(p => pri(p[0]) !== L && usados.indexOf(p[1]) < 0))).slice(0, K - 1), ops = mezclar([sig].concat(ds));
+    $('cP').innerHTML = '🔗 Cadena <small>' + n + ' de ' + TOT + '</small>'; cadena();
+    $('pue').innerHTML = DF() < 3 ? '<b>' + prev[0] + '</b> acaba en <button class="bl" id="bL" style="color:' + col(L) + '">' + L.toUpperCase() + ' ' + L + '</button><div>Busca lo que empiece por la <b style="color:' + col(L) + '">' + L.toUpperCase() + '</b></div>' : '<b>' + prev[0] + '</b> acaba en… ¿qué letra?<div>Busca lo que empiece por <b>esa letra</b></div>';
+    if ($('bL')) $('bL').onclick = () => { const b = $('bL'); b.classList.remove('lat'); void b.offsetWidth; b.classList.add('lat'); beep(300 + ALFA.indexOf(L) * 14, .08, 'triangle'); hablar(nm(L)); };
+    $('eo').innerHTML = '';
+    ops.forEach(x => {
+      const b = document.createElement('button'); b.className = 'op emo eop'; b.innerHTML = x[1] + (DF() === 1 ? '<small>' + x[0] + '</small>' : '');
+      b.onclick = () => {
+        if (hecho) return;
+        if (x === sig){ hecho = true; b.classList.add('bien'); if (!mal) bien++; ganar(1, 0); punto(L, 1); sOk(); vib(30); hablar(x[0] + ' empieza por ' + nombreL(L)); n++; later(paso, 1600); cadena(); }
+        else { mal++; b.classList.remove('mal'); void b.offsetWidth; b.classList.add('mal'); sMal(); hablar(x[0] + ' empieza por ' + nombreL(pri(x[0])) + '. Busca ' + nombreL(L)); }
+      };
+      $('eo').appendChild(b);
+    });
+    window.__dbg = {cad, get n(){ return n; }, L, sig};
+    later(() => hablar((n === 1 ? 'Vamos a hacer una cadena de palabras. ' : '') + (DF() < 3 ? prev[0] + ' acaba en ' + nombreL(L) + '. Busca algo que empiece por ' + nombreL(L) : prev[0] + '. Busca algo que empiece por la última letra.')), 250);
+  }
+  $('cP').onclick = () => hablar('Busca la palabra que sigue en la cadena');
+  paso();
+}
+
+/* ---- 8. Aventura del abecedario: un mapa con un nivel por letra ---- */
+function aventura(){
+  limpia(); const ep = ++epoca; S.avn = S.avn || {};
+  const orden = ALFA.filter(L => activas().indexOf(L) >= 0), est = L => S.avn[L] || 0, abierto = i => i === 0 || est(orden[i - 1]) > 0;
+  function mapa(){
+    limpia(); const ep2 = ++epoca;
+    const Wm = Math.min(zona.clientWidth - 12, 350), RH = 100, filas = Math.ceil(orden.length / 3), total = orden.reduce((a, L) => a + est(L), 0), sig = orden.findIndex(L => !est(L));
+    const pos = i => { const f = Math.floor(i / 3), p = i % 3, c = f % 2 ? 2 - p : p; return {x:Wm * (2 * c + 1) / 6, y:48 + f * RH}; };
+    const ruta = '<svg width="' + Wm + '" height="' + (filas * RH) + '" style="position:absolute;left:0;top:0;pointer-events:none"><polyline fill="none" stroke="#fff" stroke-width="9" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="1 15" opacity=".95" points="' + orden.map((L, i) => pos(i).x + ',' + pos(i).y).join(' ') + '"/></svg>';
+    const deco = Array.from({length:filas}, (_, f) => '<i class="adeco" style="left:' + (Wm * (.3 + Math.random() * .4)) + 'px;top:' + (48 + f * RH + 44) + 'px">' + uno(['🌳', '🌲', '🌷', '🍄', '🦋', '🌼', '🐞']) + '</i>').join('');
+    const nodos = orden.map((L, i) => { const p = pos(i), e = est(L), ab = abierto(i);
+      return '<button class="nodo' + (e ? ' ok' : '') + (i === sig ? ' act' : '') + (!ab ? ' cerr' : '') + '" data-i="' + i + '" style="left:' + (p.x - 34) + 'px;top:' + (p.y - 34) + 'px;color:' + (ab ? col(L) : '#777') + '">' + (ab ? L.toUpperCase() : '🔒') + '<span>' + (e ? '⭐'.repeat(e) : '') + '</span></button>'; }).join('');
+    const av = sig >= 0 ? '<i class="aavat" style="left:' + (pos(sig).x - 16) + 'px;top:' + (pos(sig).y - 66) + 'px">🧒</i>' : '';
+    zona.innerHTML = '<div class="preg">🗺️ Aventura <small>⭐ ' + total + ' de ' + orden.length * 3 + '</small></div><div class="mapa" style="width:' + Wm + 'px;height:' + (filas * RH + 12) + 'px">' + ruta + deco + nodos + av + '</div>';
+    zona.querySelectorAll('.nodo').forEach(b => b.onclick = () => { const i = +b.dataset.i; if (abierto(i)){ hablar(nm(orden[i])); later(() => nivel(i), 450); } else { sMal(); hablar('Primero supera ' + nombreL(orden[i - 1])); b.classList.remove('mal'); void b.offsetWidth; b.classList.add('mal'); } });
+    later(() => { const a = zona.querySelector('.nodo.act') || zona.querySelector('.nodo'); if (a && a.scrollIntoView) a.scrollIntoView({block:'center'}); }, 80);
+    hablar(sig >= 0 ? 'Toca la letra con la manita y empieza tu aventura' : '¡Has completado toda la aventura!');
+    window.__dbg = {orden, nivel, get S2(){ return S.avn; }, mapa};
+  }
+  function nivel(i){
+    limpia(); const ep2 = ++epoca;
+    const L = orden[i], NQ = pick(3, 4, 5), K = pick(3, 3, 4); let q = 0, fallos = 0;
+    const gens = [qNombre]; if (pIni(L).length) gens.push(qEmpiezaN); gens.push(qMayuL, qMinuL); if (dedupe(pIni(L)).length >= K - 1 && pIni(L).length) gens.push(qIntrusoL);
+    const ej = pIni(L).length ? uno(pIni(L)) : null;
+    zona.innerHTML = '<div class="preg">Nivel ' + (i + 1) + ' de ' + orden.length + '</div><button class="lletra" id="aL" style="color:' + col(L) + '">' + letraGrande(L) + '</button>' + (ej ? '<div class="big" style="font-size:64px;min-height:0;margin:0">' + ej[1] + '<small>' + ej[0] + '</small></div>' : '') + '<div class="coins">👆 Toca la letra y escucha cómo se llama</div><div class="bts"><button class="grande" id="aGo">▶️ ¡Vamos!</button><button class="grande" id="aMp" style="background:#eee">🗺️</button></div>';
+    $('aL').onclick = () => { const b = $('aL'); b.classList.remove('lat'); void b.offsetWidth; b.classList.add('lat'); beep(300 + ALFA.indexOf(L) * 14, .08, 'triangle'); hablar(nm(L)); };
+    $('aGo').onclick = () => { pregunta(); }; $('aMp').onclick = mapa;
+    later(() => hablar('Esta es ' + nombreL(L) + '. ' + (ej ? ej[0] + ' empieza por ' + nombreL(L) + '.' : '')), 300);
+    function pregunta(){
+      if (q >= NQ){ cierra(); return; }
+      zona.innerHTML = puntos(q, NQ) + '<div class="coins" style="margin:0">Nivel ' + (i + 1) + ' · <b style="color:' + col(L) + '">' + L.toUpperCase() + '</b></div><div id="av"></div>';
+      const g = gens[q % gens.length];
+      miniQ2($('av'), () => g(L, K), () => { q++; ganar(1, 0); pregunta(); }, () => { fallos++; });
+    }
+    function cierra(){
+      const e = fallos === 0 ? 3 : fallos <= 2 ? 2 : 1, ant = est(L), ultimo = i === orden.length - 1;
+      S.avn[L] = Math.max(ant, e); punto(L, 3); ganar(PT() + e); if (ultimo && !ant) ganar(25, 0); guardar(); alegria(8); sOk(); vib(60);
+      zona.innerHTML = '<div class="fin"><h1>' + (ultimo ? '🏆 ¡Aventura completada!' : '🎉 ¡Nivel superado!') + '</h1><div class="big" style="min-height:0;font-size:60px;margin:6px 0">' + [1, 2, 3].map(k => '<span class="aest' + (k <= e ? ' on' : '') + '" style="animation-delay:' + (k * .25) + 's">' + (k <= e ? '⭐' : '☆') + '</span>').join('') + '</div><div style="font-size:26px;font-weight:bold;color:' + col(L) + '">' + letraGrande(L) + '</div><div class="coins">' + (fallos ? 'Con ' + fallos + (fallos === 1 ? ' fallito' : ' fallitos') : '¡Sin ningún fallo!') + '</div><div class="bt">' + (!ultimo ? '<button class="grande" id="aSig">➡️ Siguiente letra</button>' : '') + '<button class="grande" id="aMp2" style="background:#d9f7ff">🗺️ Mapa</button></div></div>';
+      hablar(ultimo ? '¡Increíble! Has completado todo el abecedario.' : e === 3 ? '¡Perfecto! Tres estrellas.' : '¡Muy bien! Has superado el nivel.');
+      if ($('aSig')) $('aSig').onclick = () => nivel(i + 1); $('aMp2').onclick = mapa;
+    }
+    window.__dbg = {L, get q(){ return q; }, get fallos(){ return fallos; }, NQ};
+  }
+  mapa();
+}
+
+/* ====================================================================
+   CARAMELOS · CORRE Y SALTA · CESTA
+   ==================================================================== */
+/* ---- 9. Caramelos de letras: junta 3 iguales ---- */
+const CARAMELO = ['#ff4d6d', '#ffb703', '#2dc653', '#3a86ff', '#9d4edd'];
+function caramelos(){
+  limpia(); const ep = ++epoca;
+  const C = 6, R = 7, RR = 2, nT = pick(4, 5, 5), meta = pick(9, 10, 12), movMax = pick(22, 18, 15), pT = pick(.34, .26, .2), orden = mezclar(activas());
+  const cs = medir(C, R, 235);
+  let r0 = 0, bien = 0, L = '', letras = [], got = 0, mov = 0, g = [], sel = null, ocupado = true, ini = null, pistaTok = 0, acabado = false;
+  zona.innerHTML = '<div class="preg" id="cP"></div><div class="cgrid" id="cg" style="width:' + (C * cs) + 'px;height:' + (R * cs) + 'px"></div>';
+  const cont = $('cg'), pos = (c, r) => 'translate(' + (c * cs) + 'px,' + (r * cs) + 'px)', tp = (r, c) => g[r] && g[r][c] ? g[r][c].tipo : -1, mover = t => { t.el.style.transform = pos(t.c, t.r); };
+  const titulo = () => { $('cP').innerHTML = 'Junta la <b style="color:' + col(L) + ';font-size:34px">' + letraGrande(L) + '</b> <small>' + got + '/' + meta + ' · ' + mov + ' 👆</small>'; };
+  $('cP').onclick = () => hablar('Junta tres o más ' + nm(L) + ' iguales');
+  const tipoAl = () => Math.random() < pT ? 0 : 1 + Math.floor(Math.random() * (nT - 1));
+  function crea(tipo, c, r){
+    const el = document.createElement('div'); el.className = 'cnd'; el.style.width = el.style.height = (cs - 6) + 'px'; el.style.transform = pos(c, r);
+    el.innerHTML = '<i class="cb" style="font-size:' + Math.round(cs * .46) + 'px;background:radial-gradient(circle at 32% 26%,rgba(255,255,255,.8) 0,rgba(255,255,255,0) 38%),' + CARAMELO[tipo] + '">' + letras[tipo].toUpperCase() + '</i>';
+    cont.appendChild(el); return {el, tipo, r, c};
+  }
+  function hallar(){
+    const mk = Array.from({length:R}, () => Array(C).fill(false)), lista = [];
+    for (let r = 0; r < R; r++){ let c = 0; while (c < C){ const t = tp(r, c); let e = c + 1; while (e < C && tp(r, e) === t) e++; if (t >= 0 && e - c >= 3) for (let k = c; k < e; k++) mk[r][k] = true; c = e; } }
+    for (let c = 0; c < C; c++){ let r = 0; while (r < R){ const t = tp(r, c); let e = r + 1; while (e < R && tp(e, c) === t) e++; if (t >= 0 && e - r >= 3) for (let k = r; k < e; k++) mk[k][c] = true; r = e; } }
+    for (let r = 0; r < R; r++) for (let c = 0; c < C; c++) if (mk[r][c]) lista.push({r, c});
+    return lista;
+  }
+  function movs(){
+    const out = [];
+    const prueba = (r, c, r2, c2) => { const a = g[r][c], b = g[r2][c2]; g[r][c] = b; g[r2][c2] = a; const m = hallar(), tg = m.some(q => tp(q.r, q.c) === 0); g[r][c] = a; g[r2][c2] = b; if (m.length) out.push({r, c, r2, c2, tgt:tg}); };
+    for (let r = 0; r < R; r++) for (let c = 0; c < C; c++){ if (c + 1 < C) prueba(r, c, r, c + 1); if (r + 1 < R) prueba(r, c, r + 1, c); }
+    return out;
+  }
+  function tablero(){
+    cont.innerHTML = ''; sel = null;
+    for (let n = 0; n < 60; n++){
+      const T = Array.from({length:R}, () => Array(C).fill(-1));
+      for (let r = 0; r < R; r++) for (let c = 0; c < C; c++){ let x, k = 0; do { x = tipoAl(); k++; } while (k < 40 && ((c >= 2 && T[r][c - 1] === x && T[r][c - 2] === x) || (r >= 2 && T[r - 1][c] === x && T[r - 2][c] === x))); T[r][c] = x; }
+      g = T.map((f, r) => f.map((x, c) => ({tipo:x, r, c})));
+      if (hallar().length === 0){ const m = movs(); if (m.length >= 3 && m.some(q => q.tgt)) break; }
+    }
+    g = g.map((f, r) => f.map((t, c) => { const n = crea(t.tipo, c, r - R - 1); n.r = r; return n; }));
+    void cont.offsetWidth; g.forEach(f => f.forEach(mover));
+  }
+  const permuta = (a, b) => { const r = a.r, c = a.c; g[a.r][a.c] = b; g[b.r][b.c] = a; a.r = b.r; a.c = b.c; b.r = r; b.c = c; mover(a); mover(b); };
+  function intercambia(a, b){
+    ocupado = true; pistaTok++; permuta(a, b);
+    later(() => {
+      const m = hallar();
+      if (!m.length){ permuta(a, b); sMal(); vib(40); later(() => { ocupado = false; arma(); }, 280); return; }
+      mov--; titulo(); resuelve(m, 1);
+    }, 260);
+  }
+  function resuelve(m, k){
+    let tg = 0;
+    m.forEach(q => { const t = g[q.r][q.c]; if (!t) return; if (t.tipo === 0){ tg++; chispas(cont, (q.c + .5) * cs, (q.r + .5) * cs, 4); } g[q.r][q.c] = null; t.el.classList.add('pop'); later(() => t.el.remove(), 340); });
+    got += tg; titulo(); beep(480 + 110 * k, .13, 'triangle'); later(() => beep(640 + 110 * k, .1, 'triangle'), 90); vib(20);
+    if (tg){ ganar(1, 0); punto(L, 1); hablar(nm(L)); }
+    later(() => {
+      for (let c = 0; c < C; c++){
+        let w = R - 1;
+        for (let r = R - 1; r >= 0; r--){ const t = g[r][c]; if (t){ if (r !== w){ g[w][c] = t; g[r][c] = null; t.r = w; mover(t); } w--; } }
+        for (let r = w, i = 0; r >= 0; r--, i++){ const t = crea(tipoAl(), c, -(i + 1)); void t.el.offsetWidth; t.r = r; g[r][c] = t; mover(t); }
+      }
+      later(() => { const m2 = hallar(); if (m2.length) resuelve(m2, k + 1); else fase(); }, 420);
+    }, 340);
+  }
+  function fase(){
+    if (got >= meta){ gana(); return; }
+    if (mov <= 0){ pierde(); return; }
+    if (!movs().length){ hablar('Nuevos caramelos'); later(() => { tablero(); later(() => { ocupado = false; arma(); }, 500); }, 300); return; }
+    ocupado = false; arma();
+  }
+  function gana(){
+    acabado = true; ocupado = true; bien++; ganar(PT() + 2); punto(L, 2); sOk(); vib(60); chispas(cont, C * cs / 2, R * cs / 2, 18); hablar('¡Muy bien! Has juntado las ' + nm(L));
+    later(() => { r0++; if (r0 >= RR) fin(bien, RR, caramelos); else nueva(); }, 2300);
+  }
+  function pierde(){ acabado = true; ocupado = true; hablar('Se acabaron los movimientos. ¡Otra vez!'); later(() => fin(bien, RR, caramelos, bien ? 'Has juntado ' + bien + ' de ' + RR + '. ¡Otra vez!' : 'Se acabaron los movimientos. ¡Otra vez!'), 1500); }
+  function arma(){
+    const tok = ++pistaTok;
+    later(() => { if (tok !== pistaTok || ocupado || acabado) return; const m = movs(), q = m.find(x => x.tgt) || m[0]; if (!q) return; const a = g[q.r][q.c], b = g[q.r2][q.c2]; a.el.classList.add('pista'); b.el.classList.add('pista'); later(() => { a.el.classList.remove('pista'); b.el.classList.remove('pista'); }, 2600); }, pick(5000, 9000, 14000));
+  }
+  function quitaSel(){ if (sel) sel.el.classList.remove('sel'); sel = null; }
+  function toca(c, r){
+    const t = g[r][c]; if (!t) return; hablar(nm(letras[t.tipo]));
+    if (sel && sel !== t){ if (Math.abs(sel.r - t.r) + Math.abs(sel.c - t.c) === 1){ const a = sel; quitaSel(); intercambia(a, t); return; } quitaSel(); }
+    else if (sel === t){ quitaSel(); return; }
+    sel = t; t.el.classList.add('sel');
+  }
+  const celda = e => { const b = cont.getBoundingClientRect(); return {c:Math.floor((e.clientX - b.left) / cs), r:Math.floor((e.clientY - b.top) / cs), x:e.clientX, y:e.clientY}; };
+  cont.onpointerdown = e => { if (ocupado || acabado) return; const p = celda(e); if (p.c < 0 || p.c >= C || p.r < 0 || p.r >= R) return; e.preventDefault(); try { cont.setPointerCapture(e.pointerId); } catch (x) {} ini = p; };
+  cont.onpointermove = e => {
+    if (!ini || ocupado) return; const dx = e.clientX - ini.x, dy = e.clientY - ini.y; if (Math.max(Math.abs(dx), Math.abs(dy)) < cs * .4) return;
+    const o = ini; ini = null; const h = Math.abs(dx) > Math.abs(dy), c2 = o.c + (h ? Math.sign(dx) : 0), r2 = o.r + (h ? 0 : Math.sign(dy));
+    if (c2 < 0 || c2 >= C || r2 < 0 || r2 >= R) return; quitaSel(); hablar(nm(letras[tp(o.r, o.c)])); intercambia(g[o.r][o.c], g[r2][c2]);
+  };
+  cont.onpointerup = cont.onpointercancel = () => { if (!ini) return; const o = ini; ini = null; if (!ocupado) toca(o.c, o.r); };
+  function nueva(){
+    letras = rellena([orden[r0 % orden.length]], nT); L = letras[0]; got = 0; mov = movMax; acabado = false; ocupado = true; titulo(); tablero();
+    hablar('Junta las ' + nm(L) + ': tres o más seguidas. Tienes ' + mov + ' movimientos.'); later(() => { ocupado = false; arma(); }, 800);
+  }
+  window.__dbg = {get g(){ return g.map(f => f.map(t => t ? t.tipo : -1)); }, get L(){ return L; }, get got(){ return got; }, get mov(){ return mov; }, set mov(v){ mov = v; titulo(); }, movs, cs, C, R, get ocupado(){ return ocupado; }, get r0(){ return r0; }, get sel(){ return sel; }};
+  nueva();
+}
+
+/* ---- 10. Corre y salta ---- */
+function corre(){
+  limpia(); const ep = ++epoca;
+  const W = 360, H = 400, suelo = H - 84, pyG = suelo - 24, PX = 84, meta = pick(6, 8, 10), VID = pick(5, 4, 3), vel = pick(190, 235, 280), cada = pick(1.5, 1.25, 1.05), maxS = DF() === 1 ? 2 : 1, ayuda = DF() === 1;
+  zona.innerHTML = '<div class="preg" id="cP"></div><div class="cc"><canvas id="cv"></canvas></div><div class="coins">👆 Toca la pantalla para saltar</div>';
+  const esc = Math.max(.55, Math.min((zona.clientWidth - 8) / W, (zona.clientHeight - 110) / H, 1.15)), {cv, ctx, dpr} = lienzo(W * esc, H * esc);
+  let L = uno(activas()), hits = 0, vidas = VID, py = pyG, vy = 0, saltos = 0, items = [], ps = [], parado = false, inv = 0, tNext = 1.3, ult = performance.now(), nuevaT = 0, scroll = 0, rojo = 0, tt = 0;
+  const titulo = () => { $('cP').innerHTML = 'Coge la <b style="color:' + col(L) + ';font-size:34px">' + letraGrande(L) + '</b> &nbsp;' + corazones(vidas) + ' <small>' + hits + ' de ' + meta + '</small>'; };
+  $('cP').onclick = () => hablar('Coge ' + nombreL(L));
+  function salta(){ if (parado || saltos >= maxS) return; vy = saltos ? -470 : -560; saltos++; beep(420, .08, 'triangle'); later(() => beep(620, .08, 'triangle'), 60); }
+  cv.onpointerdown = e => { e.preventDefault(); salta(); };
+  const tecla = e => { if (e.key === ' ' || e.key === 'ArrowUp'){ e.preventDefault(); salta(); } };
+  document.addEventListener('keydown', tecla); salidas.push(() => document.removeEventListener('keydown', tecla));
+  function chispa(x, y, c1){ for (let i = 0; i < 12; i++){ const an = Math.random() * 6.28, v = 40 + Math.random() * 120; ps.push({x, y, vx:Math.cos(an) * v, vy:Math.sin(an) * v - 40, t:.5 + Math.random() * .3, c:uno(c1 || ['#ffd23f', '#ff9f1c', '#fff', '#ff4d6d'])}); } }
+  function spawn(){
+    const r = Math.random(), x = W + 40, esT = () => Math.random() < .55 ? L : uno(otras(L, 6));
+    if (r < .55) items.push({k:'b', x, y:Math.random() < .5 ? pyG : pyG - 105, ch:esT(), f:Math.random() * 6});
+    else if (r < .8) items.push({k:'o', x, y:suelo, e:Math.random() < .5 ? 'r' : 'c'});
+    else { items.push({k:'o', x, y:suelo, e:'r'}); items.push({k:'b', x:x + 8, y:pyG - 100, ch:Math.random() < .65 ? L : uno(otras(L, 6)), f:Math.random() * 6}); }
+  }
+  function acaba(msg){ parado = true; hablar(msg); later(() => fin(hits, meta, corre, msg + ' ' + hits + ' letras'), 1200); }
+  function golpe(){ vidas--; titulo(); rojo = .35; sMal(); vib(120); if (vidas <= 0) acaba('¡Ay! Te has caído.'); }
+  function recoge(it){
+    if (it.ch === L){
+      hits++; ganar(1, 0); sOk(); vib(30); hablar(nm(L)); punto(L, 1); chispa(it.x, it.y);
+      if (hits >= meta){ parado = true; ganar(PT() + 2); hablar('¡Muy bien! ¡Has llegado a la meta!'); later(() => fin(hits, hits, corre, '¡Has llegado a la meta! ' + meta + ' letras'), 1500); return; }
+      if (hits % 3 === 0){ let n = uno(activas()); for (let i = 0; i < 6 && n === L && activas().length > 1; i++) n = uno(activas()); L = n; nuevaT = performance.now(); later(() => hablar('Ahora coge ' + nombreL(L)), 500); }
+      titulo();
+    } else {
+      sMal(); hablar('Esa es ' + nombreL(it.ch) + '. Busca ' + nombreL(L)); chispa(it.x, it.y, ['#999', '#bbb']);
+      if (DF() > 1){ vidas--; titulo(); rojo = .3; vib(100); if (vidas <= 0) acaba('¡Ay! Te has caído.'); }
+    }
+  }
+  function actualiza(now){
+    const dt = Math.min(.05, (now - ult) / 1000); ult = now; tt += dt; if (rojo > 0) rojo -= dt; if (inv > 0) inv -= dt;
+    ps.forEach(p => { p.x += p.vx * dt; p.y += p.vy * dt; p.vy += 300 * dt; p.t -= dt; }); ps = ps.filter(p => p.t > 0);
+    if (parado) return;
+    scroll += vel * dt; vy += 1500 * dt; py += vy * dt; if (py >= pyG){ py = pyG; vy = 0; saltos = 0; }
+    tNext -= dt; if (tNext <= 0){ spawn(); tNext = cada * (.75 + Math.random() * .6); }
+    items.forEach(it => { it.x -= vel * dt; });
+    items = items.filter(it => {
+      if (parado) return false;
+      if (it.k === 'b'){ if (Math.hypot(it.x - PX, it.y - py) < 36){ recoge(it); return false; } return it.x > -40; }
+      if (inv <= 0 && Math.abs(it.x - PX) < 26 && py > suelo - 54){ inv = 1.4; vy = -260; golpe(); }
+      return it.x > -40;
+    });
+  }
+  function nube(x, y, s){ ctx.fillStyle = 'rgba(255,255,255,.85)'; ctx.beginPath(); ctx.arc(x, y, 16 * s, 0, 7); ctx.arc(x + 18 * s, y - 8 * s, 20 * s, 0, 7); ctx.arc(x + 40 * s, y, 15 * s, 0, 7); ctx.fill(); }
+  function dibuja(now){
+    ctx.setTransform(dpr * esc, 0, 0, dpr * esc, 0, 0);
+    const g = ctx.createLinearGradient(0, 0, 0, suelo); g.addColorStop(0, '#7cc8ff'); g.addColorStop(1, '#eaf8ff'); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+    ctx.font = '46px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('☀️', 308, 52);
+    for (let i = 0; i < 3; i++) nube(((i * 170 - scroll * .1) % 520 + 520) % 520 - 60, 70 + i * 38, .9 + i * .1);
+    ctx.fillStyle = '#9bd9a4'; for (let i = -1; i < 5; i++){ const x = ((i * 130 - scroll * .22) % 650 + 650) % 650 - 80; ctx.beginPath(); ctx.arc(x, suelo + 10, 80, Math.PI, 0); ctx.fill(); }
+    ctx.fillStyle = '#6cc27c'; for (let i = -1; i < 5; i++){ const x = ((i * 150 + 60 - scroll * .4) % 750 + 750) % 750 - 90; ctx.beginPath(); ctx.arc(x, suelo + 12, 52, Math.PI, 0); ctx.fill(); }
+    ctx.font = '34px sans-serif'; for (let i = 0; i < 5; i++){ const x = ((i * 150 + 30 - scroll * .7) % 750 + 750) % 750 - 60; ctx.fillText('🌳', x, suelo - 18); }
+    const sg = ctx.createLinearGradient(0, suelo, 0, H); sg.addColorStop(0, '#8a5a35'); sg.addColorStop(1, '#5c3a20'); ctx.fillStyle = sg; ctx.fillRect(0, suelo, W, H - suelo);
+    ctx.fillStyle = '#4cc05a'; ctx.fillRect(0, suelo, W, 11); ctx.fillStyle = '#3aa54a'; for (let i = 0; i < 24; i++){ const x = ((i * 36 - scroll) % 864 + 864) % 864 - 20; ctx.fillRect(x, suelo + 11, 10, 4); ctx.fillRect(x + 18, suelo + 34, 16, 4); ctx.fillRect(x + 6, suelo + 56, 12, 4); }
+    items.forEach(it => {
+      if (it.k === 'o'){
+        if (it.e === 'r'){ const rk = ctx.createRadialGradient(it.x - 6, it.y - 22, 3, it.x, it.y - 14, 26); rk.addColorStop(0, '#c9c9d4'); rk.addColorStop(1, '#6e6e82'); ctx.fillStyle = rk; ctx.beginPath(); ctx.moveTo(it.x - 24, it.y); ctx.quadraticCurveTo(it.x - 22, it.y - 36, it.x - 4, it.y - 34); ctx.quadraticCurveTo(it.x + 20, it.y - 38, it.x + 24, it.y); ctx.closePath(); ctx.fill(); }
+        else { ctx.font = '44px sans-serif'; ctx.fillText('🌵', it.x, it.y - 20); }
+      } else {
+        const y = it.y + Math.sin(now / 300 + it.f) * 3;
+        if (ayuda && it.ch === L){ ctx.strokeStyle = 'rgba(255,215,0,.95)'; ctx.lineWidth = 4; ctx.beginPath(); ctx.arc(it.x, y, 25, 0, 7); ctx.stroke(); }
+        bolaL(ctx, it.x, y, 21, it.ch);
+      }
+    });
+    ctx.fillStyle = 'rgba(0,0,0,.22)'; const sh = Math.max(.4, 1 - (pyG - py) / 160); ctx.beginPath(); ctx.ellipse(PX, suelo + 3, 22 * sh, 5 * sh, 0, 0, 7); ctx.fill();
+    ctx.save(); ctx.translate(PX, py + (py >= pyG ? Math.sin(tt * 16) * 2 : 0)); ctx.rotate(py < pyG ? Math.max(-.35, Math.min(.35, vy / 1600)) : Math.sin(tt * 16) * .05);
+    if (inv > 0 && Math.floor(now / 90) % 2) ctx.globalAlpha = .45;
+    if (py >= pyG){ ctx.strokeStyle = '#7a4b2a'; ctx.lineWidth = 6; ctx.lineCap = 'round'; const a = Math.sin(tt * 16) * 9; ctx.beginPath(); ctx.moveTo(-8, 18); ctx.lineTo(-8 + a, 28); ctx.moveTo(8, 18); ctx.lineTo(8 - a, 28); ctx.stroke(); }
+    ctx.font = '50px sans-serif'; ctx.fillText('🦊', 0, 0); ctx.restore(); ctx.globalAlpha = 1;
+    ps.forEach(p => { ctx.globalAlpha = Math.max(0, p.t * 1.5); ctx.fillStyle = p.c; ctx.beginPath(); ctx.arc(p.x, p.y, 3.5, 0, 7); ctx.fill(); }); ctx.globalAlpha = 1;
+    if (rojo > 0){ ctx.fillStyle = 'rgba(255,40,60,' + (rojo * 1.1) + ')'; ctx.fillRect(0, 0, W, H); }
+    if (nuevaT && now - nuevaT < 1500){ ctx.globalAlpha = Math.max(0, 1 - (now - nuevaT) / 1500); ctx.font = 'bold 30px sans-serif'; ctx.fillStyle = '#1f3a93'; ctx.fillText('¡Ahora la ' + L + '!', W / 2, 150); ctx.globalAlpha = 1; }
+  }
+  window.__dbg = {get L(){ return L; }, get items(){ return items; }, PX, get py(){ return py; }, pyG, get vidas(){ return vidas; }, get hits(){ return hits; }, meta, W, H, esc};
+  function bucle(now){ if (ep !== epoca) return; actualiza(now); dibuja(now); requestAnimationFrame(bucle); }
+  titulo(); hablar('Toca la pantalla para saltar. Coge todas las ' + nm(L) + ' y salta las piedras.'); requestAnimationFrame(bucle);
+}
+
+/* ---- 11. Cesta de cosas: atrapa lo que empieza por la letra ---- */
+function cesta(){
+  limpia(); const ep = ++epoca;
+  const W = 330, H = 450, meta = pick(6, 8, 10), VID = pick(6, 5, 4), vy0 = pick(85, 115, 150), cada = pick(1.35, 1.05, .85), etiqueta = DF() === 1;
+  zona.innerHTML = '<div class="preg" id="cP"></div><div class="cc"><canvas id="cv"></canvas></div><div class="coins">👉 Arrastra la cesta con el dedo</div>';
+  const esc = Math.max(.55, Math.min((zona.clientWidth - 8) / W, (zona.clientHeight - 110) / H, 1.15)), {cv, ctx, dpr} = lienzo(W * esc, H * esc);
+  const conPal = activas().filter(l => pIni(l).length), elige = (ant) => { const lis = conPal.length ? conPal : ALFA.filter(l => pIni(l).length); let n = uno(lis); for (let i = 0; i < 6 && n === ant && lis.length > 1; i++) n = uno(lis); return n; };
+  let L = elige(''), hits = 0, vidas = VID, items = [], ps = [], bx = W / 2, tx = W / 2, parado = false, rojo = 0, tSp = 0, ult = performance.now(), nuevaT = 0;
+  const titulo = () => { $('cP').innerHTML = 'Empieza por <b style="color:' + col(L) + ';font-size:34px">' + letraGrande(L) + '</b> &nbsp;' + corazones(vidas) + ' <small>' + hits + ' de ' + meta + '</small>'; };
+  $('cP').onclick = () => hablar('Atrapa lo que empiece por ' + nombreL(L));
+  const mueve = e => { const b = cv.getBoundingClientRect(); tx = Math.max(34, Math.min(W - 34, (e.clientX - b.left) / b.width * W)); };
+  cv.onpointerdown = e => { e.preventDefault(); try { cv.setPointerCapture(e.pointerId); } catch (x) {} mueve(e); }; cv.onpointermove = e => { if (e.buttons || e.pointerType === 'touch') mueve(e); };
+  const tecla = e => { if (e.key === 'ArrowLeft') tx = Math.max(34, tx - 50); else if (e.key === 'ArrowRight') tx = Math.min(W - 34, tx + 50); };
+  document.addEventListener('keydown', tecla); salidas.push(() => document.removeEventListener('keydown', tecla));
+  function boom(x, y, c1){ for (let i = 0; i < 12; i++){ const an = Math.random() * 6.28, v = 40 + Math.random() * 120; ps.push({x, y, vx:Math.cos(an) * v, vy:Math.sin(an) * v - 50, t:.5 + Math.random() * .3, c:uno(c1 || ['#ffd23f', '#ff9f1c', '#fff', '#ff4d6d'])}); } }
+  function crea(){
+    const esT = Math.random() < .45, w = esT ? uno(pIni(L)) : uno(sinIni(L));
+    items.push({x:36 + Math.random() * (W - 72), y:-30, vy:vy0 * (.85 + Math.random() * .4), w, f:Math.random() * 6, rot:(Math.random() - .5) * .5});
+  }
+  const empieza = it => base(it.w[0])[0] === L;
+  function acaba(){ parado = true; hablar('¡Ay! Se acabaron los corazones. ¡Otra vez!'); later(() => fin(hits, meta, cesta, 'Se acabaron los corazones. ¡Otra vez!'), 1100); }
+  function atrapa(it){
+    if (empieza(it)){
+      hits++; ganar(1, 0); sOk(); vib(30); hablar(it.w[0]); punto(L, 1); boom(it.x, it.y);
+      if (hits >= meta){ parado = true; ganar(PT() + 2); hablar('¡Muy bien! La cesta está llena.'); later(() => fin(hits, hits, cesta, '¡La cesta está llena! ' + meta + ' cosas'), 1500); return; }
+      if (hits % 3 === 0){ L = elige(L); nuevaT = performance.now(); later(() => hablar('Ahora lo que empiece por ' + nombreL(L)), 500); }
+      titulo();
+    } else {
+      vidas--; titulo(); rojo = .35; sMal(); vib(110); boom(it.x, it.y, ['#999', '#bbb', '#ff4d6d']); hablar(it.w[0] + ' no empieza por ' + nombreL(L));
+      if (vidas <= 0) acaba();
+    }
+  }
+  function actualiza(now){
+    const dt = Math.min(.05, (now - ult) / 1000); ult = now; if (rojo > 0) rojo -= dt;
+    ps.forEach(p => { p.x += p.vx * dt; p.y += p.vy * dt; p.vy += 300 * dt; p.t -= dt; }); ps = ps.filter(p => p.t > 0);
+    if (parado) return;
+    bx += (tx - bx) * Math.min(1, dt * 16);
+    tSp += dt; if (tSp >= cada){ tSp = 0; crea(); }
+    for (let i = items.length - 1; i >= 0; i--){
+      const it = items[i]; it.y += it.vy * dt; it.x += Math.sin(now / 400 + it.f) * 14 * dt;
+      if (it.y > H - 100 && it.y < H - 44 && Math.abs(it.x - bx) < 46){ items.splice(i, 1); atrapa(it); if (parado) break; continue; }
+      if (it.y > H - 26){ items.splice(i, 1); if (DF() === 3 && empieza(it)){ vidas--; titulo(); rojo = .3; sMal(); hablar('Se te cayó ' + it.w[0]); if (vidas <= 0){ acaba(); break; } } }
+    }
+  }
+  function nube(x, y, s){ ctx.fillStyle = 'rgba(255,255,255,.9)'; ctx.beginPath(); ctx.arc(x, y, 16 * s, 0, 7); ctx.arc(x + 18 * s, y - 8 * s, 20 * s, 0, 7); ctx.arc(x + 40 * s, y, 15 * s, 0, 7); ctx.fill(); }
+  function dibuja(now){
+    ctx.setTransform(dpr * esc, 0, 0, dpr * esc, 0, 0);
+    const g = ctx.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#74c0fc'); g.addColorStop(.6, '#d6f0ff'); g.addColorStop(1, '#fff6d6'); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+    ctx.font = '44px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('☀️', 285, 42);
+    nube((now / 90) % 420 - 80, 50, 1); nube((now / 130 + 200) % 420 - 80, 110, .8);
+    ctx.fillStyle = '#7fd08a'; ctx.beginPath(); ctx.arc(70, H + 10, 130, Math.PI, 0); ctx.fill(); ctx.fillStyle = '#5cbf6c'; ctx.beginPath(); ctx.arc(270, H + 30, 150, Math.PI, 0); ctx.fill();
+    ctx.font = '30px sans-serif'; ['🌳', '🌷', '🌻', '🌳', '🌼'].forEach((e, i) => ctx.fillText(e, 30 + i * 70, H - 14 - (i % 2) * 6));
+    if (rojo > 0){ ctx.fillStyle = 'rgba(255,40,60,' + (rojo * 1.1) + ')'; ctx.fillRect(0, 0, W, H); }
+    items.forEach(it => {
+      ctx.save(); ctx.translate(it.x, it.y); ctx.rotate(Math.sin(now / 300 + it.f) * .25 + it.rot);
+      ctx.fillStyle = 'rgba(255,255,255,.7)'; ctx.beginPath(); ctx.arc(0, 0, 29, 0, 7); ctx.fill(); ctx.font = '40px sans-serif'; ctx.fillText(it.w[1], 0, 2); ctx.restore();
+      if (etiqueta){ ctx.font = 'bold 13px sans-serif'; ctx.fillStyle = '#1b2559'; ctx.fillText(it.w[0], it.x, it.y + 40); }
+    });
+    ctx.font = '66px sans-serif'; ctx.fillText('🧺', bx, H - 52);
+    ps.forEach(p => { ctx.globalAlpha = Math.max(0, p.t * 1.5); ctx.fillStyle = p.c; ctx.beginPath(); ctx.arc(p.x, p.y, 3.5, 0, 7); ctx.fill(); }); ctx.globalAlpha = 1;
+    if (nuevaT && now - nuevaT < 1500){ ctx.globalAlpha = Math.max(0, 1 - (now - nuevaT) / 1500); ctx.font = 'bold 28px sans-serif'; ctx.fillStyle = '#1f3a93'; ctx.fillText('¡Ahora la ' + L + '!', W / 2, 190); ctx.globalAlpha = 1; }
+  }
+  window.__dbg = {get L(){ return L; }, get items(){ return items; }, get bx(){ return bx; }, set tx(v){ tx = v; }, get vidas(){ return vidas; }, get hits(){ return hits; }, W, H, esc, empieza};
+  function bucle(now){ if (ep !== epoca) return; actualiza(now); dibuja(now); requestAnimationFrame(bucle); }
+  titulo(); hablar('Mueve la cesta y atrapa lo que empiece por ' + nombreL(L) + '. ¡Las otras cosas no!'); requestAnimationFrame(bucle);
+}
+
+/* ====================================================================
+   LINTERNA EN LA CUEVA · CABALLERO Y DRAGÓN
+   ==================================================================== */
+/* ---- 12. Linterna en la cueva: busca las letras en la oscuridad ---- */
+function linterna(){
+  limpia(); const ep = ++epoca;
+  const W = 330, H = 450, RR = 3, rad = pick(104, 86, 68), osc = pick(.84, .93, .985), nL = pick(8, 10, 12), K = pick(3, 4, 5), tol = pick(3, 2, 1), ayuda = DF() === 1, orden = mezclar(activas());
+  zona.innerHTML = '<div class="preg" id="cP"></div><div class="cc"><canvas id="cv"></canvas></div><div class="coins">🔦 Arrastra el dedo para alumbrar · toca la letra</div>';
+  const esc = Math.max(.55, Math.min((zona.clientWidth - 8) / W, (zona.clientHeight - 120) / H, 1.15)), {cv, ctx, dpr} = lienzo(W * esc, H * esc);
+  const fondo = document.createElement('canvas'); fondo.width = W; fondo.height = H;
+  (function(){                                                                    // la cueva: se dibuja una sola vez
+    const f = fondo.getContext('2d'), g = f.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#6a5a7a'); g.addColorStop(.5, '#5b4a62'); g.addColorStop(1, '#4a3a4a'); f.fillStyle = g; f.fillRect(0, 0, W, H);
+    for (let i = 0; i < 70; i++){ f.fillStyle = 'rgba(' + (60 + Math.random() * 50) + ',' + (45 + Math.random() * 40) + ',' + (60 + Math.random() * 50) + ',.5)'; f.beginPath(); f.ellipse(Math.random() * W, Math.random() * H, 12 + Math.random() * 38, 8 + Math.random() * 24, Math.random() * 3, 0, 7); f.fill(); }
+    f.fillStyle = '#3a2b3b'; for (let x = 0; x < W; x += 26){ const h = 20 + Math.random() * 50; f.beginPath(); f.moveTo(x, 0); f.lineTo(x + 13, h); f.lineTo(x + 26, 0); f.fill(); }
+    f.fillStyle = '#33263a'; for (let x = 0; x < W; x += 30){ const h = 14 + Math.random() * 34; f.beginPath(); f.moveTo(x, H); f.lineTo(x + 15, H - h); f.lineTo(x + 30, H); f.fill(); }
+    f.font = '26px sans-serif'; f.textAlign = 'center'; f.textBaseline = 'middle'; [['🍄', 40, H - 30], ['💎', W - 44, H - 34], ['🪙', 150, H - 26], ['🕸️', 36, 28], ['🕸️', W - 36, 28]].forEach(a => f.fillText(a[0], a[1], a[2]));
+  })();
+  let r = 0, bien = 0, L = '', hallados = 0, fallos = 0, letras = [], fx = W / 2, fy = H / 2, ult = performance.now(), parado = false, down = null, ps = [], bats = [{x:60, y:120, f:0}, {x:260, y:300, f:2}];
+  const titulo = () => { $('cP').innerHTML = 'Busca la <b style="color:' + col(L) + ';font-size:34px">' + letraGrande(L) + '</b> <small>' + hallados + ' de ' + K + '</small>'; };
+  $('cP').onclick = () => hablar('Busca ' + nombreL(L) + ' en la cueva');
+  function nueva(){
+    L = orden[r % orden.length]; hallados = 0; fallos = 0; parado = false; letras = [];
+    const pon = ch => { for (let t = 0; t < 300; t++){ const x = 34 + Math.random() * (W - 68), y = 56 + Math.random() * (H - 112); if (letras.every(q => Math.hypot(q.x - x, q.y - y) > 62)){ letras.push({x, y, ch, f:Math.random() * 6}); return; } } };
+    for (let i = 0; i < K; i++) pon(L); const ds = []; while (ds.length < nL - K) ds.push.apply(ds, otras(L, 6)); ds.slice(0, nL - K).forEach(pon);
+    fx = W / 2; fy = H / 2; titulo(); hablar('Busca la ' + nm(L) + ' en la cueva. Mueve la linterna con el dedo. Hay ' + K + '.');
+  }
+  const pt = e => { const b = cv.getBoundingClientRect(); return {x:(e.clientX - b.left) / b.width * W, y:(e.clientY - b.top) / b.height * H}; };
+  cv.onpointerdown = e => { e.preventDefault(); try { cv.setPointerCapture(e.pointerId); } catch (x) {} const p = pt(e); down = {x:p.x, y:p.y, lx:fx, ly:fy, mov:false}; fx = p.x; fy = p.y; };
+  cv.onpointermove = e => { if (!down) return; const p = pt(e); if (Math.hypot(p.x - down.x, p.y - down.y) > 9) down.mov = true; fx = p.x; fy = p.y; };
+  cv.onpointerup = cv.onpointercancel = e => {
+    if (!down) return; const d = down; down = null; if (d.mov || parado) return;
+    let m = null, md = 1e9; letras.forEach(q => { const dd = Math.hypot(q.x - d.x, q.y - d.y), lit = Math.hypot(q.x - d.lx, q.y - d.ly) < rad * .98; if (lit && dd < 30 && dd < md){ m = q; md = dd; } });
+    if (m) elige(m);
+  };
+  function chispa(x, y, c1){ for (let i = 0; i < 14; i++){ const an = Math.random() * 6.28, v = 40 + Math.random() * 120; ps.push({x, y, vx:Math.cos(an) * v, vy:Math.sin(an) * v - 40, t:.55 + Math.random() * .3, c:uno(c1 || ['#ffd23f', '#fff', '#ff9f1c'])}); } }
+  function elige(q){
+    if (q.ch === L){
+      letras.splice(letras.indexOf(q), 1); hallados++; ganar(1, 0); sOk(); vib(30); hablar(nm(L)); punto(L, 1); chispa(q.x, q.y); titulo();
+      if (hallados >= K){ parado = true; if (fallos <= tol) bien++; ganar(PT() + 1); hablar('¡Muy bien! Has encontrado todas las ' + nm(L)); later(() => { r++; if (r >= RR) fin(bien, RR, linterna); else nueva(); }, 2000); }
+    } else { fallos++; sMal(); vib(60); q.sac = .4; hablar('Esa es ' + nombreL(q.ch) + '. Busca ' + nombreL(L)); chispa(q.x, q.y, ['#999', '#bbb']); }
+  }
+  function actualiza(now){
+    const dt = Math.min(.05, (now - ult) / 1000); ult = now; ps.forEach(p => { p.x += p.vx * dt; p.y += p.vy * dt; p.vy += 300 * dt; p.t -= dt; }); ps = ps.filter(p => p.t > 0);
+    bats.forEach(b => { b.f += dt; b.x = W / 2 + Math.sin(b.f * .6 + b.y) * (W / 2 - 24); b.yy = b.y + Math.sin(b.f * 2.2) * 26; });
+    letras.forEach(q => { if (q.sac) q.sac -= dt; });
+  }
+  function dibuja(now){
+    ctx.setTransform(dpr * esc, 0, 0, dpr * esc, 0, 0); ctx.drawImage(fondo, 0, 0);
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.font = '28px sans-serif'; bats.forEach(b => ctx.fillText('🦇', b.x, b.yy || b.y));
+    letras.forEach(q => bolaL(ctx, q.x + (q.sac ? Math.sin(now / 25) * 4 : 0), q.y + Math.sin(now / 500 + q.f) * 2, 22, q.ch));
+    const g1 = ctx.createRadialGradient(fx, fy, 0, fx, fy, rad); g1.addColorStop(0, 'rgba(255,240,170,.26)'); g1.addColorStop(1, 'rgba(255,240,170,0)'); ctx.fillStyle = g1; ctx.fillRect(0, 0, W, H);
+    const g = ctx.createRadialGradient(fx, fy, rad * .5, fx, fy, rad); g.addColorStop(0, 'rgba(4,2,20,0)'); g.addColorStop(1, 'rgba(4,2,20,' + osc + ')'); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+    if (ayuda) letras.forEach(q => { if (q.ch === L){ ctx.globalAlpha = .45 + .45 * Math.sin(now / 350 + q.f); ctx.font = '20px sans-serif'; ctx.fillText('✨', q.x, q.y - 28); ctx.globalAlpha = 1; } });
+    ctx.fillStyle = 'rgba(255,255,255,.9)'; ctx.beginPath(); ctx.arc(fx, fy, 3, 0, 7); ctx.fill();
+    ps.forEach(p => { ctx.globalAlpha = Math.max(0, p.t * 1.5); ctx.fillStyle = p.c; ctx.beginPath(); ctx.arc(p.x, p.y, 3.5, 0, 7); ctx.fill(); }); ctx.globalAlpha = 1;
+  }
+  window.__dbg = {get L(){ return L; }, get letras(){ return letras; }, W, H, esc, rad, get hallados(){ return hallados; }, get fallos(){ return fallos; }, get r(){ return r; }, K, get fx(){ return fx; }, get fy(){ return fy; }};
+  function bucle(now){ if (ep !== epoca) return; actualiza(now); dibuja(now); requestAnimationFrame(bucle); }
+  nueva(); requestAnimationFrame(bucle);
+}
+
+/* ---- 13. Caballero y dragón: contesta bien para atacar ---- */
+function dragon(){
+  limpia(); const ep = ++epoca;
+  const HPD = pick(4, 6, 8), VID = pick(5, 4, 3), BAS = [gEscucha, gEmpieza, gDibujo, gNombre, gMayus, gMinus, gPalabra];
+  const GENS = pick(BAS, BAS.concat([gFalta, gUltima, gSig, gPrimSil]), BAS.concat([gFalta, gUltima, gSig, gPrimSil, gCuentaSil, gRima, gDictado, gSil, gTipo, gIntrusa, gCuenta]));
+  let hpd = HPD, vidas = VID, bien = 0, total = 0, fin1 = false;
+  zona.innerHTML = '<div class="darena" id="dA"><div class="dtop"><span id="dV"></span><span id="dH"></span></div><div class="dfig"><div class="dkn" id="dK">🤴<i>🛡️</i></div><div class="ddr" id="dD">🐲</div></div><div class="dsuelo"></div></div><div id="vent" style="margin-top:8px"></div>';
+  const pinta = () => { $('dV').innerHTML = '🤴 ' + corazones(vidas); $('dH').innerHTML = '🐲 ' + '💚'.repeat(Math.max(0, hpd)) + '<small style="opacity:.55">' + '🖤'.repeat(Math.max(0, HPD - hpd)) + '</small>'; };
+  const anim = (id, cls, ms) => { const e = $(id); e.classList.remove(cls); void e.offsetWidth; e.classList.add(cls); later(() => e.classList.remove(cls), ms); };
+  function flotante(txt, lado, color){ const e = document.createElement('b'); e.className = 'dflot'; e.textContent = txt; e.style.cssText = (lado === 'd' ? 'right:70px' : 'left:70px') + ';color:' + color; $('dA').appendChild(e); later(() => e.remove(), 1100); }
+  function ataca(){
+    anim('dK', 'ata', 750); later(() => { anim('dD', 'golpe', 520); sOk(); vib(60); ruido(.2, .12); hpd--; pinta(); flotante('-1', 'd', '#ff4d6d'); }, 330);
+  }
+  function fuego(){
+    const f = document.createElement('i'); f.className = 'dfuego'; f.textContent = '🔥'; $('dA').appendChild(f); later(() => f.remove(), 800);
+    later(() => { anim('dK', 'herido', 520); vidas--; pinta(); flotante('💔', 'k', '#ff4d6d'); vib(120); }, 450);
+  }
+  function victoria(){
+    fin1 = true; $('dD').textContent = '😵'; $('dD').classList.add('cae'); const t = document.createElement('i'); t.className = 'dtesoro'; t.textContent = '🎁'; $('dA').appendChild(t);
+    ganar(PT() + 4); sOk(); alegria(10); vib(80); hablar('¡Victoria! ¡Has vencido al dragón!');
+    for (let i = 0; i < 6; i++) later(() => beep(500 + i * 90, .18, 'triangle'), i * 110);
+    later(() => fin(bien, total, dragon), 2800);
+  }
+  function derrota(){ fin1 = true; $('dK').textContent = '😵'; hablar('El dragón ha ganado esta vez. ¡Otra vez!'); later(() => fin(bien, HPD, dragon, 'El dragón ganó esta vez. ¡Vuelve a intentarlo!'), 1700); }
+  function pregunta(){
+    if (fin1) return;
+    miniQ2($('vent'), uno(GENS), fallo => {
+      if (fin1) return; total++; if (!fallo) bien++;
+      ataca(); later(() => { if (hpd <= 0) victoria(); else pregunta(); }, 1300);
+    }, () => { if (fin1) return; fuego(); if (vidas <= 1){ fin1 = true; later(() => { vidas = 0; pinta(); derrota(); }, 500); } });
+  }
+  $('dD').onclick = () => hablar('¡Soy el dragón! ¡Responde bien para vencerme!'); $('dK').onclick = () => hablar('¡Yo soy el caballero!');
+  window.__dbg = {get hpd(){ return hpd; }, get vidas(){ return vidas; }, HPD, VID, get total(){ return total; }, get fin1(){ return fin1; }};
+  pinta(); hablar('¡Un dragón! Contesta bien para atacarle con tu espada.'); later(pregunta, 2300);
 }
 
 /* ---- Álbum de letras: qué letras conoce ya ---- */
