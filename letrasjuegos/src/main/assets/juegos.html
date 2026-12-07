@@ -97,6 +97,7 @@ input{font-family:inherit;font-size:22px;padding:10px;border-radius:14px;border:
 .alb{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:8px}.al{border:0;border-radius:16px;background:#fff;box-shadow:0 3px 0 #0002;padding:8px 2px;font-family:inherit;display:flex;flex-direction:column;align-items:center;font-size:22px}.al span{font-size:20px;min-height:24px}.al.n0{opacity:.55}.al.n1{background:#e9ffe9}.al.n2{background:#fff6cc}.al.n3{background:#ffe0a3}
 .dif .chip{font-size:17px;padding:10px 14px}
 .une{display:flex;gap:30px;justify-content:center;margin-top:10px}.une>div{display:flex;flex-direction:column;gap:10px}.uni{width:100px;height:68px;border:0;border-radius:18px;background:#fff;box-shadow:0 4px 0 #0002;font-family:inherit;font-size:40px;font-weight:bold}.uni.sel{outline:5px solid #ffd23f;background:#fff8d6}.uni.ok{background:#b7f5c4;opacity:.7}.uni.mal{animation:sac .3s}
+.cc{display:flex;justify-content:center;margin:6px 0}.cc canvas{border-radius:16px;box-shadow:0 4px 0 #0003}.pad{display:grid;grid-template-columns:repeat(3,72px);gap:6px;justify-content:center;margin-top:6px}.pad button{height:58px;border:0;border-radius:16px;background:#fff;box-shadow:0 4px 0 #0002;font-size:26px;touch-action:manipulation}
 </style>
 </head>
 <body>
@@ -231,6 +232,7 @@ function menu(){
     ['tipo','🅰️','Vocal o consonante','¿Cuál es?','#3a86ff'],
     ['sig','➡️','Después de…','El abecedario','#e07a00'],
     ['intrusa','🕵️','El intruso','¿Cuál no empieza así?','#06a77d'],
+    ['comecoco','🟡','Comecocos','Come la letra','#ffb000'],
     ['caza','⏱️','Caza letras','30 segundos','#6a4c93'],
     ['memoria','🃏','Memoria','Letra y dibujo','#f4a300'],
     ['sec','🔊 Sílabas y palabras'],
@@ -257,7 +259,7 @@ function jugar(id, nombre){
   reiniciar = () => jugar(id, nombre);
   marcador();
   epoca++; limpia();
-  ({album:album, une:une, oidoL:()=>trazo(1), oidoP:()=>escribe(1), conocer:()=>conocer(), trazo:()=>trazo(), escribe:()=>escribe(), silab:silab, leer:leer, cuentasil:()=>quiz(gCuentaSil), primsil:()=>quiz(gPrimSil), rima:()=>quiz(gRima), dictado:()=>quiz(gDictado), palabra:()=>quiz(gPalabra), ultima:()=>quiz(gUltima), intrusa:()=>quiz(gIntrusa), minus:()=>quiz(gMinus), nombre:()=>quiz(gNombre), tipo:()=>quiz(gTipo), sig:()=>quiz(gSig), cuenta:()=>quiz(gCuenta), ordena:ordena, caza:caza, globos:globos, escucha:()=>quiz(gEscucha), empieza:()=>quiz(gEmpieza), dibujo:()=>quiz(gDibujo), falta:()=>quiz(gFalta), sil:()=>quiz(gSil), mayus:()=>quiz(gMayus), memoria:memoria})[id]();
+  ({album:album, comecoco:comecoco, une:une, oidoL:()=>trazo(1), oidoP:()=>escribe(1), conocer:()=>conocer(), trazo:()=>trazo(), escribe:()=>escribe(), silab:silab, leer:leer, cuentasil:()=>quiz(gCuentaSil), primsil:()=>quiz(gPrimSil), rima:()=>quiz(gRima), dictado:()=>quiz(gDictado), palabra:()=>quiz(gPalabra), ultima:()=>quiz(gUltima), intrusa:()=>quiz(gIntrusa), minus:()=>quiz(gMinus), nombre:()=>quiz(gNombre), tipo:()=>quiz(gTipo), sig:()=>quiz(gSig), cuenta:()=>quiz(gCuenta), ordena:ordena, caza:caza, globos:globos, escucha:()=>quiz(gEscucha), empieza:()=>quiz(gEmpieza), dibujo:()=>quiz(gDibujo), falta:()=>quiz(gFalta), sil:()=>quiz(gSil), mayus:()=>quiz(gMayus), memoria:memoria})[id]();
 }
 window.atras = () => {
   if (!$('modal').hidden){ cerrarLetras(); return 1; }
@@ -896,6 +898,88 @@ function une(){
     later(() => hablar('Toca una letra grande y busca su pequeña'), 250);
   }
   ronda();
+}
+/* ---- Comecocos: come la letra que te dicen ---- */
+function comecoco(){
+  const MAP = ['###########','#.........#','#.##.#.##.#','#.........#','#.##.#.##.#','#....#....#','#.##...##.#','#....#....#','#.##.#.##.#','#.........#','#.##.#.##.#','#.........#','###########'];
+  const R = MAP.length, C = MAP[0].length, RR = 3, ep = epoca, per = pick(270, 220, 180), gper = pick(560, 420, 320);
+  let ronda = 0, vidas = 3, bien = 0, L = '', letras = {}, faltan = 0, pac, gh, dir = {x:0, y:0}, want = {x:0, y:0}, inv = 0, parado = false;
+  zona.innerHTML = '<div class="preg" id="cP"></div><div class="cc"><canvas id="cv"></canvas></div><div class="pad"><button id="dU" style="grid-column:2">▲</button><button id="dL" style="grid-column:1;grid-row:2">◀</button><button id="dD" style="grid-column:2;grid-row:2">▼</button><button id="dR" style="grid-column:3;grid-row:2">▶</button></div>';
+  const cv = $('cv'), ctx = cv.getContext('2d'), dpr = window.devicePixelRatio || 1, cs = Math.floor(Math.min(zona.clientWidth - 8, 352) / C);
+  cv.width = cs * C * dpr; cv.height = cs * R * dpr; cv.style.width = cs * C + 'px'; cv.style.height = cs * R + 'px'; cv.style.touchAction = 'none';
+  const libre = (c, r) => r >= 0 && r < R && c >= 0 && c < C && MAP[r][c] !== '#';
+  const titulo = () => { $('cP').innerHTML = 'Come la <b style="color:' + col(L) + ';font-size:34px">' + (VOC.indexOf(L) >= 0 ? L : L.toUpperCase() + ' ' + L) + '</b> &nbsp;' + '❤️'.repeat(vidas) + ' <small>faltan ' + faltan + '</small>'; };
+  $('cP').onclick = () => hablar('Come la ' + nombreL(L));
+  function colocaPersonajes(){
+    pac = {c:5, r:11, pc:5, pr:11, t0:performance.now()}; dir = {x:0, y:0}; want = {x:0, y:0};
+    const pos = pick([[5, 1]], [[5, 1]], [[1, 1], [9, 1]]);
+    gh = pos.map((q, i) => ({c:q[0], r:q[1], pc:q[0], pr:q[1], t0:performance.now(), col:['#ff4d6d', '#4cc9f0'][i], ult:null}));
+    inv = performance.now() + 1500;
+  }
+  function nueva(){
+    L = uno(activas()); letras = {}; const k = pick(3, 4, 5), nd = pick(6, 8, 10);
+    const libres = []; for (let r = 0; r < R; r++) for (let c = 0; c < C; c++) if (MAP[r][c] !== '#' && Math.abs(c - 5) + Math.abs(r - 11) > 2 && !(r === 1 && (c === 5 || c === 1 || c === 9))) libres.push([c, r]);
+    const sitios = mezclar(libres), ds = []; while (ds.length < nd) ds.push.apply(ds, otras(L, 5));
+    for (let i = 0; i < k; i++){ const q = sitios.pop(); letras[q[1] * C + q[0]] = L; }
+    for (let i = 0; i < nd; i++){ const q = sitios.pop(); letras[q[1] * C + q[0]] = ds[i]; }
+    faltan = k; colocaPersonajes(); titulo(); hablar('Come todas las ' + nombreL(L) + '. ¡Cuidado con el fantasma!');
+  }
+  const poner = (x, y) => { want = {x, y}; };
+  [['dU', 0, -1], ['dD', 0, 1], ['dL', -1, 0], ['dR', 1, 0]].forEach(a => { const b = $(a[0]); b.onpointerdown = e => { e.preventDefault(); poner(a[1], a[2]); }; });
+  let sw = null; cv.onpointerdown = e => { sw = [e.clientX, e.clientY]; try { cv.setPointerCapture(e.pointerId); } catch (x) {} };
+  cv.onpointermove = e => { if (!sw) return; const dx = e.clientX - sw[0], dy = e.clientY - sw[1]; if (Math.hypot(dx, dy) < 14) return; if (Math.abs(dx) > Math.abs(dy)) poner(dx > 0 ? 1 : -1, 0); else poner(0, dy > 0 ? 1 : -1); sw = [e.clientX, e.clientY]; };
+  cv.onpointerup = () => { sw = null; };
+  const tecla = e => { const m = {ArrowUp:[0, -1], ArrowDown:[0, 1], ArrowLeft:[-1, 0], ArrowRight:[1, 0]}[e.key]; if (m){ e.preventDefault(); poner(m[0], m[1]); } };
+  document.addEventListener('keydown', tecla);
+  function atrapado(now){
+    if (now < inv) return false;
+    return gh.some(g => (g.c === pac.c && g.r === pac.r) || (g.c === pac.pc && g.r === pac.pr && pac.c === g.pc && pac.r === g.pr));
+  }
+  function golpe(now){
+    vidas--; sMal(); vib(120); titulo();
+    if (vidas <= 0){ parado = true; hablar('Te ha atrapado el fantasma. ¡Otra vez!'); later(() => fin(bien, bien, comecoco, 'Te atrapó el fantasma. ¡Inténtalo otra vez!'), 900); return; }
+    hablar('¡Ay! Cuidado con el fantasma.'); colocaPersonajes();
+  }
+  function come(){
+    const k = pac.r * C + pac.c, ch = letras[k]; if (!ch) return; delete letras[k];
+    if (ch === L){ faltan--; sOk(); vib(25); hablar(nombreL(L)); punto(L, 1); ganar(1, 0); titulo();
+      if (faltan <= 0){ parado = true; bien++; ganar(PT() + 1); hablar('¡Muy bien! Has comido todas las ' + nombreL(L)); later(() => { ronda++; if (ronda >= RR) fin(bien, RR, comecoco); else { parado = false; nueva(); } }, 1500); } }
+    else { sMal(); hablar('Esa es ' + nombreL(ch) + '. Busca la ' + nombreL(L)); }
+  }
+  function muevePac(now){
+    if (now - pac.t0 < per) return;
+    if ((want.x || want.y) && libre(pac.c + want.x, pac.r + want.y)) dir = want;
+    pac.pc = pac.c; pac.pr = pac.r;
+    if (libre(pac.c + dir.x, pac.r + dir.y)){ pac.c += dir.x; pac.r += dir.y; }
+    pac.t0 = now; come(); if (!parado && atrapado(now)) golpe(now);
+  }
+  function mueveG(g, now){
+    if (now - g.t0 < gper) return;
+    let op = [[1, 0], [-1, 0], [0, 1], [0, -1]].filter(d => libre(g.c + d[0], g.r + d[1]));
+    const sin = op.filter(d => !(g.ult && d[0] === -g.ult[0] && d[1] === -g.ult[1])); if (sin.length) op = sin;
+    const sigue = Math.random() < pick(.35, .55, .75);
+    let d = uno(op); if (sigue) d = op.slice().sort((a, b) => Math.hypot(g.c + a[0] - pac.c, g.r + a[1] - pac.r) - Math.hypot(g.c + b[0] - pac.c, g.r + b[1] - pac.r))[0];
+    g.pc = g.c; g.pr = g.r; g.c += d[0]; g.r += d[1]; g.ult = d; g.t0 = now;
+    if (!parado && atrapado(now)) golpe(now);
+  }
+  function dibuja(now){
+    const u = cs, W = cs * C, H = cs * R; ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.fillStyle = '#1b1745'; ctx.fillRect(0, 0, W, H);
+    ctx.fillStyle = '#3a4bd8'; for (let r = 0; r < R; r++) for (let c = 0; c < C; c++) if (MAP[r][c] === '#'){ ctx.beginPath(); ctx.roundRect ? ctx.roundRect(c * u + 1, r * u + 1, u - 2, u - 2, 7) : ctx.rect(c * u + 1, r * u + 1, u - 2, u - 2); ctx.fill(); }
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.font = 'bold ' + Math.round(u * .62) + 'px sans-serif';
+    Object.keys(letras).forEach(k => { const c = k % C, r = Math.floor(k / C), ch = letras[k]; ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc((c + .5) * u, (r + .5) * u, u * .4, 0, 7); ctx.fill(); ctx.fillStyle = col(ch); ctx.fillText(ch, (c + .5) * u, (r + .54) * u); });
+    gh.forEach(g => { const t = Math.min(1, (now - g.t0) / gper), x = (g.pc + (g.c - g.pc) * t + .5) * u, y = (g.pr + (g.r - g.pr) * t + .5) * u, w = u * .4;
+      ctx.fillStyle = g.col; ctx.beginPath(); ctx.arc(x, y - u * .04, w, Math.PI, 0); ctx.lineTo(x + w, y + w); for (let i = 0; i < 4; i++) ctx.lineTo(x + w - (i + .5) * w / 2, y + w - (i % 2 ? 0 : u * .12)); ctx.lineTo(x - w, y + w); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = '#fff'; [-1, 1].forEach(s => { ctx.beginPath(); ctx.arc(x + s * w * .4, y - u * .06, w * .28, 0, 7); ctx.fill(); }); ctx.fillStyle = '#222'; [-1, 1].forEach(s => { ctx.beginPath(); ctx.arc(x + s * w * .4 + (g.ult ? g.ult[0] : 0) * 2, y - u * .06 + (g.ult ? g.ult[1] : 0) * 2, w * .13, 0, 7); ctx.fill(); }); });
+    if (pac){ const t = Math.min(1, (now - pac.t0) / per), x = (pac.pc + (pac.c - pac.pc) * t + .5) * u, y = (pac.pr + (pac.r - pac.pr) * t + .5) * u, a = Math.atan2(dir.y, dir.x || (dir.y ? 0 : 1)), m = .12 + .3 * Math.abs(Math.sin(now / 90));
+      if (now < inv && Math.floor(now / 120) % 2) ctx.globalAlpha = .45;
+      ctx.fillStyle = '#ffd23f'; ctx.beginPath(); ctx.moveTo(x, y); ctx.arc(x, y, u * .42, a + m, a + Math.PI * 2 - m); ctx.closePath(); ctx.fill(); ctx.fillStyle = '#222'; ctx.beginPath(); ctx.arc(x + Math.cos(a - 1.2) * u * .22, y + Math.sin(a - 1.2) * u * .22, u * .05, 0, 7); ctx.fill(); ctx.globalAlpha = 1; }
+  }
+  function bucle(now){
+    if (ep !== epoca){ document.removeEventListener('keydown', tecla); return; }
+    if (!parado){ muevePac(now); gh.forEach(g => mueveG(g, now)); }
+    dibuja(now); requestAnimationFrame(bucle);
+  }
+  nueva(); requestAnimationFrame(bucle);
 }
 /* ---- Álbum de letras: qué letras conoce ya ---- */
 function album(){
