@@ -3768,7 +3768,7 @@ function mundo(){
   epoca++; limpia(); enJuego = 'mundo'; reiniciar = null; tiempo(); guardar(); marcador(); pend = null;
   $('titulo').textContent = 'Mi Mundo'; $('bAtras').style.visibility = 'visible';
   const m = M();
-  zona.innerHTML = '<div class="escena" id="esc">' + escenaHTML(m.eq, m.pt, moodPet(m)) + '</div>' +
+  zona.innerHTML = '<div class="escena" id="esc" style="width:100%">' + escenaHTML(m.eq, m.pt, moodPet(m)) + '</div>' +
     '<div class="nombres"><div id="nA"><b>' + m.an + '</b>' + barra(m.h[0], '🍽️') + barra(m.a[0], '😊') + '</div><div id="nP"><b>' + m.pn + '</b>' + barra(m.h[1], '🍽️') + barra(m.a[1], '😊') + '</div></div>' +
     '<div class="bts"><button class="grande" id="bVA">👗 Mi avatar</button><button class="grande" id="bVP" style="background:#ffb3d9">🐾 Mi mascota</button></div>' +
     '<div class="bts"><button class="grande" id="bNom" style="background:#d9f7ff">✏️ Poner nombres</button></div>' +
@@ -3831,7 +3831,7 @@ function editor(t, cat){
   if (!cats.some(c => c[0] === edC)) edC = cats[0][0];
   const info = cats.find(c => c[0] === edC), top = zona.scrollTop;
   const vw = vista(), [selId, selV] = actual(t, edC);
-  let h = '<div class="escena" style="height:250px" id="prevE">' + escenaHTML(vw.eq, vw.pt, 'feliz') + '</div>';
+  let h = '<div class="escena" style="height:250px;width:100%" id="prevE">' + escenaHTML(vw.eq, vw.pt, 'feliz') + '</div>';
   h += '<div class="coins">🪙 ' + (S.mon || 0) + ' &nbsp;·&nbsp; 🎁 ' + totalComplementos().toLocaleString('es-ES') + ' complementos</div>';
   if (t === 'a') h += '<div class="bts"><button class="grande' + (m.eq.g === 'nino' ? ' selb' : '') + '" id="sN">👦 Niño</button><button class="grande' + (m.eq.g === 'nina' ? ' selb' : '') + '" id="sA" style="background:#ffb3d9">👧 Niña</button></div>';
   h += '<div class="chips" id="cats">' + cats.map(c => '<button class="chip' + (c[0] === edC ? ' on' : '') + '" data-c="' + c[0] + '">' + c[1] + ' ' + c[2] + '</button>').join('') + '</div>';
