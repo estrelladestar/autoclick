@@ -21,79 +21,160 @@ input{width:100%;border:3px solid #d6ccff;border-radius:12px;padding:10px;font-s
 .saved{background:#fff;border-radius:16px;padding:12px;margin:8px 0;font-size:16px;font-weight:700}.saved button{border:0;background:#ece6ff;border-radius:12px;padding:6px 10px;font-weight:800;margin:6px 6px 0 0;font-family:inherit}
 #toast{position:fixed;left:50%;top:70px;transform:translateX(-50%);background:#2b2350;color:#fff;padding:10px 16px;border-radius:16px;font-weight:800;opacity:0;transition:.3s;pointer-events:none;max-width:90%;text-align:center}#toast.on{opacity:1}
 .hint{font-size:13.5px;color:#6b5fa8;font-weight:700}
+.hub{display:grid;grid-template-columns:1fr 1fr;gap:10px}.gcard{border:0;border-radius:18px;padding:14px 8px;color:#fff;font-weight:900;font-size:15px;box-shadow:0 4px 0 #0003;font-family:inherit;line-height:1.25}.gcard b{display:block;font-size:34px;margin-bottom:4px}.gcard small{display:block;font-size:12px;font-weight:700;opacity:.95;margin-top:3px}
+.back{border:0;background:#ddd;border-radius:14px;padding:8px 14px;font-weight:800;font-family:inherit;margin:6px 0}.bar{height:10px;background:#fff;border-radius:6px;overflow:hidden;margin:6px 0}.bar i{display:block;height:100%;background:#7c4dff;width:0;transition:.3s}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:8px}.pair button{border:3px solid #d6ccff;background:#fff;border-radius:14px;padding:10px 6px;font-weight:800;font-size:14px;font-family:inherit;color:#2b2350}.pair button.sel{border-color:#7c4dff;background:#ece6ff}.pair button.done{background:#d7f7e0;border-color:#22c55e;opacity:.7}
+.piece{border:0;background:#ffe066;border-radius:14px;padding:11px 13px;font-weight:900;font-size:15px;margin:4px;font-family:inherit;color:#5a3d00;box-shadow:0 3px 0 #0002}.piece:disabled{opacity:.3}
+.med{display:flex;gap:10px;align-items:center;background:#fff;border-radius:16px;padding:10px;margin:8px 0;font-weight:700}.med.off{opacity:.45;filter:grayscale(1)}.med b{font-size:30px}
 </style></head><body>
 <header><span>🌈 Si mi… fuese…</span><small id="coins">🪙 0</small></header>
-<nav><button data-t="juego" class="on">🎲 Adivina</button><button data-t="inventa">✏️ Inventa</button><button data-t="mis">📖 Mis frases</button></nav>
+<nav><button data-t="hub" class="on">🎮 Juegos</button><button data-t="inventa">✏️ Inventa</button><button data-t="mis">📖 Frases</button><button data-t="logros">🏅 Logros</button></nav>
 <main><div id="v"></div></main><div id="toast"></div>
 <script>
-var B = window.MundoApp || null;
+var B=window.MundoApp||null;
 function $(i){return document.getElementById(i)}
 function rnd(n){return Math.floor(Math.random()*n)}
 function pick(a){return a[rnd(a.length)]}
 function shuffle(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=rnd(i+1),t=a[i];a[i]=a[j];a[j]=t}return a}
 function esc(t){return String(t).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function norm(t){return String(t).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9 ]/g,'').replace(/\b(un|una|el|la|los|las)\b/g,'').replace(/\s+/g,' ').trim()}
 function speak(t){try{if(B&&B.speak)B.speak(t);else if(window.speechSynthesis){var u=new SpeechSynthesisUtterance(t);u.lang='es-ES';speechSynthesis.cancel();speechSynthesis.speak(u)}}catch(e){}}
-var S={coins:0,frases:[]};
-try{var raw=B?B.load():localStorage.getItem('sifuese');if(raw)S=Object.assign(S,JSON.parse(raw))}catch(e){}
+var S={coins:0,frases:[],st:{ok:0,fail:0,juegos:0,record:0,rondas:{}}};
+try{var raw=B?B.load():localStorage.getItem('sifuese');if(raw){var o=JSON.parse(raw);S=Object.assign(S,o);S.st=Object.assign({ok:0,fail:0,juegos:0,record:0,rondas:{}},S.st)}}catch(e){}
 function save(){try{var j=JSON.stringify(S);if(B)B.save(j);else localStorage.setItem('sifuese',j)}catch(e){}$('coins').textContent='🪙 '+S.coins}
-function toast(m){var t=$('toast');t.textContent=m;t.className='on';clearTimeout(toast.t);toast.t=setTimeout(function(){t.className=''},2200)}
+function toast(m){var t=$('toast');t.textContent=m;t.className='on';clearTimeout(toast.t);toast.t=setTimeout(function(){t.className=''},2400)}
+function gana(n,ok){S.coins+=n;if(ok)S.st.ok++;save()}
+function falla(){S.st.fail++;save()}
 var PERSONAS=['madre','padre','hermano','hermana','abuela','abuelo','mejor amigo','profe','perro','gato'];
 var CATS={
  'un fenómeno atmosférico':[['una brisa','es alegre y refrescante'],['una tormenta','es fuerte y a veces da miedo'],['el sol','da calor y alegría'],['un arcoíris','es bonito y muy colorido'],['la niebla','es misteriosa y muy callada'],['la nieve','es suave y blanca']],
- 'un animal':[['un león','es valiente y fuerte'],['una tortuga','es lenta y tranquila'],['una mariposa','es ligera y colorida'],['un oso','es grande y da abrazos enormes'],['un delfín','es simpático y juguetón'],['un búho','es sabio y se despierta de noche']],
+ 'un animal':[['un león','es valiente y fuerte'],['una tortuga','es lenta y tranquila'],['una mariposa','es ligera y colorida'],['un oso','es grande y da abrazos enormes'],['un delfín','es simpático y juguetón'],['un búho','es sabio y se despierta de noche'],['un conejo','es rápido y saltarín']],
  'una fruta':[['una cereza','es dulce y pequeñita'],['un limón','es un poco ácido y fresco'],['una sandía','es grande y refrescante'],['una manzana','es sana y crujiente'],['una piña','es pinchudo por fuera y dulce por dentro']],
  'un instrumento':[['un tambor','es ruidoso y no para quieto'],['una flauta','es suave y dulce'],['una guitarra','alegra todas las fiestas'],['un piano','es elegante y tranquilo'],['una trompeta','es fuerte y llama la atención']],
- 'una estación del año':[['la primavera','huele a flores y es cariñosa'],['el verano','es caluroso y divertido'],['el otoño','es tranquilo y de color naranja'],['el invierno','es frío por fuera y calentito por dentro']]
+ 'una estación del año':[['la primavera','huele a flores y es cariñosa'],['el verano','es caluroso y divertido'],['el otoño','es tranquilo y de color naranja'],['el invierno','es frío por fuera y calentito por dentro']],
+ 'una flor':[['una rosa','es bonita pero a veces pincha'],['un girasol','siempre mira al sol y está contento'],['una margarita','es sencilla y muy alegre'],['una violeta','es pequeña y tímida']],
+ 'una comida':[['un helado','es dulce y se derrite de cariño'],['una sopa','te calienta cuando tienes frío'],['una galleta','es crujiente y dulce'],['un pastel','es una sorpresa deliciosa']],
+ 'un objeto':[['una linterna','ilumina cuando hay oscuridad'],['un paraguas','te protege cuando llueve'],['una manta','te abriga y te da calorcito'],['un reloj','es puntual y no se para nunca']]
 };
-var cur='juego', R=null;
-function tab(t){cur=t;var b=document.querySelectorAll('nav button');for(var i=0;i<b.length;i++)b[i].className=b[i].dataset.t===t?'on':'';if(t==='juego')nuevaRonda();else if(t==='inventa')vistaInventa();else vistaMis();window.scrollTo(0,0)}
+var CK=Object.keys(CATS);
+function gen(){var cat=pick(CK),pool=CATS[cat],it=pick(pool);return{cat:cat,pool:pool,it:it,per:pick(PERSONAS)}}
+function opciones(g,n){return shuffle([g.it].concat(shuffle(g.pool.filter(function(x){return x!==g.it})).slice(0,n-1)))}
+var cur='hub',G=null,timer=null;
+function stopT(){clearInterval(timer);timer=null}
+function tab(t){stopT();cur=t;var b=document.querySelectorAll('nav button');for(var i=0;i<b.length;i++)b[i].className=b[i].dataset.t===t?'on':'';
+ if(t==='hub')hub();else if(t==='inventa')vistaInventa();else if(t==='mis')vistaMis();else if(t==='logros')vistaLogros();window.scrollTo(0,0)}
 document.querySelector('nav').onclick=function(e){var b=e.target.closest('button');if(b)tab(b.dataset.t)};
-function nuevaRonda(){
-  var cat=pick(Object.keys(CATS)),pool=CATS[cat],it=pick(pool);
-  R={cat:cat,per:pick(PERSONAS),ok:it,paso:1,opts1:shuffle([it].concat(shuffle(pool.filter(function(x){return x!==it})).slice(0,2))),fallos:0};
-  R.opts2=shuffle(R.opts1.map(function(x){return x[1]}));
-  pintaRonda();
-  speak('Mi '+R.per+' '+R.ok[1]+'. Si mi '+R.per+' fuese '+R.cat+', ¿qué sería?');
-}
-function pintaRonda(){
-  var h='<div class="card big">Mi <b style="background:#ffe066;border-radius:8px;padding:1px 6px">'+R.per+'</b> '+esc(R.ok[1])+'.</div>';
-  h+='<div class="card frase">Si mi <b>'+R.per+'</b> fuese <b>'+R.cat+'</b>, sería <i>'+(R.paso>1?esc(R.ok[0]):'&nbsp;&nbsp;&nbsp;&nbsp;')+'</i>'+(R.paso>1?', porque <i>'+(R.paso>2?esc(R.ok[1]):'&nbsp;&nbsp;&nbsp;&nbsp;')+'</i>.':'')+'</div>';
-  if(R.paso===1){h+='<div class="card"><span class="lbl">1️⃣ ¿Qué sería?</span>'+R.opts1.map(function(o,i){return '<button class="opt" data-i="'+i+'">'+esc(o[0])+'</button>'}).join('')+'</div>'}
-  else if(R.paso===2){h+='<div class="card"><span class="lbl">2️⃣ ¿Por qué? Porque…</span>'+R.opts2.map(function(o,i){return '<button class="opt" data-i="'+i+'">'+esc(o)+'</button>'}).join('')+'</div>'}
-  else{h+='<div class="card" style="background:#d7f7e0">🎉 ¡Muy bien! Has formado una <b>comparación</b>: relacionas dos cosas por una cualidad que comparten.</div><button class="btn b" onclick="leeFrase()">🔊 Escuchar la frase</button><button class="btn g" onclick="nuevaRonda()">Siguiente ▶</button>'}
-  $('v').innerHTML=h;
-}
-function fraseRonda(){return 'Si mi '+R.per+' fuese '+R.cat+', sería '+R.ok[0]+', porque '+R.ok[1]+'.'}
-function leeFrase(){speak(fraseRonda())}
-$('v').addEventListener('click',function(e){
-  var b=e.target.closest('.opt');if(!b||cur!=='juego'||!R)return;var i=+b.dataset.i;
-  if(R.paso===1){
-    if(R.opts1[i]===R.ok){R.paso=2;S.coins+=2;save();pintaRonda();speak('¡Sí! Sería '+R.ok[0]+'. ¿Por qué?')}
-    else{b.className='opt no';R.fallos++;toast('Casi. Piensa: mi '+R.per+' '+R.ok[1]+'. ¿Qué cosa es así?')}
-  }else if(R.paso===2){
-    if(R.opts2[i]===R.ok[1]){R.paso=3;S.coins+=R.fallos?2:5;save();pintaRonda();speak(fraseRonda())}
-    else{b.className='opt no';R.fallos++;toast('Esa no: mira la primera frase, ¿qué cualidad tiene?')}
-  }
-});
+var JUEGOS=[
+ ['adivina','🎲','Adivina','Qué sería y por qué','#7c4dff'],
+ ['parejas','🧩','Parejas','Une cada cosa con su cualidad','#16a34a'],
+ ['carrera','⏱️','Carrera 60 s','Aciertas todas las que puedas','#f57c00'],
+ ['construye','🧱','Construye la frase','Ordena las piezas','#2563eb'],
+ ['recurso','🔎','¿Qué recurso es?','Comparación, metáfora o personificación','#e0307a'],
+ ['sentido','🤔','¿Tiene sentido?','Descubre las frases que fallan','#0891b2'],
+ ['cualidad','💎','La cualidad','Qué tienen en común','#9333ea'],
+ ['metafora','🪄','Comparar o metáfora','Con «como» o sin «como»','#dc2626'],
+ ['dictado','🎧','Escucha y escribe','Oye la frase y escribe qué sería','#65a30d']
+];
+function hub(){G=null;$('v').innerHTML='<div class="card">¡Elige un juego! Todos practican el ejercicio 6: <b>Si mi… fuese… sería… porque…</b></div><div class="hub">'+JUEGOS.map(function(j){return '<button class="gcard" data-g="'+j[0]+'" style="background:'+j[4]+'"><b>'+j[1]+'</b>'+j[2]+'<small>'+j[3]+'</small></button>'}).join('')+'</div>'}
+$('v').addEventListener('click',function(e){var g=e.target.closest('.gcard');if(g){S.st.juegos++;S.st.rondas[g.dataset.g]=(S.st.rondas[g.dataset.g]||0)+1;save();cur=g.dataset.g;window['ini_'+g.dataset.g]();window.scrollTo(0,0)}});
+function volver(){return '<button class="back" onclick="tab(\'hub\')">⬅ Volver a los juegos</button>'}
+function fin(titulo,txt,otra){stopT();$('v').innerHTML=volver()+'<div class="card big" style="background:#d7f7e0">'+titulo+'<br><small>'+txt+'</small></div><button class="btn g" onclick="'+otra+'()">🔁 Jugar otra vez</button><button class="btn" onclick="tab(\'hub\')">🎮 Otros juegos</button>'}
+/* ---- 1 ADIVINA ---- */
+function ini_adivina(){G={n:0,total:8,bien:0};ronda1()}
+function ronda1(){if(G.n>=G.total){gana(10,false);return fin('🎉 '+G.bien+' de '+G.total,'+10 🪙 de premio','ini_adivina')}
+ var g=gen();G.g=g;G.o1=opciones(g,3);G.o2=shuffle(G.o1.map(function(x){return x[1]}));G.paso=1;G.f=0;pinta1();speak('Mi '+g.per+' '+g.it[1]+'. Si mi '+g.per+' fuese '+g.cat+', ¿qué sería?')}
+function pinta1(){var g=G.g,h=volver()+'<div class="bar"><i style="width:'+(G.n*100/G.total)+'%"></i></div><div class="card big">Mi <b>'+g.per+'</b> '+esc(g.it[1])+'.</div>';
+ h+='<div class="card frase">Si mi <b>'+g.per+'</b> fuese <b>'+g.cat+'</b>, sería <i>'+(G.paso>1?esc(g.it[0]):'&nbsp;&nbsp;&nbsp;')+'</i>'+(G.paso>1?', porque <i>'+(G.paso>2?esc(g.it[1]):'&nbsp;&nbsp;&nbsp;')+'</i>.':'')+'</div>';
+ if(G.paso===1)h+='<div class="card"><span class="lbl">1️⃣ ¿Qué sería?</span>'+G.o1.map(function(o,i){return '<button class="opt" data-i="'+i+'">'+esc(o[0])+'</button>'}).join('')+'</div>';
+ else if(G.paso===2)h+='<div class="card"><span class="lbl">2️⃣ Porque…</span>'+G.o2.map(function(o,i){return '<button class="opt" data-i="'+i+'">'+esc(o)+'</button>'}).join('')+'</div>';
+ else h+='<div class="card" style="background:#d7f7e0">🎉 ¡Muy bien! Es una <b>comparación</b>: relacionas dos cosas por una cualidad que comparten.</div><button class="btn b" onclick="speak(fr1())">🔊 Escuchar</button><button class="btn g" onclick="G.n++;ronda1()">Siguiente ▶</button>';
+ $('v').innerHTML=h}
+function fr1(){var g=G.g;return 'Si mi '+g.per+' fuese '+g.cat+', sería '+g.it[0]+', porque '+g.it[1]+'.'}
+function clk_adivina(b){var i=+b.dataset.i;if(G.paso===1){if(G.o1[i]===G.g.it){G.paso=2;gana(2,true);pinta1();speak('¡Sí! ¿Por qué?')}else{b.className='opt no';G.f++;falla();toast('Casi. Mi '+G.g.per+' '+G.g.it[1]+': ¿qué cosa es así?')}}
+ else if(G.paso===2){if(G.o2[i]===G.g.it[1]){G.paso=3;if(!G.f)G.bien++;gana(G.f?2:4,true);pinta1();speak(fr1())}else{b.className='opt no';G.f++;falla();toast('Esa no: fíjate en la primera frase')}}}
+/* ---- 2 PAREJAS ---- */
+function ini_parejas(){G={n:0,total:4};ronda2()}
+function ronda2(){if(G.n>=G.total){gana(10,false);return fin('🧩 ¡Todas las parejas!','+10 🪙 de premio','ini_parejas')}
+ var cat=pick(CK),pool=shuffle(CATS[cat]).slice(0,4);G.cat=cat;G.pool=pool;G.L=shuffle(pool);G.R=shuffle(pool);G.hechas={};G.sel=null;G.fl=0;pinta2()}
+function pinta2(){var h=volver()+'<div class="bar"><i style="width:'+(G.n*100/G.total)+'%"></i></div><div class="card">Si fuese <b>'+G.cat+'</b>… Toca la cosa y después su <b>cualidad</b> (porque…).</div><div class="pair"><div>'+
+ G.L.map(function(x,i){return '<button style="width:100%;margin:4px 0" data-s="L" data-i="'+i+'" class="'+(G.hechas[x[0]]?'done':G.sel===i?'sel':'')+'">'+esc(x[0])+'</button>'}).join('')+'</div><div>'+
+ G.R.map(function(x,i){return '<button style="width:100%;margin:4px 0" data-s="R" data-i="'+i+'" class="'+(G.hechas[x[0]]?'done':'')+'">'+esc(x[1])+'</button>'}).join('')+'</div></div>';$('v').innerHTML=h}
+function clk_parejas(b){var i=+b.dataset.i;if(b.classList.contains('done'))return;
+ if(b.dataset.s==='L'){G.sel=i;pinta2();speak(G.L[i][0]);return}
+ if(G.sel===null){toast('Primero toca una cosa de la izquierda');return}
+ var L=G.L[G.sel],R=G.R[i];
+ if(L===R){G.hechas[L[0]]=1;G.sel=null;gana(1,true);pinta2();speak('Si fuese '+L[0]+', sería porque '+L[1]);if(Object.keys(G.hechas).length===4){G.n++;setTimeout(ronda2,1200)}}
+ else{falla();G.sel=null;pinta2();toast('Esa no pega. ¿Qué cualidad tiene '+L[0]+'?')}}
+/* ---- 3 CARRERA ---- */
+function ini_carrera(){G={t:60,ok:0,f:0};carr();stopT();timer=setInterval(function(){G.t--;var t=$('ct');if(t)t.textContent='⏱️ '+G.t;if(G.t<=0){stopT();var r=G.ok;if(r>S.st.record){S.st.record=r;toast('🏆 ¡Nuevo récord!')}gana(r*2,false);fin('⏱️ ¡Tiempo! '+r+' aciertos','Récord: '+S.st.record+' · +'+(r*2)+' 🪙','ini_carrera')}},1000)}
+function carr(){var g=gen();G.g=g;G.o=opciones(g,3);var h=volver()+'<div class="card big" style="display:flex;justify-content:space-between"><span id="ct">⏱️ '+G.t+'</span><span>✅ '+G.ok+'</span></div><div class="card big">Mi <b>'+g.per+'</b> '+esc(g.it[1])+'.<br>Si fuese <b>'+g.cat+'</b>, sería…</div>'+G.o.map(function(o,i){return '<button class="opt" data-i="'+i+'">'+esc(o[0])+'</button>'}).join('');$('v').innerHTML=h}
+function clk_carrera(b){if(G.t<=0)return;if(G.o[+b.dataset.i]===G.g.it){G.ok++;S.st.ok++;save();carr()}else{G.f++;falla();b.className='opt no';G.t=Math.max(0,G.t-3)}}
+/* ---- 4 CONSTRUYE ---- */
+function ini_construye(){G={n:0,total:6,bien:0};ronda4()}
+function ronda4(){if(G.n>=G.total){gana(10,false);return fin('🧱 ¡Seis frases construidas!','+10 🪙 de premio','ini_construye')}
+ var g=gen();G.g=g;G.c=['Si mi '+g.per,'fuese '+g.cat,'sería '+g.it[0],'porque '+g.it[1]];G.m=shuffle(G.c.map(function(x,i){return i}));if(G.m.join()==='0,1,2,3')G.m.reverse();G.pu=[];pinta4()}
+function pinta4(){var h=volver()+'<div class="bar"><i style="width:'+(G.n*100/G.total)+'%"></i></div><div class="card">Ordena las piezas: <b>Si mi… fuese… sería… porque…</b></div><div class="card frase" style="min-height:70px">'+G.pu.map(function(i){return esc(G.c[i])}).join(', ')+(G.pu.length?'…':'<span class="hint">Toca las piezas en orden</span>')+'</div><div>'+
+ G.m.map(function(i){return '<button class="piece" data-i="'+i+'"'+(G.pu.indexOf(i)>=0?' disabled':'')+'>'+esc(G.c[i])+'</button>'}).join('')+'</div><button class="btn" onclick="G.pu=[];pinta4()">↩️ Empezar de nuevo</button>';$('v').innerHTML=h}
+function clk_construye(b){var i=+b.dataset.i,esp=G.pu.length;if(i===esp){G.pu.push(i);if(G.pu.length===4){G.n++;G.bien++;gana(3,true);var f=G.c.join(', ')+'.';speak(f);$('v').innerHTML=volver()+'<div class="card frase" style="background:#d7f7e0">🎉 '+esc(f)+'</div><button class="btn g" onclick="ronda4()">Siguiente ▶</button>'}else pinta4()}else{falla();toast('Ese no va ahora. Orden: Si mi… → fuese… → sería… → porque…')}}
+/* ---- 5 RECURSO ---- */
+var REC={C:['Tus ojos brillan como dos luceros.','El niño corre como el viento.','La nieve es blanca como el algodón.','Mi abuela es dulce como la miel.','Sus manos eran frías como el hielo.','Eres ligera como una pluma.','Su voz suena como una campana.','Mi perro es tan rápido como un rayo.'],
+ M:['Tus ojos son dos luceros.','La luna es una moneda de plata.','El mar es un espejo azul.','Mi abuela es pura miel.','Las estrellas son farolillos del cielo.','Sus manos son dos cubitos de hielo.','La noche es un manto negro.','Mi hermano es un torbellino.'],
+ P:['El viento canta entre los árboles.','La luna sonríe desde el cielo.','Las flores bailan con la brisa.','El reloj bosteza por la mañana.','El sol se asoma por la ventana.','Las olas están cansadas de ser olas.','El espejo me guiña un ojo.','El bastón camina cansado junto al abuelo.']};
+var REXP={C:'Es una COMPARACIÓN: relaciona dos cosas usando «como».',M:'Es una METÁFORA: dice que una cosa ES otra, sin «como».',P:'Es una PERSONIFICACIÓN: una cosa hace algo propio de las personas.'};
+function ini_recurso(){G={n:0,total:10,bien:0,usadas:{}};ronda5()}
+function ronda5(){if(G.n>=G.total){gana(G.bien*2,false);return fin('🔎 '+G.bien+' de '+G.total,'+'+(G.bien*2)+' 🪙','ini_recurso')}
+ var k=pick(['C','M','P']),f;do{f=pick(REC[k])}while(G.usadas[f]);G.usadas[f]=1;G.k=k;G.f=f;G.r=false;
+ $('v').innerHTML=volver()+'<div class="bar"><i style="width:'+(G.n*100/G.total)+'%"></i></div><div class="card big">«'+esc(f)+'»</div><div class="card"><span class="lbl">¿Qué recurso literario es?</span><button class="opt" data-k="C">Comparación</button><button class="opt" data-k="M">Metáfora</button><button class="opt" data-k="P">Personificación</button></div><div id="r5"></div>';speak(f)}
+function clk_recurso(b){if(G.r)return;if(b.dataset.k===G.k){G.r=true;if(!b.dataset.m)G.bien++;gana(2,true);b.className='opt ok';$('r5').innerHTML='<div class="card" style="background:#d7f7e0">✅ '+REXP[G.k]+'</div><button class="btn g" onclick="G.n++;ronda5()">Siguiente ▶</button>'}else{b.className='opt no';b.dataset.m=1;falla();toast('Truco: «como» → comparación · «es» → metáfora · hace cosas de persona → personificación')}}
+/* ---- 6 TIENE SENTIDO ---- */
+function ini_sentido(){G={n:0,total:10,bien:0};ronda6()}
+function ronda6(){if(G.n>=G.total){gana(G.bien*2,false);return fin('🤔 '+G.bien+' de '+G.total,'+'+(G.bien*2)+' 🪙','ini_sentido')}
+ var g=gen(),buena=Math.random()<.5,q=g.it[1],otra=pick(g.pool.filter(function(x){return x!==g.it}));if(!buena)q=otra[1];G.ok=buena;G.g=g;G.q=q;G.r=false;
+ $('v').innerHTML=volver()+'<div class="bar"><i style="width:'+(G.n*100/G.total)+'%"></i></div><div class="card frase">Si mi <b>'+g.per+'</b> fuese <b>'+g.cat+'</b>, sería <b>'+esc(g.it[0])+'</b>, porque <b>'+esc(q)+'</b>.</div><div class="card"><span class="lbl">¿La frase tiene sentido?</span><button class="opt" data-v="1">✅ Sí, tiene sentido</button><button class="opt" data-v="0">❌ No, el «porque» falla</button></div><div id="r6"></div>';speak('Si mi '+g.per+' fuese '+g.cat+', sería '+g.it[0]+', porque '+q)}
+function clk_sentido(b){if(G.r)return;var v=b.dataset.v==='1';if(v===G.ok){G.r=true;G.bien++;gana(2,true);b.className='opt ok';$('r6').innerHTML='<div class="card" style="background:#d7f7e0">✅ '+(G.ok?'¡Sí! Comparten esa cualidad.':'Exacto: '+esc(G.g.it[0])+' '+esc(G.g.it[1])+', no «'+esc(G.q)+'».')+'</div><button class="btn g" onclick="G.n++;ronda6()">Siguiente ▶</button>'}else{G.r=true;falla();b.className='opt no';$('r6').innerHTML='<div class="card" style="background:#ffe1e1">'+(G.ok?'Sí tenía sentido: '+esc(G.g.it[0])+' '+esc(G.g.it[1])+'.':'No: '+esc(G.g.it[0])+' '+esc(G.g.it[1])+', no «'+esc(G.q)+'».')+'</div><button class="btn g" onclick="G.n++;ronda6()">Siguiente ▶</button>'}}
+/* ---- 7 CUALIDAD ---- */
+function ini_cualidad(){G={n:0,total:8,bien:0};ronda7()}
+function ronda7(){if(G.n>=G.total){gana(G.bien*2,false);return fin('💎 '+G.bien+' de '+G.total,'+'+(G.bien*2)+' 🪙','ini_cualidad')}
+ var g=gen();G.g=g;G.o=shuffle([g.it[1]].concat(shuffle(g.pool.filter(function(x){return x!==g.it}).map(function(x){return x[1]})).slice(0,2)));G.f=0;
+ $('v').innerHTML=volver()+'<div class="bar"><i style="width:'+(G.n*100/G.total)+'%"></i></div><div class="card big">Mi <b>'+g.per+'</b> es como <b>'+esc(g.it[0])+'</b>.<br>¿Por qué se parecen?</div><div class="card"><span class="lbl">Porque los dos…</span>'+G.o.map(function(o,i){return '<button class="opt" data-i="'+i+'">'+esc(o)+'</button>'}).join('')+'</div>';speak('Mi '+g.per+' es como '+g.it[0])}
+function clk_cualidad(b){if(G.o[+b.dataset.i]===G.g.it[1]){if(!G.f)G.bien++;gana(G.f?1:2,true);G.n++;b.className='opt ok';speak('Mi '+G.g.per+' es como '+G.g.it[0]+' porque '+G.g.it[1]);setTimeout(ronda7,1500)}else{b.className='opt no';G.f++;falla();toast('Piensa qué cualidad tiene '+G.g.it[0])}}
+/* ---- 8 COMPARAR O METÁFORA ---- */
+function ini_metafora(){G={n:0,total:8,bien:0};ronda8()}
+function ronda8(){if(G.n>=G.total){gana(G.bien*2,false);return fin('🪄 '+G.bien+' de '+G.total,'+'+(G.bien*2)+' 🪙','ini_metafora')}
+ var g=gen(),t=g.it[0],q=g.it[1].replace(/^(es|da|huele a|alegra|ilumina|te)\s/,'');var C='Mi '+g.per+' es como '+t+'.',M='Mi '+g.per+' es '+t+'.',A='Mi '+g.per+' '+g.it[1]+'.';
+ var pide=pick(['C','M']);G.ok=pide==='C'?C:M;G.o=shuffle([C,M,A]);G.r=false;
+ $('v').innerHTML=volver()+'<div class="bar"><i style="width:'+(G.n*100/G.total)+'%"></i></div><div class="card"><span class="lbl">¿Cuál es una '+(pide==='C'?'COMPARACIÓN':'METÁFORA')+'?</span><div class="hint">'+(pide==='C'?'Usa «como» para comparar.':'Dice que una cosa ES otra, sin «como».')+'</div>'+G.o.map(function(o,i){return '<button class="opt" data-i="'+i+'">'+esc(o)+'</button>'}).join('')+'</div><div id="r8"></div>'}
+function clk_metafora(b){if(G.r)return;var o=G.o[+b.dataset.i];if(o===G.ok){G.r=true;if(!b.dataset.m)G.bien++;gana(2,true);b.className='opt ok';speak(o);$('r8').innerHTML='<div class="card" style="background:#d7f7e0">✅ ¡Correcto!</div><button class="btn g" onclick="G.n++;ronda8()">Siguiente ▶</button>'}else{b.className='opt no';b.dataset.m=1;falla();toast('Fíjate: ¿lleva «como»?')}}
+/* ---- 9 DICTADO ---- */
+function ini_dictado(){G={n:0,total:6,bien:0};ronda9()}
+function ronda9(){if(G.n>=G.total){gana(G.bien*3,false);return fin('🎧 '+G.bien+' de '+G.total,'+'+(G.bien*3)+' 🪙','ini_dictado')}
+ var g=gen();G.g=g;G.r=false;G.f=0;
+ $('v').innerHTML=volver()+'<div class="bar"><i style="width:'+(G.n*100/G.total)+'%"></i></div><div class="card big">🎧 Escucha la frase y escribe <b>qué sería</b>.<br><span class="hint">Si mi '+g.per+' fuese '+g.cat+', sería…</span></div><button class="btn b" onclick="oye9()">🔊 Escuchar</button><div class="card"><input id="d9" placeholder="Escribe aquí la palabra"><button class="btn g" onclick="chk9()">✅ Comprobar</button></div><div id="r9"></div>';oye9()}
+function oye9(){var g=G.g;speak('Si mi '+g.per+' fuese '+g.cat+', sería '+g.it[0]+', porque '+g.it[1])}
+function chk9(){if(G.r)return;var v=norm($('d9').value),ok=norm(G.g.it[0]);if(!v)return toast('✍️ Escribe algo');
+ if(v===ok){G.r=true;if(!G.f)G.bien++;gana(G.f?1:3,true);$('r9').innerHTML='<div class="card" style="background:#d7f7e0">✅ ¡Bien! Sería <b>'+esc(G.g.it[0])+'</b>.</div><button class="btn g" onclick="G.n++;ronda9()">Siguiente ▶</button>'}
+ else{G.f++;falla();if(G.f>=2){G.r=true;$('r9').innerHTML='<div class="card" style="background:#ffe1e1">Era <b>'+esc(G.g.it[0])+'</b>. ¡Tú puedes!</div><button class="btn g" onclick="G.n++;ronda9()">Siguiente ▶</button>'}else toast('Casi. Escúchala otra vez 🔊')}}
+/* ---- clics de juegos ---- */
+$('v').addEventListener('click',function(e){var b=e.target.closest('.opt,.pair button,.piece');if(!b||b.disabled||cur==='inventa'||cur==='hub')return;var f=window['clk_'+cur];if(f)f(b)});
+/* ---- INVENTA ---- */
 function vistaInventa(){
   $('v').innerHTML='<div class="card">Completa la frase e inventa tu comparación.<br><span class="hint">Ejemplo: Si mi madre fuese un fenómeno atmosférico, sería una brisa, porque es alegre y refrescante.</span></div>'+
-  '<div class="card"><span class="lbl">Si mi…</span><div class="chips" id="c1">'+PERSONAS.map(function(p){return '<button class="chip" data-f="a1" data-v="'+p+'">'+p+'</button>'}).join('')+'</div><input id="a1" placeholder="madre, padre, abuela…">'+
-  '<span class="lbl">fuese…</span><div class="chips">'+Object.keys(CATS).map(function(p){return '<button class="chip" data-f="a2" data-v="'+p+'">'+p+'</button>'}).join('')+'</div><input id="a2" placeholder="un animal, una fruta…">'+
-  '<span class="lbl">sería…</span><input id="a3" placeholder="una brisa, un oso…">'+
-  '<span class="lbl">porque…</span><input id="a4" placeholder="es alegre y refrescante">'+
+  '<div class="card" id="inv"><span class="lbl">Si mi…</span><div class="chips">'+PERSONAS.map(function(p){return '<button class="chip" data-f="a1" data-v="'+p+'">'+p+'</button>'}).join('')+'</div><input id="a1" placeholder="madre, padre, abuela…">'+
+  '<span class="lbl">fuese…</span><div class="chips">'+CK.map(function(p){return '<button class="chip" data-f="a2" data-v="'+p+'">'+p+'</button>'}).join('')+'</div><input id="a2" placeholder="un animal, una fruta…">'+
+  '<span class="lbl">sería…</span><input id="a3" placeholder="una brisa, un oso…"><span class="lbl">porque…</span><input id="a4" placeholder="es alegre y refrescante">'+
   '<button class="btn" onclick="idea()">💡 Dame una idea</button><button class="btn g" onclick="guarda()">💾 Guardar mi frase</button><button class="btn b" onclick="leeInv()">🔊 Que la lea</button></div>';
-  $('v').querySelector('.card:nth-child(2)').addEventListener('click',function(e){var c=e.target.closest('.chip');if(c)$(c.dataset.f).value=c.dataset.v});
-}
+  $('inv').addEventListener('click',function(e){var c=e.target.closest('.chip');if(c)$(c.dataset.f).value=c.dataset.v});}
 function valores(){return [1,2,3,4].map(function(i){return $('a'+i).value.trim()})}
 function textoInv(v){return 'Si mi '+v[0]+' fuese '+v[1]+', sería '+v[2]+', porque '+v[3]+'.'}
-function idea(){var cat=pick(Object.keys(CATS)),it=pick(CATS[cat]);$('a1').value=pick(PERSONAS);$('a2').value=cat;$('a3').value=it[0];$('a4').value=it[1];leeInv()}
+function idea(){var g=gen();$('a1').value=g.per;$('a2').value=g.cat;$('a3').value=g.it[0];$('a4').value=g.it[1];leeInv()}
 function leeInv(){var v=valores();if(v.some(function(x){return x.length<2})){toast('✍️ Rellena las cuatro casillas');return}speak(textoInv(v))}
-function guarda(){var v=valores();if(v.some(function(x){return x.length<2})){toast('✍️ Rellena las cuatro casillas');return}
-  S.frases.unshift(textoInv(v));S.coins+=8;save();toast('💾 ¡Guardada! +8 🪙');speak(textoInv(v));vistaInventa()}
-function vistaMis(){
-  $('v').innerHTML='<div class="card">📖 Mis frases ('+S.frases.length+')</div>'+(S.frases.length?S.frases.map(function(f,i){return '<div class="saved">'+esc(f)+'<br><button onclick="speak(S.frases['+i+'])">🔊 Escuchar</button><button onclick="borra('+i+')">🗑️ Borrar</button></div>'}).join(''):'<div class="card hint">Todavía no tienes frases. Ve a ✏️ Inventa y crea la primera.</div>');
-}
+function guarda(){var v=valores();if(v.some(function(x){return x.length<2})){toast('✍️ Rellena las cuatro casillas');return}S.frases.unshift(textoInv(v));gana(8,false);toast('💾 ¡Guardada! +8 🪙');speak(textoInv(v));vistaInventa()}
+function vistaMis(){$('v').innerHTML='<div class="card">📖 Mis frases ('+S.frases.length+')</div>'+(S.frases.length?S.frases.map(function(f,i){return '<div class="saved">'+esc(f)+'<br><button onclick="speak(S.frases['+i+'])">🔊 Escuchar</button><button onclick="borra('+i+')">🗑️ Borrar</button></div>'}).join(''):'<div class="card hint">Todavía no tienes frases. Ve a ✏️ Inventa y crea la primera.</div>')}
 function borra(i){S.frases.splice(i,1);save();vistaMis()}
-save();tab('juego');
-window.pauseAll=function(){};window.resumeAll=function(){};
-</script></body></html>
+/* ---- LOGROS ---- */
+function vistaLogros(){var t=S.st,M=[['🌱','Primeros pasos','Acierta 10 preguntas',t.ok>=10],['🌟','Estrella','Acierta 50 preguntas',t.ok>=50],['👑','Campeona','Acierta 150 preguntas',t.ok>=150],['⏱️','Veloz','10 aciertos en la Carrera de 60 s',t.record>=10],['🎮','Jugona','Juega 15 veces',t.juegos>=15],['✏️','Poeta','Guarda 3 frases propias',S.frases.length>=3],['🧩','Coleccionista','Prueba los 9 juegos',Object.keys(t.rondas).length>=9],['💰','Ricachona','Reúne 200 monedas',S.coins>=200]];
+ $('v').innerHTML='<div class="card big">📊 Aciertos: <b>'+t.ok+'</b> · Fallos: <b>'+t.fail+'</b><br>🏆 Récord Carrera: <b>'+t.record+'</b> · 🎮 Partidas: <b>'+t.juegos+'</b></div>'+M.map(function(m){return '<div class="med'+(m[3]?'':' off')+'"><b>'+m[0]+'</b><span>'+m[1]+(m[3]?' ✅':'')+'<br><small>'+m[2]+'</small></span></div>'}).join('')}
+window.pauseAll=function(){stopT()};window.resumeAll=function(){};
+save();tab('hub');
+</script>
+</body></html>
