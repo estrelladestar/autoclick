@@ -24,6 +24,8 @@ import java.util.Locale
 /**
  * Juegos de Letras: muchos juegos de letras donde el niño elige con qué letras quiere jugar (assets/juegos.html).
  * Incluye «Leer en voz alta»: el móvil escucha al niño (reconocimiento de voz) y corrige.
+ * Para escuchar NO pide permiso de micrófono: usa la ventana de voz de Google (RecognizerIntent).
+ * Solo si el micrófono ya está permitido escucha dentro de la app, y solo si el móvil no tiene esa ventana pide el permiso.
  */
 class MainActivity : Activity() {
     private lateinit var web: WebView
@@ -31,7 +33,9 @@ class MainActivity : Activity() {
     private var ttsReady = false
     private var recognizer: SpeechRecognizer? = null
     private var pendingLang = "es-ES"
-    private val listenCode = 78
+    private val listenCode = 78      // petición del permiso del micrófono (último recurso)
+    private val voiceCode = 79       // ventana de voz de Google
+    private var voiceOpen = false
 
     @SuppressLint("SetJavaScriptEnabled")
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -72,9 +76,9 @@ class MainActivity : Activity() {
             }
         }
         @JavascriptInterface fun stopSpeak() { main.post { tts?.stop() } }
-        @JavascriptInterface fun canListen(): Boolean = SpeechRecognizer.isRecognitionAvailable(this@MainActivity)
+        @JavascriptInterface fun canListen(): Boolean = SpeechRecognizer.isRecognitionAvailable(this@MainActivity) || voiceWindowAvailable()
         @JavascriptInterface fun listen(lang: String) { main.post { startListening(lang) } }
-        @JavascriptInterface fun stopListen() { main.post { recognizer?.stopListening() } }
+        @JavascriptInterface fun stopListen() { main.post { recognizer?.stopListening(); if (voiceOpen) finishActivity(voiceCode) } }
         @JavascriptInterface fun vibrate(ms: Int) {
             try {
                 @Suppress("DEPRECATION")
@@ -88,13 +92,57 @@ class MainActivity : Activity() {
     /* ---------- leer en voz alta: escuchar al niño ---------- */
     private fun heard(json: String) { web.evaluateJavascript("window.onHeard&&onHeard($json)", null) }
 
+    /** ¿Hay en el móvil una ventana de voz (la de Google) que escuche sin pedir permiso a la app? */
+    private fun voiceWindowAvailable(): Boolean =
+        try { Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH).resolveActivity(packageManager) != null } catch (e: Exception) { false }
+
     private fun startListening(lang: String) {
         pendingLang = lang
-        if (checkSelfPermission(Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) {
-            requestPermissions(arrayOf(Manifest.permission.RECORD_AUDIO), listenCode); return
-        }
-        if (!SpeechRecognizer.isRecognitionAvailable(this)) { heard("{\"error\":\"noservice\"}"); return }
         tts?.stop()
+        val conPermiso = checkSelfPermission(Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED
+        // 1) Si el micrófono ya está permitido, escucha dentro de la propia app (más fluido)
+        if (conPermiso && SpeechRecognizer.isRecognitionAvailable(this)) { listenInApp(); return }
+        // 2) Si no, la ventana de voz de Google: esa NO pide ningún permiso a la app
+        if (listenWithVoiceWindow()) return
+        // 3) Último recurso (móvil sin esa ventana): pedir el permiso del micrófono
+        if (!conPermiso && SpeechRecognizer.isRecognitionAvailable(this)) {
+            requestPermissions(arrayOf(Manifest.permission.RECORD_AUDIO), listenCode)
+        } else heard("{\"error\":\"noservice\"}")
+    }
+
+    private fun listenWithVoiceWindow(): Boolean {
+        val i = Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH)
+        i.putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
+        i.putExtra(RecognizerIntent.EXTRA_LANGUAGE, pendingLang)
+        i.putExtra(RecognizerIntent.EXTRA_LANGUAGE_PREFERENCE, pendingLang)
+        i.putExtra(RecognizerIntent.EXTRA_MAX_RESULTS, 5)
+        i.putExtra(RecognizerIntent.EXTRA_PROMPT, "¡Habla ahora!")
+        // los niños leen despacio: esperar más antes de cortar
+        i.putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_COMPLETE_SILENCE_LENGTH_MILLIS, 2500L)
+        i.putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_POSSIBLY_COMPLETE_SILENCE_LENGTH_MILLIS, 2500L)
+        try {
+            voiceOpen = true
+            startActivityForResult(i, voiceCode)
+        } catch (e: Exception) {
+            voiceOpen = false
+            return false
+        }
+        heard("{\"ready\":true}")
+        return true
+    }
+
+    @Deprecated("Deprecated in Java")
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        super.onActivityResult(requestCode, resultCode, data)
+        if (requestCode != voiceCode) return
+        voiceOpen = false
+        val list = if (resultCode == Activity.RESULT_OK) data?.getStringArrayListExtra(RecognizerIntent.EXTRA_RESULTS) else null
+        if (list != null && list.isNotEmpty()) heard("{\"text\":" + JSONArray(list).toString() + "}")
+        else heard("{\"error\":\"7\"}")
+    }
+
+    /** Escucha dentro de la app (solo con el permiso del micrófono ya concedido). */
+    private fun listenInApp() {
         recognizer?.destroy()
         val r = SpeechRecognizer.createSpeechRecognizer(this)
         recognizer = r

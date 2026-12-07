@@ -1,7 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
     <uses-permission android:name="android.permission.VIBRATE" />
-    <!-- Para «Leer en voz alta»: el móvil escucha al niño -->
+    <!-- Para «Leer en voz alta»: solo se usa si el micrófono ya está permitido; la app NO lo pide
+         (por defecto escucha con la ventana de voz de Google, que no necesita ese permiso) -->
     <uses-permission android:name="android.permission.RECORD_AUDIO" />
 
     <!-- Para leer las letras y palabras en voz alta (voz del móvil) en Android 11 o más nuevo -->
@@ -11,6 +12,9 @@
         </intent>
         <intent>
             <action android:name="android.speech.RecognitionService" />
+        </intent>
+        <intent>
+            <action android:name="android.speech.action.RECOGNIZE_SPEECH" />
         </intent>
     </queries>
 
