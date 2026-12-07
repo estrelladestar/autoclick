@@ -902,8 +902,8 @@ function une(){
 /* ---- Comecocos: come la letra que te dicen ---- */
 function comecoco(){
   const MAP = ['###########','#.........#','#.##.#.##.#','#.........#','#.##.#.##.#','#....#....#','#.##...##.#','#....#....#','#.##.#.##.#','#.........#','#.##.#.##.#','#.........#','###########'];
-  const R = MAP.length, C = MAP[0].length, RR = 3, ep = epoca, per = pick(270, 220, 180), gper = pick(560, 420, 320);
-  let ronda = 0, vidas = 3, bien = 0, L = '', letras = {}, faltan = 0, pac, gh, dir = {x:0, y:0}, want = {x:0, y:0}, inv = 0, parado = false;
+  const R = MAP.length, C = MAP[0].length, RR = 3, ep = epoca, per = pick(300, 250, 200), gper = pick(1000, 650, 420), VID = pick(5, 4, 3), GRACIA = pick(5000, 3000, 1500);
+  let ronda = 0, vidas = VID, bien = 0, L = '', letras = {}, faltan = 0, pac, gh, dir = {x:0, y:0}, want = {x:0, y:0}, inv = 0, parado = false;
   zona.innerHTML = '<div class="preg" id="cP"></div><div class="cc"><canvas id="cv"></canvas></div><div class="pad"><button id="dU" style="grid-column:2">▲</button><button id="dL" style="grid-column:1;grid-row:2">◀</button><button id="dD" style="grid-column:2;grid-row:2">▼</button><button id="dR" style="grid-column:3;grid-row:2">▶</button></div>';
   const cv = $('cv'), ctx = cv.getContext('2d'), dpr = window.devicePixelRatio || 1, cs = Math.floor(Math.min(zona.clientWidth - 8, 352) / C);
   cv.width = cs * C * dpr; cv.height = cs * R * dpr; cv.style.width = cs * C + 'px'; cv.style.height = cs * R + 'px'; cv.style.touchAction = 'none';
@@ -912,12 +912,12 @@ function comecoco(){
   $('cP').onclick = () => hablar('Come la ' + nombreL(L));
   function colocaPersonajes(){
     pac = {c:5, r:11, pc:5, pr:11, t0:performance.now()}; dir = {x:0, y:0}; want = {x:0, y:0};
-    const pos = pick([[5, 1]], [[5, 1]], [[1, 1], [9, 1]]);
-    gh = pos.map((q, i) => ({c:q[0], r:q[1], pc:q[0], pr:q[1], t0:performance.now(), col:['#ff4d6d', '#4cc9f0'][i], ult:null}));
-    inv = performance.now() + 1500;
+    const pos = pick([[5, 1]], [[5, 1]], [[1, 1], [9, 1]]), ahora = performance.now();
+    gh = pos.map((q, i) => ({c:q[0], r:q[1], pc:q[0], pr:q[1], t0:ahora + GRACIA, col:['#ff4d6d', '#4cc9f0'][i], ult:null}));
+    inv = performance.now() + pick(3500, 2500, 1500);
   }
   function nueva(){
-    L = uno(activas()); letras = {}; const k = pick(3, 4, 5), nd = pick(6, 8, 10);
+    L = uno(activas()); letras = {}; const k = pick(3, 3, 4), nd = pick(4, 6, 8);
     const libres = []; for (let r = 0; r < R; r++) for (let c = 0; c < C; c++) if (MAP[r][c] !== '#' && Math.abs(c - 5) + Math.abs(r - 11) > 2 && !(r === 1 && (c === 5 || c === 1 || c === 9))) libres.push([c, r]);
     const sitios = mezclar(libres), ds = []; while (ds.length < nd) ds.push.apply(ds, otras(L, 5));
     for (let i = 0; i < k; i++){ const q = sitios.pop(); letras[q[1] * C + q[0]] = L; }
@@ -955,9 +955,10 @@ function comecoco(){
   }
   function mueveG(g, now){
     if (now - g.t0 < gper) return;
+    if (now < g.t0 + 1) return;
     let op = [[1, 0], [-1, 0], [0, 1], [0, -1]].filter(d => libre(g.c + d[0], g.r + d[1]));
     const sin = op.filter(d => !(g.ult && d[0] === -g.ult[0] && d[1] === -g.ult[1])); if (sin.length) op = sin;
-    const sigue = Math.random() < pick(.35, .55, .75);
+    const sigue = Math.random() < pick(.12, .35, .6);
     let d = uno(op); if (sigue) d = op.slice().sort((a, b) => Math.hypot(g.c + a[0] - pac.c, g.r + a[1] - pac.r) - Math.hypot(g.c + b[0] - pac.c, g.r + b[1] - pac.r))[0];
     g.pc = g.c; g.pr = g.r; g.c += d[0]; g.r += d[1]; g.ult = d; g.t0 = now;
     if (!parado && atrapado(now)) golpe(now);
