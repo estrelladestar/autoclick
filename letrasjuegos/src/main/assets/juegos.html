@@ -476,20 +476,31 @@ function nota2(f, d, vol, tipo, destino){
     g.gain.setValueAtTime(.0001, t); g.gain.linearRampToValueAtTime(vol, t + .02); g.gain.exponentialRampToValueAtTime(.0001, t + d);
     o.connect(g); g.connect(destino); o.start(t); o.stop(t + d + .02); } catch (e) {}
 }
-const MUS_DO = 261.6, MUS_RE = 293.7, MUS_MI = 329.6, MUS_SOL = 392, MUS_LA = 440;    // escala pentatónica (suena bien sin notas raras)
-const MUS_MELODIA = [MUS_DO, MUS_MI, MUS_SOL, MUS_MI, MUS_RE, MUS_MI, MUS_DO, null, MUS_SOL, MUS_LA, MUS_SOL, MUS_MI, MUS_RE, MUS_DO, MUS_RE, null];
+const MUS_DO = 261.6, MUS_RE = 293.7, MUS_MI = 329.6, MUS_SOL = 392, MUS_LA = 440, MUS_DO2 = 523.2, MUS_RE2 = 587.4, MUS_MI2 = 659.3;   // pentatónica (suena bien sin notas raras)
+/* 3 melodías distintas; cada vez que se abre la app suena una al azar, para que no sea siempre la misma */
+const MUS_PISTAS = [
+  { paso:320, mel:[MUS_DO, MUS_MI, MUS_SOL, MUS_MI, MUS_RE, MUS_MI, MUS_DO, null, MUS_SOL, MUS_LA, MUS_SOL, MUS_MI, MUS_RE, MUS_DO, MUS_RE, null],
+            baj:[MUS_DO / 2, null, MUS_DO / 2, null, MUS_SOL / 2, null, MUS_SOL / 2, null, MUS_DO / 2, null, MUS_DO / 2, null, MUS_SOL / 2, null, MUS_SOL / 2, null] },   // alegre
+  { paso:420, mel:[MUS_MI, MUS_SOL, MUS_LA, MUS_SOL, MUS_MI, MUS_RE, MUS_DO, null, MUS_RE, MUS_MI, MUS_SOL, MUS_MI, MUS_RE, MUS_DO, null, null],
+            baj:[MUS_LA / 2, null, null, null, MUS_DO / 2, null, null, null, MUS_LA / 2, null, null, null, MUS_DO / 2, null, null, null] },                              // tranquila
+  { paso:260, mel:[MUS_DO2, MUS_SOL, MUS_DO2, MUS_MI2, MUS_RE2, MUS_SOL, MUS_MI, null, MUS_SOL, MUS_DO2, MUS_SOL, MUS_MI2, MUS_RE2, MUS_DO2, MUS_SOL, null],
+            baj:[MUS_DO / 2, null, MUS_SOL / 2, null, MUS_DO / 2, null, MUS_SOL / 2, null, MUS_DO / 2, null, MUS_SOL / 2, null, MUS_DO / 2, null, MUS_SOL / 2, null] },  // saltarina
+];
+let musPista = 0;
 function musPaso(i){
   if (!musPlaying) return;
+  const pz = MUS_PISTAS[musPista];
   if (musOn() && !document.hidden){
     if (AC.state === 'suspended') AC.resume().catch(() => {});
-    const f = MUS_MELODIA[i % MUS_MELODIA.length];
-    if (f) nota2(f, .5, .05, 'triangle', musGain);
-    if (i % 8 === 0) nota2(f ? f / 2 : MUS_DO / 2, .9, .04, 'sine', musGain);     // una nota grave cada 2 compases, para calentar un poco
+    const f = pz.mel[i % pz.mel.length], b = pz.baj[i % pz.baj.length];
+    if (f) nota2(f, pz.paso / 1000 * .9, .05, 'triangle', musGain);
+    if (b) nota2(b, pz.paso / 1000 * 1.7, .045, 'sine', musGain);
   }
-  const ep = musEp; setTimeout(() => { if (ep === musEp) musPaso(i + 1); }, 330);
+  const ep = musEp; setTimeout(() => { if (ep === musEp) musPaso(i + 1); }, pz.paso);
 }
 function musIniciar(){
   if (musPlaying) return; musPlaying = true; musEp++;
+  musPista = Math.floor(Math.random() * MUS_PISTAS.length);
   AC = AC || new (window.AudioContext || window.webkitAudioContext)();
   if (!musGain){ musGain = AC.createGain(); musGain.gain.value = 1; musGain.connect(AC.destination); }
   if (AC.state === 'suspended') AC.resume().catch(() => {});
@@ -1640,17 +1651,17 @@ function carrera(){
     for (let k = -1; k < 6; k++){ ctx.fillText('🌳', 26, k * 90 + off * 1.5 + 20); ctx.fillText(k % 2 ? '🌼' : '🏠', 304, k * 90 + off * 1.5 + 60); }
     ctx.fillStyle = '#4b4f5c'; ctx.fillRect(60, 0, 210, H); ctx.fillStyle = '#fff'; ctx.fillRect(56, 0, 5, H); ctx.fillRect(269, 0, 5, H);
     ctx.fillStyle = '#ffe27a'; for (let k = -1; k < 9; k++){ ctx.fillRect(129, k * 60 + off, 4, 30); ctx.fillRect(199, k * 60 + off, 4, 30); }
-    filas.forEach(f => f.l.forEach((ch, i) => { if (ch && !f.h[i]) bolaL(ctx, lx(i), f.y, 26, ch); }));
+    filas.forEach(f => f.l.forEach((ch, i) => { if (ch && !f.h[i]) bolaL(ctx, lx(i), f.y, 31, ch); }));
     if (banner){ for (let r = 0; r < 2; r++) for (let c = 0; c < 21; c++){ ctx.fillStyle = (r + c) % 2 ? '#fff' : '#222'; ctx.fillRect(60 + c * 10, 150 + r * 12, 10, 12); } ctx.font = 'bold 34px sans-serif'; ctx.fillStyle = '#fff'; ctx.strokeStyle = '#000'; ctx.lineWidth = 4; ctx.strokeText('¡META!', W / 2, 205); ctx.fillText('¡META!', W / 2, 205); }
     const sx = shake > 0 ? (Math.random() - .5) * 8 : 0;
     if (!(now < inv && Math.floor(now / 110) % 2)){
       const x = cx + sx, y = CY;
-      ctx.fillStyle = 'rgba(0,0,0,.3)'; ctx.fillRect(x - 19, y - 28, 40, 66);
-      ctx.fillStyle = '#222'; [[-21, -20], [17, -20], [-21, 14], [17, 14]].forEach(q => ctx.fillRect(x + q[0], y + q[1], 6, 18));
-      const g = ctx.createLinearGradient(x - 17, 0, x + 17, 0); g.addColorStop(0, '#ff6b81'); g.addColorStop(.5, '#ff2d55'); g.addColorStop(1, '#c4112f');
-      ctx.fillStyle = g; ctx.beginPath(); ctx.roundRect ? ctx.roundRect(x - 17, y - 32, 34, 66, 10) : ctx.rect(x - 17, y - 32, 34, 66); ctx.fill();
-      ctx.fillStyle = '#bfe9ff'; ctx.fillRect(x - 12, y - 14, 24, 16); ctx.fillStyle = '#ffe27a'; ctx.fillRect(x - 14, y - 32, 8, 5); ctx.fillRect(x + 6, y - 32, 8, 5);
-      ctx.fillStyle = '#fff'; ctx.fillRect(x - 2, y - 32, 4, 64);
+      ctx.fillStyle = 'rgba(0,0,0,.3)'; ctx.fillRect(x - 22, y - 33, 47, 78);
+      ctx.fillStyle = '#222'; [[-25, -24], [20, -24], [-25, 17], [20, 17]].forEach(q => ctx.fillRect(x + q[0], y + q[1], 7, 21));
+      const g = ctx.createLinearGradient(x - 20, 0, x + 20, 0); g.addColorStop(0, '#ff6b81'); g.addColorStop(.5, '#ff2d55'); g.addColorStop(1, '#c4112f');
+      ctx.fillStyle = g; ctx.beginPath(); ctx.roundRect ? ctx.roundRect(x - 20, y - 38, 40, 78, 12) : ctx.rect(x - 20, y - 38, 40, 78); ctx.fill();
+      ctx.fillStyle = '#bfe9ff'; ctx.fillRect(x - 14, y - 17, 28, 19); ctx.fillStyle = '#ffe27a'; ctx.fillRect(x - 17, y - 38, 9, 6); ctx.fillRect(x + 7, y - 38, 9, 6);
+      ctx.fillStyle = '#fff'; ctx.fillRect(x - 2, y - 38, 5, 76);
     }
     ps.forEach(p => { ctx.globalAlpha = Math.max(0, p.t / .7); ctx.fillStyle = p.c; ctx.fillRect(p.x, p.y, 5, 5); }); ctx.globalAlpha = 1;
   }
@@ -3949,7 +3960,7 @@ function micNavInicio(){
     const e = r && r.state;
     if (e === 'granted') micNav = 'ok';
     else if (e === 'denied') micNav = 'no';
-    else { micNav = 'ask'; if (!micYaPreguntado){ micYaPreguntado = true; setTimeout(micNavCard, 900); } }
+    else { micNav = 'ask'; if (!micYaPreguntado){ micYaPreguntado = true; setTimeout(() => { if (document.body.classList.contains('enmenu')) micNavCard(); }, 900); } }   // si ya se ha ido del menú a jugar, no le tapa la partida: se lo pedirá al entrar en un juego de leer
   };
   try {
     navigator.permissions.query({name:'microphone'}).then(r => {
