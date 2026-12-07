@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<title>Si mi… fuese…</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;font-family:system-ui,Arial,sans-serif;background:linear-gradient(180deg,#e9f1ff,#ffe9f4);color:#2b2350;min-height:100vh;padding-bottom:30px}
+header{background:linear-gradient(90deg,#7c4dff,#ff5fa2);color:#fff;padding:14px 16px;font-weight:900;font-size:20px;display:flex;justify-content:space-between;align-items:center}
+header small{font-size:15px;background:#0003;padding:4px 10px;border-radius:14px}
+nav{display:flex;gap:6px;padding:10px}nav button{flex:1;border:0;border-radius:16px;padding:10px 4px;font-weight:900;font-size:13px;background:#fff;color:#2b2350;box-shadow:0 3px 0 #0002;font-family:inherit}nav button.on{background:#7c4dff;color:#fff}
+main{padding:0 12px}
+.card{background:#fff;border-radius:18px;padding:14px;margin:10px 0;box-shadow:0 3px 0 #0001;font-weight:700;font-size:16px;line-height:1.35}
+.big{font-size:20px}
+.frase{font-size:19px;line-height:1.6}.frase b{background:#ffe066;border-radius:8px;padding:1px 6px}.frase i{font-style:normal;border-bottom:3px dashed #7c4dff;padding:0 10px;color:#7c4dff}
+.opt{display:block;width:100%;text-align:left;border:3px solid #d6ccff;background:#fff;border-radius:16px;padding:13px;font-weight:800;font-size:16px;margin:8px 0;font-family:inherit;color:#2b2350}
+.opt.ok{background:#d7f7e0;border-color:#22c55e}.opt.no{background:#ffe1e1;border-color:#ef4444}
+.btn{border:0;border-radius:16px;padding:13px;font-weight:900;font-size:16px;color:#fff;background:#7c4dff;box-shadow:0 3px 0 #0003;width:100%;margin:6px 0;font-family:inherit}
+.btn.g{background:#16a34a}.btn.p{background:#e0307a}.btn.b{background:#2563eb}
+input{width:100%;border:3px solid #d6ccff;border-radius:12px;padding:10px;font-size:17px;margin:4px 0 8px;font-family:inherit}input:focus{outline:none;border-color:#7c4dff}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}.chip{border:0;background:#efe9ff;color:#5b3fd1;border-radius:16px;padding:7px 11px;font-weight:800;font-size:13.5px;font-family:inherit}
+.lbl{color:#7c4dff;font-weight:900}
+.saved{background:#fff;border-radius:16px;padding:12px;margin:8px 0;font-size:16px;font-weight:700}.saved button{border:0;background:#ece6ff;border-radius:12px;padding:6px 10px;font-weight:800;margin:6px 6px 0 0;font-family:inherit}
+#toast{position:fixed;left:50%;top:70px;transform:translateX(-50%);background:#2b2350;color:#fff;padding:10px 16px;border-radius:16px;font-weight:800;opacity:0;transition:.3s;pointer-events:none;max-width:90%;text-align:center}#toast.on{opacity:1}
+.hint{font-size:13.5px;color:#6b5fa8;font-weight:700}
+</style></head><body>
+<header><span>🌈 Si mi… fuese…</span><small id="coins">🪙 0</small></header>
+<nav><button data-t="juego" class="on">🎲 Adivina</button><button data-t="inventa">✏️ Inventa</button><button data-t="mis">📖 Mis frases</button></nav>
+<main><div id="v"></div></main><div id="toast"></div>
+<script>
+var B = window.MundoApp || null;
+function $(i){return document.getElementById(i)}
+function rnd(n){return Math.floor(Math.random()*n)}
+function pick(a){return a[rnd(a.length)]}
+function shuffle(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=rnd(i+1),t=a[i];a[i]=a[j];a[j]=t}return a}
+function esc(t){return String(t).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function speak(t){try{if(B&&B.speak)B.speak(t);else if(window.speechSynthesis){var u=new SpeechSynthesisUtterance(t);u.lang='es-ES';speechSynthesis.cancel();speechSynthesis.speak(u)}}catch(e){}}
+var S={coins:0,frases:[]};
+try{var raw=B?B.load():localStorage.getItem('sifuese');if(raw)S=Object.assign(S,JSON.parse(raw))}catch(e){}
+function save(){try{var j=JSON.stringify(S);if(B)B.save(j);else localStorage.setItem('sifuese',j)}catch(e){}$('coins').textContent='🪙 '+S.coins}
+function toast(m){var t=$('toast');t.textContent=m;t.className='on';clearTimeout(toast.t);toast.t=setTimeout(function(){t.className=''},2200)}
+var PERSONAS=['madre','padre','hermano','hermana','abuela','abuelo','mejor amigo','profe','perro','gato'];
+var CATS={
+ 'un fenómeno atmosférico':[['una brisa','es alegre y refrescante'],['una tormenta','es fuerte y a veces da miedo'],['el sol','da calor y alegría'],['un arcoíris','es bonito y muy colorido'],['la niebla','es misteriosa y muy callada'],['la nieve','es suave y blanca']],
+ 'un animal':[['un león','es valiente y fuerte'],['una tortuga','es lenta y tranquila'],['una mariposa','es ligera y colorida'],['un oso','es grande y da abrazos enormes'],['un delfín','es simpático y juguetón'],['un búho','es sabio y se despierta de noche']],
+ 'una fruta':[['una cereza','es dulce y pequeñita'],['un limón','es un poco ácido y fresco'],['una sandía','es grande y refrescante'],['una manzana','es sana y crujiente'],['una piña','es pinchudo por fuera y dulce por dentro']],
+ 'un instrumento':[['un tambor','es ruidoso y no para quieto'],['una flauta','es suave y dulce'],['una guitarra','alegra todas las fiestas'],['un piano','es elegante y tranquilo'],['una trompeta','es fuerte y llama la atención']],
+ 'una estación del año':[['la primavera','huele a flores y es cariñosa'],['el verano','es caluroso y divertido'],['el otoño','es tranquilo y de color naranja'],['el invierno','es frío por fuera y calentito por dentro']]
+};
+var cur='juego', R=null;
+function tab(t){cur=t;var b=document.querySelectorAll('nav button');for(var i=0;i<b.length;i++)b[i].className=b[i].dataset.t===t?'on':'';if(t==='juego')nuevaRonda();else if(t==='inventa')vistaInventa();else vistaMis();window.scrollTo(0,0)}
+document.querySelector('nav').onclick=function(e){var b=e.target.closest('button');if(b)tab(b.dataset.t)};
+function nuevaRonda(){
+  var cat=pick(Object.keys(CATS)),pool=CATS[cat],it=pick(pool);
+  R={cat:cat,per:pick(PERSONAS),ok:it,paso:1,opts1:shuffle([it].concat(shuffle(pool.filter(function(x){return x!==it})).slice(0,2))),fallos:0};
+  R.opts2=shuffle(R.opts1.map(function(x){return x[1]}));
+  pintaRonda();
+  speak('Mi '+R.per+' '+R.ok[1]+'. Si mi '+R.per+' fuese '+R.cat+', ¿qué sería?');
+}
+function pintaRonda(){
+  var h='<div class="card big">Mi <b style="background:#ffe066;border-radius:8px;padding:1px 6px">'+R.per+'</b> '+esc(R.ok[1])+'.</div>';
+  h+='<div class="card frase">Si mi <b>'+R.per+'</b> fuese <b>'+R.cat+'</b>, sería <i>'+(R.paso>1?esc(R.ok[0]):'&nbsp;&nbsp;&nbsp;&nbsp;')+'</i>'+(R.paso>1?', porque <i>'+(R.paso>2?esc(R.ok[1]):'&nbsp;&nbsp;&nbsp;&nbsp;')+'</i>.':'')+'</div>';
+  if(R.paso===1){h+='<div class="card"><span class="lbl">1️⃣ ¿Qué sería?</span>'+R.opts1.map(function(o,i){return '<button class="opt" data-i="'+i+'">'+esc(o[0])+'</button>'}).join('')+'</div>'}
+  else if(R.paso===2){h+='<div class="card"><span class="lbl">2️⃣ ¿Por qué? Porque…</span>'+R.opts2.map(function(o,i){return '<button class="opt" data-i="'+i+'">'+esc(o)+'</button>'}).join('')+'</div>'}
+  else{h+='<div class="card" style="background:#d7f7e0">🎉 ¡Muy bien! Has formado una <b>comparación</b>: relacionas dos cosas por una cualidad que comparten.</div><button class="btn b" onclick="leeFrase()">🔊 Escuchar la frase</button><button class="btn g" onclick="nuevaRonda()">Siguiente ▶</button>'}
+  $('v').innerHTML=h;
+}
+function fraseRonda(){return 'Si mi '+R.per+' fuese '+R.cat+', sería '+R.ok[0]+', porque '+R.ok[1]+'.'}
+function leeFrase(){speak(fraseRonda())}
+$('v').addEventListener('click',function(e){
+  var b=e.target.closest('.opt');if(!b||cur!=='juego'||!R)return;var i=+b.dataset.i;
+  if(R.paso===1){
+    if(R.opts1[i]===R.ok){R.paso=2;S.coins+=2;save();pintaRonda();speak('¡Sí! Sería '+R.ok[0]+'. ¿Por qué?')}
+    else{b.className='opt no';R.fallos++;toast('Casi. Piensa: mi '+R.per+' '+R.ok[1]+'. ¿Qué cosa es así?')}
+  }else if(R.paso===2){
+    if(R.opts2[i]===R.ok[1]){R.paso=3;S.coins+=R.fallos?2:5;save();pintaRonda();speak(fraseRonda())}
+    else{b.className='opt no';R.fallos++;toast('Esa no: mira la primera frase, ¿qué cualidad tiene?')}
+  }
+});
+function vistaInventa(){
+  $('v').innerHTML='<div class="card">Completa la frase e inventa tu comparación.<br><span class="hint">Ejemplo: Si mi madre fuese un fenómeno atmosférico, sería una brisa, porque es alegre y refrescante.</span></div>'+
+  '<div class="card"><span class="lbl">Si mi…</span><div class="chips" id="c1">'+PERSONAS.map(function(p){return '<button class="chip" data-f="a1" data-v="'+p+'">'+p+'</button>'}).join('')+'</div><input id="a1" placeholder="madre, padre, abuela…">'+
+  '<span class="lbl">fuese…</span><div class="chips">'+Object.keys(CATS).map(function(p){return '<button class="chip" data-f="a2" data-v="'+p+'">'+p+'</button>'}).join('')+'</div><input id="a2" placeholder="un animal, una fruta…">'+
+  '<span class="lbl">sería…</span><input id="a3" placeholder="una brisa, un oso…">'+
+  '<span class="lbl">porque…</span><input id="a4" placeholder="es alegre y refrescante">'+
+  '<button class="btn" onclick="idea()">💡 Dame una idea</button><button class="btn g" onclick="guarda()">💾 Guardar mi frase</button><button class="btn b" onclick="leeInv()">🔊 Que la lea</button></div>';
+  $('v').querySelector('.card:nth-child(2)').addEventListener('click',function(e){var c=e.target.closest('.chip');if(c)$(c.dataset.f).value=c.dataset.v});
+}
+function valores(){return [1,2,3,4].map(function(i){return $('a'+i).value.trim()})}
+function textoInv(v){return 'Si mi '+v[0]+' fuese '+v[1]+', sería '+v[2]+', porque '+v[3]+'.'}
+function idea(){var cat=pick(Object.keys(CATS)),it=pick(CATS[cat]);$('a1').value=pick(PERSONAS);$('a2').value=cat;$('a3').value=it[0];$('a4').value=it[1];leeInv()}
+function leeInv(){var v=valores();if(v.some(function(x){return x.length<2})){toast('✍️ Rellena las cuatro casillas');return}speak(textoInv(v))}
+function guarda(){var v=valores();if(v.some(function(x){return x.length<2})){toast('✍️ Rellena las cuatro casillas');return}
+  S.frases.unshift(textoInv(v));S.coins+=8;save();toast('💾 ¡Guardada! +8 🪙');speak(textoInv(v));vistaInventa()}
+function vistaMis(){
+  $('v').innerHTML='<div class="card">📖 Mis frases ('+S.frases.length+')</div>'+(S.frases.length?S.frases.map(function(f,i){return '<div class="saved">'+esc(f)+'<br><button onclick="speak(S.frases['+i+'])">🔊 Escuchar</button><button onclick="borra('+i+')">🗑️ Borrar</button></div>'}).join(''):'<div class="card hint">Todavía no tienes frases. Ve a ✏️ Inventa y crea la primera.</div>');
+}
+function borra(i){S.frases.splice(i,1);save();vistaMis()}
+save();tab('juego');
+window.pauseAll=function(){};window.resumeAll=function(){};
+</script></body></html>
