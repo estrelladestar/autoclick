@@ -354,6 +354,13 @@ html,body{background:linear-gradient(180deg,#b9ecff 0%,#ffe9a0 38%,#ffc6e4 68%,#
 @keyframes dflot{to{transform:translateY(-48px);opacity:0}}
 .dtesoro{position:absolute;right:50px;bottom:28px;font-style:normal;font-size:50px;z-index:3;animation:pop .6s both}
 
+/* aviso «¿Activamos el micrófono?» (solo en el navegador) */
+.mnv{position:fixed;inset:0;background:#0009;display:flex;align-items:center;justify-content:center;z-index:30;padding:16px}
+.mnvc{background:#fffdf5;border-radius:26px;max-width:380px;width:100%;padding:18px 16px 16px;text-align:center;box-shadow:0 12px 40px #0006}
+.mnvc .mnvm{font-size:64px;line-height:1.1;animation:mnvlat 1.2s ease-in-out infinite}
+.mnvc h2{margin:6px 0 4px;color:#3a86ff;font-size:22px}
+.mnvc p{margin:4px 0 12px;font-size:15px;line-height:1.4}
+@keyframes mnvlat{0%,100%{transform:scale(1)}50%{transform:scale(1.14)}}
 </style>
 </head>
 <body>
@@ -380,6 +387,7 @@ html,body{background:linear-gradient(180deg,#b9ecff 0%,#ffe9a0 38%,#ffc6e4 68%,#
 <script>
 'use strict';
 const B = window.JuegosLetras || null;
+let micNav = 'ask';        // micrófono en el NAVEGADOR: 'ask' sin decidir · 'ok' permitido · 'no' bloqueado o imposible
 const $ = id => document.getElementById(id);
 const ALFA = 'abcdefghijklmnñopqrstuvwxyz'.split('');
 const VOC = 'aeiou';
@@ -558,6 +566,7 @@ function jugar(id, nombre){
   reiniciar = () => jugar(id, nombre);
   marcador();
   epoca++; limpia();
+  if (!B && (id === 'leer' || id === 'leeletra' || id === 'leepal' || id === 'leefra')) micNavAntes();
   ({leeletra:leeLetra, leepal:leePalabra, leefra:leeFrase, corre:corre, cesta:cesta, linterna:linterna, dragon:dragon, piano:piano, colorea:colorea, encadena:encadena, aventura:aventura, caramelos:caramelos, snake:snake, carrera:carrera, topos:topos, meteoros:meteoros, ladrillos:ladrillos, rana:rana, ruleta:ruleta, oca:oca, simon:simon, bingo:bingo, ahorcado:ahorcado, puzle:puzle, casitas:casitas, veoveo:veoveo, gemelas:gemelas, rasca:rasca, tesoro:tesoro, mercado:mercado, sombras:()=>quiz(gSombras), tren:tren, pegas:pegatinas, nombreJ:nombreJ, frases:frasesJ, pesca:pesca, sopa:sopa, album:album, comecoco:comecoco, une:une, oidoL:()=>trazo(1), oidoP:()=>escribe(1), conocer:()=>conocer(), trazo:()=>trazo(), escribe:()=>escribe(), silab:silab, leer:leer, cuentasil:()=>quiz(gCuentaSil), primsil:()=>quiz(gPrimSil), rima:()=>quiz(gRima), dictado:()=>quiz(gDictado), palabra:()=>quiz(gPalabra), ultima:()=>quiz(gUltima), intrusa:()=>quiz(gIntrusa), minus:()=>quiz(gMinus), nombre:()=>quiz(gNombre), tipo:()=>quiz(gTipo), sig:()=>quiz(gSig), cuenta:()=>quiz(gCuenta), ordena:ordena, caza:caza, globos:globos, escucha:()=>quiz(gEscucha), empieza:()=>quiz(gEmpieza), dibujo:()=>quiz(gDibujo), falta:()=>quiz(gFalta), sil:()=>quiz(gSil), mayus:()=>quiz(gMayus), memoria:memoria})[id]();
 }
 window.atras = () => {
@@ -1105,7 +1114,7 @@ function lComparar(frase, oidos){
   });
   return mejor || {n:0, bien:obj.map(() => false), oido:''};
 }
-function puedeEscuchar(){ try { if (B && B.canListen) return B.canListen(); } catch (e) {} return !!(window.SpeechRecognition || window.webkitSpeechRecognition); }
+function puedeEscuchar(){ try { if (B && B.canListen) return B.canListen(); } catch (e) {} return micNav !== 'no' && !!(window.SpeechRecognition || window.webkitSpeechRecognition); }
 let lRec = null, lJ = null;
 function leer(){
   const NR = 5, nivel = S.leerNivel || DF(); let n = 0, lista = null;
@@ -3843,7 +3852,66 @@ window.atras = () => {
 };
 $('bAtras').onclick = () => { if (enJuego === 'mundo-ed'){ pend = null; mundo(); } else menu(); };
 
+/* ======================================================================
+   NAVEGADOR (sin la APK): activar el micrófono de golpe, con un solo «Permitir»
+   · si el navegador ya lo tiene permitido, se activa solo y no pregunta nada
+   · en la APK no hace falta (escucha con la ventana de voz de Google)
+   ====================================================================== */
+let micCard = null, micYaPreguntado = false;
+const hayVozNav = () => !!(window.SpeechRecognition || window.webkitSpeechRecognition);
+function micNavQuita(){ if (micCard){ micCard.remove(); micCard = null; } }
+function micNavCard(){
+  if (B || micNav === 'ok' || micNav === 'no' || !hayVozNav() || micCard) return;
+  const c = document.createElement('div'); c.className = 'mnv'; micCard = c;
+  c.innerHTML = '<div class="mnvc"><div class="mnvm">🎤</div><h2>¿Activamos el micrófono?</h2>' +
+    '<p id="mnT">Para los juegos de <b>leer en voz alta</b> el móvil tiene que escucharte.<br>Toca <b>Sí</b> y después <b>Permitir</b> en el aviso.</p>' +
+    '<div class="bts"><button class="grande" id="mnSi" style="background:#c8f7d4">✅ Sí, activar</button><button class="grande" id="mnNo" style="background:#e9eaf2">Ahora no</button></div></div>';
+  document.body.appendChild(c);
+  $('mnNo').onclick = micNavQuita;
+  $('mnSi').onclick = micNavPide;
+}
+function micNavPide(){
+  const t = $('mnT'), si = $('mnSi'), no = $('mnNo');
+  if (!t || !si || !no) return;
+  const md = navigator.mediaDevices;
+  if (!md || !md.getUserMedia){
+    micNav = 'no'; si.style.display = 'none'; no.textContent = 'Cerrar';
+    t.innerHTML = '😕 Este navegador no deja usar el micrófono desde aquí.<br>Ábrelo con <b>Chrome</b>. Mientras, un mayor puede decir si está bien.'; return;
+  }
+  si.disabled = true; t.innerHTML = '👆 Toca <b>Permitir</b> en el aviso del navegador…';
+  md.getUserMedia({audio:true}).then(st => {
+    try { st.getTracks().forEach(k => k.stop()); } catch (e) {}
+    micNav = 'ok'; si.style.display = 'none'; no.style.display = 'none';
+    t.innerHTML = '<b>✅ ¡Micrófono activado!</b>'; setTimeout(micNavQuita, 1200);
+  }, e => {
+    si.disabled = false; no.textContent = 'Cerrar';
+    if (e && (e.name === 'NotFoundError' || e.name === 'DevicesNotFoundError')){
+      micNav = 'no'; si.style.display = 'none'; t.innerHTML = '😕 Este móvil no tiene micrófono.';
+    } else {
+      micNav = 'no'; si.textContent = '🔁 Probar otra vez';
+      t.innerHTML = '🔒 El micrófono está bloqueado.<br>Toca el candado (arriba, junto a la dirección), pon <b>Micrófono: Permitir</b> y vuelve a abrir esta página.';
+    }
+  });
+}
+function micNavAntes(){ if (micNav === 'ask') micNavCard(); }      // al entrar en un juego de leer
+function micNavInicio(){
+  if (B || !hayVozNav()) return;                                    // APK: escucha sola · navegador sin voz: se usan los botones
+  const ver = r => {
+    const e = r && r.state;
+    if (e === 'granted') micNav = 'ok';
+    else if (e === 'denied') micNav = 'no';
+    else { micNav = 'ask'; if (!micYaPreguntado){ micYaPreguntado = true; setTimeout(micNavCard, 900); } }
+  };
+  try {
+    navigator.permissions.query({name:'microphone'}).then(r => {
+      ver(r);
+      r.onchange = () => { micNav = r.state === 'granted' ? 'ok' : r.state === 'denied' ? 'no' : 'ask'; if (micNav === 'ok') micNavQuita(); };
+    }, () => ver(null));
+  } catch (e) { ver(null); }
+}
+
 marcador(); menu();
+micNavInicio();
 
 /* muñecos de fondo */
 (function(){
