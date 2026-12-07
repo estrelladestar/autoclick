@@ -8,6 +8,7 @@ rootProject.name = "AutoClickImagen"
 include(":app")
 include(":juego")
 include(":lengua")
+include(":lengua2")
 include(":facil")
 include(":gatidoku")
 include(":ingles")
