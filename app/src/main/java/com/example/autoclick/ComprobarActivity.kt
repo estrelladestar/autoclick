@@ -53,7 +53,7 @@ class ComprobarActivity : Activity() {
         )
 
         label("Enlace de la publicación (Instagram o TikTok):")
-        val firstLink = (0 until 5).map { (prefs.getString("link$it", "") ?: "").trim() }.firstOrNull { it.isNotEmpty() } ?: ""
+        val firstLink = (0 until ReglasGuion.MAX_ENLACES).map { (prefs.getString("link$it", "") ?: "").trim() }.firstOrNull { it.isNotEmpty() } ?: ""
         linkBox = EditText(ctx).apply {
             inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_URI
             setText(prefs.getString("comprobar_enlace", null) ?: firstLink)
@@ -160,7 +160,7 @@ class ComprobarActivity : Activity() {
 
     private fun pickLink() {
         val prefs = getSharedPreferences("cfg", Context.MODE_PRIVATE)
-        val links = (0 until 5).map { (prefs.getString("link$it", "") ?: "").trim() }.filter { it.isNotEmpty() }
+        val links = (0 until ReglasGuion.MAX_ENLACES).map { (prefs.getString("link$it", "") ?: "").trim() }.filter { it.isNotEmpty() }
         if (links.isEmpty()) { toast("No tienes enlaces guardados en Star App"); return }
         AlertDialog.Builder(this).setTitle("Elige el enlace")
             .setItems(links.toTypedArray()) { _, i -> linkBox.setText(links[i]) }

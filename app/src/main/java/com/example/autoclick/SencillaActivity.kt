@@ -33,19 +33,19 @@ import android.widget.Toast
 import java.io.File
 
 /**
- * «Star App Sencilla»: una sola pantalla. Pones hasta 5 enlaces, tus menciones y unas pocas opciones,
+ * «Star App Sencilla»: una sola pantalla. Pones los enlaces que quieras (empiezas con 5 y añades más con ➕), tus menciones y unas pocas opciones,
  * y el resto se hace solo: seguir a la tienda, me gusta, seguir cuentas de la descripción,
  * comentar, mirar historias y cambiar de cuenta, y vuelve a empezar.
  */
 class SencillaActivity : Activity() {
     private lateinit var prefs: SharedPreferences
-    // Hasta 5 enlaces de publicación, cada uno con su foto al lado
+    // Enlaces de publicación (5 al empezar, hasta 30 con el botón ➕), cada uno con su foto al lado
     private val linkBoxes = mutableListOf<EditText>()
     private val botonesElegir = mutableListOf<TextView>()
     private var enlaceElegido = -1 // el enlace que usa el guion en todas las vueltas; -1 = todos en orden
     private lateinit var estadoEnlaces: TextView
     private val fotos = mutableListOf<ImageView>()
-    private val fotoPendiente = arrayOfNulls<Runnable>(5)
+    private val fotoPendiente = arrayOfNulls<Runnable>(ReglasGuion.MAX_ENLACES)
     private val fotoHandler = Handler(Looper.getMainLooper())
     private lateinit var cuentasBox: EditText
     private lateinit var mencionesBox: EditText
@@ -244,7 +244,7 @@ class SencillaActivity : Activity() {
         root.addView(botonListas, lpRaiz(abajo = 6))
 
         // 1. Hasta 5 enlaces, cada uno con la foto de su publicación
-        seccionNueva("🔗 1. Enlaces de publicaciones (hasta 5)", AZUL)
+        seccionNueva("🔗 1. Enlaces de publicaciones", AZUL)
         texto("📷 Si no sale la foto de la publicación, pulsa el cuadro gris y elige tú una foto de la galería (por ejemplo una captura).")
         texto("Pega cada enlace. A la izquierda sale la foto de la publicación. Si no marcas ninguno, el guion los usa uno tras otro, en orden. Si marcas ○ en uno, el guion usa solo ese.")
         texto("💾 al lado de un enlace guarda para esa publicación las menciones de «4» (cuántas y si llevan frase). Cuando el guion vuelva a ese enlace, las usa solas. Si sale ✅, ya tiene lo suyo guardado (pulsa ✅ para cambiarlo o quitarlo).")
@@ -259,7 +259,9 @@ class SencillaActivity : Activity() {
         estadoEnlaces = texto("")
         enlaceElegido = prefs.getInt("s_link_sel", -1)
         val guardados = (prefs.getString("s_links", null) ?: prefs.getString("s_link", "") ?: "").lines()
-        for (i in 0 until 5) {
+        val filasEnlaces = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL }
+        seccion.addView(filasEnlaces, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT))
+        fun anadirFilaEnlace(i: Int) {
             val foto = ImageView(ctx).apply {
                 scaleType = ImageView.ScaleType.CENTER_CROP
                 background = redondo(Color.parseColor("#E0E0E0"), 10)
@@ -306,7 +308,7 @@ class SencillaActivity : Activity() {
                 addView(elegir, LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply { leftMargin = dp(4) })
                 addView(guardarBtn, LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply { leftMargin = dp(2) })
             }
-            seccion.addView(fila, lpRaiz(arriba = 10))
+            filasEnlaces.addView(fila, lpRaiz(arriba = 10))
             alEscribir(campo) {
                 guardarListas()
                 pedirFoto(i)
@@ -314,6 +316,36 @@ class SencillaActivity : Activity() {
             }
             pedirFoto(i)
         }
+
+        // Al empezar: 5 filas, o más si ya tenías más enlaces guardados
+        val ultimoConEnlace = guardados.indexOfLast { it.trim().isNotEmpty() }
+        val filasIniciales = maxOf(5, prefs.getInt("s_n_enlaces", 5), ultimoConEnlace + 1).coerceAtMost(ReglasGuion.MAX_ENLACES)
+        for (i in 0 until filasIniciales) anadirFilaEnlace(i)
+
+        // ➕ Añadir otro enlace (se queda guardado cuántas filas llevas)
+        val masEnlaces = Button(ctx).apply {
+            isAllCaps = false
+            setTextColor(Color.WHITE)
+            setTypeface(null, Typeface.BOLD)
+            background = conEfecto(redondo(AZUL, 16))
+            setPadding(dp(16), dp(12), dp(16), dp(12))
+        }
+        fun textoMas() {
+            masEnlaces.text = if (linkBoxes.size >= ReglasGuion.MAX_ENLACES) "Máximo ${ReglasGuion.MAX_ENLACES} enlaces"
+            else "➕ Añadir otro enlace (${linkBoxes.size} ahora)"
+            masEnlaces.isEnabled = linkBoxes.size < ReglasGuion.MAX_ENLACES
+        }
+        masEnlaces.setOnClickListener {
+            if (linkBoxes.size < ReglasGuion.MAX_ENLACES) {
+                anadirFilaEnlace(linkBoxes.size)
+                prefs.edit().putInt("s_n_enlaces", linkBoxes.size).apply()
+                textoMas()
+                refrescarEnlaces()
+                refrescarGuardados()
+            }
+        }
+        textoMas()
+        seccion.addView(masEnlaces, lpRaiz(arriba = 8))
 
         refrescarEnlaces()
 
@@ -668,7 +700,7 @@ class SencillaActivity : Activity() {
     private fun refrescarEnlaces() {
         if (!::estadoEnlaces.isInitialized) return
         botonesElegir.forEachIndexed { i, b -> b.text = if (i == enlaceElegido) "●" else "○" }
-        estadoEnlaces.text = if (enlaceElegido in 0..4) {
+        estadoEnlaces.text = if (enlaceElegido in linkBoxes.indices) {
             "Ahora el guion usa solo el enlace ${enlaceElegido + 1}. Pulsa ● para volver a usar todos en orden."
         } else {
             "Ahora el guion usa todos los enlaces, en orden."
@@ -730,20 +762,20 @@ class SencillaActivity : Activity() {
 
     /**
      * Lo que se escribe a mano (enlaces, menciones y tus frases): se guarda al momento, así no se pierde.
-     * Los enlaces van como link0…link4; «linkSelUrl» es el que marcas con ● (vacío: el guion los usa uno tras otro).
+     * Los enlaces van como link0…link29; «linkSelUrl» es el que marcas con ● (vacío: el guion los usa uno tras otro).
      */
     private fun guardarListas() {
         // Mientras la pantalla se monta, algún cuadro aún no existe: en ese caso no se guarda nada
         if (!::mencionesBox.isInitialized || !::frasesTextoBox.isInitialized) return
         val enlaces = linkBoxes.map { it.text.toString().trim() }
         // Si el enlace marcado se ha vaciado, vuelve a usarse todos en orden
-        if (enlaceElegido in 0..4 && enlaces.getOrElse(enlaceElegido) { "" }.isEmpty()) enlaceElegido = -1
+        if (enlaceElegido in linkBoxes.indices && enlaces.getOrElse(enlaceElegido) { "" }.isEmpty()) enlaceElegido = -1
         refrescarEnlaces()
         val menciones = mencionesBox.text.toString().lines().map { it.trim() }.filter { it.isNotEmpty() }.joinToString("\n")
         val ed = prefs.edit()
         enlaces.forEachIndexed { i, u -> ed.putString("link$i", u) }
         ed.putString("s_links", enlaces.joinToString("\n"))
-        ed.putString("linkSelUrl", if (enlaceElegido in 0..4) enlaces.getOrElse(enlaceElegido) { "" } else "")
+        ed.putString("linkSelUrl", if (enlaceElegido in linkBoxes.indices) enlaces.getOrElse(enlaceElegido) { "" } else "")
         ed.putInt("s_link_sel", enlaceElegido)
         ed.putString("s_menciones", mencionesBox.text.toString())
         ed.putString("friends", menciones)
@@ -945,7 +977,7 @@ class SencillaActivity : Activity() {
 
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
         super.onActivityResult(requestCode, resultCode, data)
-        if (requestCode in FOTO_CODE until FOTO_CODE + 5) {
+        if (requestCode in FOTO_CODE until FOTO_CODE + ReglasGuion.MAX_ENLACES) {
             val i = requestCode - FOTO_CODE
             val uri = data?.data
             if (resultCode == RESULT_OK && uri != null) {

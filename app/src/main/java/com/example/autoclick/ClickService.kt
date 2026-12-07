@@ -427,7 +427,7 @@ class ClickService : AccessibilityService() {
     /** Cuántos enlaces hay guardados (los que no están vacíos). */
     fun savedLinks(): List<Int> {
         val prefs = getSharedPreferences("cfg", Context.MODE_PRIVATE)
-        return (0 until 5).filter { (prefs.getString("link$it", "") ?: "").trim().isNotEmpty() }
+        return (0 until ReglasGuion.MAX_ENLACES).filter { (prefs.getString("link$it", "") ?: "").trim().isNotEmpty() }
     }
 
     /**
@@ -637,7 +637,7 @@ class ClickService : AccessibilityService() {
         repeatTotal = prefs.getInt("repeat", 1)
         timeoutMs = prefs.getInt("timeout", 0) * 1000L
         val links = ArrayList<String>()
-        for (i in 0 until 5) {
+        for (i in 0 until ReglasGuion.MAX_ENLACES) {
             val u = (prefs.getString("link$i", "") ?: "").trim()
             if (u.isNotEmpty()) links.add(u)
         }

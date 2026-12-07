@@ -2,6 +2,9 @@ package com.example.autoclick
 
 /** Reglas puras del guion (sin Android), para poder probarlas con pruebas automáticas. */
 object ReglasGuion {
+    /** Máximo de enlaces de publicación que se pueden guardar (Star App Sencilla empieza con 5 y se añaden con ➕). */
+    const val MAX_ENLACES = 30
+
     private val PUBLICACION = Regex("/(p|reel|reels|tv)/([A-Za-z0-9_-]+)")
 
     /** Código de la publicación o reel dentro del enlace (null si no es una publicación). */

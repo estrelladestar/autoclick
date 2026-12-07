@@ -1115,7 +1115,7 @@ repetir 8"""
     private fun refreshStatus() {
         val svc = ClickService.instance != null
         val images = StepStore.load(this).count { it.type == "image" }
-        val links = (0 until 5).count { (prefs.getString("link$it", "") ?: "").trim().isNotEmpty() }
+        val links = (0 until ReglasGuion.MAX_ENLACES).count { (prefs.getString("link$it", "") ?: "").trim().isNotEmpty() }
         val marked = (prefs.getString("linkSelUrl", "") ?: "").trim().isNotEmpty()
         val comments = box.text.toString().lines().count { it.trim().isNotEmpty() }
         val friends = friendsBox.text.toString().lines().count { it.trim().isNotEmpty() }
@@ -1224,7 +1224,7 @@ repetir 8"""
             )
         }
         if (usesLink) {
-            val links = (0 until 5).map { (prefs.getString("link$it", "") ?: "").trim() }
+            val links = (0 until ReglasGuion.MAX_ENLACES).map { (prefs.getString("link$it", "") ?: "").trim() }
             val marked = (prefs.getString("linkSelUrl", "") ?: "").trim()
             if (linkNo > 0) {
                 if (links.getOrNull(linkNo - 1).isNullOrEmpty()) out.add("El guion abre el enlace $linkNo, pero está vacío.")
