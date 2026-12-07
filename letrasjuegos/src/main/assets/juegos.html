@@ -361,6 +361,9 @@ html,body{background:linear-gradient(180deg,#b9ecff 0%,#ffe9a0 38%,#ffc6e4 68%,#
 .mnvc h2{margin:6px 0 4px;color:#3a86ff;font-size:22px}
 .mnvc p{margin:4px 0 12px;font-size:15px;line-height:1.4}
 @keyframes mnvlat{0%,100%{transform:scale(1)}50%{transform:scale(1.14)}}
+/* profundidad en los muñecos de fondo (paralaje suave al mover el dedo) */
+#fondo{transition:transform .35s ease-out;transform-style:preserve-3d;will-change:transform}
+.bMusOff{opacity:.45}
 </style>
 </head>
 <body>
@@ -369,6 +372,7 @@ html,body{background:linear-gradient(180deg,#b9ecff 0%,#ffe9a0 38%,#ffc6e4 68%,#
     <button class="hb" id="bAtras" style="visibility:hidden">⬅️</button>
     <div id="titulo">Juegos de Letras</div>
     <button class="hb letras" id="bLetras">🔤 <span id="nL"></span></button>
+    <button class="hb" id="bMus" style="font-size:19px">🎵</button>
     <div id="est">⭐ 0</div>
   </div>
   <div id="zona"></div>
@@ -431,7 +435,7 @@ const mezclar = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--){ co
 const uno = a => a[Math.floor(Math.random() * a.length)];
 
 /* ---------- estado ---------- */
-const DEF = {dif:2, act:'aeioumpltsdnñjy'.split(''), est:0};
+const DEF = {dif:2, act:'aeioumpltsdnñjy'.split(''), est:0, mus:1};
 let S = cargar();
 function cargar(){
   let t = ''; try { t = B && B.load ? B.load() : (localStorage.getItem('juegosLetras') || ''); } catch(e){}
@@ -457,12 +461,44 @@ function hablar(t){
   try { if (B && B.speak) B.speak(t, 0.85); else if (window.speechSynthesis){ speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(t); u.lang = 'es-ES'; u.rate = 0.85; speechSynthesis.speak(u); } } catch(e){}
 }
 let AC = null;
-function beep(f, d, t){ try { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); const o = AC.createOscillator(), g = AC.createGain(); o.type = t || 'sine'; o.frequency.value = f; g.gain.value = .12; o.connect(g); g.connect(AC.destination); o.start(); g.gain.exponentialRampToValueAtTime(.001, AC.currentTime + d); o.stop(AC.currentTime + d); } catch(e){} }
+function beep(f, d, t){ try { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); if (AC.state === 'suspended') AC.resume().catch(() => {}); const o = AC.createOscillator(), g = AC.createGain(); o.type = t || 'sine'; o.frequency.value = f; g.gain.value = .12; o.connect(g); g.connect(AC.destination); o.start(); g.gain.exponentialRampToValueAtTime(.001, AC.currentTime + d); o.stop(AC.currentTime + d); } catch(e){} }
 const ganar = (m, e) => { S.mon = (S.mon || 0) + m; S.est += (e === undefined ? 1 : e); marcador(); };
-const sOk = () => { beep(660, .15); later(() => beep(880, .2), 120); };
-const sMal = () => beep(200, .25, 'square');
+const sOk = () => { beep(523, .11); later(() => beep(659, .12), 80); later(() => beep(784, .22), 160); };    // do-mi-sol: acorde feliz
+const sMal = () => { beep(300, .13, 'sine'); later(() => beep(220, .18, 'sine'), 100); };                      // dos notas graves y suaves (no un pitido brusco)
 const vib = ms => { try { if (B && B.vibrate) B.vibrate(ms); } catch(e){} };
-window.pausarTodo = () => { try { speechSynthesis.cancel(); } catch(e){} };
+window.pausarTodo = () => { try { speechSynthesis.cancel(); } catch(e){} try { AC && AC.suspend && AC.suspend(); } catch(e){} };
+
+/* ---- música de fondo: una melodía corta y alegre que se repite muy bajita; se puede silenciar ---- */
+const musOn = () => (S.mus === undefined ? 1 : S.mus);
+let musGain = null, musEp = 0, musPlaying = false;
+function nota2(f, d, vol, tipo, destino){
+  try { const t = AC.currentTime, o = AC.createOscillator(), g = AC.createGain(); o.type = tipo; o.frequency.value = f;
+    g.gain.setValueAtTime(.0001, t); g.gain.linearRampToValueAtTime(vol, t + .02); g.gain.exponentialRampToValueAtTime(.0001, t + d);
+    o.connect(g); g.connect(destino); o.start(t); o.stop(t + d + .02); } catch (e) {}
+}
+const MUS_DO = 261.6, MUS_RE = 293.7, MUS_MI = 329.6, MUS_SOL = 392, MUS_LA = 440;    // escala pentatónica (suena bien sin notas raras)
+const MUS_MELODIA = [MUS_DO, MUS_MI, MUS_SOL, MUS_MI, MUS_RE, MUS_MI, MUS_DO, null, MUS_SOL, MUS_LA, MUS_SOL, MUS_MI, MUS_RE, MUS_DO, MUS_RE, null];
+function musPaso(i){
+  if (!musPlaying) return;
+  if (musOn() && !document.hidden){
+    if (AC.state === 'suspended') AC.resume().catch(() => {});
+    const f = MUS_MELODIA[i % MUS_MELODIA.length];
+    if (f) nota2(f, .5, .05, 'triangle', musGain);
+    if (i % 8 === 0) nota2(f ? f / 2 : MUS_DO / 2, .9, .04, 'sine', musGain);     // una nota grave cada 2 compases, para calentar un poco
+  }
+  const ep = musEp; setTimeout(() => { if (ep === musEp) musPaso(i + 1); }, 330);
+}
+function musIniciar(){
+  if (musPlaying) return; musPlaying = true; musEp++;
+  AC = AC || new (window.AudioContext || window.webkitAudioContext)();
+  if (!musGain){ musGain = AC.createGain(); musGain.gain.value = 1; musGain.connect(AC.destination); }
+  if (AC.state === 'suspended') AC.resume().catch(() => {});
+  musPaso(0);
+}
+document.addEventListener('pointerdown', musIniciar, {once:true});
+function pintaMus(){ const b = $('bMus'); if (!b) return; b.textContent = musOn() ? '🎵' : '🔇'; b.classList.toggle('bMusOff', !musOn()); }
+$('bMus').onclick = () => { S.mus = musOn() ? 0 : 1; guardar(); pintaMus(); musIniciar(); };
+pintaMus();
 
 /* ---------- pantallas ---------- */
 const zona = $('zona');
@@ -602,8 +638,21 @@ $('qNin').onclick = () => { S.act = [S.act[0]]; guardar(); marcador(); pintaReji
 
 /* ---------- motor de preguntas ---------- */
 let N = 8;
+/* ---- confeti: una lluvia de trocitos de colores, se borran solos ---- */
+function confeti(n){
+  const COL = ['#ff4d6d', '#ff9f1c', '#ffd23f', '#3cc46b', '#3a86ff', '#9d4edd'], W = innerWidth || 360, H = innerHeight || 640;
+  for (let i = 0; i < (n || 24); i++){
+    const e = document.createElement('i'), rot = Math.random() * 360, izq = Math.random() * W;
+    e.style.cssText = 'position:fixed;top:-18px;left:' + izq + 'px;width:9px;height:14px;border-radius:2px;z-index:45;pointer-events:none;background:' + COL[i % COL.length] + ';transform:rotate(' + rot + 'deg)';
+    document.body.appendChild(e);
+    const du = 1400 + Math.random() * 900, dx = (Math.random() * 2 - 1) * 90, rot2 = rot + (Math.random() * 2 - 1) * 420;
+    try { e.animate([{transform:'translate(0,0) rotate(' + rot + 'deg)', opacity:1}, {transform:'translate(' + dx + 'px,' + (H + 40) + 'px) rotate(' + rot2 + 'deg)', opacity:.9}], {duration:du, easing:'cubic-bezier(.2,.6,.3,1)'}).onfinish = () => e.remove(); }
+    catch (e2) { e.remove(); }
+  }
+}
 function fin(bien, total, otra, txt){
   const bono = txt ? 0 : (bien >= total - 1 ? 8 : 4); ganar(bono, 0); alegria(8); guardar(); marcador();
+  confeti(bien >= total - 1 ? 32 : bien >= total / 2 ? 18 : 8);
   const e = bien >= total - 1 ? '🏆' : bien >= total / 2 ? '😀' : '💪';
   zona.innerHTML = '<div class="fin"><h1>' + e + ' ¡Muy bien!</h1><div>' + (txt || 'Has acertado a la primera') + '</div><div class="est">' + (txt ? bien + ' ⭐' : bien + ' de ' + total + ' ⭐') + '</div>' + (bono ? '<div style="font-size:22px;margin:-8px 0 14px">+' + bono + ' 🪙 de premio</div>' : '') + '<div class="bt"><button class="grande" id="fOtra">🔁 Otra vez</button><button class="grande" id="fMenu" style="background:#d9f7ff">🏠 Menú</button><button class="grande" id="fLet" style="background:#fff">🔤 Cambiar letras</button></div></div>';
   hablar('¡Muy bien! Has acertado ' + bien + ' de ' + total);
@@ -3920,6 +3969,21 @@ micNavInicio();
   const pos = [[2,6],[80,4],[44,12],[88,28],[1,30],[60,40],[3,54],[84,52],[40,60],[70,68],[8,74],[90,80],[28,86],[55,90],[16,16],[72,18]];
   pos.forEach((q, i) => { const e = document.createElement('i'); e.textContent = E[(i * 5 + 3) % E.length]; e.style.left = q[0] + '%'; e.style.top = q[1] + '%'; e.style.fontSize = (34 + (i * 7) % 34) + 'px'; e.style.animationDelay = (-i * .7) + 's'; e.style.animationDuration = (4 + (i % 4)) + 's'; f.appendChild(e); });
   document.body.insertBefore(f, document.body.firstChild);
+})();
+/* ---- un poco de profundidad: el fondo se inclina muy suave al mover el dedo (como si tuviera relieve) ---- */
+(function(){
+  let raf = 0, tx = 0, ty = 0, g0 = null;
+  function aplica(){ raf = 0; const f = document.getElementById('fondo'); if (f) f.style.transform = 'perspective(900px) rotateY(' + tx + 'deg) rotateX(' + ty + 'deg)'; }
+  function mueve(cx, cy){
+    const w = innerWidth || 360, h = innerHeight || 640;
+    tx = ((cx / w) - .5) * 6; ty = ((cy / h) - .5) * -4;
+    if (!raf) raf = requestAnimationFrame(aplica);
+  }
+  window.addEventListener('pointermove', e => mueve(e.clientX, e.clientY), {passive:true});
+  window.addEventListener('deviceorientation', e => {
+    if (e.gamma == null) return; if (g0 === null) g0 = e.gamma;
+    mueve(innerWidth / 2 + (e.gamma - g0) * 14, innerHeight / 2);
+  }, {passive:true});
 })();
 </script>
 </body>
