@@ -1057,14 +1057,18 @@ function trazo(oido){
     const consejo = () => nivel < 3 ? '👆 Pon el dedo en el punto verde' : '✍️ Escríbela tú solo, entre las dos líneas';
     function nota(){
       const pts = [].concat.apply([], lineas); if (pts.length < 3) return {ok:false, cubre:0, fuera:0};
-      const rc = pick(15, 13, 11), rf = pick(22, 19, 16), mc = pick(.62, .72, .8), mf = pick(.42, .34, .27);
-      const ini = pick(24, 19, 15);
-      const cov = mu.map(tr => lineas.map(l => { let c = 0; tr.forEach(q => { if (l.some(p => Math.hypot(p[0] - q[0], p[1] - q[1]) < rc)) c++; }); let near = 0; l.forEach(p => { if (tr.some(q => Math.hypot(p[0] - q[0], p[1] - q[1]) < rf)) near++; });
-        return Math.hypot(l[0][0] - tr[0][0], l[0][1] - tr[0][1]) > ini || near / l.length < 1 - mf ? 0 : c / tr.length; }));
-      const mejor = (i, usadas) => { if (i >= mu.length) return 1; let m = 0; for (let j = 0; j < lineas.length; j++){ if (usadas.indexOf(j) >= 0) continue; const v = Math.min(cov[i][j], mejor(i + 1, usadas.concat(j))); if (v > m) m = v; } return m; };
-      const cub = mejor(0, []) * todos.length;
-      let fu = 0; pts.forEach(p => { if (!todos.some(q => Math.hypot(p[0] - q[0], p[1] - q[1]) < rf)) fu++; });
-      const cubre = cub / todos.length, fuera = fu / pts.length; return {ok:cubre >= mc && fuera <= mf, cubre, fuera};
+      // Centra lo que ha escrito el niño sobre la plantilla: para acertar no importa EN QUÉ SITIO
+      // del lienzo ni en qué línea lo haya escrito, solo la FORMA (es una copia para comparar; lo
+      // que se ve dibujado en la pantalla no se mueve). Tampoco importa en CUÁNTOS TRAZOS lo haga
+      // (de un tirón, sin levantar el dedo, o levantándolo varias veces): se mira todo junto.
+      const caja = ps => { let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9; ps.forEach(p => { if (p[0] < x0) x0 = p[0]; if (p[0] > x1) x1 = p[0]; if (p[1] < y0) y0 = p[1]; if (p[1] > y1) y1 = p[1]; }); return [(x0 + x1) / 2, (y0 + y1) / 2]; };
+      const tc = caja(todos), uc = caja(pts), dx = tc[0] - uc[0], dy = tc[1] - uc[1];
+      const ptsC = pts.map(p => [p[0] + dx, p[1] + dy]);
+      const rc = pick(15, 13, 11), rf = pick(22, 19, 16), mc = pick(.62, .72, .8), mf = pick(.42, .34, .27), mt = pick(.3, .4, .5);
+      let cu = 0, minT = 1;
+      mu.forEach(tr => { let c = 0; tr.forEach(q => { if (ptsC.some(p => Math.hypot(p[0] - q[0], p[1] - q[1]) < rc)) c++; }); cu += c; const frac = c / tr.length; if (frac < minT) minT = frac; });
+      let fu = 0; ptsC.forEach(p => { if (!todos.some(q => Math.hypot(p[0] - q[0], p[1] - q[1]) < rf)) fu++; });
+      const cubre = cu / todos.length, fuera = fu / ptsC.length; return {ok:cubre >= mc && fuera <= mf && minT >= mt, cubre, fuera};
     }
     function acierta(){
       hecho = true; sOk(); vib(30); punto(L, fallo ? 1 : 2); if (!fallo){ bien++; ganar(oido ? PT() + 1 : PT()); } else ganar(1, 0);
@@ -1075,7 +1079,7 @@ function trazo(oido){
     const pos = e => { const b = cv.getBoundingClientRect(); return [(e.clientX - b.left) / b.width * 100, (e.clientY - b.top) / b.height * H / u]; };
     cv.onpointerdown = e => { if (hecho) return; e.preventDefault(); try { cv.setPointerCapture(e.pointerId); } catch (x) {} lineas.push([pos(e)]); pintar(); };
     cv.onpointermove = e => { if (hecho || !lineas.length || e.buttons === 0 && e.pressure === 0) return; lineas[lineas.length - 1].push(pos(e)); pintar(); };
-    cv.onpointerup = () => { if (hecho) return; if (lineas.length >= mu.length && nota().ok) acierta(); };
+    cv.onpointerup = () => { if (hecho) return; if (nota().ok) acierta(); };
     zona.querySelectorAll('#nv .chip').forEach(b => b.onclick = () => { nivel = +b.dataset.n; S.tn = nivel; marcaNivel(); pintar(); $('msg').textContent = consejo(); hablar(nivel === 1 ? 'Repasa por encima de la letra. Pon el dedo en el punto verde.' : nivel === 2 ? 'Ahora sigue los puntitos. Pon el dedo en el punto verde.' : 'Ahora escríbela tú solo, entre las dos líneas.'); });
     zona.querySelectorAll('[data-m]').forEach(b => b.onclick = () => { S.may = +b.dataset.m; guardar(); epoca++; trazo(oido); });
     $('tB').onclick = () => { lineas = []; $('msg').textContent = ''; pintar(); };
