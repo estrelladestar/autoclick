@@ -140,6 +140,17 @@ html,body{background:linear-gradient(180deg,#b9ecff 0%,#ffe9a0 38%,#ffc6e4 68%,#
 @keyframes flota{0%,100%{transform:translateY(0) rotate(-6deg)}50%{transform:translateY(-14px) rotate(6deg)}}
 #top,#zona{position:relative;z-index:1}
 #top::after{content:'';position:absolute;left:0;right:0;top:0;height:5px;background:linear-gradient(90deg,#ff4d6d,#ff9f1c,#ffd23f,#3cc46b,#3a86ff,#9d4edd)}
+.mar{position:relative;height:410px;border-radius:24px;background:linear-gradient(#8fe0ff,#1d7fd1 70%,#0b4a99);overflow:hidden;box-shadow:inset 0 -20px 40px #0a3a7a66,0 5px 0 #0003;margin-top:6px}
+.olas{position:absolute;top:-10px;left:0;right:0;font-size:30px;white-space:nowrap;opacity:.8}
+.pez{position:absolute;left:-100px;border:0;background:none;font-size:62px;line-height:1;animation:nada linear infinite;filter:drop-shadow(0 5px 3px #0004);padding:0}
+.pez b{position:absolute;left:0;right:0;top:50%;transform:translateY(-52%);font-size:25px;text-shadow:0 2px 0 #0007}
+.pez.pum{animation:pum .4s forwards}
+@keyframes nada{from{left:-100px}to{left:105%}}
+.pistas{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:4px 0 8px}.pistas span{background:#fff;border-radius:16px;padding:4px 10px;font-size:34px;text-align:center;box-shadow:0 4px 0 #0002}.pistas small{display:block;font-size:14px;font-weight:bold;letter-spacing:2px}
+.sopa{display:grid;gap:5px}.sc{border:0;border-radius:14px;background:#fff;aspect-ratio:1;font-family:inherit;font-size:30px;font-weight:bold;box-shadow:0 4px 0 #0002}.sc.sel{background:#ffe27a}.sc.ok{background:#9be8a5}
+.frs{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:6px 0 10px;min-height:52px}.frs i{min-width:50px;min-height:44px;padding:0 8px;border-bottom:4px solid #3a86ff;font-style:normal;font-size:26px;font-weight:bold;text-align:center;background:#fff8;border-radius:10px 10px 0 0}
+.pegas{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-top:10px}.pg{border:0;border-radius:18px;background:#fff;aspect-ratio:1;font-size:36px;box-shadow:0 5px 0 #0002;filter:drop-shadow(0 3px 2px #0002)}.pg.no{opacity:.35;font-size:24px;background:#ddd}.pg.baila{animation:baila .6s}
+@keyframes baila{30%{transform:scale(1.35) rotate(-14deg)}60%{transform:scale(1.25) rotate(12deg)}}
 </style>
 </head>
 <body>
@@ -253,8 +264,11 @@ function menu(){
   const act = activas();
   const J = [
     ['sec','✏️ Leer y escribir'],
+    ['pegas','🏅','Mis pegatinas','Una cada 5 ⭐','#ff6fb5'],
     ['album','📒','Mi álbum','Mira cuánto sabes','#f4a300'],
     ['conocer','👀','Conocer','Mira y oye la letra','#3a86ff'],
+    ['nombreJ','😀','Escribe tu nombre','Con las letras','#ff7f50'],
+    ['frases','💬','Ordena la frase','Escucha y ordena','#4361ee'],
     ['oidoL','🎧','Escucha y escribe letra','Con el dedo','#e63946'],
     ['oidoP','🎧','Escucha y escribe palabra','Sin dibujo','#2a9d8f'],
     ['trazo','✏️','Escribir letras','Con el dedo','#ff5a6e'],
@@ -262,6 +276,7 @@ function menu(){
     ['silab','🧱','Une sílabas','Forma la palabra','#ffb000'],
     ['leer','🎤','Leer en voz alta','El móvil te escucha','#9d4edd'],
     ['sec','🔤 Las letras'],
+    ['pesca','🎣','Pesca letras','Pesca la letra','#0096c7'],
     ['globos','🎈','Globos','Pincha la letra','#ff4d6d'],
     ['escucha','👂','Escucha','¿Qué letra suena?','#3a86ff'],
     ['empieza','🔍','¿Por qué letra?','Empieza por…','#2ec4b6'],
@@ -283,6 +298,7 @@ function menu(){
     ['primsil','1️⃣','Primera sílaba','¿Con cuál empieza?','#118ab2'],
     ['rima','🎵','Rimas','¿Qué rima?','#e63946'],
     ['dictado','🎧','Dictado','Escucha y elige','#2a9d8f'],
+    ['sopa','🔎','Sopa de letras','Busca palabras','#7209b7'],
     ['palabra','📖','¿Cómo se llama?','Dibujo y palabra','#ef476f'],
     ['ultima','🏁','Última letra','¿Con cuál termina?','#118ab2'],
     ['cuenta','🔢','Cuenta letras','¿Cuántas tiene?','#2a9d8f'],
@@ -302,7 +318,7 @@ function jugar(id, nombre){
   reiniciar = () => jugar(id, nombre);
   marcador();
   epoca++; limpia();
-  ({album:album, comecoco:comecoco, une:une, oidoL:()=>trazo(1), oidoP:()=>escribe(1), conocer:()=>conocer(), trazo:()=>trazo(), escribe:()=>escribe(), silab:silab, leer:leer, cuentasil:()=>quiz(gCuentaSil), primsil:()=>quiz(gPrimSil), rima:()=>quiz(gRima), dictado:()=>quiz(gDictado), palabra:()=>quiz(gPalabra), ultima:()=>quiz(gUltima), intrusa:()=>quiz(gIntrusa), minus:()=>quiz(gMinus), nombre:()=>quiz(gNombre), tipo:()=>quiz(gTipo), sig:()=>quiz(gSig), cuenta:()=>quiz(gCuenta), ordena:ordena, caza:caza, globos:globos, escucha:()=>quiz(gEscucha), empieza:()=>quiz(gEmpieza), dibujo:()=>quiz(gDibujo), falta:()=>quiz(gFalta), sil:()=>quiz(gSil), mayus:()=>quiz(gMayus), memoria:memoria})[id]();
+  ({pegas:pegatinas, nombreJ:nombreJ, frases:frasesJ, pesca:pesca, sopa:sopa, album:album, comecoco:comecoco, une:une, oidoL:()=>trazo(1), oidoP:()=>escribe(1), conocer:()=>conocer(), trazo:()=>trazo(), escribe:()=>escribe(), silab:silab, leer:leer, cuentasil:()=>quiz(gCuentaSil), primsil:()=>quiz(gPrimSil), rima:()=>quiz(gRima), dictado:()=>quiz(gDictado), palabra:()=>quiz(gPalabra), ultima:()=>quiz(gUltima), intrusa:()=>quiz(gIntrusa), minus:()=>quiz(gMinus), nombre:()=>quiz(gNombre), tipo:()=>quiz(gTipo), sig:()=>quiz(gSig), cuenta:()=>quiz(gCuenta), ordena:ordena, caza:caza, globos:globos, escucha:()=>quiz(gEscucha), empieza:()=>quiz(gEmpieza), dibujo:()=>quiz(gDibujo), falta:()=>quiz(gFalta), sil:()=>quiz(gSil), mayus:()=>quiz(gMayus), memoria:memoria})[id]();
 }
 window.atras = () => {
   if (!$('modal').hidden){ cerrarLetras(); return 1; }
@@ -1024,6 +1040,134 @@ function comecoco(){
     dibuja(now); requestAnimationFrame(bucle);
   }
   nueva(); requestAnimationFrame(bucle);
+}
+/* ---- Pesca letras ---- */
+function pesca(){
+  let r = 0, bien = 0;
+  function ronda(){
+    const L = uno(activas()), ep = epoca; let fallo = false, hecho = false;
+    const ls = mezclar([L].concat(otras(L, pick(3, 4, 5)))), dur = pick(11, 8, 6);
+    zona.innerHTML = puntos(r) + '<div class="preg">Pesca la <b style="color:' + col(L) + '">' + (VOC.indexOf(L) >= 0 ? L : NOM[L]) + '</b> 🎣</div><div class="mar" id="mar"><div class="olas">🌊🌊🌊🌊🌊🌊</div></div>';
+    ls.forEach((x, i) => {
+      const b = document.createElement('button'); b.className = 'pez'; b.style.top = (8 + i * (78 / ls.length)) + '%'; b.style.animationDuration = (dur + (i % 3) * 1.6) + 's'; b.style.animationDelay = (-i * dur / ls.length) + 's';
+      b.innerHTML = '🐟<b style="color:#fff">' + x + '</b>';
+      b.onclick = () => {
+        if (hecho) return;
+        if (x === L){ hecho = true; b.classList.add('pum'); sOk(); vib(30); hablar('¡Pescada! ' + nombreL(L)); punto(L, 1); if (!fallo){ bien++; ganar(PT()); } else ganar(1, 0); later(() => { r++; if (r >= N) fin(bien, N, pesca); else ronda(); }, 1300); }
+        else { fallo = true; sMal(); b.classList.remove('mal'); void b.offsetWidth; hablar('Ese pez es la ' + nombreL(x) + '. Busca la ' + nombreL(L)); }
+      };
+      $('mar').appendChild(b);
+    });
+    later(() => hablar('Pesca la ' + nombreL(L)), 250);
+  }
+  ronda();
+}
+/* ---- Escribe tu nombre ---- */
+function nombreJ(){
+  const limpio = t => Array.from(base(String(t).toLowerCase())).filter(c => ALFA.indexOf(c) >= 0).join('').slice(0, 12);
+  function pideNombre(){
+    zona.innerHTML = '<div class="preg">¿Cómo te llamas?</div><div class="big" style="min-height:0">😀</div><input id="nIn" maxlength="12" autocomplete="off" style="font:inherit;font-size:30px;text-align:center;border:4px solid #3a86ff;border-radius:18px;padding:10px;width:100%;box-sizing:border-box"><div class="bts" style="margin-top:12px"><button class="grande" id="nOk" style="background:#3cc46b;color:#fff">✅ Listo</button></div>';
+    hablar('Escribe tu nombre con el teclado.');
+    $('nOk').onclick = () => { const n = limpio($('nIn').value); if (n.length < 2){ hablar('Escribe tu nombre, por favor.'); return; } S.nom = n; guardar(); juego(); };
+  }
+  function juego(){
+    let r = 0; const RR = 3, nom = S.nom;
+    function ronda(){
+      const ls = Array.from(base(nom)); let pos = 0, fallo = false;
+      const teclas = mezclar(Array.from(new Set(ls)).concat(otras('', Math.max(0, pick(8, 12, 16) - new Set(ls).size)).filter(x => ls.indexOf(x) < 0))).slice(0, Math.max(pick(8, 12, 16), new Set(ls).size));
+      zona.innerHTML = puntos(r, RR) + '<div class="preg">Escribe tu nombre</div><div class="big" style="min-height:0;font-size:60px">😀</div><div class="slots" id="sl">' + ls.map(() => '<i></i>').join('') + '</div><div class="ops" id="ops" style="grid-template-columns:repeat(4,1fr)"></div><div class="bts" style="margin-top:8px"><button class="grande" id="nCam" style="background:#eee;font-size:14px">✏️ Cambiar nombre</button></div>';
+      $('nCam').onclick = pideNombre;
+      teclas.forEach(k => {
+        const b = document.createElement('button'); b.className = 'op'; b.style.cssText = 'min-height:64px;font-size:36px;padding:8px 0'; b.textContent = k.toUpperCase(); b.style.color = col(k); b.dataset.k = k;
+        b.onclick = () => {
+          if (pos >= ls.length) return;
+          if (k === ls[pos]){ $('sl').children[pos].textContent = pos === 0 ? k.toUpperCase() : k; $('sl').children[pos].style.color = col(k); pos++; sOk(); hablar(VOC.indexOf(k) >= 0 ? k : NOM[k]); punto(k, 1);
+            if (pos >= ls.length){ hablar(nom + '. ¡Qué bien escribes tu nombre!'); if (!fallo) ganar(PT() + 1); else ganar(1, 0); later(() => { r++; if (r >= RR) fin(RR, RR, juego); else ronda(); }, 1700); } }
+          else { fallo = true; sMal(); b.classList.remove('mal'); void b.offsetWidth; b.classList.add('mal'); hablar('Esa es la ' + nombreL(k) + '. Busca la ' + nombreL(ls[pos])); }
+        };
+        $('ops').appendChild(b);
+      });
+      later(() => hablar('Escribe tu nombre: ' + nom), 250);
+    }
+    ronda();
+  }
+  if (S.nom) juego(); else pideNombre();
+}
+/* ---- Sopa de letras ---- */
+function sopa(){
+  let r = 0, bien = 0; const RR = 2, T = pick(5, 6, 7), NP = pick(2, 3, 4);
+  function ronda(){
+    const dirs = pick([[0, 1], [1, 0]], [[0, 1], [1, 0]], [[0, 1], [1, 0], [1, 1]]);
+    let g, cols = [], pal = [];
+    for (let intento = 0; intento < 40; intento++){
+      g = Array.from({length:T}, () => Array(T).fill('')); pal = [];
+      const c = mezclar(palsAct().filter(p => { const n = Array.from(base(p[0])).length; return n >= 3 && n <= T; }));
+      for (const p of c){
+        if (pal.length >= NP) break; const w = Array.from(base(p[0])); let ok = false;
+        for (let t = 0; t < 30 && !ok; t++){
+          const d = uno(dirs), r0 = Math.floor(Math.random() * T), c0 = Math.floor(Math.random() * T), r1 = r0 + d[0] * (w.length - 1), c1 = c0 + d[1] * (w.length - 1);
+          if (r1 >= T || c1 >= T) continue; let libre = true; w.forEach((ch, i) => { const v = g[r0 + d[0] * i][c0 + d[1] * i]; if (v && v !== ch) libre = false; }); if (!libre) continue;
+          w.forEach((ch, i) => g[r0 + d[0] * i][c0 + d[1] * i] = ch); pal.push({p, w:w.join(''), hallada:false}); ok = true;
+        }
+      }
+      if (pal.length >= Math.min(NP, 2)) break;
+    }
+    const pool = mezclar(activas().concat(['a', 'e', 'o', 's', 'r', 'n', 'l']));
+    for (let i = 0; i < T; i++) for (let j = 0; j < T; j++) if (!g[i][j]) g[i][j] = uno(pool);
+    let path = [], dir = null, hechas = 0, puntosR = 0;
+    zona.innerHTML = puntos(r, RR) + '<div class="preg">Busca las palabras</div><div class="pistas" id="pi">' + pal.map((x, i) => '<span id="pp' + i + '">' + x.p[1] + '<small>' + x.p[0].replace(/./g, '·') + '</small></span>').join('') + '</div><div class="sopa" id="sg" style="grid-template-columns:repeat(' + T + ',1fr)"></div>';
+    const celda = (i, j) => $('sg').children[i * T + j];
+    for (let i = 0; i < T; i++) for (let j = 0; j < T; j++){
+      const b = document.createElement('button'); b.className = 'sc'; b.textContent = g[i][j]; b.style.color = col(g[i][j]);
+      b.onclick = () => {
+        if (b.classList.contains('ok')) return;
+        const ult = path[path.length - 1];
+        if (!ult || (path.length === 1 && Math.max(Math.abs(i - ult[0]), Math.abs(j - ult[1])) === 1)){ if (ult) dir = [i - ult[0], j - ult[1]]; path.push([i, j]); }
+        else if (path.length >= 2 && i === ult[0] + dir[0] && j === ult[1] + dir[1]) path.push([i, j]);
+        else { path.forEach(q => celda(q[0], q[1]).classList.remove('sel')); path = [[i, j]]; dir = null; }
+        zona.querySelectorAll('.sc.sel').forEach(x => x.classList.remove('sel')); path.forEach(q => celda(q[0], q[1]).classList.add('sel'));
+        hablar(VOC.indexOf(g[i][j]) >= 0 ? g[i][j] : NOM[g[i][j]]);
+        const txt = path.map(q => g[q[0]][q[1]]).join(''), k = pal.findIndex(x => !x.hallada && x.w === txt);
+        if (k >= 0){ pal[k].hallada = true; hechas++; path.forEach(q => { const c = celda(q[0], q[1]); c.classList.remove('sel'); c.classList.add('ok'); }); $('pp' + k).innerHTML = pal[k].p[1] + '<small>' + pal[k].p[0] + '</small>'; sOk(); vib(30); hablar('¡Encontrada! ' + pal[k].p[0]); ganar(PT()); path = []; dir = null;
+          if (hechas >= pal.length){ bien++; later(() => { r++; if (r >= RR) fin(bien, RR, sopa); else ronda(); }, 1600); } }
+      };
+      $('sg').appendChild(b);
+    }
+    later(() => hablar('Busca las palabras. Toca las letras en orden, sin saltarte ninguna.'), 250);
+  }
+  ronda();
+}
+/* ---- Frases: ordena las palabras ---- */
+function frasesJ(){
+  let r = 0, bien = 0; const META = 5, act = activas(), okl = f => Array.from(base(f)).every(c => ' ,.¡!¿?'.indexOf(c) >= 0 || act.indexOf(c) >= 0);
+  let fr = mezclar(LFR[pick('2', '2', '3')].filter(okl).filter(f => f.split(' ').length >= 2 && f.split(' ').length <= pick(3, 5, 7)));
+  if (fr.length < META) fr = fr.concat(mezclar(palsAct().map(p => Cap(ART(p[0])) + ' ' + p[0] + (pick(0, 0, 1) ? ' es bonit' + (ART(p[0]) === 'la' ? 'a' : 'o') : ''))));
+  function ronda(){
+    const f = fr[r % fr.length], pal = f.split(' '); let pos = 0, fallo = false;
+    zona.innerHTML = puntos(r, META) + '<div class="preg">Ordena la frase</div><div class="big" id="big" style="min-height:0">🎧</div><div class="frs" id="fs">' + pal.map(() => '<i></i>').join('') + '</div><div class="ops" id="ops" style="grid-template-columns:repeat(2,1fr)"></div>';
+    $('big').onclick = () => hablar(f);
+    mezclar(pal.map((w, i) => ({w, i}))).forEach(o => {
+      const b = document.createElement('button'); b.className = 'op'; b.style.cssText = 'min-height:64px;font-size:26px;padding:8px 4px'; b.textContent = o.w;
+      b.onclick = () => {
+        if (b.disabled || pos >= pal.length) return;
+        if (o.w === pal[pos]){ b.disabled = true; b.style.opacity = .25; $('fs').children[pos].textContent = o.w; pos++; sOk(); hablar(o.w);
+          if (pos >= pal.length){ hablar(f + '. ¡Muy bien!'); if (!fallo){ bien++; ganar(PT() + 1); } else ganar(1, 0); later(() => { r++; if (r >= META) fin(bien, META, frasesJ); else ronda(); }, 1800); } }
+        else { fallo = true; sMal(); b.classList.remove('mal'); void b.offsetWidth; b.classList.add('mal'); hablar('Esa no va ahora. Escucha otra vez.'); }
+      };
+      $('ops').appendChild(b);
+    });
+    later(() => hablar('Escucha y ordena la frase: ' + f), 250);
+  }
+  ronda();
+}
+/* ---- Pegatinas ---- */
+const PEGAS = ['🐶','🐱','🐭','🐹','🐰','🦊','🐻','🐼','🐨','🐯','🦁','🐮','🐷','🐸','🐵','🐔','🐧','🐦','🦆','🦉','🦄','🐝','🦋','🐞','🐢','🐍','🐙','🦀','🐠','🐬','🐳','🦒','🐘','🦓','🦕','🌈','⭐','🚀','🏆','👑'];
+function pegatinas(){
+  const n = Math.min(PEGAS.length, Math.floor((S.est || 0) / 5)), falta = 5 - ((S.est || 0) % 5);
+  zona.innerHTML = '<div class="preg">Mis pegatinas</div><div class="coins">' + (n >= PEGAS.length ? '¡Las tienes todas! 🎉' : 'Te faltan <b>' + falta + ' ⭐</b> para la siguiente') + ' · ' + n + ' de ' + PEGAS.length + '</div><div class="pegas">' +
+    PEGAS.map((e, i) => i < n ? '<button class="pg" data-i="' + i + '">' + e + '</button>' : '<button class="pg no">❔</button>').join('') + '</div>';
+  zona.querySelectorAll('.pg:not(.no)').forEach(b => b.onclick = () => { sOk(); b.classList.remove('baila'); void b.offsetWidth; b.classList.add('baila'); });
+  hablar(n ? 'Tienes ' + n + ' pegatinas' : 'Gana estrellas para conseguir pegatinas');
 }
 /* ---- Álbum de letras: qué letras conoce ya ---- */
 function album(){
