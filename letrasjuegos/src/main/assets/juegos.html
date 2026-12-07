@@ -116,6 +116,22 @@ body.enmenu #titulo{background:linear-gradient(90deg,#ff4d6d,#ff9f1c,#2ec4b6,#3a
 .eleg{border:3px dashed #ffb000;background:linear-gradient(180deg,#fff,#fff7dc)}
 .dif .chip{border:3px solid #fff;box-shadow:0 3px 0 #0002;font-weight:bold}
 .dif .chip:nth-child(1).on{background:#3cc46b;color:#fff}.dif .chip:nth-child(2).on{background:#ffb000;color:#fff}.dif .chip:nth-child(3).on{background:#ff4d6d;color:#fff}
+
+/* ---- efecto 3D ---- */
+.op,.grande,.mc,.chip,.hb,.pad button,.uni{box-shadow:0 6px 0 rgba(0,0,0,.22),0 10px 12px rgba(0,0,0,.16),inset 0 3px 0 rgba(255,255,255,.75),inset 0 -4px 0 rgba(0,0,0,.08)!important}
+.op:active,.grande:active,.mc:active,.chip:active,.pad button:active,.uni:active{transform:translateY(5px);box-shadow:0 1px 0 rgba(0,0,0,.22),inset 0 3px 0 rgba(255,255,255,.6)!important}
+.op{text-shadow:0 2px 0 rgba(0,0,0,.18),0 4px 0 rgba(0,0,0,.08)}
+.card{box-shadow:0 8px 0 rgba(0,0,0,.28),0 14px 14px rgba(0,0,0,.2),inset 0 4px 0 rgba(255,255,255,.55),inset 0 -5px 0 rgba(0,0,0,.12)!important}
+.card span{filter:drop-shadow(0 5px 3px rgba(0,0,0,.3))}
+.menu{perspective:900px}
+.big{text-shadow:1px 1px 0 rgba(0,0,0,.18),2px 2px 0 rgba(0,0,0,.18),3px 3px 0 rgba(0,0,0,.16),5px 7px 8px rgba(0,0,0,.25);filter:drop-shadow(0 6px 4px rgba(0,0,0,.25))}
+.globo{background-image:radial-gradient(circle at 32% 26%,rgba(255,255,255,.9) 0 7%,rgba(255,255,255,.25) 20%,transparent 42%),radial-gradient(circle at 62% 72%,transparent 38%,rgba(0,0,0,.28));text-shadow:0 3px 0 rgba(0,0,0,.25),2px 5px 6px rgba(0,0,0,.25)}
+.mem{perspective:700px}.mc.v{animation:voltea .35s}
+@keyframes voltea{from{transform:rotateY(90deg)}to{transform:rotateY(0)}}
+.lgr{perspective:600px}.lgr svg{animation:giro3d 4s ease-in-out infinite;filter:drop-shadow(3px 3px 0 rgba(0,0,0,.18)) drop-shadow(6px 8px 4px rgba(0,0,0,.22))}
+@keyframes giro3d{0%,100%{transform:rotateY(-28deg) rotateX(6deg)}50%{transform:rotateY(28deg) rotateX(-4deg)}}
+.lmay{text-shadow:1px 1px 0 #0002,2px 2px 0 #0002,3px 3px 0 #0002,4px 6px 6px #0003}
+.fin h1{text-shadow:2px 2px 0 #0002,4px 5px 0 #0001}
 </style>
 </head>
 <body>
@@ -984,15 +1000,15 @@ function comecoco(){
   }
   function dibuja(now){
     const u = cs, W = cs * C, H = cs * R; ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.fillStyle = '#1b1745'; ctx.fillRect(0, 0, W, H);
-    ctx.fillStyle = '#3a4bd8'; for (let r = 0; r < R; r++) for (let c = 0; c < C; c++) if (MAP[r][c] === '#'){ ctx.beginPath(); ctx.roundRect ? ctx.roundRect(c * u + 1, r * u + 1, u - 2, u - 2, 7) : ctx.rect(c * u + 1, r * u + 1, u - 2, u - 2); ctx.fill(); }
+    for (let r = 0; r < R; r++) for (let c = 0; c < C; c++) if (MAP[r][c] === '#'){ const rr = (x, y, w, h) => { ctx.beginPath(); ctx.roundRect ? ctx.roundRect(x, y, w, h, 7) : ctx.rect(x, y, w, h); ctx.fill(); }; ctx.fillStyle = '#1f2a8a'; rr(c * u + 1, r * u + 5, u - 2, u - 4); const gr = ctx.createLinearGradient(0, r * u, 0, r * u + u); gr.addColorStop(0, '#7b8cff'); gr.addColorStop(1, '#3a4bd8'); ctx.fillStyle = gr; rr(c * u + 1, r * u + 1, u - 2, u - 5); }
     ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.font = 'bold ' + Math.round(u * .62) + 'px sans-serif';
-    Object.keys(letras).forEach(k => { const c = k % C, r = Math.floor(k / C), ch = letras[k]; ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc((c + .5) * u, (r + .5) * u, u * .4, 0, 7); ctx.fill(); ctx.fillStyle = col(ch); ctx.fillText(ch, (c + .5) * u, (r + .54) * u); });
+    Object.keys(letras).forEach(k => { const c = k % C, r = Math.floor(k / C), ch = letras[k]; const bx = (c + .5) * u, by = (r + .5) * u, gb = ctx.createRadialGradient(bx - u * .12, by - u * .14, u * .03, bx, by, u * .42); gb.addColorStop(0, '#fff'); gb.addColorStop(1, '#cfd3e8'); ctx.fillStyle = 'rgba(0,0,0,.35)'; ctx.beginPath(); ctx.arc(bx + 1, by + 3, u * .4, 0, 7); ctx.fill(); ctx.fillStyle = gb; ctx.beginPath(); ctx.arc(bx, by, u * .4, 0, 7); ctx.fill(); ctx.fillStyle = col(ch); ctx.fillText(ch, (c + .5) * u, (r + .54) * u); });
     gh.forEach(g => { const t = Math.min(1, (now - g.t0) / gper), x = (g.pc + (g.c - g.pc) * t + .5) * u, y = (g.pr + (g.r - g.pr) * t + .5) * u, w = u * .4;
       ctx.fillStyle = g.col; ctx.beginPath(); ctx.arc(x, y - u * .04, w, Math.PI, 0); ctx.lineTo(x + w, y + w); for (let i = 0; i < 4; i++) ctx.lineTo(x + w - (i + .5) * w / 2, y + w - (i % 2 ? 0 : u * .12)); ctx.lineTo(x - w, y + w); ctx.closePath(); ctx.fill();
       ctx.fillStyle = '#fff'; [-1, 1].forEach(s => { ctx.beginPath(); ctx.arc(x + s * w * .4, y - u * .06, w * .28, 0, 7); ctx.fill(); }); ctx.fillStyle = '#222'; [-1, 1].forEach(s => { ctx.beginPath(); ctx.arc(x + s * w * .4 + (g.ult ? g.ult[0] : 0) * 2, y - u * .06 + (g.ult ? g.ult[1] : 0) * 2, w * .13, 0, 7); ctx.fill(); }); });
     if (pac){ const t = Math.min(1, (now - pac.t0) / per), x = (pac.pc + (pac.c - pac.pc) * t + .5) * u, y = (pac.pr + (pac.r - pac.pr) * t + .5) * u, a = Math.atan2(dir.y, dir.x || (dir.y ? 0 : 1)), m = .12 + .3 * Math.abs(Math.sin(now / 90));
       if (now < inv && Math.floor(now / 120) % 2) ctx.globalAlpha = .45;
-      ctx.fillStyle = '#ffd23f'; ctx.beginPath(); ctx.moveTo(x, y); ctx.arc(x, y, u * .42, a + m, a + Math.PI * 2 - m); ctx.closePath(); ctx.fill(); ctx.fillStyle = '#222'; ctx.beginPath(); ctx.arc(x + Math.cos(a - 1.2) * u * .22, y + Math.sin(a - 1.2) * u * .22, u * .05, 0, 7); ctx.fill(); ctx.globalAlpha = 1; }
+      const gp = ctx.createRadialGradient(x - u * .12, y - u * .16, u * .04, x, y, u * .46); gp.addColorStop(0, '#fff7b5'); gp.addColorStop(.5, '#ffd23f'); gp.addColorStop(1, '#d98800'); ctx.fillStyle = gp; ctx.beginPath(); ctx.moveTo(x, y); ctx.arc(x, y, u * .42, a + m, a + Math.PI * 2 - m); ctx.closePath(); ctx.fill(); ctx.fillStyle = '#222'; ctx.beginPath(); ctx.arc(x + Math.cos(a - 1.2) * u * .22, y + Math.sin(a - 1.2) * u * .22, u * .05, 0, 7); ctx.fill(); ctx.globalAlpha = 1; }
   }
   function bucle(now){
     if (ep !== epoca){ document.removeEventListener('keydown', tecla); return; }
