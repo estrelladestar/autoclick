@@ -2746,16 +2746,48 @@ function jexCheck(){
   if (r === null) { toast('✍️ Escribe algo primero'); return; }
   if (r) { JS_.done = true; JS_.ok++; sfx('ok'); addCoins(3); $('jres').innerHTML = '<div class="card" style="background:#d7f7e0;font-weight:700">✅ ¡Muy bien! ' + (q.t === 'free' ? 'Ejemplo: ' + esc(q.show.replace(/^Ejemplo: /, '')) : '') + '</div><button class="btn pink big" onclick="JS_.i++;jexShow()">Siguiente ▶</button>'; speak('¡Muy bien!'); return; }
   JS_.tries++; sfx('bad');
-  if (JS_.tries < 2) { toast(q.t === 'free' ? 'Casi: ' + (q.t === 'free' && q.must && /como/.test(q.must) ? 'recuerda usar «como»' : 'revisa la frase y escribe al menos 3 palabras') : 'Casi… inténtalo otra vez'); return; }
-  JS_.done = true; $('jres').innerHTML = '<div class="card" style="background:#ffe1e1;font-weight:700">❌ Una respuesta correcta: «' + esc(q.show.replace(/^Ejemplo: /, '')) + '».</div><button class="btn pink big" onclick="JS_.i++;jexShow()">Siguiente ▶</button>'; speak('Una respuesta correcta es ' + q.show.replace(/^Ejemplo: /, ''));
+  var why = jexWhyTyped(q, v);
+  if (JS_.tries < 2) { $('jres').innerHTML = '<div class="card" style="background:#ffe1e1;font-weight:700">❌ <b>¿Por qué ha fallado?</b><br>' + why + '<br>Inténtalo otra vez 💪</div>'; speak(why.replace(/<[^>]+>/g,'') + ' Inténtalo otra vez.'); return; }
+  JS_.done = true; $('jres').innerHTML = '<div class="card" style="background:#ffe1e1;font-weight:700">❌ <b>¿Por qué ha fallado?</b><br>' + why + '<br>Una respuesta correcta: «' + esc(q.show.replace(/^Ejemplo: /, '')) + '».</div><button class="btn pink big" onclick="JS_.i++;jexShow()">Siguiente ▶</button>'; speak(why.replace(/<[^>]+>/g,'') + ' Una respuesta correcta es ' + q.show.replace(/^Ejemplo: /, ''));
+}
+var JDEF = {
+ 'rima consonante':'la rima consonante es cuando coinciden vocales y consonantes desde la última vocal con acento',
+ 'consonante':'la rima consonante es cuando coinciden vocales y consonantes desde la última vocal con acento',
+ 'rima asonante':'la rima asonante es cuando solo coinciden las vocales, no las consonantes',
+ 'asonante':'la rima asonante es cuando solo coinciden las vocales, no las consonantes',
+ 'comparación':'la comparación une dos cosas con «como» o «parece»',
+ 'metáfora':'la metáfora dice que una cosa ES otra, sin «como»',
+ 'personificación':'la personificación da a una cosa algo propio de las personas',
+ 'aguda':'la palabra aguda tiene el golpe de voz en la última sílaba',
+ 'llana':'la palabra llana tiene el golpe de voz en la penúltima sílaba',
+ 'esdrújula':'la palabra esdrújula tiene el golpe de voz en la antepenúltima sílaba',
+ 'positivo':'el grado positivo dice la cualidad sin comparar',
+ 'comparativo':'el grado comparativo compara con «más… que», «menos… que» o «tan… como»',
+ 'superlativo':'el grado superlativo expresa la cualidad al máximo: «muy…» o «-ísimo»',
+ 'verdadero':'', 'falso':'', 'Verdadero':'', 'Falso':'', 'Sí':'', 'No':''
+};
+function jexWhy(q, o){
+  var d = JDEF[o] || JDEF[String(o).toLowerCase()];
+  if (d) return 'Elegiste «' + o + '», pero ' + d + '. ';
+  return 'Elegiste «' + o + '», pero esa no es. ';
+}
+function jexWhyTyped(q, v){
+  var t = q.t, w = q.w ? String(q.w) : '', n = jnorm(v), x = esc(v.trim());
+  if (t === 'eq') return 'Has escrito «' + x + '», pero la palabra correcta lleva la tilde en su sitio. Fíjate en qué sílaba suena más fuerte y pon la tilde ahí. ';
+  if (t === 'eqn') return 'Has escrito «' + x + '», pero la respuesta es «' + esc(q.a) + '». Revisa la terminación: para el grado superlativo se añade -ísimo y se quita la vocal final. ';
+  if (t === 'sil') return 'Has escrito «' + x + '», pero las sílabas se separan así: «' + esc(q.a) + '». Cada sílaba tiene una vocal; separa después de cada una. ';
+  if (t === 'end') { if (n === jnorm(w)) return 'Has repetido la misma palabra «' + x + '»; una rima necesita una palabra distinta. '; if (n.indexOf(' ') >= 0) return 'Has escrito varias palabras; escribe solo una. '; return '«' + x + '» no termina en «' + q.end + '», así que no rima en consonante con «' + esc(w) + '». Deben coincidir las letras desde la última vocal con acento. '; }
+  if (t === 'aso') { if (n === jnorm(w)) return 'Has repetido la misma palabra; escribe otra distinta. '; if (n.indexOf(' ') >= 0) return 'Has escrito varias palabras; escribe solo una. '; return '«' + x + '» no tiene las mismas vocales que «' + esc(w) + '» desde la última vocal con acento, o coincide también en consonantes (eso sería consonante). En la rima asonante solo deben coincidir las vocales. '; }
+  if (t === 'free') { if (n.split(' ').length < 3) return 'Tu frase «' + x + '» es muy corta: escribe una frase completa de al menos 3 palabras. '; if (q.must && !new RegExp(q.must).test(n)) return 'A tu frase le falta la palabra clave: ' + (/como/.test(q.must) ? 'una comparación lleva «como» (o «parece»)' : /\bes\b|son/.test(q.must) ? 'una metáfora usa «es» o «son» para decir que una cosa ES otra' : 'revisa lo que pide el ejercicio') + '. '; if (q.must2 && !new RegExp(q.must2).test(n)) return 'A tu frase le falta algo de lo que pide el ejercicio. Vuelve a leerlo. '; if (q.no && new RegExp(q.no).test(n)) return 'Tu frase tiene algo que el ejercicio no quiere (por ejemplo «como» en una metáfora). '; }
+  return 'Tu respuesta «' + x + '» no es la correcta. ';
 }
 function jexAnswer(i){
   if (JS_.done) return; JS_.done = true;
   var q = JS_.cur, o = JS_.opts[i], bs = $('jbody').querySelectorAll('.lopt'), good = o === q.ok;
   for (var j = 0; j < bs.length; j++) { bs[j].disabled = true; if (JS_.opts[j] === q.ok) bs[j].classList.add('ok'); }
   if (good) { JS_.ok++; sfx('ok'); addCoins(2); } else { bs[i].classList.add('no'); sfx('bad'); }
-  $('jres').innerHTML = '<div class="card" style="background:' + (good ? '#d7f7e0' : '#ffe1e1') + ';font-weight:700">' + (good ? '✅ ¡Bien! ' : '❌ La respuesta era «' + esc(q.ok) + '». ') + esc(q.e) + '</div><button class="btn pink big" onclick="JS_.i++;jexShow()">Siguiente ▶</button>';
-  speak((good ? 'Muy bien. ' : 'La respuesta era ' + q.ok + '. ') + q.e);
+  $('jres').innerHTML = '<div class="card" style="background:' + (good ? '#d7f7e0' : '#ffe1e1') + ';font-weight:700">' + (good ? '✅ ¡Bien! ' : '❌ <b>¿Por qué ha fallado?</b><br>' + esc(jexWhy(q, o)) + 'La respuesta era «' + esc(q.ok) + '». ') + esc(q.e) + '</div><button class="btn pink big" onclick="JS_.i++;jexShow()">Siguiente ▶</button>';
+  speak((good ? 'Muy bien. ' : 'Ha fallado. ' + jexWhy(q, o) + 'La respuesta era ' + q.ok + '. ') + q.e);
 }
 function jexEnd(){
   var n = Math.round(JS_.ok * 100 / JS_.qs.length) / 10, nota = n >= 9 ? 'Sobresaliente 🌟' : n >= 7 ? 'Notable 👏' : n >= 5 ? 'Aprobado 🙂' : 'Hay que repasar 💪';

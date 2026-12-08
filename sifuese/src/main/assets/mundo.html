@@ -26,10 +26,10 @@ input{width:100%;border:3px solid #d6ccff;border-radius:12px;padding:10px;font-s
 .pair{display:grid;grid-template-columns:1fr 1fr;gap:8px}.pair button{border:3px solid #d6ccff;background:#fff;border-radius:14px;padding:10px 6px;font-weight:800;font-size:14px;font-family:inherit;color:#2b2350}.pair button.sel{border-color:#7c4dff;background:#ece6ff}.pair button.done{background:#d7f7e0;border-color:#22c55e;opacity:.7}
 .piece{border:0;background:#ffe066;border-radius:14px;padding:11px 13px;font-weight:900;font-size:15px;margin:4px;font-family:inherit;color:#5a3d00;box-shadow:0 3px 0 #0002}.piece:disabled{opacity:.3}
 .med{display:flex;gap:10px;align-items:center;background:#fff;border-radius:16px;padding:10px;margin:8px 0;font-weight:700}.med.off{opacity:.45;filter:grayscale(1)}.med b{font-size:30px}
-</style></head><body>
+#why{position:fixed;left:8px;right:8px;bottom:10px;background:#fff;border:4px solid #ef4444;border-radius:18px;padding:12px 14px;font-weight:700;font-size:15.5px;line-height:1.4;box-shadow:0 6px 20px #0004;display:none;z-index:50}#why b{color:#c2185b}#why button{display:block;margin:8px 0 0 auto;border:0;background:#7c4dff;color:#fff;border-radius:12px;padding:8px 16px;font-weight:900;font-family:inherit}</style></head><body>
 <header><span>🌈 Si mi… fuese…</span><small id="coins">🪙 0</small></header>
 <nav><button data-t="hub" class="on">🎮 Juegos</button><button data-t="inventa">✏️ Inventa</button><button data-t="mis">📖 Frases</button><button data-t="logros">🏅 Logros</button></nav>
-<main><div id="v"></div></main><div id="toast"></div>
+<main><div id="v"></div></main><div id="toast"></div><div id="why"></div>
 <script>
 var B=window.MundoApp||null;
 function $(i){return document.getElementById(i)}
@@ -42,18 +42,20 @@ function speak(t){try{if(B&&B.speak)B.speak(t);else if(window.speechSynthesis){v
 var S={coins:0,frases:[],st:{ok:0,fail:0,juegos:0,record:0,rondas:{}}};
 try{var raw=B?B.load():localStorage.getItem('sifuese');if(raw){var o=JSON.parse(raw);S=Object.assign(S,o);S.st=Object.assign({ok:0,fail:0,juegos:0,record:0,rondas:{}},S.st)}}catch(e){}
 function save(){try{var j=JSON.stringify(S);if(B)B.save(j);else localStorage.setItem('sifuese',j)}catch(e){}$('coins').textContent='🪙 '+S.coins}
+function exp(m){var w=$('why');w.innerHTML='❌ <b>¿Por qué ha fallado?</b><br>'+m+'<button onclick="cierraWhy()">Entendido 👍</button>';w.style.display='block';speak(m.replace(/<[^>]+>/g,''))}
+function cierraWhy(){$('why').style.display='none'}
 function toast(m){var t=$('toast');t.textContent=m;t.className='on';clearTimeout(toast.t);toast.t=setTimeout(function(){t.className=''},2400)}
 function gana(n,ok){S.coins+=n;if(ok)S.st.ok++;save()}
 function falla(){S.st.fail++;save()}
 var PERSONAS=['madre','padre','hermano','hermana','abuela','abuelo','mejor amigo','profe','perro','gato'];
 var CATS={
- 'un fenómeno atmosférico':[['una brisa','es alegre y refrescante'],['una tormenta','es fuerte y a veces da miedo'],['el sol','da calor y alegría'],['un arcoíris','es bonito y muy colorido'],['la niebla','es misteriosa y muy callada'],['la nieve','es suave y blanca']],
- 'un animal':[['un león','es valiente y fuerte'],['una tortuga','es lenta y tranquila'],['una mariposa','es ligera y colorida'],['un oso','es grande y da abrazos enormes'],['un delfín','es simpático y juguetón'],['un búho','es sabio y se despierta de noche'],['un conejo','es rápido y saltarín']],
- 'una fruta':[['una cereza','es dulce y pequeñita'],['un limón','es un poco ácido y fresco'],['una sandía','es grande y refrescante'],['una manzana','es sana y crujiente'],['una piña','es pinchudo por fuera y dulce por dentro']],
- 'un instrumento':[['un tambor','es ruidoso y no para quieto'],['una flauta','es suave y dulce'],['una guitarra','alegra todas las fiestas'],['un piano','es elegante y tranquilo'],['una trompeta','es fuerte y llama la atención']],
- 'una estación del año':[['la primavera','huele a flores y es cariñosa'],['el verano','es caluroso y divertido'],['el otoño','es tranquilo y de color naranja'],['el invierno','es frío por fuera y calentito por dentro']],
- 'una flor':[['una rosa','es bonita pero a veces pincha'],['un girasol','siempre mira al sol y está contento'],['una margarita','es sencilla y muy alegre'],['una violeta','es pequeña y tímida']],
- 'una comida':[['un helado','es dulce y se derrite de cariño'],['una sopa','te calienta cuando tienes frío'],['una galleta','es crujiente y dulce'],['un pastel','es una sorpresa deliciosa']],
+ 'un fenómeno atmosférico':[['una brisa','es alegre y refrescante'],['una tormenta','es fuerte y a veces da miedo'],['el sol','da calor y alegría'],['un arcoíris','alegra a todos con sus colores'],['la niebla','guarda muchos secretos y habla poco'],['la nieve','es suave y cae despacito']],
+ 'un animal':[['un león','es valiente y fuerte'],['una tortuga','va despacio y sin prisa'],['una mariposa','vuela con mucha gracia y alegría'],['un oso','es grande y da abrazos enormes'],['un delfín','es amable y juega siempre'],['un búho','sabe muchas cosas y se despierta de noche'],['un conejo','corre rápido y salta mucho']],
+ 'una fruta':[['una cereza','es dulce y cabe en la mano'],['un limón','tiene un toque ácido que despierta'],['una sandía','es grande y refrescante'],['una manzana','es crujiente y saludable'],['una piña','pincha por fuera y es dulce por dentro']],
+ 'un instrumento':[['un tambor','hace mucho ruido y no para quieto'],['una flauta','es suave y dulce'],['una guitarra','alegra todas las fiestas'],['un piano','es elegante y suena con calma'],['una trompeta','es fuerte y llama la atención']],
+ 'una estación del año':[['la primavera','huele a flores y da cariño'],['el verano','da calor y trae diversión'],['el otoño','llega con calma y color naranja'],['el invierno','da frío por fuera pero calor por dentro']],
+ 'una flor':[['una rosa','luce muy bien pero a veces pincha'],['un girasol','siempre mira al sol y sonríe'],['una margarita','es humilde y muy alegre'],['una violeta','se esconde un poco y da ternura']],
+ 'una comida':[['un helado','es dulce y se derrite de cariño'],['una sopa','te calienta cuando tienes frío'],['una galleta','es crujiente y dulce'],['un pastel','es una sorpresa que alegra a todos']],
  'un objeto':[['una linterna','ilumina cuando hay oscuridad'],['un paraguas','te protege cuando llueve'],['una manta','te abriga y te da calorcito'],['un reloj','es puntual y no se para nunca']]
 };
 var CK=Object.keys(CATS);
@@ -61,7 +63,7 @@ function gen(){var cat=pick(CK),pool=CATS[cat],it=pick(pool);return{cat:cat,pool
 function opciones(g,n){return shuffle([g.it].concat(shuffle(g.pool.filter(function(x){return x!==g.it})).slice(0,n-1)))}
 var cur='hub',G=null,timer=null;
 function stopT(){clearInterval(timer);timer=null}
-function tab(t){stopT();cur=t;var b=document.querySelectorAll('nav button');for(var i=0;i<b.length;i++)b[i].className=b[i].dataset.t===t?'on':'';
+function tab(t){stopT();cierraWhy();cur=t;var b=document.querySelectorAll('nav button');for(var i=0;i<b.length;i++)b[i].className=b[i].dataset.t===t?'on':'';
  if(t==='hub')hub();else if(t==='inventa')vistaInventa();else if(t==='mis')vistaMis();else if(t==='logros')vistaLogros();window.scrollTo(0,0)}
 document.querySelector('nav').onclick=function(e){var b=e.target.closest('button');if(b)tab(b.dataset.t)};
 var JUEGOS=[
@@ -90,8 +92,8 @@ function pinta1(){var g=G.g,h=volver()+'<div class="bar"><i style="width:'+(G.n*
  else h+='<div class="card" style="background:#d7f7e0">🎉 ¡Muy bien! Es una <b>comparación</b>: relacionas dos cosas por una cualidad que comparten.</div><button class="btn b" onclick="speak(fr1())">🔊 Escuchar</button><button class="btn g" onclick="G.n++;ronda1()">Siguiente ▶</button>';
  $('v').innerHTML=h}
 function fr1(){var g=G.g;return 'Si mi '+g.per+' fuese '+g.cat+', sería '+g.it[0]+', porque '+g.it[1]+'.'}
-function clk_adivina(b){var i=+b.dataset.i;if(G.paso===1){if(G.o1[i]===G.g.it){G.paso=2;gana(2,true);pinta1();speak('¡Sí! ¿Por qué?')}else{b.className='opt no';G.f++;falla();toast('Casi. Mi '+G.g.per+' '+G.g.it[1]+': ¿qué cosa es así?')}}
- else if(G.paso===2){if(G.o2[i]===G.g.it[1]){G.paso=3;if(!G.f)G.bien++;gana(G.f?2:4,true);pinta1();speak(fr1())}else{b.className='opt no';G.f++;falla();toast('Esa no: fíjate en la primera frase')}}}
+function clk_adivina(b){var i=+b.dataset.i;if(G.paso===1){if(G.o1[i]===G.g.it){G.paso=2;gana(2,true);pinta1();speak('¡Sí! ¿Por qué?')}else{b.className='opt no';G.f++;falla();var o=G.o1[i];exp('<b>'+o[0]+'</b> '+o[1]+'. Pero mi '+G.g.per+' '+G.g.it[1]+'. En una comparación las dos cosas tienen que compartir la misma cualidad. Busca la cosa que '+G.g.it[1]+'.')}}
+ else if(G.paso===2){if(G.o2[i]===G.g.it[1]){G.paso=3;if(!G.f)G.bien++;gana(G.f?2:4,true);pinta1();speak(fr1())}else{b.className='opt no';G.f++;falla();var q=G.o2[i],c=G.g.pool.filter(function(x){return x[1]===q})[0];exp('Eso de «'+q+'» es de <b>'+(c?c[0]:'otra cosa')+'</b>, no de '+G.g.it[0]+'. Mi '+G.g.per+' '+G.g.it[1]+'. La cualidad que comparten es: «porque '+G.g.it[1]+'».')}}}
 /* ---- 2 PAREJAS ---- */
 function ini_parejas(){G={n:0,total:4};ronda2()}
 function ronda2(){if(G.n>=G.total){gana(10,false);return fin('🧩 ¡Todas las parejas!','+10 🪙 de premio','ini_parejas')}
@@ -104,18 +106,18 @@ function clk_parejas(b){var i=+b.dataset.i;if(b.classList.contains('done'))retur
  if(G.sel===null){toast('Primero toca una cosa de la izquierda');return}
  var L=G.L[G.sel],R=G.R[i];
  if(L===R){G.hechas[L[0]]=1;G.sel=null;gana(1,true);pinta2();speak('Si fuese '+L[0]+', sería porque '+L[1]);if(Object.keys(G.hechas).length===4){G.n++;setTimeout(ronda2,1200)}}
- else{falla();G.sel=null;pinta2();toast('Esa no pega. ¿Qué cualidad tiene '+L[0]+'?')}}
+ else{falla();G.sel=null;pinta2();exp('«'+R[1]+'» es la cualidad de <b>'+R[0]+'</b>. Lo que has elegido, <b>'+L[0]+'</b>, '+L[1]+'. Busca esa cualidad.')}}
 /* ---- 3 CARRERA ---- */
 function ini_carrera(){G={t:60,ok:0,f:0};carr();stopT();timer=setInterval(function(){G.t--;var t=$('ct');if(t)t.textContent='⏱️ '+G.t;if(G.t<=0){stopT();var r=G.ok;if(r>S.st.record){S.st.record=r;toast('🏆 ¡Nuevo récord!')}gana(r*2,false);fin('⏱️ ¡Tiempo! '+r+' aciertos','Récord: '+S.st.record+' · +'+(r*2)+' 🪙','ini_carrera')}},1000)}
 function carr(){var g=gen();G.g=g;G.o=opciones(g,3);var h=volver()+'<div class="card big" style="display:flex;justify-content:space-between"><span id="ct">⏱️ '+G.t+'</span><span>✅ '+G.ok+'</span></div><div class="card big">Mi <b>'+g.per+'</b> '+esc(g.it[1])+'.<br>Si fuese <b>'+g.cat+'</b>, sería…</div>'+G.o.map(function(o,i){return '<button class="opt" data-i="'+i+'">'+esc(o[0])+'</button>'}).join('');$('v').innerHTML=h}
-function clk_carrera(b){if(G.t<=0)return;if(G.o[+b.dataset.i]===G.g.it){G.ok++;S.st.ok++;save();carr()}else{G.f++;falla();b.className='opt no';G.t=Math.max(0,G.t-3)}}
+function clk_carrera(b){if(G.t<=0)return;if(G.o[+b.dataset.i]===G.g.it){G.ok++;S.st.ok++;save();carr()}else{G.f++;falla();b.className='opt no';G.t=Math.max(0,G.t-3);toast('❌ '+G.o[+b.dataset.i][0]+' '+G.o[+b.dataset.i][1]+'. Era '+G.g.it[0]+' (porque '+G.g.it[1]+'). -3 s')}}
 /* ---- 4 CONSTRUYE ---- */
 function ini_construye(){G={n:0,total:6,bien:0};ronda4()}
 function ronda4(){if(G.n>=G.total){gana(10,false);return fin('🧱 ¡Seis frases construidas!','+10 🪙 de premio','ini_construye')}
  var g=gen();G.g=g;G.c=['Si mi '+g.per,'fuese '+g.cat,'sería '+g.it[0],'porque '+g.it[1]];G.m=shuffle(G.c.map(function(x,i){return i}));if(G.m.join()==='0,1,2,3')G.m.reverse();G.pu=[];pinta4()}
 function pinta4(){var h=volver()+'<div class="bar"><i style="width:'+(G.n*100/G.total)+'%"></i></div><div class="card">Ordena las piezas: <b>Si mi… fuese… sería… porque…</b></div><div class="card frase" style="min-height:70px">'+G.pu.map(function(i){return esc(G.c[i])}).join(', ')+(G.pu.length?'…':'<span class="hint">Toca las piezas en orden</span>')+'</div><div>'+
  G.m.map(function(i){return '<button class="piece" data-i="'+i+'"'+(G.pu.indexOf(i)>=0?' disabled':'')+'>'+esc(G.c[i])+'</button>'}).join('')+'</div><button class="btn" onclick="G.pu=[];pinta4()">↩️ Empezar de nuevo</button>';$('v').innerHTML=h}
-function clk_construye(b){var i=+b.dataset.i,esp=G.pu.length;if(i===esp){G.pu.push(i);if(G.pu.length===4){G.n++;G.bien++;gana(3,true);var f=G.c.join(', ')+'.';speak(f);$('v').innerHTML=volver()+'<div class="card frase" style="background:#d7f7e0">🎉 '+esc(f)+'</div><button class="btn g" onclick="ronda4()">Siguiente ▶</button>'}else pinta4()}else{falla();toast('Ese no va ahora. Orden: Si mi… → fuese… → sería… → porque…')}}
+function clk_construye(b){var i=+b.dataset.i,esp=G.pu.length;if(i===esp){G.pu.push(i);if(G.pu.length===4){G.n++;G.bien++;gana(3,true);var f=G.c.join(', ')+'.';speak(f);$('v').innerHTML=volver()+'<div class="card frase" style="background:#d7f7e0">🎉 '+esc(f)+'</div><button class="btn g" onclick="ronda4()">Siguiente ▶</button>'}else pinta4()}else{falla();exp('La frase se construye en este orden: <b>Si mi…</b> → <b>fuese…</b> → <b>sería…</b> → <b>porque…</b>. Ahora toca la pieza que empieza por <b>«'+['Si mi','fuese','sería','porque'][esp]+'»</b>.')}}
 /* ---- 5 RECURSO ---- */
 var REC={C:['Tus ojos brillan como dos luceros.','El niño corre como el viento.','La nieve es blanca como el algodón.','Mi abuela es dulce como la miel.','Sus manos eran frías como el hielo.','Eres ligera como una pluma.','Su voz suena como una campana.','Mi perro es tan rápido como un rayo.'],
  M:['Tus ojos son dos luceros.','La luna es una moneda de plata.','El mar es un espejo azul.','Mi abuela es pura miel.','Las estrellas son farolillos del cielo.','Sus manos son dos cubitos de hielo.','La noche es un manto negro.','Mi hermano es un torbellino.'],
@@ -125,26 +127,26 @@ function ini_recurso(){G={n:0,total:10,bien:0,usadas:{}};ronda5()}
 function ronda5(){if(G.n>=G.total){gana(G.bien*2,false);return fin('🔎 '+G.bien+' de '+G.total,'+'+(G.bien*2)+' 🪙','ini_recurso')}
  var k=pick(['C','M','P']),f;do{f=pick(REC[k])}while(G.usadas[f]);G.usadas[f]=1;G.k=k;G.f=f;G.r=false;
  $('v').innerHTML=volver()+'<div class="bar"><i style="width:'+(G.n*100/G.total)+'%"></i></div><div class="card big">«'+esc(f)+'»</div><div class="card"><span class="lbl">¿Qué recurso literario es?</span><button class="opt" data-k="C">Comparación</button><button class="opt" data-k="M">Metáfora</button><button class="opt" data-k="P">Personificación</button></div><div id="r5"></div>';speak(f)}
-function clk_recurso(b){if(G.r)return;if(b.dataset.k===G.k){G.r=true;if(!b.dataset.m)G.bien++;gana(2,true);b.className='opt ok';$('r5').innerHTML='<div class="card" style="background:#d7f7e0">✅ '+REXP[G.k]+'</div><button class="btn g" onclick="G.n++;ronda5()">Siguiente ▶</button>'}else{b.className='opt no';b.dataset.m=1;falla();toast('Truco: «como» → comparación · «es» → metáfora · hace cosas de persona → personificación')}}
+function clk_recurso(b){if(G.r)return;if(b.dataset.k===G.k){G.r=true;if(!b.dataset.m)G.bien++;gana(2,true);b.className='opt ok';$('r5').innerHTML='<div class="card" style="background:#d7f7e0">✅ '+REXP[G.k]+'</div><button class="btn g" onclick="G.n++;ronda5()">Siguiente ▶</button>'}else{b.className='opt no';b.dataset.m=1;falla();var DR={C:'la comparación usa «como» para relacionar dos cosas',M:'la metáfora dice que una cosa ES otra, sin «como»',P:'la personificación da a una cosa algo propio de las personas'};exp('Has dicho <b>«'+({C:'comparación',M:'metáfora',P:'personificación'})[b.dataset.k]+'»</b>, pero '+DR[b.dataset.k]+'. Esta frase: '+REXP[G.k].replace(/^Es una /,'es una '))}}
 /* ---- 6 TIENE SENTIDO ---- */
 function ini_sentido(){G={n:0,total:10,bien:0};ronda6()}
 function ronda6(){if(G.n>=G.total){gana(G.bien*2,false);return fin('🤔 '+G.bien+' de '+G.total,'+'+(G.bien*2)+' 🪙','ini_sentido')}
  var g=gen(),buena=Math.random()<.5,q=g.it[1],otra=pick(g.pool.filter(function(x){return x!==g.it}));if(!buena)q=otra[1];G.ok=buena;G.g=g;G.q=q;G.r=false;
  $('v').innerHTML=volver()+'<div class="bar"><i style="width:'+(G.n*100/G.total)+'%"></i></div><div class="card frase">Si mi <b>'+g.per+'</b> fuese <b>'+g.cat+'</b>, sería <b>'+esc(g.it[0])+'</b>, porque <b>'+esc(q)+'</b>.</div><div class="card"><span class="lbl">¿La frase tiene sentido?</span><button class="opt" data-v="1">✅ Sí, tiene sentido</button><button class="opt" data-v="0">❌ No, el «porque» falla</button></div><div id="r6"></div>';speak('Si mi '+g.per+' fuese '+g.cat+', sería '+g.it[0]+', porque '+q)}
-function clk_sentido(b){if(G.r)return;var v=b.dataset.v==='1';if(v===G.ok){G.r=true;G.bien++;gana(2,true);b.className='opt ok';$('r6').innerHTML='<div class="card" style="background:#d7f7e0">✅ '+(G.ok?'¡Sí! Comparten esa cualidad.':'Exacto: '+esc(G.g.it[0])+' '+esc(G.g.it[1])+', no «'+esc(G.q)+'».')+'</div><button class="btn g" onclick="G.n++;ronda6()">Siguiente ▶</button>'}else{G.r=true;falla();b.className='opt no';$('r6').innerHTML='<div class="card" style="background:#ffe1e1">'+(G.ok?'Sí tenía sentido: '+esc(G.g.it[0])+' '+esc(G.g.it[1])+'.':'No: '+esc(G.g.it[0])+' '+esc(G.g.it[1])+', no «'+esc(G.q)+'».')+'</div><button class="btn g" onclick="G.n++;ronda6()">Siguiente ▶</button>'}}
+function clk_sentido(b){if(G.r)return;var v=b.dataset.v==='1';if(v===G.ok){G.r=true;G.bien++;gana(2,true);b.className='opt ok';$('r6').innerHTML='<div class="card" style="background:#d7f7e0">✅ '+(G.ok?'¡Sí! Comparten esa cualidad.':'Exacto: '+esc(G.g.it[0])+' '+esc(G.g.it[1])+', no «'+esc(G.q)+'».')+'</div><button class="btn g" onclick="G.n++;ronda6()">Siguiente ▶</button>'}else{G.r=true;falla();b.className='opt no';speak(G.ok?'Sí tenía sentido: '+G.g.it[0]+' '+G.g.it[1]:'No tenía sentido: '+G.g.it[0]+' '+G.g.it[1]+', no '+G.q);$('r6').innerHTML='<div class="card" style="background:#ffe1e1">'+(G.ok?'Sí tenía sentido: '+esc(G.g.it[0])+' '+esc(G.g.it[1])+'.':'No: '+esc(G.g.it[0])+' '+esc(G.g.it[1])+', no «'+esc(G.q)+'».')+'</div><button class="btn g" onclick="G.n++;ronda6()">Siguiente ▶</button>'}}
 /* ---- 7 CUALIDAD ---- */
 function ini_cualidad(){G={n:0,total:8,bien:0};ronda7()}
 function ronda7(){if(G.n>=G.total){gana(G.bien*2,false);return fin('💎 '+G.bien+' de '+G.total,'+'+(G.bien*2)+' 🪙','ini_cualidad')}
  var g=gen();G.g=g;G.o=shuffle([g.it[1]].concat(shuffle(g.pool.filter(function(x){return x!==g.it}).map(function(x){return x[1]})).slice(0,2)));G.f=0;
  $('v').innerHTML=volver()+'<div class="bar"><i style="width:'+(G.n*100/G.total)+'%"></i></div><div class="card big">Mi <b>'+g.per+'</b> es como <b>'+esc(g.it[0])+'</b>.<br>¿Por qué se parecen?</div><div class="card"><span class="lbl">Porque los dos…</span>'+G.o.map(function(o,i){return '<button class="opt" data-i="'+i+'">'+esc(o)+'</button>'}).join('')+'</div>';speak('Mi '+g.per+' es como '+g.it[0])}
-function clk_cualidad(b){if(G.o[+b.dataset.i]===G.g.it[1]){if(!G.f)G.bien++;gana(G.f?1:2,true);G.n++;b.className='opt ok';speak('Mi '+G.g.per+' es como '+G.g.it[0]+' porque '+G.g.it[1]);setTimeout(ronda7,1500)}else{b.className='opt no';G.f++;falla();toast('Piensa qué cualidad tiene '+G.g.it[0])}}
+function clk_cualidad(b){if(G.o[+b.dataset.i]===G.g.it[1]){if(!G.f)G.bien++;gana(G.f?1:2,true);G.n++;b.className='opt ok';speak('Mi '+G.g.per+' es como '+G.g.it[0]+' porque '+G.g.it[1]);setTimeout(ronda7,1500)}else{b.className='opt no';G.f++;falla();var q=G.o[+b.dataset.i],c=G.g.pool.filter(function(x){return x[1]===q})[0];exp('«Porque '+q+'» es de <b>'+(c?c[0]:'otra cosa')+'</b>. '+G.g.it[0]+' '+G.g.it[1]+', y por eso se parece a mi '+G.g.per+'.')}}
 /* ---- 8 COMPARAR O METÁFORA ---- */
 function ini_metafora(){G={n:0,total:8,bien:0};ronda8()}
 function ronda8(){if(G.n>=G.total){gana(G.bien*2,false);return fin('🪄 '+G.bien+' de '+G.total,'+'+(G.bien*2)+' 🪙','ini_metafora')}
  var g=gen(),t=g.it[0],q=g.it[1].replace(/^(es|da|huele a|alegra|ilumina|te)\s/,'');var C='Mi '+g.per+' es como '+t+'.',M='Mi '+g.per+' es '+t+'.',A='Mi '+g.per+' '+g.it[1]+'.';
- var pide=pick(['C','M']);G.ok=pide==='C'?C:M;G.o=shuffle([C,M,A]);G.r=false;
+ var pide=pick(['C','M']);G.g=g;G.ok=pide==='C'?C:M;G.o=shuffle([C,M,A]);G.r=false;
  $('v').innerHTML=volver()+'<div class="bar"><i style="width:'+(G.n*100/G.total)+'%"></i></div><div class="card"><span class="lbl">¿Cuál es una '+(pide==='C'?'COMPARACIÓN':'METÁFORA')+'?</span><div class="hint">'+(pide==='C'?'Usa «como» para comparar.':'Dice que una cosa ES otra, sin «como».')+'</div>'+G.o.map(function(o,i){return '<button class="opt" data-i="'+i+'">'+esc(o)+'</button>'}).join('')+'</div><div id="r8"></div>'}
-function clk_metafora(b){if(G.r)return;var o=G.o[+b.dataset.i];if(o===G.ok){G.r=true;if(!b.dataset.m)G.bien++;gana(2,true);b.className='opt ok';speak(o);$('r8').innerHTML='<div class="card" style="background:#d7f7e0">✅ ¡Correcto!</div><button class="btn g" onclick="G.n++;ronda8()">Siguiente ▶</button>'}else{b.className='opt no';b.dataset.m=1;falla();toast('Fíjate: ¿lleva «como»?')}}
+function clk_metafora(b){if(G.r)return;var o=G.o[+b.dataset.i];if(o===G.ok){G.r=true;if(!b.dataset.m)G.bien++;gana(2,true);b.className='opt ok';speak(o);$('r8').innerHTML='<div class="card" style="background:#d7f7e0">✅ ¡Correcto!</div><button class="btn g" onclick="G.n++;ronda8()">Siguiente ▶</button>'}else{b.className='opt no';b.dataset.m=1;falla();var q=o,esC=/ como /.test(q);exp('Has elegido «'+q+'». '+(esC?'Esa lleva «como»: es una <b>comparación</b>.':(/^Mi [a-z ]+ (es|da|huele|alegra|ilumina|te|siempre|se|está|no|alegra)/.test(q)&&!/ es (un|una|el|la) /.test(q)?'Esa solo dice cómo es mi '+G.g.per+' con una cualidad, sin comparar con otra cosa.':'Esa dice que una cosa ES otra, sin «como»: es una <b>metáfora</b>.'))+' Aquí buscábamos la <b>'+(G.ok.indexOf(' como ')>0?'comparación':'metáfora')+'</b>: '+(G.ok.indexOf(' como ')>0?'la que usa «como».':'la que dice que es otra cosa, sin «como».'))}}
 /* ---- 9 DICTADO ---- */
 function ini_dictado(){G={n:0,total:6,bien:0};ronda9()}
 function ronda9(){if(G.n>=G.total){gana(G.bien*3,false);return fin('🎧 '+G.bien+' de '+G.total,'+'+(G.bien*3)+' 🪙','ini_dictado')}
@@ -153,7 +155,7 @@ function ronda9(){if(G.n>=G.total){gana(G.bien*3,false);return fin('🎧 '+G.bie
 function oye9(){var g=G.g;speak('Si mi '+g.per+' fuese '+g.cat+', sería '+g.it[0]+', porque '+g.it[1])}
 function chk9(){if(G.r)return;var v=norm($('d9').value),ok=norm(G.g.it[0]);if(!v)return toast('✍️ Escribe algo');
  if(v===ok){G.r=true;if(!G.f)G.bien++;gana(G.f?1:3,true);$('r9').innerHTML='<div class="card" style="background:#d7f7e0">✅ ¡Bien! Sería <b>'+esc(G.g.it[0])+'</b>.</div><button class="btn g" onclick="G.n++;ronda9()">Siguiente ▶</button>'}
- else{G.f++;falla();if(G.f>=2){G.r=true;$('r9').innerHTML='<div class="card" style="background:#ffe1e1">Era <b>'+esc(G.g.it[0])+'</b>. ¡Tú puedes!</div><button class="btn g" onclick="G.n++;ronda9()">Siguiente ▶</button>'}else toast('Casi. Escúchala otra vez 🔊')}}
+ else{G.f++;falla();if(G.f>=2){G.r=true;$('r9').innerHTML='<div class="card" style="background:#ffe1e1">Era <b>'+esc(G.g.it[0])+'</b>. ¡Tú puedes!</div><button class="btn g" onclick="G.n++;ronda9()">Siguiente ▶</button>'}else exp('Has escrito «'+esc($('d9').value)+'», pero la frase decía «sería <b>'+esc(G.g.it[0])+'</b>». Escúchala otra vez con 🔊 y fíjate en cada palabra. Tienes un intento más.')}}
 /* ---- clics de juegos ---- */
 $('v').addEventListener('click',function(e){var b=e.target.closest('.opt,.pair button,.piece');if(!b||b.disabled||cur==='inventa'||cur==='hub')return;var f=window['clk_'+cur];if(f)f(b)});
 /* ---- INVENTA ---- */
