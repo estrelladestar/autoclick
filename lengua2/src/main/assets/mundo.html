@@ -581,6 +581,8 @@ function heart(cx, cy, s){
     ' C' + (cx + s * .8) + ',' + (cy - s * 1.3) + ' ' + (cx + s * 1.6) + ',' + (cy - s * .2) + ' ' + cx + ',' + (cy + s * .9) + ' Z';
 }
 var MIRROR = 'transform="translate(200,0) scale(-1,1)"';
+function vq(t){ t = String(t); if (/versos|^Poema/.test(t)) t = t.replace(/ \/ /g, '<br>'); return t.replace(/\n/g, '<br>'); }
+function flQ(q){ q = String(q); if (/^Poema «/.test(q)) q = q.replace(/ \(/, ':\n').replace(/ \.\.\.\): /, '\n\n').replace(/ \/ /g, '\n'); return q; }
 function today(){ var d = new Date(); return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(); }
 
 /* ======================= catálogo ======================= */
@@ -1857,7 +1859,7 @@ function nextQuestion(){
   curQ = q; lastKey = q.key || '';
   var catName = QCATS.filter(function(c){ return c[0] === q.cat; })[0];
   var tagx = q.review ? '📝 Repaso · ' : (chActive() ? '🎯 Reto ' + (S.ch.n + 1) + '/5 · ' : '');
-  $('qtext').innerHTML = '<small>' + tagx + (catName ? catName[1] : '') + ' · ' + (S.pet ? S.pet.name : '') + ' pregunta:</small>' + (q.big ? '<span class="bige">' + q.big + '</span>' : '') + q.q;
+  $('qtext').innerHTML = '<small>' + tagx + (catName ? catName[1] : '') + ' · ' + (S.pet ? S.pet.name : '') + ' pregunta:</small>' + (q.big ? '<span class="bige">' + q.big + '</span>' : '') + vq(q.q);
   $('qopts').innerHTML = q.opts.map(function(o, i){ return '<button class="opt" data-o="' + i + '"><span>' + 'ABCD'[i] + '</span>' + o + '</button>'; }).join('');
   $('qnext').style.visibility = 'hidden';
   renderQInfo(); renderPetViews(); save();
@@ -1886,7 +1888,7 @@ function answer(i){
     quizMood = 'celebra';
     var praise = q.review && inWrong >= 0 ? '¡Esta antes la fallaste y ahora la sabes! 💪' : pick(['¡Muy bien!', '¡Correcto!', '¡Genial!', '¡Eres un crack!', '¡Lo sabías!']);
     var msg = praise + ' +' + earn + ' 🪙' + (bonus ? ' (¡racha de ' + S.stats.streak + '!)' : '');
-    $('qtext').innerHTML = '<small>✅ ' + q.q + '</small>' + extra + msg + fact;
+    $('qtext').innerHTML = '<small>✅ ' + vq(q.q) + '</small>' + extra + msg + fact;
     voice = praise;
     sfx('ok');
     var r = btns[i].getBoundingClientRect(); burst(bonus ? ['🪙', '⭐', '🎉'] : ['🪙', '✨'], r.left + r.width / 2, r.top);
@@ -1896,7 +1898,7 @@ function answer(i){
     btns[i].classList.add('bad'); S.stats.streak = 0; quizMood = 'triste'; logFail({src:'Quiz', t:'mc', q:q.q, o:q.opts.slice(), a:q.ok, e:q.fact || ''});
     if (q.key && inWrong < 0) { S.wrong.push(q.key); if (S.wrong.length > 60) S.wrong.shift(); }
     var why = jexWhy(q, q.opts[i]), m2 = '❌ <b>¿Por qué ha fallado?</b><br>' + esc(why) + 'La respuesta era: <b>' + q.ok + '</b>.' + (q.key ? ' Te la volveré a preguntar más adelante 📝' : '') + ' (+1 🪙)';
-    $('qtext').innerHTML = '<small>❌ ' + q.q + '</small>' + extra + m2 + fact;
+    $('qtext').innerHTML = '<small>❌ ' + vq(q.q) + '</small>' + extra + m2 + fact;
     voice = 'Ha fallado. ' + why + 'La respuesta era: ' + q.ok;
     sfx('bad'); vibrate(120);
     addCoins(1); addXp(3);
@@ -2477,7 +2479,7 @@ function finishExam(){
   $('etext').innerHTML = '<small>📝 Resultado del examen</small><span class="bige">' + nota + '</span>' + msg + ' Has acertado ' + ok + ' de ' + E.qs.length + '. +' + earn + ' 🪙';
   $('eopts').innerHTML = '';
   var hist = S.exams.slice().reverse().map(function(x){ return x.d + ': <b>' + x.n + '</b>'; }).join(' · ');
-  $('eres').innerHTML = (fails.length ? '<h2>❌ Para repasar (ya están en 📝 Repaso)</h2>' + fails.map(function(f){ return '<div class="card" style="font-size:14px"><b>' + f[0].q + '</b><br>Tu respuesta: ' + esc(f[1]) + '<br>❌ ' + esc(jexWhy(f[0], f[1])) + '<br>✅ Correcta: <b>' + f[0].ok + '</b>' + (f[0].fact ? '<span class="fact">📘 ' + f[0].fact + '</span>' : '') + '</div>'; }).join('') : '<div class="card" style="font-weight:800">¡Ningún fallo! 🎉</div>') +
+  $('eres').innerHTML = (fails.length ? '<h2>❌ Para repasar (ya están en 📝 Repaso)</h2>' + fails.map(function(f){ return '<div class="card" style="font-size:14px"><b>' + vq(f[0].q) + '</b><br>Tu respuesta: ' + esc(f[1]) + '<br>❌ ' + esc(jexWhy(f[0], f[1])) + '<br>✅ Correcta: <b>' + f[0].ok + '</b>' + (f[0].fact ? '<span class="fact">📘 ' + f[0].fact + '</span>' : '') + '</div>'; }).join('') : '<div class="card" style="font-weight:800">¡Ningún fallo! 🎉</div>') +
     '<div class="card" style="font-size:13px">📈 Tus últimos exámenes: ' + hist + '</div><button class="btn pink big" onclick="startExam()">🔁 Otro examen</button>';
   speak('Tu nota es ' + String(nota).replace('.', ' coma ') + '. ' + msg);
   sfx(nota >= 5 ? 'level' : 'bad');
@@ -2718,7 +2720,7 @@ function jexShow(){
   JS_.cur = q; JS_.opts = (q.o.length === 2 || q.o.length === 3) ? q.o.slice() : shuffle(q.o); JS_.done = false;
   if (q.o.length === 4 && JS_.opts.indexOf(q.ok) < 0) JS_.opts = shuffle(q.o);
   var h = '<div class="bar" style="height:10px;background:#fff;border-radius:6px;overflow:hidden"><i style="display:block;height:100%;background:#7c4dff;width:' + (JS_.i * 100 / JS_.qs.length) + '%"></i></div>' +
-    '<div class="card big" style="font-weight:800;font-size:18px"><small>Pregunta ' + (JS_.i + 1) + ' de ' + JS_.qs.length + '</small><br>' + esc(q.q) + '</div>' +
+    '<div class="card big" style="font-weight:800;font-size:18px"><small>Pregunta ' + (JS_.i + 1) + ' de ' + JS_.qs.length + '</small><br>' + vq(esc(q.q)) + '</div>' +
     JS_.opts.map(function(o, i){ return '<button class="lopt" data-jo="' + i + '">' + esc(o) + '</button>'; }).join('') + '<div id="jres"></div>';
   $('jbody').innerHTML = h;
   speak(q.q.replace(/\(Pista.*\)/, '').replace(/___/g, 'blanco'));
@@ -2727,7 +2729,7 @@ function jnorm(t){ return String(t).toLowerCase().normalize('NFD').replace(/[\u0
 function jexTyped(q){
   JS_.cur = q; JS_.done = false; JS_.tries = 0;
   $('jbody').innerHTML = '<div class="bar" style="height:10px;background:#fff;border-radius:6px;overflow:hidden"><i style="display:block;height:100%;background:#7c4dff;width:' + (JS_.i * 100 / JS_.qs.length) + '%"></i></div>' +
-    '<div class="card big" style="font-weight:800;font-size:18px"><small>Ejercicio ' + (JS_.i + 1) + ' de ' + JS_.qs.length + '</small><br>' + esc(q.q) + '</div><div class="card"><input class="lbx" id="jin" placeholder="Escribe aquí" autocomplete="off"><button class="btn green" data-jc="1" style="width:100%">✅ Comprobar</button></div><div id="jres"></div>';
+    '<div class="card big" style="font-weight:800;font-size:18px"><small>Ejercicio ' + (JS_.i + 1) + ' de ' + JS_.qs.length + '</small><br>' + vq(esc(q.q)) + '</div><div class="card"><input class="lbx" id="jin" placeholder="Escribe aquí" autocomplete="off"><button class="btn green" data-jc="1" style="width:100%">✅ Comprobar</button></div><div id="jres"></div>';
   speak(q.q.replace(/___/g, 'blanco').replace(/«|»/g, ''));
   var inp = $('jin'); if (inp) inp.addEventListener('keydown', function(e){ if (e.key === 'Enter') jexCheck(); });
 }
@@ -2981,7 +2983,7 @@ function pmDraw(){
 function pmAns(i){
   var p = PM.cur, rows = pmRows(p), w = rows[PM.row], o = PM.opts[i];
   if (o === w.a) { sfx('ok'); if (!Object.keys(PM.bad).length) { PM.ok++; addCoins(1); PM.gain = (PM.gain || 0) + 1; } PM.bad = {}; PM.row++; if (PM.row >= rows.length) { PM.done = true; addCoins(6); addXp(10); speak('¡Poema analizado!'); } pmDraw(); window.scrollTo(0, 0); $('poemw').scrollTop = 99999; return; }
-  PM.bad[o] = 1; PM.fails++; sfx('bad'); var t = w.why(o); logFail({src:'Poemas', t:'mc', q:'Poema «' + p.t + '» (' + p.e[0].join(' / ') + ' ...): ' + w.l + '?', o:w.o.slice(), a:w.a, e:t}); pmDraw();
+  PM.bad[o] = 1; PM.fails++; sfx('bad'); var t = w.why(o); logFail({src:'Poemas', t:'mc', q:'Poema «' + p.t + '»:\n' + p.e[0].join('\n') + '\n\n' + w.l + '?', o:w.o.slice(), a:w.a, e:t}); pmDraw();
   $('pmw') && ($('pmw').innerHTML = '<div class="pm-why">❌ <b>¿Por qué ha fallado?</b><br>' + esc(t) + '</div>');
   speak('Ha fallado. ' + t.replace(/«|»/g, ''));
 }
@@ -3088,7 +3090,7 @@ function flMenu(){
   var srcs = {}; l.forEach(function(x){ srcs[x.src] = (srcs[x.src] || 0) + 1; });
   var h = '<div class="fl-c" style="font-size:18px">❌ Tienes <b>' + l.length + '</b> fallo' + (l.length > 1 ? 's' : '') + ' guardado' + (l.length > 1 ? 's' : '') + '.<br><small>Mira cada uno con su explicación o repítelos hasta acertarlos.</small></div><button class="fl-b" style="background:#16a34a" onclick="flStart(null)">🔁 Repetir todos los fallos (' + l.length + ')</button><button class="fl-b" style="background:#f59e0b" onclick="flMix()">🎯 Repaso antes del examen</button><button class="fl-b" style="background:#0ea5e9" onclick="flParents()">👨‍👩‍👧 Resumen para los padres</button>';
   Object.keys(srcs).forEach(function(k){ h += '<button class="fl-b" style="background:#7c4dff" onclick="flStart(\'' + k.replace(/'/g, "\\'") + '\')">🔁 Repetir ' + esc(k) + ' (' + srcs[k] + ')</button>'; });
-  h += '<h3 style="margin:14px 12px 0">📋 Lista de fallos</h3>' + l.slice().reverse().map(function(x){ var a = Array.isArray(x.a) ? x.a.join(' / ') : x.a; if (x.t === 'info') return '<div class="fl-c"><span class="fl-tag">' + esc(x.src) + '</span> <small>' + esc(x.d || '') + '</small><br>' + esc(x.q) + '<br><small>📘 ' + esc(x.e) + '</small></div>'; return '<div class="fl-c"><span class="fl-tag">' + esc(x.src) + '</span> <small>' + esc(x.d || '') + '</small><br>' + esc(x.q) + '<br>✅ <b>' + esc(a || '') + '</b>' + (x.e ? '<br><small>📘 ' + esc(x.e) + '</small>' : '') + '</div>'; }).join('');
+  h += '<h3 style="margin:14px 12px 0">📋 Lista de fallos</h3>' + l.slice().reverse().map(function(x){ var a = Array.isArray(x.a) ? x.a.join(' / ') : x.a; if (x.t === 'info') return '<div class="fl-c"><span class="fl-tag">' + esc(x.src) + '</span> <small>' + esc(x.d || '') + '</small><br>' + vq(esc(flQ(x.q))) + '<br><small>📘 ' + esc(x.e) + '</small></div>'; return '<div class="fl-c"><span class="fl-tag">' + esc(x.src) + '</span> <small>' + esc(x.d || '') + '</small><br>' + vq(esc(flQ(x.q))) + '<br>✅ <b>' + esc(a || '') + '</b>' + (x.e ? '<br><small>📘 ' + esc(x.e) + '</small>' : '') + '</div>'; }).join('');
   h += '<button class="fl-b" style="background:#6b7280" onclick="flClear()">🗑️ Borrar la lista</button>';
   flBody(h);
 }
@@ -3109,11 +3111,11 @@ function flAns(it){ return Array.isArray(it.a) ? it.a : [it.a]; }
 function flShow(){
   if (FL.i >= FL.qs.length) { var rest = flList().length; addCoins(FL.ok * 2); addXp(FL.ok * 2); flBody('<div class="fl-c" style="background:#fff3c4;text-align:center;font-size:20px">🔁 Has corregido ' + FL.ok + ' de ' + FL.qs.length + '<br><small>+' + (FL.ok * 2) + ' 🪙 · Te quedan ' + rest + ' fallo' + (rest === 1 ? '' : 's') + '</small></div><button class="fl-b" style="background:#16a34a" onclick="flMenu()">📋 Ver mis fallos</button>'); speak('Has corregido ' + FL.ok + ' de ' + FL.qs.length); return; }
   var it = FL.qs[FL.i]; FL.f = 0; FL.bad = {};
-  var head = '<button class="sb" style="background:#7c4dff" onclick="flMenu()">⬅ Atrás</button><div class="fl-c"><span class="fl-tag">' + esc(it.src) + '</span> <small>Fallo ' + (FL.i + 1) + ' de ' + FL.qs.length + '</small><br>' + esc(it.q);
+  var head = '<button class="sb" style="background:#7c4dff" onclick="flMenu()">⬅ Atrás</button><div class="fl-c"><span class="fl-tag">' + esc(it.src) + '</span> <small>Fallo ' + (FL.i + 1) + ' de ' + FL.qs.length + '</small><br>' + vq(esc(flQ(it.q)));
   if (it.t === 'info') { flBody(head + '<br><br>📘 ' + esc(it.e) + '</div><button class="fl-b" style="background:#16a34a" onclick="flInfoOk()">Entendido, ya lo sé 👍</button>'); speak(it.e.slice(0, 220)); return; }
   if (it.t === 'ty') { flBody(head + '<input id="flin" placeholder="Escribe aquí" autocomplete="off"><button class="fl-b" style="margin:6px 0;width:100%;background:#16a34a" onclick="flTyped()">✅ Comprobar</button></div><div id="flw"></div>'); }
   else { FL.opts = shuffle(it.o.slice()); flBody(head + FL.opts.map(function(o, k){ return '<button class="fl-o" onclick="flPick(' + k + ')">' + esc(o) + '</button>'; }).join('') + '</div><div id="flw"></div>'); }
-  speak(it.q.replace(/___/g, 'blanco').replace(/«|»/g, '').replace(/\(Pista.*\)/, '').slice(0, 220));
+  speak(flQ(it.q).replace(/\n+/g, '. ').replace(/___/g, 'blanco').replace(/«|»/g, '').replace(/\(Pista.*\)/, '').slice(0, 220));
 }
 function flNext(){ FL.i++; flShow(); }
 function flAccept(){ var it = FL.qs[FL.i]; removeFail(it.src, it.q); FL.ok++; toast('👍 Contada como buena'); flNext(); }
