@@ -42,7 +42,7 @@ function speak(t){try{if(B&&B.speak)B.speak(t);else if(window.speechSynthesis){v
 var S={coins:0,frases:[],st:{ok:0,fail:0,juegos:0,record:0,rondas:{}}};
 try{var raw=B?B.load():localStorage.getItem('sifuese');if(raw){var o=JSON.parse(raw);S=Object.assign(S,o);S.st=Object.assign({ok:0,fail:0,juegos:0,record:0,rondas:{}},S.st)}}catch(e){}
 function save(){try{var j=JSON.stringify(S);if(B)B.save(j);else localStorage.setItem('sifuese',j)}catch(e){}$('coins').textContent='🪙 '+S.coins}
-function exp(m){var w=$('why');w.innerHTML='❌ <b>¿Por qué ha fallado?</b><br>'+m+'<button onclick="cierraWhy()">Entendido 👍</button>';w.style.display='block';speak(m.replace(/<[^>]+>/g,''))}
+function exp(m){try{if(PM&&PM.logFail){var c=document.querySelector('#v .card.big,#v .frase,#v .card'),qt=(c?c.innerText:'').replace(/\s+/g,' ').trim().slice(0,140);PM.logFail({src:'Si mi fuese',t:'info',q:'Si mi… fuese…: '+qt,a:'',e:m.replace(/<[^>]+>/g,'')})}}catch(e){}var w=$('why');w.innerHTML='❌ <b>¿Por qué ha fallado?</b><br>'+m+'<button onclick="cierraWhy()">Entendido 👍</button>';w.style.display='block';speak(m.replace(/<[^>]+>/g,''))}
 function cierraWhy(){$('why').style.display='none'}
 function toast(m){var t=$('toast');t.textContent=m;t.className='on';clearTimeout(toast.t);toast.t=setTimeout(function(){t.className=''},2400)}
 function gana(n,ok){S.coins+=n;if(ok)S.st.ok++;save()}
