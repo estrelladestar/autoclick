@@ -2947,7 +2947,7 @@ var PM_POEMS = [
  {t:'El gorrión', e:[['Despierta ya la mañana','y canta el gorrión del nido','el sol llama a mi ventana','y llena el aire de ruido'],['Salta alegre en cada rama','con su trino pequeñito','y el viento la reclama','le lleva un beso bajito']], m:8, sil:'Des-pier-ta ya la ma-ña-na (8 sílabas)', rima:'consonante', ex:'«mañana» y «ventana» coinciden en vocales y consonantes (-ana); «nido» y «ruido» también (-ido).', pat:'1 y 3 · 2 y 4', pex:'El verso 1 acaba en «mañana» y el 3 en «ventana»; el 2 acaba en «nido» y el 4 en «ruido».'},
  {t:'La luna', e:[['La luna sale despacio','y se contempla en el río','con su vestido de espacio','y su collar de rocío'],['Las estrellas la acompañan','con su luz de plata fina','y las nubes se enmarañan','en la brisa que camina']], m:8, sil:'La lu-na sa-le des-pa-cio (8 sílabas)', rima:'consonante', ex:'«despacio» y «espacio» coinciden en vocales y consonantes (-acio); «río» y «rocío» también (-ío).', pat:'1 y 3 · 2 y 4', pex:'El verso 1 acaba en «despacio» y el 3 en «espacio»; el 2 acaba en «río» y el 4 en «rocío».'},
  {t:'El mar', e:[['El mar se despierta lento','con espuma en el cabello','y le canta al sol el viento','una canción de destello'],['La ola llega hasta la arena','con un beso de sal fina','y se va sin dejar pena','bajo la luz que declina']], m:8, sil:'El mar se des-pier-ta len-to (8 sílabas)', rima:'consonante', ex:'«lento» y «viento» coinciden en vocales y consonantes (-ento); «cabello» y «destello» también (-ello).', pat:'1 y 3 · 2 y 4', pex:'El verso 1 acaba en «lento» y el 3 en «viento»; el 2 acaba en «cabello» y el 4 en «destello».'},
- {t:'La mariposa', e:[['Una mariposa blanca','vuela cerca de mi pelo','sube, baja, como un sueño','y se pierde por el cielo'],['Un niño la ve callado','con los ojos muy abiertos','y le sigue el vuelo lento','y la acompaña en su vuelo'],['Cuando llega ya la noche','se duerme junto al sendero','y sueña con el verano','con un campo de luceros']], m:8, sil:'U-na ma-ri-po-sa blan-ca (8 sílabas)', rima:'asonante', ex:'«pelo» y «cielo» solo coinciden en las vocales (e-o), pero no en las consonantes (l-p / l-c).', pat:'2 y 4', pex:'Solo riman el verso 2 («pelo») y el 4 («cielo»). Los versos 1 y 3 no riman.'},
+ {t:'La mariposa', e:[['Una mariposa blanca','vuela cerca de mi pelo','sube, baja, vuela, gira','y se pierde tras el cerro'],['Un niño la ve callado','con los ojos muy abiertos','y la mira con ternura','y la acompaña en su vuelo'],['Cuando llega ya la noche','se duerme junto al sendero','y sueña con el verano','con un campo de luceros']], m:8, sil:'U-na ma-ri-po-sa blan-ca (8 sílabas)', rima:'asonante', ex:'«pelo» y «cerro» solo coinciden en las vocales (e-o), pero no en las consonantes (l / rr).', pat:'2 y 4', pex:'Solo riman el verso 2 («pelo») y el 4 («cerro»). Los versos 1 y 3 no riman.'},
  {t:'El río y el sol', e:[['El río se estira','entre piedras blancas','y canta bajito','con su canción clara'],['Sale el sol temprano','sobre la montaña','y su voz de seda','con su luz dorada']], m:6, sil:'El rí-o se es-ti-ra (6 sílabas)', rima:'asonante', ex:'«blancas» y «clara» solo coinciden en las vocales (a-a), no en las consonantes.', pat:'2 y 4', pex:'Solo riman el verso 2 («blancas») y el 4 («clara»). Los versos 1 y 3 no riman.'},
  {t:'El abuelo', e:[['El abuelo cuenta un cuento','junto al fuego de la casa','y se queda el pueblo quieto'],['Su voz suena como el viento','que recorre los caminos','con sus manos de maestro'],['Después duerme muy contento','bajo su manta de estrellas','y sueña con el invierno']], m:8, sil:'El a-bue-lo cuen-ta un cuen-to (8 sílabas)', rima:'asonante', ex:'«cuento» y «quieto» solo coinciden en las vocales (e-o), no en las consonantes.', pat:'1 y 3', pex:'Riman el verso 1 («cuento») y el 3 («quieto»). El verso 2 («casa») queda libre.', po:['1 y 2','1 y 3','2 y 3','ninguno']},
  {t:'El invierno', e:[['Llega el invierno callado','con su manto de cristales','y deja todo nevado','bajo los cielos glaciales'],['Los niños salen corriendo','con gorros de mil colores','y todos se van sonriendo','entre risas y rumores']], m:8, sil:'Lle-ga el in-vier-no ca-lla-do (8 sílabas)', rima:'consonante', ex:'«callado» y «nevado» coinciden en vocales y consonantes (-ado); «cristales» y «glaciales» también (-ales).', pat:'1 y 3 · 2 y 4', pex:'El verso 1 acaba en «callado» y el 3 en «nevado»; el 2 acaba en «cristales» y el 4 en «glaciales».'},
@@ -2955,7 +2955,7 @@ var PM_POEMS = [
  {t:'La lluvia', e:[['Llueve sobre el techo','con un son muy suave','que canta cual ave','y llega a mi lecho'],['Gotas en hilera','con su luz de plata','que el aire desata','y moja la acera']], m:6, sil:'Llue-ve so-bre el te-cho (6 sílabas)', rima:'consonante', ex:'«techo» y «lecho» coinciden en vocales y consonantes (-echo); «suave» y «ave» también (-ave).', pat:'1 y 4 · 2 y 3', pex:'El verso 1 acaba en «techo» y el 4 en «lecho»; el 2 acaba en «suave» y el 3 en «ave».'}
 ];
 var PM = null;
-function pmOpen(){ PM = {p:0, ok:0, fails:0}; $('poemw').style.display = 'block'; pmPoem(); }
+function pmOpen(){ PM = {p:0, ok:0, fails:0}; $('poemw').style.display = 'block'; pmMenu(); }
 function pmClose(){ $('poemw').style.display = 'none'; try { window.speechSynthesis && speechSynthesis.cancel(); } catch (e) {} renderAll(); }
 function pmPoem(){ var p = PM_POEMS[PM.p % PM_POEMS.length]; PM.cur = p; PM.row = 0; PM.bad = {}; PM.done = false; pmDraw(); speak('Lee el poema ' + p.t + ' y completa la tabla.'); }
 function pmRows(p){
@@ -2969,7 +2969,7 @@ function pmRows(p){
   ];
 }
 function pmDraw(){
-  var p = PM.cur, rows = pmRows(p), h = '<div class="pm-poem"><h3>' + esc(p.t) + '</h3>';
+  var p = PM.cur, rows = pmRows(p), h = '<button class="sb" style="background:#7c4dff" onclick="pmMenu()">⬅ Menú de poemas</button><div class="pm-poem"><h3>' + esc(p.t) + '</h3>';
   p.e.forEach(function(st, si){ h += '<p>' + st.map(function(v, vi){ return '<i>' + (vi + 1) + '</i>' + esc(v); }).join('<br>') + '</p>'; });
   h += '</div><table class="pm-tb">';
   rows.forEach(function(w, i){ var d = i < PM.row || PM.done; h += '<tr><th>' + w.l + '</th><td class="' + (d ? 'ok' : i === PM.row ? 'now' : '') + '">' + (d ? esc(w.a) : i === PM.row ? '❓' : '') + '</td></tr>'; });
@@ -3148,7 +3148,7 @@ var DF = [
  ['Un grupo de versos con medida y rima fijas se llama ___.',['estrofa'],'Una estrofa es un grupo de versos con una medida y una rima determinadas.'],
  ['La ___ es la coincidencia de sonidos al final de los versos.',['rima'],'La rima es la coincidencia de sonidos al final de dos o más versos.'],
  ['En la rima ___ coinciden vocales y consonantes desde la última vocal acentuada.',['consonante'],'En la rima consonante coinciden vocales y consonantes desde la última vocal acentuada: «ventana» y «mañana».'],
- ['En la rima ___ solo coinciden las vocales desde la última vocal acentuada.',['asonante'],'En la rima asonante solo coinciden las vocales: «pelo» y «cielo».'],
+ ['En la rima ___ solo coinciden las vocales desde la última vocal acentuada.',['asonante'],'En la rima asonante solo coinciden las vocales: «cielo» y «viento».'],
  ['Los versos de 8 sílabas o menos son de arte ___.',['menor'],'Los versos de 8 sílabas o menos son de arte menor.'],
  ['Los versos de 9 sílabas o más son de arte ___.',['mayor'],'Los versos de 9 sílabas o más son de arte mayor.'],
  ['La ___ de un verso es su número de sílabas.',['medida','métrica','la medida'],'La medida de un verso es su número de sílabas.'],
@@ -3218,6 +3218,201 @@ function dfCheck(){
   $('dfw').innerHTML = '<div class="pm-why">❌ <b>¿Por qué ha fallado?</b><br>La palabra que falta es «<b>' + esc(d[1][0]) + '</b>».<br>📘 ' + esc(d[2]) + '</div><button class="btn" style="width:calc(100% - 20px);margin:6px 10px;background:#bbf7d0" onclick="dfAccept()">👍 Mi respuesta estaba bien</button><button class="btn pink big" style="width:calc(100% - 20px);margin:6px 10px" onclick="dfNext()">Siguiente ▶</button>'; speak('Ha fallado. La palabra que falta es ' + d[1][0] + '. ' + d[2]);
 }
 function dfAccept(){ var d = DFS.qs[DFS.i]; dfOk(d); DFS.ok++; toast('👍 Contada como buena'); dfNext(); }
+</script>
+<script>/* ===== Motor de poemas: sílabas, medida y rima ===== */
+var PT = (function(){
+  var V = 'aeiouáéíóúü', STRONG = 'aeoáéó', WEAKS = 'iuü', ACC = 'áéíóú';
+  function isV(c){ return V.indexOf(c) >= 0; }
+  function clean(w){ return w.toLowerCase().replace(/[^a-záéíóúüñ]/g, ''); }
+  function canJoin(a, b){
+    if ('íú'.indexOf(a) >= 0 || 'íú'.indexOf(b) >= 0) return false;
+    if (STRONG.indexOf(a) >= 0 && STRONG.indexOf(b) >= 0) return false;
+    return true;
+  }
+  var CL = ['bl','br','cl','cr','dr','fl','fr','gl','gr','kl','kr','pl','pr','tr'];
+  function syl(w){
+    w = clean(w); if (!w) return [];
+    // marcar u muda en que/qui/gue/gui
+    var chars = w.split(''), silent = {};
+    for (var k = 1; k < chars.length - 1; k++) if (chars[k] === 'u' && (chars[k-1] === 'q' || (chars[k-1] === 'g' && 'eiéí'.indexOf(chars[k+1]) >= 0)) && 'eiéí'.indexOf(chars[k+1]) >= 0) silent[k] = 1;
+    // "y" final tras vocal = vocal débil
+    if (chars.length > 1 && chars[chars.length-1] === 'y' && isV(chars[chars.length-2])) chars[chars.length-1] = 'i';
+    var units = []; // {t:'v'|'c', s:string, idx}
+    for (var i = 0; i < chars.length; i++) {
+      var c = chars[i];
+      if (isV(c) && !silent[i]) units.push({t:'v', s:c, i:i});
+      else {
+        var two = (chars[i] + (chars[i+1] || ''));
+        if (two === 'ch' || two === 'll' || two === 'rr') { units.push({t:'c', s:two}); i++; }
+        else if (c === 'h') units.push({t:'c', s:'h'});
+        else if (silent[i]) { if (units.length) units[units.length-1].s += 'u'; } else units.push({t:'c', s:c});
+      }
+    }
+    // núcleos
+    var nuc = [], cur = null;
+    for (var j = 0; j < units.length; j++) {
+      var u = units[j];
+      if (u.t === 'v') {
+        var prev = cur && units[cur.last];
+        if (cur && cur.last === j - 1 && canJoin(prev.s, u.s)) { cur.vs.push(u.s); cur.last = j; }
+        else if (cur && cur.last === j - 2 && units[j-1].s === 'h' && canJoin(prev.s, u.s)) { cur.vs.push(u.s); cur.last = j; }
+        else { cur = {first:j, last:j, vs:[u.s]}; nuc.push(cur); }
+      } else if (u.s === '' ) { /* u muda */ }
+    }
+    if (!nuc.length) return [w];
+    // construir sílabas repartiendo consonantes
+    var res = [];
+    var bounds = []; // posición de corte (índice de unit donde empieza cada sílaba)
+    bounds.push(0);
+    for (var n = 1; n < nuc.length; n++) {
+      var a = nuc[n-1].last + 1, b = nuc[n].first, cs = units.slice(a, b).map(function(x){ return x.s; }).filter(function(x){ return x !== ''; });
+      var cut; var m = b - a;
+      var inner = units.slice(a, b);
+      if (m <= 1) cut = a;
+      else if (m === 2) { var pair = (inner[0].s + inner[1].s); cut = (CL.indexOf(pair) >= 0) ? a : a + 1; }
+      else if (m === 3) { var pr = inner[1].s + inner[2].s; cut = (CL.indexOf(pr) >= 0) ? a + 1 : a + 2; }
+      else cut = a + 2;
+      bounds.push(cut);
+    }
+    bounds.push(units.length);
+    for (var q = 0; q < nuc.length; q++) res.push({ text: units.slice(bounds[q], bounds[q+1]).map(function(x){ return x.s; }).join(''), nuc: nuc[q] , lo: bounds[q], hi: bounds[q+1]});
+    return res.map(function(r){ return r; });
+  }
+  function info(word){
+    var w = clean(word), sy = syl(w);
+    if (!sy.length) return null;
+    if (typeof sy[0] === 'string') return {w:w, sy:[w], stress:0, n:1, nuc:[]};
+    var n = sy.length, stress = -1;
+    for (var i = 0; i < n; i++) if (sy[i].nuc.vs.some(function(v){ return ACC.indexOf(v) >= 0; })) stress = i;
+    if (stress < 0) {
+      if (n === 1) stress = 0;
+      else { var last = w[w.length - 1]; stress = ('aeiouns'.indexOf(last) >= 0 && !(last === 's' && w.length > 1 && !isV(w[w.length-2]) && false)) ? n - 2 : n - 1; }
+    }
+    return {w:w, sy:sy.map(function(x){ return x.text; }), stress:stress, n:n, nuc:sy.map(function(x){ return x.nuc.vs; })};
+  }
+  function strongOf(vs, stressed){
+    // vocal que cuenta en una vocal compuesta
+    if (vs.length === 1) return vs[0];
+    for (var i = 0; i < vs.length; i++) if (ACC.indexOf(vs[i]) >= 0) return vs[i];
+    for (var j = 0; j < vs.length; j++) if (STRONG.indexOf(vs[j]) >= 0) return vs[j];
+    return vs[vs.length - 1]; // iu / ui: la segunda
+  }
+  function plain(v){ return v.replace('á','a').replace('é','e').replace('í','i').replace('ó','o').replace('ú','u').replace('ü','u'); }
+  function rhyme(word){
+    var I = info(word); if (!I || !I.nuc.length) return null;
+    var st = I.stress, cons = '', vow = '';
+    // consonante: desde la vocal tónica hasta el final
+    var sy = I.sy, nuc = I.nuc;
+    var tonic = strongOf(nuc[st]);
+    var txt = sy[st], p = -1;
+    for (var k = 0; k < txt.length; k++) if (plain(txt[k]) === plain(tonic) && isV(txt[k])) { p = k; if (STRONG.indexOf(txt[k]) >= 0 || ACC.indexOf(txt[k]) >= 0) break; }
+    if (p < 0) p = 0;
+    cons = plain(txt.slice(p)) + sy.slice(st + 1).map(plain).join('');
+    vow = plain(tonic) + nuc.slice(st + 1).map(function(vs){ return plain(strongOf(vs)); }).join('');
+    // la tónica en diptongo con vocal débil final: se queda con la vocal débil que va tras la fuerte? (ej. "rei") ignorado
+    return {cons: cons, vow: vow, w: I.w, syl: I};
+  }
+  function verseCount(text){
+    var ws = text.toLowerCase().match(/[a-záéíóúüñ]+/g) || [];
+    if (!ws.length) return null;
+    var infos = ws.map(info), total = 0, parts = [];
+    for (var i = 0; i < ws.length; i++) total += infos[i].n;
+    var merges = 0;
+    for (var j = 0; j < ws.length - 1; j++) {
+      var a = ws[j], b = ws[j+1], ea = a[a.length-1], sb = b[0];
+      var endV = isV(ea) || (ea === 'y' && false), startV = isV(sb) || (sb === 'h' && isV(b[1] || ''));
+      if (endV && startV) merges++;
+    }
+    total -= merges;
+    var L = infos[infos.length-1], extra = 0;
+    if (L.stress === L.n - 1 && L.n >= 1) extra = 1; else if (L.stress === L.n - 3) extra = -1;
+    return {n: total + extra, raw: total, last: ws[ws.length-1], extra: extra, sinalefas: merges};
+  }
+  function wordSyl(w){ var I = info(w); return I ? I.sy.map(function(s, i){ return i === I.stress ? s.toUpperCase() : s; }).join('-') : w; }
+  function analyze(text){
+    var lines = text.replace(/\r/g, '').split('\n'), stanzas = [], cur = [];
+    lines.forEach(function(l){ if (l.trim()) cur.push(l.trim()); else if (cur.length) { stanzas.push(cur); cur = []; } });
+    if (cur.length) stanzas.push(cur);
+    var out = {stanzas: [], lens: [], any: {cons: false, aso: false}};
+    stanzas.forEach(function(st){
+      var verses = st.map(function(v){ var vc = verseCount(v), r = rhyme((v.toLowerCase().match(/[a-záéíóúüñ]+/g) || ['x']).slice(-1)[0]); return {t:v, vc:vc, r:r, L:'-', kind:''}; });
+      var n = 0, next = function(){ return String.fromCharCode(97 + (n++)); };
+      var order = [];
+      // pasada 1: rima consonante
+      verses.forEach(function(v, i){ if (!v.r || v.L !== '-') return; var mates = []; verses.forEach(function(o, j){ if (j > i && o.r && o.L === '-' && o.r.cons === v.r.cons && o.r.w !== v.r.w) mates.push(j); }); if (mates.length) { var L = next(); v.L = L; v.kind = 'consonante'; mates.forEach(function(j){ verses[j].L = L; verses[j].kind = 'consonante'; }); out.any.cons = true; } });
+      // pasada 2: rima asonante entre los que quedan
+      verses.forEach(function(v, i){ if (!v.r || v.L !== '-') return; var mates = []; verses.forEach(function(o, j){ if (j > i && o.r && o.L === '-' && o.r.vow === v.r.vow && o.r.w !== v.r.w) mates.push(j); }); if (mates.length) { var L = next(); v.L = L; v.kind = 'asonante'; mates.forEach(function(j){ verses[j].L = L; verses[j].kind = 'asonante'; }); out.any.aso = true; } });
+      // letras en orden de aparición
+      var map = {}, k = 0; verses.forEach(function(v){ if (v.L !== '-' && !(v.L in map)) map[v.L] = String.fromCharCode(65 + (k++)); });
+      var singles = 0; verses.forEach(function(v){ v.show = v.L === '-' ? '·' : map[v.L]; });
+      var pairs = {}; verses.forEach(function(v, i){ if (v.L !== '-') (pairs[v.L] = pairs[v.L] || []).push(i + 1); });
+      var rimed = Object.keys(pairs).map(function(g){ return pairs[g].join(' y '); });
+      out.stanzas.push({verses: verses, letters: verses.map(function(v){ return v.show; }).join(''), pairs: rimed.join(' · ')});
+      verses.forEach(function(v){ if (v.vc) out.lens.push(v.vc.n); });
+    });
+    return out;
+  }
+  return {syl: syl, info: info, rhyme: rhyme, verseCount: verseCount, wordSyl: wordSyl, analyze: analyze};
+})();
+
+
+/* ===== Menú de poemas: tabla, ¿riman?, analiza tu poema ===== */
+function pmMenu(){
+  PM = PM || {p:0, ok:0, fails:0};
+  $('pmbody').innerHTML = '<div class="pm-q" style="background:#ecfccb">📊 ¿Qué quieres hacer?</div>' +
+   '<button class="pl-g" style="background:#65a30d" onclick="PM.p=0;pmPoem()">📋 Completa la tabla del poema<br><small>Estrofas, versos, medida y rima (9 poemas)</small></button>' +
+   '<button class="pl-g" style="background:#0ea5e9" onclick="prStart()">👂 ¿Riman? consonante, asonante o no riman<br><small>Parejas de palabras</small></button>' +
+   '<button class="pl-g" style="background:#e0307a" onclick="anaOpen()">🔍 Analiza tu poema<br><small>Escribe o pega un poema y la app lo analiza</small></button>';
+  $('poemw').scrollTop = 0;
+}
+function vowTxt(v){ return v.split('').join('-'); }
+var PR_PAIRS = [['ventana','mañana','c'],['nido','ruido','c'],['cielo','vuelo','c'],['flor','color','c'],['mar','cantar','c'],['corazón','canción','c'],['casa','masa','c'],['luna','cuna','c'],['río','frío','c'],['canto','tanto','c'],['gato','zapato','c'],['rosa','hermosa','c'],
+ ['pelo','cerro','a'],['casa','lana','a'],['nube','lunes','a'],['gato','labios','a'],['corazón','sol','a'],['pino','libro','a'],['cielo','viento','a'],['fuego','pelo','a'],['mano','barco','a'],['luna','duda','a'],['ojo','toro','a'],
+ ['casa','perro','n'],['luna','mesa','n'],['sol','mar','n'],['gato','nube','n'],['mesa','libro','n'],['lápiz','sol','n']];
+var PR = null;
+function prKind(a, b){ var x = PT.rhyme(a), y = PT.rhyme(b); if (x.cons === y.cons) return 'c'; if (x.vow === y.vow) return 'a'; return 'n'; }
+function prStart(){ var ps = shuffle(PR_PAIRS.slice()).slice(0, 10); PR = {qs:ps, i:0, ok:0, f:0}; prShow(); }
+function prShow(){
+  if (PR.i >= PR.qs.length) { addCoins(PR.ok * 2 + 4); addXp(PR.ok); $('pmbody').innerHTML = '<div class="pm-q" style="background:#fff3c4;text-align:center;font-size:20px">👂 ' + PR.ok + ' de ' + PR.qs.length + '<br><small>+' + (PR.ok * 2 + 4) + ' 🪙</small></div><button class="pl-g" style="background:#0ea5e9" onclick="prStart()">🔁 Otra vez</button><button class="pl-g" style="background:#7c4dff" onclick="pmMenu()">⬅ Menú de poemas</button>'; speak('Has acertado ' + PR.ok + ' de ' + PR.qs.length); return; }
+  var q = PR.qs[PR.i]; PR.f = 0; PR.bad = {};
+  $('pmbody').innerHTML = '<button class="sb" style="background:#7c4dff" onclick="pmMenu()">⬅ Menú de poemas</button><div class="pm-q"><small>Pareja ' + (PR.i + 1) + ' de ' + PR.qs.length + '</small><br><span style="font-size:24px;color:#0369a1">«' + esc(q[0]) + '» y «' + esc(q[1]) + '»</span><br>¿Cómo riman?' + [['c','Consonante'],['a','Asonante'],['n','No riman']].map(function(o){ return '<button class="o" style="display:block;width:100%;margin:6px 0;padding:12px;border:0;border-radius:14px;background:#e0e7ff;font-weight:800;font-size:16px;font-family:inherit" data-k="' + o[0] + '" onclick="prAns(this)">' + o[1] + '</button>'; }).join('') + '</div><div id="pmw"></div>';
+  speak('¿Riman ' + q[0] + ' y ' + q[1] + '?');
+}
+function prWhy(q, got){
+  var x = PT.rhyme(q[0]), y = PT.rhyme(q[1]), kind = prKind(q[0], q[1]), W = PT.wordSyl;
+  var base = '«' + q[0] + '» (' + W(q[0]) + ') acaba en -' + x.cons + ' y «' + q[1] + '» (' + W(q[1]) + ') en -' + y.cons + '. ';
+  var nm = {c:'consonante', a:'asonante', n:'no riman'};
+  var because = kind === 'c' ? 'Coinciden vocales y consonantes desde la última vocal acentuada, así que es rima consonante.' : kind === 'a' ? 'Coinciden solo las vocales (' + vowTxt(x.vow) + ') pero las consonantes son distintas, así que es rima asonante.' : 'No coinciden ni las vocales (' + vowTxt(x.vow) + ' y ' + vowTxt(y.vow) + ') ni las consonantes, así que no riman.';
+  return 'Has dicho «' + nm[got] + '». ' + base + because;
+}
+function prAns(b){
+  var q = PR.qs[PR.i], got = b.dataset.k, kind = prKind(q[0], q[1]), btns = $('pmbody').querySelectorAll('button.o');
+  if (got === kind) { sfx('ok'); if (!PR.f) PR.ok++; for (var k = 0; k < btns.length; k++) btns[k].disabled = true; $('pmw').innerHTML = '<div class="pm-q" style="background:#d7f7e0">✅ ¡Muy bien!<br><small>' + esc(prWhy(q, kind).replace(/^Has dicho «[^»]+»\. /, '')) + '</small></div><button class="pl-g" style="background:#ec4899" onclick="PR.i++;prShow()">Siguiente ▶</button>'; speak('Muy bien'); return; }
+  PR.f++; sfx('bad'); b.disabled = true; b.style.background = '#fecaca'; var t = prWhy(q, got);
+  logFail({src:'Poemas', t:'mc', q:'¿Cómo riman «' + q[0] + '» y «' + q[1] + '»?', o:['Consonante','Asonante','No riman'], a:{c:'Consonante',a:'Asonante',n:'No riman'}[kind], e:t.replace(/^Has dicho «[^»]+»\. /, '')});
+  $('pmw').innerHTML = '<div class="pm-why">❌ <b>¿Por qué ha fallado?</b><br>' + esc(t) + '</div>'; speak('Ha fallado. ' + t.replace(/«|»/g, ''));
+}
+var ANA_EJ = 'Despierta ya la mañana\ny canta el gorrión del nido\nel sol llama a mi ventana\ny llena el aire de ruido\n\nSalta alegre en cada rama\ncon su trino pequeñito\ny el viento la reclama\nle lleva un beso bajito';
+function anaOpen(){
+  $('pmbody').innerHTML = '<button class="sb" style="background:#7c4dff" onclick="pmMenu()">⬅ Menú de poemas</button><div class="pm-q">🔍 <b>Analiza tu poema</b><br><small>Escribe o pega un poema. Deja una <b>línea en blanco</b> entre estrofa y estrofa y pon <b>un verso en cada renglón</b>.</small><textarea id="anain" rows="9" style="width:100%;margin-top:8px;padding:10px;border-radius:12px;border:2px solid #e0307a;font-size:16px;font-family:inherit" placeholder="Escribe aquí el poema..."></textarea><button class="pl-g" style="background:#e0307a;width:100%;margin:6px 0" onclick="anaRun()">🔍 Analizar</button><button class="pl-g" style="background:#6b7280;width:100%;margin:0" onclick="$(\'anain\').value=ANA_EJ">📝 Poner un ejemplo</button></div><div id="anaout"></div>';
+}
+function anaRun(){
+  var txt = $('anain').value; if (!txt.trim()) { toast('✍️ Escribe un poema primero'); return; }
+  var a = PT.analyze(txt), ns = a.stanzas.length, vs = a.stanzas.map(function(x){ return x.verses.length; });
+  var sameV = vs.every(function(x){ return x === vs[0]; }), lens = a.lens, sameL = lens.every(function(x){ return x === lens[0]; });
+  var maxL = Math.max.apply(null, lens), minL = Math.min.apply(null, lens);
+  var med = sameL ? lens[0] + ' sílabas' : 'entre ' + minL + ' y ' + maxL + ' sílabas (no todos iguales)';
+  var arte = maxL <= 8 ? 'arte menor (8 sílabas o menos)' : minL >= 9 ? 'arte mayor (9 sílabas o más)' : 'mezcla de arte menor y mayor';
+  var tipo = a.any.cons ? 'consonante' : a.any.aso ? 'asonante' : 'no hay rima (verso libre)';
+  if (a.any.cons && a.any.aso) tipo = 'consonante y también asonante';
+  var f = a.stanzas[0];
+  var h = '<table class="pm-tb"><tr><th>Número de estrofas</th><td class="ok">' + ns + '</td></tr><tr><th>Número de versos por estrofa</th><td class="ok">' + (sameV ? vs[0] : vs.join(', ')) + '</td></tr><tr><th>Medida de los versos</th><td class="ok">' + med + '<br><small>' + arte + '</small></td></tr><tr><th>Tipo de rima</th><td class="ok">' + tipo + '</td></tr><tr><th>Versos que riman entre sí en la primera estrofa</th><td class="ok">' + (f.pairs || 'ninguno') + '<br><small>esquema: ' + f.letters + '</small></td></tr></table>';
+  h += a.stanzas.map(function(st, si){ return '<div class="pm-poem"><h3>Estrofa ' + (si + 1) + ' · esquema ' + st.letters + '</h3>' + st.verses.map(function(v, vi){ var last = (v.t.toLowerCase().match(/[a-záéíóúüñ]+/g) || ['']).slice(-1)[0]; var R = v.r; return '<p style="margin:0 0 8px"><i>' + (vi + 1) + '</i>' + esc(v.t) + '<br><small style="color:#6b7280">' + (v.vc ? v.vc.n : '?') + ' sílabas' + (v.vc && v.vc.extra === 1 ? ' (acaba en aguda: se suma 1)' : v.vc && v.vc.extra === -1 ? ' (acaba en esdrújula: se resta 1)' : '') + ' · última palabra: ' + esc(PT.wordSyl(last)) + (R ? ' → rima en -' + esc(R.cons) : '') + (v.kind ? ' · <b style="color:#0369a1">' + v.kind + '</b>' : '') + '</small></p>'; }).join('') + '</div>'; }).join('');
+  h += '<div class="pm-q" style="font-size:13px;font-weight:700">ℹ️ El análisis es automático y aproximado: las sílabas se cuentan juntando vocales entre palabras (sinalefa) y puede fallar en algunos casos raros. Compáralo con tu libro y, si no coincide, pregunta a un adulto.</div>';
+  $('anaout').innerHTML = h;
+  speak('Tu poema tiene ' + ns + (ns === 1 ? ' estrofa' : ' estrofas') + ', ' + (sameV ? vs[0] + ' versos por estrofa' : 'versos distintos por estrofa') + ', ' + med.replace('(no todos iguales)', '') + ' y la rima es ' + tipo + '.');
+  setTimeout(function(){ $('poemw').scrollTop = $('anaout').offsetTop - 60; }, 50);
+}
 </script>
 </body>
 </html>
