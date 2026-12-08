@@ -13,7 +13,7 @@
     </queries>
 
     <application
-        android:label="Mi Mundo Lengua 2"
+        android:label="Mi Mundo Lengua · Tema 3 nuevo"
         android:icon="@mipmap/ic_launcher"
         android:roundIcon="@mipmap/ic_launcher"
         android:theme="@style/MundoTheme">
