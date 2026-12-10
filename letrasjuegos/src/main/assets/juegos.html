@@ -546,6 +546,8 @@ function menu(){
     ['frases','💬','Ordena la frase','Escucha y ordena','#4361ee'],
     ['oidoL','🎧','Escucha y escribe letra','Con el dedo','#e63946'],
     ['oidoP','🎧','Escucha y escribe palabra','Sin dibujo','#2a9d8f'],
+    ['dictaP','📝','Dictado de palabras','Escríbela con el dedo','#06a77d'],
+    ['dictaF','🗒️','Dictado de frases','Frases cortas con el dedo','#7b2cbf'],
     ['trazo','✏️','Escribir letras','Con el dedo','#ff5a6e'],
     ['escribe','⌨️','Escribe la palabra','Con las letras','#2ec4b6'],
     ['silab','🧱','Une sílabas','Forma la palabra','#ffb000'],
@@ -639,7 +641,7 @@ function jugar(id, nombre){
   marcador();
   epoca++; limpia();
   if (!B && (id === 'leer' || id === 'leeletra' || id === 'leepal' || id === 'leefra')) micNavAntes();
-  ({leeletra:leeLetra, leepal:leePalabra, leefra:leeFrase, corre:corre, cesta:cesta, linterna:linterna, dragon:dragon, piano:piano, colorea:colorea, encadena:encadena, aventura:aventura, caramelos:caramelos, snake:snake, carrera:carrera, topos:topos, meteoros:meteoros, ladrillos:ladrillos, rana:rana, ruleta:ruleta, oca:oca, simon:simon, bingo:bingo, ahorcado:ahorcado, puzle:puzle, casitas:casitas, veoveo:veoveo, gemelas:gemelas, rasca:rasca, tesoro:tesoro, mercado:mercado, sombras:()=>quiz(gSombras), tren:tren, pegas:pegatinas, nombreJ:nombreJ, frases:frasesJ, pesca:pesca, sopa:sopa, album:album, comecoco:comecoco, une:une, oidoL:()=>trazo(1), oidoP:()=>escribe(1), conocer:()=>conocer(), trazo:()=>trazo(), escribe:()=>escribe(), silab:silab, leer:leer, cuentasil:()=>quiz(gCuentaSil), primsil:()=>quiz(gPrimSil), rima:()=>quiz(gRima), dictado:()=>quiz(gDictado), palabra:()=>quiz(gPalabra), ultima:()=>quiz(gUltima), intrusa:()=>quiz(gIntrusa), minus:()=>quiz(gMinus), nombre:()=>quiz(gNombre), tipo:()=>quiz(gTipo), sig:()=>quiz(gSig), cuenta:()=>quiz(gCuenta), ordena:ordena, caza:caza, globos:globos, escucha:()=>quiz(gEscucha), empieza:()=>quiz(gEmpieza), dibujo:()=>quiz(gDibujo), falta:()=>quiz(gFalta), sil:()=>quiz(gSil), mayus:()=>quiz(gMayus), antes:()=>quiz(gAntes), vocales:()=>quiz(gCuentaVocales), primvocal:()=>quiz(gPrimeraVocal), ultimasil:()=>quiz(gUltimaSil), alfabet:()=>quiz(gAlfabetico), repite:()=>quiz(gRepite), cuentaletra:()=>quiz(gCuentaLetraEnPalabra), parejas:parejas, maslarga:()=>quiz(gMasLarga), noesta:()=>quiz(gQueLetraNoEsta), memoria:memoria})[id]();
+  ({leeletra:leeLetra, leepal:leePalabra, leefra:leeFrase, corre:corre, cesta:cesta, linterna:linterna, dragon:dragon, piano:piano, colorea:colorea, encadena:encadena, aventura:aventura, caramelos:caramelos, snake:snake, carrera:carrera, topos:topos, meteoros:meteoros, ladrillos:ladrillos, rana:rana, ruleta:ruleta, oca:oca, simon:simon, bingo:bingo, ahorcado:ahorcado, puzle:puzle, casitas:casitas, veoveo:veoveo, gemelas:gemelas, rasca:rasca, tesoro:tesoro, mercado:mercado, sombras:()=>quiz(gSombras), tren:tren, pegas:pegatinas, nombreJ:nombreJ, frases:frasesJ, pesca:pesca, sopa:sopa, album:album, comecoco:comecoco, une:une, oidoL:()=>trazo(1), dictaP:()=>dictado(0), dictaF:()=>dictado(1), oidoP:()=>escribe(1), conocer:()=>conocer(), trazo:()=>trazo(), escribe:()=>escribe(), silab:silab, leer:leer, cuentasil:()=>quiz(gCuentaSil), primsil:()=>quiz(gPrimSil), rima:()=>quiz(gRima), dictado:()=>quiz(gDictado), palabra:()=>quiz(gPalabra), ultima:()=>quiz(gUltima), intrusa:()=>quiz(gIntrusa), minus:()=>quiz(gMinus), nombre:()=>quiz(gNombre), tipo:()=>quiz(gTipo), sig:()=>quiz(gSig), cuenta:()=>quiz(gCuenta), ordena:ordena, caza:caza, globos:globos, escucha:()=>quiz(gEscucha), empieza:()=>quiz(gEmpieza), dibujo:()=>quiz(gDibujo), falta:()=>quiz(gFalta), sil:()=>quiz(gSil), mayus:()=>quiz(gMayus), antes:()=>quiz(gAntes), vocales:()=>quiz(gCuentaVocales), primvocal:()=>quiz(gPrimeraVocal), ultimasil:()=>quiz(gUltimaSil), alfabet:()=>quiz(gAlfabetico), repite:()=>quiz(gRepite), cuentaletra:()=>quiz(gCuentaLetraEnPalabra), parejas:parejas, maslarga:()=>quiz(gMasLarga), noesta:()=>quiz(gQueLetraNoEsta), memoria:memoria})[id]();
 }
 window.atras = () => {
   if (!$('modal').hidden){ cerrarLetras(); return 1; }
@@ -1263,6 +1265,125 @@ function trazo(oido){
     marcaNivel(); pintar();
     if (oido){ $('tOi').onclick = () => hablar('Escribe ' + nombreL(L)); later(() => hablar('Escucha y escribe la letra ' + nm(L)), 250); }
     else { $('msg').textContent = consejo(); later(() => hablar('Escribe ' + nombreL(L) + '. ' + (nivel < 3 ? 'Pon el dedo en el punto verde.' : 'Hazlo tú solo, entre las dos líneas.')), 250); }
+  }
+  ronda();
+}
+/* ---- Dictado: el juego dice una palabra (o una frase corta) y el niño la escribe con el dedo, letra a letra ---- */
+function faltaTrazo(LL, lineas){   // ¿le falta el punto, la rayita…? (lo mismo que en «Escribir letras»)
+  const ls = lineas.filter(l => l.length);
+  if (ls.length < (MIN_TRAZOS[LL] || 1)) return true;
+  if ('ijñÑ'.includes(LL)){
+    const larga = ls.reduce((m, l) => l.length > m.length ? l : m, []), arriba = Math.min.apply(null, larga.map(p => p[1]));
+    return !ls.some(l => l !== larga && Math.max.apply(null, l.map(p => p[1])) < arriba + 4);
+  }
+  return false;
+}
+function queLetra(lineas){   // ¿a qué letra se parece más lo que ha escrito? (para explicarle qué ha puesto)
+  const ls = lineas.filter(l => l.length); if (!ls.length) return null;
+  let mejor = null;
+  [false, true].forEach(may => { const t = nubesDe(may), yo = nube(ls); Object.keys(t).forEach(K => { const d = Math.min.apply(null, t[K].map(x => nubeDist(yo, x))); if (!mejor || d < mejor.d) mejor = {K, may, d}; }); });
+  return mejor && reconoce(mejor.K, mejor.may, ls, DF()).ok ? mejor : null;
+}
+function dictado(frase){
+  let r = 0, bien = 0; const META = frase ? 4 : 5, act = activas();
+  const okl = f => Array.from(base(f)).every(c => ' ,.¡!¿?'.indexOf(c) >= 0 || act.indexOf(c) >= 0);
+  let lista;
+  if (frase){
+    lista = mezclar(LFR[pick('2', '2', '3')].filter(okl).filter(f => f.split(' ').length <= pick(2, 3, 5)));
+    if (lista.length < META) lista = lista.concat(mezclar(palsAct().filter(p => base(p[0]).length <= pick(5, 6, 8)).map(p => Cap(ART(p[0])) + ' ' + p[0])));
+  } else {
+    // mejor palabras con SOLO las letras elegidas; si no hay bastantes, las que llevan alguna
+    const todas = palsAct().filter(p => base(p[0]).length <= pick(5, 7, 10)), solo = todas.filter(p => okl(p[0]));
+    lista = mezclar(solo).concat(mezclar(todas.filter(p => !okl(p[0]))));
+    if (!lista.length) lista = mezclar(ALLW.filter(p => base(p[0]).length <= 6));
+  }
+  function ronda(){
+    const item = lista[r % lista.length], texto = frase ? item : item[0], emoji = frase ? '' : item[1];
+    // posiciones que hay que escribir: solo letras (los espacios, la coma, el punto… se ponen solos)
+    const chars = Array.from(texto), huecos = [];
+    chars.forEach((c, i) => { const b = base(c).toLowerCase(); if (ALFA.indexOf(b) >= 0) huecos.push({i, L:b, may:c !== c.toLowerCase()}); });
+    let pos = 0, lineas = [], hecho = false, fallo = false, espera = null, aviso = null, pistaHasta = 0;
+    const ep = epoca;
+    zona.innerHTML = puntos(r, META) + '<div class="preg">' + (frase ? 'Escucha y escribe la frase' : 'Escucha y escribe la palabra') + '</div>' +
+      '<div style="display:flex;justify-content:center;align-items:center;gap:10px;margin:2px 0 4px">' + (emoji && DF() === 1 ? '<span style="font-size:40px">' + emoji + '</span>' : '') +
+      '<button class="grande" id="dOi" style="padding:6px 16px">🔊 Otra vez</button></div>' +
+      '<div id="tira" style="display:flex;flex-wrap:wrap;justify-content:center;column-gap:18px;row-gap:4px;min-height:52px;margin:2px 0 6px"></div>' +
+      '<div class="lienzo"><canvas id="cv"></canvas><div class="burb" id="burb"></div></div>' +
+      '<div class="bts"><button class="grande" id="dP" style="background:#fff3c4">💡 Pista</button><button class="grande" id="dB" style="background:#ffe1e6">🧽 Borrar</button><button class="grande" id="dOk" style="background:#3cc46b;color:#fff">✅ Listo</button></div>';
+    // la palabra o frase con huecos: lo escrito se ve en color y lo que falta con rayitas
+    function tira(){
+      let h = '<span style="display:inline-flex;white-space:nowrap">', k = 0;   // cada palabra junta, sin partirse
+      chars.forEach((c, i) => {
+        if (c === ' '){ h += '</span><span style="display:inline-flex;white-space:nowrap">'; return; }
+        const hu = huecos[k] && huecos[k].i === i ? huecos[k] : null; if (hu) k++;
+        const ya = !hu || huecos.indexOf(hu) < pos, act = hu && huecos.indexOf(hu) === pos;
+        h += '<span style="min-width:24px;height:46px;display:inline-flex;align-items:flex-end;justify-content:center;font-size:32px;margin:0 1px;font-weight:700;border-bottom:4px solid ' + (act ? '#ff9f1c' : ya ? 'transparent' : '#c9bfe6') + ';color:' + (hu ? col(hu.L) : '#555') + (act ? ';background:#fff3c4;border-radius:8px 8px 0 0' : '') + '">' + (ya ? c : '') + '</span>';
+      });
+      $('tira').innerHTML = h + '</span>';
+    }
+    const hueco = window.innerHeight - $('cv').parentElement.getBoundingClientRect().top - 90;
+    const cv = $('cv'), ctx = cv.getContext('2d'), W = Math.max(200, Math.min(zona.clientWidth - 8, 340, hueco > 0 ? hueco / 1.2 : 340)), H = W * 1.2, u = W / 100, dpr = window.devicePixelRatio || 1;
+    cv.width = W * dpr; cv.height = H * dpr; cv.style.width = W + 'px'; cv.style.height = H + 'px'; cv.style.touchAction = 'none';
+    function pintar(){
+      const hu = huecos[pos], may = hu && hu.may, top = may ? 15 : 40;
+      ctx.setTransform(dpr * u, 0, 0, dpr * u, 0, 0); ctx.clearRect(0, 0, 100, 120);
+      const lin = (y, c, w, dash) => { ctx.strokeStyle = c; ctx.lineWidth = w; ctx.setLineDash(dash || []); ctx.beginPath(); ctx.moveTo(2, y); ctx.lineTo(98, y); ctx.stroke(); };
+      ctx.fillStyle = 'rgba(255,230,120,.28)'; ctx.fillRect(2, top, 96, 80 - top);
+      lin(may ? 40 : 10, '#d9d2ee', .7, [2, 3]); lin(112, '#d9d2ee', .7, [2, 3]); lin(top, '#2f6fff', 1.8); lin(80, '#ff3d63', 1.8); ctx.setLineDash([]);
+      ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+      if (hu && Date.now() < pistaHasta){ ctx.strokeStyle = 'rgba(160,140,220,.35)'; ctx.lineWidth = 12; (may ? TRAZOSM : TRAZOS)[hu.L].forEach(d => ctx.stroke(new Path2D(d))); }
+      ctx.strokeStyle = hu ? col(hu.L) : '#333'; ctx.lineWidth = 9;
+      lineas.forEach(l => { ctx.beginPath(); l.forEach((q, i) => i ? ctx.lineTo(q[0], q[1]) : ctx.moveTo(q[0], q[1])); if (l.length === 1) ctx.lineTo(l[0][0] + .01, l[0][1]); ctx.stroke(); });
+    }
+    function burbuja(html, bien){
+      const b = $('burb'); if (!b) return; b.innerHTML = html; b.className = 'burb ver' + (bien ? '' : ' mal');
+      clearTimeout(b._t); b._t = setTimeout(() => { if (b.isConnected) b.className = 'burb' + (bien ? '' : ' mal'); }, bien ? 1100 : 3200);
+    }
+    const dilo = () => hablar(frase ? texto : texto);
+    // ¿está bien la letra que toca? (minúscula; en mayúscula también vale si toca mayúscula)
+    function vale(){
+      const hu = huecos[pos], ls = lineas.filter(l => l.length); if (!hu || !ls.length) return {ok:false};
+      const LLm = hu.L, LLM = hu.L.toUpperCase();
+      if (!faltaTrazo(LLm, ls) && reconoce(hu.L, false, ls, DF()).ok) return {ok:true};
+      if (hu.may && !faltaTrazo(LLM, ls) && reconoce(hu.L, true, ls, DF()).ok) return {ok:true};
+      const parecida = (faltaTrazo(LLm, ls) && reconoce(hu.L, false, ls, DF()).ok) || (hu.may && faltaTrazo(LLM, ls) && reconoce(hu.L, true, ls, DF()).ok);
+      return {ok:false, falta:parecida};
+    }
+    function siguiente(){
+      clearTimeout(espera); clearTimeout(aviso); lineas = []; pos++; tira(); pintar();
+      if (pos >= huecos.length){
+        hecho = true; sOk(); vib(30); huecos.forEach(h => punto(h.L, fallo ? 0 : 1));
+        if (!fallo){ bien++; ganar(PT() + (frase ? 2 : 1)); } else ganar(1, 0);
+        burbuja(uno(['¡Muy bien! 🌟', '¡Genial! 🎉', '¡Perfecto! 💖', '¡Qué bien escribes! ✏️']), true);
+        hablar('¡Muy bien! Has escrito: ' + texto);
+        later(() => { r++; if (r >= META) fin(bien, META, () => dictado(frase)); else ronda(); }, 2600);
+      } else beep(660, .08);
+    }
+    function corrige(){   // explica qué ha pasado, en ese momento y en voz alta
+      const hu = huecos[pos], q = vale(); if (q.ok){ siguiente(); return; }
+      fallo = true; sMal();
+      const quien = q.falta ? null : queLetra(lineas), palabra = frase ? texto.split(' ').find((w, i, a) => { let n = 0; for (let j = 0; j < i; j++) n += a[j].length + 1; return huecos[pos].i >= n && huecos[pos].i < n + w.length; }) : texto;
+      let t, voz;
+      if (q.falta){ t = '¡Casi! ' + (FALTA_TRAZO[hu.L] || 'Te falta un trocito') + '.'; voz = t; }
+      else if (quien && quien.K !== hu.L){ const K = quien.may ? quien.K.toUpperCase() : quien.K; t = 'Eso es una <b style="color:' + col(quien.K) + '">' + K + '</b>.<br>En «' + palabra + '» ahora va la <b style="color:' + col(hu.L) + '">' + hu.L + '</b>.'; voz = 'Eso es ' + nombreL(quien.K) + '. En ' + palabra + ', ahora va ' + nombreL(hu.L) + '. Escucha: ' + palabra + '.'; }
+      else { t = 'No la entiendo bien.<br>Toca 💡 si no sabes cuál va.'; voz = 'No la entiendo bien. Bórrala y escríbela otra vez despacito.'; }
+      burbuja(t, false); hablar(voz);
+    }
+    const pos2 = e => { const b = cv.getBoundingClientRect(); return [(e.clientX - b.left) / b.width * 100, (e.clientY - b.top) / b.height * 120]; };
+    cv.onpointerdown = e => { if (hecho) return; clearTimeout(espera); clearTimeout(aviso); e.preventDefault(); try { cv.setPointerCapture(e.pointerId); } catch (x) {} lineas.push([pos2(e)]); pintar(); };
+    cv.onpointermove = e => { if (hecho || !lineas.length || e.buttons === 0 && e.pressure === 0) return; lineas[lineas.length - 1].push(pos2(e)); pintar(); };
+    cv.onpointerup = () => {
+      if (hecho) return; clearTimeout(espera); clearTimeout(aviso);
+      espera = setTimeout(() => { if (!hecho && ep === epoca && vale().ok) siguiente(); }, 1300);
+      // si ha escrito OTRA letra y se ha parado, se le explica sin esperar a que toque «Listo»
+      aviso = setTimeout(() => { if (!hecho && ep === epoca && lineas.length && !vale().ok){ const ql = queLetra(lineas); if (ql && ql.K !== huecos[pos].L) corrige(); } }, 3200);
+    };
+    $('dOi').onclick = () => { dilo(); if (frase) later(() => { const w = texto.split(' '); let n = 0; for (const x of w){ if (huecos[pos] && huecos[pos].i < n + x.length){ hablar(x); break; } n += x.length + 1; } }, 1800); };
+    $('dB').onclick = () => { clearTimeout(espera); clearTimeout(aviso); lineas = []; pintar(); };
+    $('dOk').onclick = () => { if (!hecho){ clearTimeout(espera); clearTimeout(aviso); if (lineas.length) corrige(); else hablar('Escribe la letra en el cuadro.'); } };
+    $('dP').onclick = () => { if (hecho) return; const hu = huecos[pos]; fallo = true; pistaHasta = Date.now() + 2500; pintar(); setTimeout(pintar, 2600); burbuja('Ahora va la <b style="color:' + col(hu.L) + '">' + (hu.may ? hu.L.toUpperCase() : hu.L) + '</b>', true); hablar('Ahora va ' + nombreL(hu.L)); };
+    tira(); pintar();
+    later(() => hablar((frase ? 'Escucha y escribe la frase: ' : 'Escucha y escribe: ') + texto), 300);
   }
   ronda();
 }
