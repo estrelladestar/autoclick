@@ -957,6 +957,9 @@ const TRAZOSM = {
   u:['M30,15 L30,58 C30,88 70,88 70,58 L70,15'], v:['M27,15 L50,80 L73,15'], w:['M20,15 L35,80 L50,38 L65,80 L80,15'],
   x:['M28,15 L72,80','M72,15 L28,80'], y:['M27,15 L50,47 L73,15','M50,47 L50,80'], z:['M28,15 L72,15 L28,80 L72,80']
 };
+/* formas que TAMBIÉN se aceptan al escribir (además de la de arriba): la «j» sin bajar de las líneas,
+   con la curva que se queda encima de la línea roja */
+const TRAZOS_OTRA = { j:[['M56,42 L56,66 C56,82 40,82 35,73','M56,26 L56,26.5']] };
 const letraSVG = (L, c, w) => '<svg viewBox="0 0 100 120" style="width:100%;height:100%">' + TRAZOS[L].map(d => '<path d="' + d + '" fill="none" stroke="' + c + '" stroke-width="' + (w || 11) + '" stroke-linecap="round" stroke-linejoin="round"/>').join('') + '</svg>';
 /* ---- separar en sílabas ---- */
 const INSEP = ['pr','pl','br','bl','fr','fl','gr','gl','cr','cl','tr','dr','kr','kl'];
@@ -1037,6 +1040,7 @@ function trazo(oido){
     const cv = $('cv'), ctx = cv.getContext('2d'), W = Math.min(zona.clientWidth - 8, 340), H = W * 1.2, u = W / 100, dpr = window.devicePixelRatio || 1;
     cv.width = W * dpr; cv.height = H * dpr; cv.style.width = W + 'px'; cv.style.height = H + 'px'; cv.style.touchAction = 'none';
     const mu = tz.map(muestrear), todos = [].concat.apply([], mu), color = col(L);
+    const formas = [mu].concat(((may ? null : TRAZOS_OTRA[L]) || []).map(f => f.map(muestrear)));
     const marcaNivel = () => zona.querySelectorAll('#nv .chip').forEach(b => b.classList.toggle('on', +b.dataset.n === nivel));
     function pintar(prog){
       ctx.setTransform(dpr * u, 0, 0, dpr * u, 0, 0); ctx.clearRect(0, 0, 100, H / u);
@@ -1061,14 +1065,21 @@ function trazo(oido){
       // del lienzo ni en qué línea lo haya escrito, solo la FORMA (es una copia para comparar; lo
       // que se ve dibujado en la pantalla no se mueve). Tampoco importa en CUÁNTOS TRAZOS lo haga
       // (de un tirón, sin levantar el dedo, o levantándolo varias veces): se mira todo junto.
-      const caja = ps => { let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9; ps.forEach(p => { if (p[0] < x0) x0 = p[0]; if (p[0] > x1) x1 = p[0]; if (p[1] < y0) y0 = p[1]; if (p[1] > y1) y1 = p[1]; }); return [(x0 + x1) / 2, (y0 + y1) / 2]; };
-      const tc = caja(todos), uc = caja(pts), dx = tc[0] - uc[0], dy = tc[1] - uc[1];
-      const ptsC = pts.map(p => [p[0] + dx, p[1] + dy]);
+      const caja = ps => { let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9; ps.forEach(p => { if (p[0] < x0) x0 = p[0]; if (p[0] > x1) x1 = p[0]; if (p[1] < y0) y0 = p[1]; if (p[1] > y1) y1 = p[1]; }); return [(x0 + x1) / 2, (y0 + y1) / 2, x1 - x0]; };
+      // Algunas letras se aceptan de más de una forma (la «j» puede quedarse sin bajar de las líneas):
+      // se compara con cada forma y vale la que mejor encaje.
       const rc = pick(15, 13, 11), rf = pick(22, 19, 16), mc = pick(.62, .72, .8), mf = pick(.42, .34, .27), mt = pick(.3, .4, .5);
-      let cu = 0, minT = 1;
-      mu.forEach(tr => { let c = 0; tr.forEach(q => { if (ptsC.some(p => Math.hypot(p[0] - q[0], p[1] - q[1]) < rc)) c++; }); cu += c; const frac = c / tr.length; if (frac < minT) minT = frac; });
-      let fu = 0; ptsC.forEach(p => { if (!todos.some(q => Math.hypot(p[0] - q[0], p[1] - q[1]) < rf)) fu++; });
-      const cubre = cu / todos.length, fuera = fu / ptsC.length; return {ok:cubre >= mc && fuera <= mf && minT >= mt, cubre, fuera};
+      let mejor = null;
+      formas.forEach((fm, k) => {
+        const tds = [].concat.apply([], fm), tc = caja(tds), uc = caja(pts), dx = tc[0] - uc[0], dy = tc[1] - uc[1];
+        const ptsC = pts.map(p => [p[0] + dx, p[1] + dy]);
+        let cu = 0, minT = 1;
+        fm.forEach(tr => { let c = 0; tr.forEach(q => { if (ptsC.some(p => Math.hypot(p[0] - q[0], p[1] - q[1]) < rc)) c++; }); cu += c; const frac = c / tr.length; if (frac < minT) minT = frac; });
+        let fu = 0; ptsC.forEach(p => { if (!tds.some(q => Math.hypot(p[0] - q[0], p[1] - q[1]) < rf)) fu++; });
+        const cubre = cu / tds.length, fuera = fu / ptsC.length, r = {ok:cubre >= mc && fuera <= mf && minT >= mt && (k === 0 || uc[2] >= tc[2] * .45), cubre, fuera};   // la forma corta pide que se vea el ganchito (que no valga un palito «i»)
+        if (!mejor || (r.ok && !mejor.ok) || (r.ok === mejor.ok && r.cubre - r.fuera > mejor.cubre - mejor.fuera)) mejor = r;
+      });
+      return mejor;
     }
     function acierta(){
       hecho = true; sOk(); vib(30); punto(L, fallo ? 1 : 2); if (!fallo){ bien++; ganar(oido ? PT() + 1 : PT()); } else ganar(1, 0);
