@@ -969,6 +969,11 @@ const TRAZOS_OTRA = {
 /* en la forma corta tiene que verse lo que la distingue de otras letras redondas (o, c, v…):
    el palo recto de la g, la p y la q (x, de arriba, a abajo) y la colita de la y (puntos por los que debe pasar) */
 const OTRA_PALO = { g:[64, 40, 70], p:[34, 40, 80], q:[66, 40, 80] }, OTRA_PUNTA = { y:[[34, 80]] };
+/* cuántas veces como mínimo hay que levantar el dedo: las letras con un trozo suelto (el punto de la i,
+   la rayita de la ñ, el palito de la t…) no se dan por buenas hasta que el niño lo ha puesto */
+const MIN_TRAZOS = { i:2, j:2, 'ñ':2, t:2, f:2, x:2, k:2,
+  A:2, E:2, F:2, H:3, I:2, K:2, 'Ñ':2, Q:2, T:2, X:2, Y:2 };
+const FALTA_TRAZO = { i:'Ponle el punto', j:'Ponle el punto', 'ñ':'Ponle la rayita de arriba', 'Ñ':'Ponle la rayita de arriba', t:'Ponle la rayita', f:'Ponle la rayita' };
 function rasgoOk(L, ptsC){
   const pa = OTRA_PALO[L], pu = OTRA_PUNTA[L];
   if (pa){ let n = 0, t = 0; for (let y = pa[1]; y <= pa[2]; y += 2){ t++; if (ptsC.some(p => Math.abs(p[0] - pa[0]) < 4.5 && Math.abs(p[1] - y) < 2.5)) n++; } if (n / t < .7) return false;
@@ -1077,6 +1082,11 @@ function trazo(oido){
     const consejo = () => nivel < 3 ? '👆 Pon el dedo en el punto verde' : '✍️ Escríbela tú solo, entre las dos líneas';
     function nota(){
       const pts = [].concat.apply([], lineas); if (pts.length < 3) return {ok:false, cubre:0, fuera:0};
+      let falta = lineas.filter(l => l.length > 0).length < (MIN_TRAZOS[LL] || 1);   // aún no ha puesto el punto, la rayita…
+      if (!falta && 'ijñÑ'.includes(LL)){   // el punto o la rayita tienen que estar ENCIMA de la letra, sueltos
+        const larga = lineas.reduce((m, l) => l.length > m.length ? l : m, []), arriba = Math.min.apply(null, larga.map(p => p[1]));
+        falta = !lineas.some(l => l !== larga && l.length && Math.max.apply(null, l.map(p => p[1])) < arriba + 4);
+      }
       // Centra lo que ha escrito el niño sobre la plantilla: para acertar no importa EN QUÉ SITIO
       // del lienzo ni en qué línea lo haya escrito, solo la FORMA (es una copia para comparar; lo
       // que se ve dibujado en la pantalla no se mueve). Tampoco importa en CUÁNTOS TRAZOS lo haga
@@ -1097,6 +1107,7 @@ function trazo(oido){
         const cubre = cu / tds.length, fuera = fu / ptsC.length, r = {ok:cubre >= (k ? Math.max(mc, .75) : mc) && fuera <= mf && minT >= (k ? Math.max(mt, .6) : mt) && (k === 0 || (uc[2] >= tc[2] * .45 && rasgoOk(L, ptsC))), cubre, fuera};   // la forma corta pide que se vea el ganchito (que no valga un palito «i»)
         if (!mejor || (r.ok && !mejor.ok) || (r.ok === mejor.ok && r.cubre - r.fuera > mejor.cubre - mejor.fuera)) mejor = r;
       });
+      if (falta) mejor = Object.assign({}, mejor, {ok:false, falta:true});
       return mejor;
     }
     function acierta(){
@@ -1106,20 +1117,21 @@ function trazo(oido){
       later(() => { r++; if (r >= META) fin(bien, META, () => trazo(oido)); else ronda(); }, 1500);
     }
     const pos = e => { const b = cv.getBoundingClientRect(); return [(e.clientX - b.left) / b.width * 100, (e.clientY - b.top) / b.height * H / u]; };
-    cv.onpointerdown = e => { if (hecho) return; e.preventDefault(); try { cv.setPointerCapture(e.pointerId); } catch (x) {} lineas.push([pos(e)]); pintar(); };
+    let espera = null;   // al levantar el dedo se espera un poquito, por si el niño aún va a añadir otro trazo
+    cv.onpointerdown = e => { if (hecho) return; clearTimeout(espera); e.preventDefault(); try { cv.setPointerCapture(e.pointerId); } catch (x) {} lineas.push([pos(e)]); pintar(); };
     cv.onpointermove = e => { if (hecho || !lineas.length || e.buttons === 0 && e.pressure === 0) return; lineas[lineas.length - 1].push(pos(e)); pintar(); };
-    cv.onpointerup = () => { if (hecho) return; if (nota().ok) acierta(); };
+    cv.onpointerup = () => { if (hecho) return; clearTimeout(espera); espera = setTimeout(() => { if (!hecho && ep === epoca && nota().ok) acierta(); }, 1300); };
     zona.querySelectorAll('#nv .chip').forEach(b => b.onclick = () => { nivel = +b.dataset.n; S.tn = nivel; marcaNivel(); pintar(); $('msg').textContent = consejo(); hablar(nivel === 1 ? 'Repasa por encima de la letra. Pon el dedo en el punto verde.' : nivel === 2 ? 'Ahora sigue los puntitos. Pon el dedo en el punto verde.' : 'Ahora escríbela tú solo, entre las dos líneas.'); });
     zona.querySelectorAll('[data-m]').forEach(b => b.onclick = () => { S.may = +b.dataset.m; guardar(); epoca++; trazo(oido); });
-    $('tB').onclick = () => { lineas = []; $('msg').textContent = ''; pintar(); };
+    $('tB').onclick = () => { clearTimeout(espera); lineas = []; $('msg').textContent = ''; pintar(); };
     $('tM').onclick = () => {
       hablar('Mira cómo se escribe ' + nombreL(L)); lineas = []; let n = 0; const tot = todos.length; clearInterval(demo);
       demo = setInterval(() => { if (ep !== epoca){ clearInterval(demo); return; } n += 2; let c = n; const prog = mu.map(p => { const k = Math.max(0, Math.min(p.length, c)); c -= p.length; return p.slice(0, k); }); pintar(prog); if (n >= tot + 4){ clearInterval(demo); pintar(); } }, 35);
     };
     $('tOk').onclick = () => {
-      if (hecho) return; const q = nota();
+      if (hecho) return; clearTimeout(espera); const q = nota();
       if (q.ok) acierta();
-      else { fallo = true; sMal(); const t = q.cubre < .5 ? 'Te falta un trozo. ¡Sigue!' : q.fuera > .3 ? 'Intenta no salirte. ¡Otra vez!' : '¡Casi! Repasa lo que falta.'; $('msg').textContent = t; hablar(t); pistaHasta = Date.now() + 1800; pintar(); setTimeout(pintar, 1900); }
+      else { fallo = true; sMal(); const t = q.falta && q.cubre >= .5 ? '¡Casi! ' + (FALTA_TRAZO[LL] || 'Te falta un trocito') + '.' : q.cubre < .5 ? 'Te falta un trozo. ¡Sigue!' : q.fuera > .3 ? 'Intenta no salirte. ¡Otra vez!' : '¡Casi! Repasa lo que falta.'; $('msg').textContent = t; hablar(t); pistaHasta = Date.now() + 1800; pintar(); setTimeout(pintar, 1900); }
     };
     marcaNivel(); pintar();
     if (oido){ $('tOi').onclick = () => hablar('Escribe ' + nombreL(L)); later(() => hablar('Escucha y escribe la letra ' + nm(L)), 250); }
