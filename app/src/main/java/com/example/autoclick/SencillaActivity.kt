@@ -246,6 +246,7 @@ class SencillaActivity : Activity() {
         // 1. Hasta 5 enlaces, cada uno con la foto de su publicación
         seccionNueva("🔗 1. Enlaces de publicaciones", AZUL)
         texto("📷 Si no sale la foto de la publicación, pulsa el cuadro gris y elige tú una foto de la galería (por ejemplo una captura).")
+        texto("📝 Debajo de cada enlace hay un cuadro amarillo para una nota corta (hasta 20 letras), por ejemplo «Chris Botti viernes». Se guarda sola.")
         texto("Pega cada enlace. A la izquierda sale la foto de la publicación. Si no marcas ninguno, el guion los usa uno tras otro, en orden. Si marcas ○ en uno, el guion usa solo ese.")
         texto("💾 al lado de un enlace guarda para esa publicación las menciones de «4» (cuántas y si llevan frase). Cuando el guion vuelva a ese enlace, las usa solas. Si sale ✅, ya tiene lo suyo guardado (pulsa ✅ para cambiarlo o quitarlo).")
         Button(ctx).apply {
@@ -283,6 +284,31 @@ class SencillaActivity : Activity() {
                 setPadding(dp(12), dp(10), dp(12), dp(10))
             }
             linkBoxes.add(campo)
+            // 📝 Nota corta de ese enlace (máximo 20 letras); se guarda sola al escribir
+            val nota = EditText(ctx).apply {
+                setText(prefs.getString("s_nota$i", "") ?: "")
+                hint = "📝 Nota (20 letras)"
+                setHintTextColor(GRIS_CLARO)
+                setTextColor(TEXTO)
+                textSize = 14f
+                isSingleLine = true
+                filters = arrayOf(android.text.InputFilter.LengthFilter(20))
+                inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_CAP_SENTENCES
+                background = redondo(Color.parseColor("#FFF8E1"), 10, colorSec)
+                setPadding(dp(10), dp(6), dp(10), dp(6))
+            }
+            nota.addTextChangedListener(object : TextWatcher {
+                override fun beforeTextChanged(s: CharSequence?, a: Int, b: Int, c: Int) {}
+                override fun onTextChanged(s: CharSequence?, a: Int, b: Int, c: Int) {}
+                override fun afterTextChanged(s: Editable?) {
+                    prefs.edit().putString("s_nota$i", s?.toString() ?: "").apply()
+                }
+            })
+            val columna = LinearLayout(ctx).apply {
+                orientation = LinearLayout.VERTICAL
+                addView(campo, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT))
+                addView(nota, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply { topMargin = dp(4) })
+            }
             val elegir = TextView(ctx).apply {
                 textSize = 26f
                 gravity = Gravity.CENTER
@@ -304,7 +330,7 @@ class SencillaActivity : Activity() {
                 orientation = LinearLayout.HORIZONTAL
                 gravity = Gravity.CENTER_VERTICAL
                 addView(foto, LinearLayout.LayoutParams(dp(72), dp(72)))
-                addView(campo, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f).apply { leftMargin = dp(10) })
+                addView(columna, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f).apply { leftMargin = dp(10) })
                 addView(elegir, LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply { leftMargin = dp(4) })
                 addView(guardarBtn, LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply { leftMargin = dp(2) })
             }
