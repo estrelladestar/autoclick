@@ -957,9 +957,25 @@ const TRAZOSM = {
   u:['M30,15 L30,58 C30,88 70,88 70,58 L70,15'], v:['M27,15 L50,80 L73,15'], w:['M20,15 L35,80 L50,38 L65,80 L80,15'],
   x:['M28,15 L72,80','M72,15 L28,80'], y:['M27,15 L50,47 L73,15','M50,47 L50,80'], z:['M28,15 L72,15 L28,80 L72,80']
 };
-/* formas que TAMBIÉN se aceptan al escribir (además de la de arriba): la «j» sin bajar de las líneas,
-   con la curva que se queda encima de la línea roja */
-const TRAZOS_OTRA = { j:[['M56,42 L56,66 C56,82 40,82 35,73','M56,26 L56,26.5']] };
+/* formas que TAMBIÉN se aceptan al escribir (además de la de arriba): las letras que bajan de la línea
+   (g, j, p, q, y) escritas SIN bajar de las líneas, con el palo o la curva encima de la línea roja */
+const TRAZOS_OTRA = {
+  g:[['M64,48 C60,38 36,38 36,54 C36,70 60,70 64,60','M64,40 L64,70 C64,82 46,84 38,76']],
+  j:[['M56,42 L56,66 C56,82 40,82 35,73','M56,26 L56,26.5']],
+  p:[['M34,40 L34,80','M34,50 C40,36 66,38 66,56 C66,74 40,76 34,64']],
+  q:[['M64,50 C60,38 36,38 36,58 C36,78 60,78 64,66','M66,40 L66,80']],
+  y:[['M32,40 L48,66','M68,40 L50,72 C46,80 40,82 34,80']]
+};
+/* en la forma corta tiene que verse lo que la distingue de otras letras redondas (o, c, v…):
+   el palo recto de la g, la p y la q (x, de arriba, a abajo) y la colita de la y (puntos por los que debe pasar) */
+const OTRA_PALO = { g:[64, 40, 70], p:[34, 40, 80], q:[66, 40, 80] }, OTRA_PUNTA = { y:[[34, 80]] };
+function rasgoOk(L, ptsC){
+  const pa = OTRA_PALO[L], pu = OTRA_PUNTA[L];
+  if (pa){ let n = 0, t = 0; for (let y = pa[1]; y <= pa[2]; y += 2){ t++; if (ptsC.some(p => Math.abs(p[0] - pa[0]) < 4.5 && Math.abs(p[1] - y) < 2.5)) n++; } if (n / t < .7) return false;
+    if (![pa[1], pa[2]].every(y => ptsC.some(p => Math.hypot(p[0] - pa[0], p[1] - y) < 4.5))) return false; }   // el palo llega de una línea a la otra (una «o» no)
+  if (pu && !pu.every(q => ptsC.some(p => Math.hypot(p[0] - q[0], p[1] - q[1]) < 7))) return false;
+  return true;
+}
 const letraSVG = (L, c, w) => '<svg viewBox="0 0 100 120" style="width:100%;height:100%">' + TRAZOS[L].map(d => '<path d="' + d + '" fill="none" stroke="' + c + '" stroke-width="' + (w || 11) + '" stroke-linecap="round" stroke-linejoin="round"/>').join('') + '</svg>';
 /* ---- separar en sílabas ---- */
 const INSEP = ['pr','pl','br','bl','fr','fl','gr','gl','cr','cl','tr','dr','kr','kl'];
@@ -1073,10 +1089,12 @@ function trazo(oido){
       formas.forEach((fm, k) => {
         const tds = [].concat.apply([], fm), tc = caja(tds), uc = caja(pts), dx = tc[0] - uc[0], dy = tc[1] - uc[1];
         const ptsC = pts.map(p => [p[0] + dx, p[1] + dy]);
+        // la forma corta es más pequeña y se parece más a otras letras (o, v, c…): se mira con más cuidado
+        const rk = k ? rc * .6 : rc;
         let cu = 0, minT = 1;
-        fm.forEach(tr => { let c = 0; tr.forEach(q => { if (ptsC.some(p => Math.hypot(p[0] - q[0], p[1] - q[1]) < rc)) c++; }); cu += c; const frac = c / tr.length; if (frac < minT) minT = frac; });
+        fm.forEach(tr => { let c = 0; tr.forEach(q => { if (ptsC.some(p => Math.hypot(p[0] - q[0], p[1] - q[1]) < rk)) c++; }); cu += c; const frac = c / tr.length; if (frac < minT) minT = frac; });
         let fu = 0; ptsC.forEach(p => { if (!tds.some(q => Math.hypot(p[0] - q[0], p[1] - q[1]) < rf)) fu++; });
-        const cubre = cu / tds.length, fuera = fu / ptsC.length, r = {ok:cubre >= mc && fuera <= mf && minT >= mt && (k === 0 || uc[2] >= tc[2] * .45), cubre, fuera};   // la forma corta pide que se vea el ganchito (que no valga un palito «i»)
+        const cubre = cu / tds.length, fuera = fu / ptsC.length, r = {ok:cubre >= (k ? Math.max(mc, .75) : mc) && fuera <= mf && minT >= (k ? Math.max(mt, .6) : mt) && (k === 0 || (uc[2] >= tc[2] * .45 && rasgoOk(L, ptsC))), cubre, fuera};   // la forma corta pide que se vea el ganchito (que no valga un palito «i»)
         if (!mejor || (r.ok && !mejor.ok) || (r.ok === mejor.ok && r.cubre - r.fuera > mejor.cubre - mejor.fuera)) mejor = r;
       });
       return mejor;
