@@ -961,20 +961,121 @@ const TRAZOSM = {
    (g, j, p, q, y) escritas SIN bajar de las líneas, con el palo o la curva encima de la línea roja */
 const TRAZOS_OTRA = {
   g:[['M64,48 C60,38 36,38 36,54 C36,70 60,70 64,60','M64,40 L64,70 C64,82 46,84 38,76']],
-  j:[['M56,42 L56,66 C56,82 40,82 35,73','M56,26 L56,26.5'],
-     // «j» ligada del cole: sube desde abajo a la izquierda, baja con un bucle por debajo y sale hacia la derecha
-     ['M37,52 C45,45 53,38 60,33 L60,94 C60,106 50,106 47,97 C44,86 47,64 57,55 C65,50 74,47 82,46','M64,17 L64,17.5']],
+  j:[['M56,42 L56,66 C56,82 40,82 35,73','M56,26 L56,26.5']],
   p:[['M34,40 L34,80','M34,50 C40,36 66,38 66,56 C66,74 40,76 34,64']],
   q:[['M64,50 C60,38 36,38 36,58 C36,78 60,78 64,66','M66,40 L66,80']],
   y:[['M32,40 L48,66','M68,40 L50,72 C46,80 40,82 34,80']]
 };
+/* letra LIGADA del cole (con el trazo de entrada desde abajo y la salida hacia la derecha) */
+const TRAZOS_LIGADA = {
+  a:[['M64,50 C58,38 34,38 34,60 C34,82 60,82 64,66','M66,40 L66,72 C66,80 72,82 80,76']],
+  b:[['M28,62 C40,50 50,32 50,20 C50,8 38,8 38,22 L38,78','M38,62 C44,46 68,44 68,62 C68,80 46,82 40,76','M58,50 C64,46 72,46 80,44']],
+  c:[['M66,48 C60,38 34,38 34,60 C34,82 60,84 72,72']],
+  d:[['M64,50 C58,38 34,38 34,60 C34,82 60,82 64,66','M66,10 L66,72 C66,80 72,82 80,76']],
+  e:[['M30,66 C46,64 62,56 62,46 C62,38 46,38 42,48 C36,62 42,82 56,80 C64,79 70,74 74,70']],
+  f:[['M30,58 C42,46 56,28 56,18 C56,8 44,8 44,20 L44,104 C44,114 34,112 36,102 C38,90 48,80 60,74 L72,70']],
+  g:[['M64,50 C58,38 34,38 34,60 C34,80 58,80 64,66','M66,40 L66,100 C66,114 52,114 52,104 C52,94 62,84 78,78']],
+  h:[['M28,62 C40,50 50,32 50,20 C50,8 38,8 38,22 L38,80','M38,62 C42,46 64,44 64,58 L64,74 C64,80 70,82 78,76']],
+  i:[['M34,62 C40,54 46,48 50,40 L50,72 C50,80 58,82 66,74','M50,26 L50,26.5']],
+  j:[['M37,52 C45,45 53,38 60,33 L60,94 C60,106 50,106 47,97 C44,86 47,64 57,55 C65,50 74,47 82,46','M64,17 L64,17.5']],
+  k:[['M28,62 C40,50 50,32 50,20 C50,8 38,8 38,22 L38,80','M38,64 C46,44 66,42 64,54 C62,62 50,64 44,62 C54,66 60,80 72,76']],
+  l:[['M30,62 C42,50 56,30 56,18 C56,8 44,8 44,22 L44,72 C44,80 52,82 62,74']],
+  m:[['M22,62 C26,54 30,48 32,42 L32,80','M32,56 C34,40 50,38 50,52 L50,80','M50,56 C52,40 68,38 68,52 L68,74 C68,80 74,82 80,76']],
+  n:[['M28,62 C32,54 36,48 38,42 L38,80','M38,56 C40,40 62,38 62,54 L62,74 C62,80 68,82 76,76']],
+  'ñ':[['M28,62 C32,54 36,48 38,42 L38,80','M38,56 C40,40 62,38 62,54 L62,74 C62,80 68,82 76,76','M36,27 C42,18 48,31 54,25 C60,19 64,26 68,21']],
+  o:[['M50,40 C34,40 32,60 34,70 C38,84 62,84 66,70 C70,56 62,40 50,40 C58,44 66,46 78,44']],
+  p:[['M28,62 C32,54 36,48 38,42 L38,112','M38,54 C44,38 68,40 68,60 C68,80 44,82 38,70']],
+  q:[['M64,50 C58,38 34,38 34,60 C34,80 58,80 64,66','M66,40 L66,104 C66,112 72,110 76,100 C78,92 74,84 80,78']],
+  r:[['M30,64 C36,54 40,46 42,40 C46,44 52,44 58,40 C56,54 56,70 58,78 C60,82 68,80 74,74']],
+  s:[['M30,66 C38,58 46,48 50,40 C56,52 64,62 60,72 C56,82 40,82 36,74 C44,80 60,80 74,72']],
+  t:[['M32,60 C38,52 42,46 46,40','M46,18 L46,72 C46,80 54,82 64,74','M34,42 L60,42']],
+  u:[['M28,62 C32,54 36,48 38,42 L38,66 C38,82 62,82 62,66 L62,40 L62,72 C62,80 68,82 76,76']],
+  v:[['M28,50 C30,44 34,40 38,42 L50,80 L64,42 C66,40 72,40 78,44']],
+  w:[['M22,50 C24,44 28,40 32,42 L40,80 L50,50 L60,80 L68,42 C70,40 76,40 80,44']],
+  x:[['M30,48 C34,40 42,40 50,60 C58,80 64,80 70,74','M68,42 L34,80']],
+  y:[['M28,50 C30,44 34,40 38,42 L38,64 C38,82 62,82 62,64','M62,40 L62,100 C62,114 48,114 48,104 C48,94 58,84 74,78']],
+  z:[['M32,44 C40,38 60,38 62,44 C62,52 48,60 40,64 C58,62 66,72 62,90 C58,108 40,108 44,96']]
+};
+/* otras formas de imprenta que también se usan */
+const TRAZOS_VAR = {
+  t:[['M47,18 L47,80','M33,40 L63,40']],
+  y:[['M32,40 L50,72','M68,40 L50,72 L50,108']],
+  a:[['M50,40 A20,20 0 0 0 50,80 A20,20 0 0 0 50,40','M70,40 L70,80']],
+  q:[['M63.6,51 A18,20 0 1 0 63.6,69','M66,40 L66,112 L76,104']],
+  u:[['M33,40 L33,63 C33,84 67,84 67,63 L67,40']],
+  k:[['M34,10 L34,80','M64,40 L34,62 L66,80']]
+};
+const TRAZOSM_VAR = {
+  I:[['M50,15 L50,80']], J:[['M40,15 L72,15','M62,15 L62,62 C62,86 30,86 28,66']], G:[['M72,28 C62,10 28,12 28,47 C28,82 64,86 72,66 L72,50']],
+  M:[['M24,80 L32,15 L50,60 L68,15 L76,80']], Q:[['M50,15 C20,15 20,80 50,80 C80,80 80,15 50,15','M60,70 L72,84']],
+  Y:[['M27,15 L50,47 L73,15','M50,47 L50,80']], K:[['M30,15 L30,80','M70,15 L30,52 L72,80']], A:[['M27,80 L50,15 L73,80','M38,56 L62,56']]
+};
+/* ---- reconocer la letra: se compara lo que ha escrito el niño con TODAS las letras en TODAS sus formas
+   (imprenta, ligada, corta…) como una «nube de puntos». No importa dónde la escriba, ni si es más grande o
+   más pequeña, ni el orden ni el sentido de los trazos: vale si se parece más a la letra pedida que a las otras. ---- */
+const NUBE_N = 40;
+function nube(trazos){   // trazos: listas de puntos [x,y]
+  const ts = trazos.filter(t => t.length);
+  let L = 0; ts.forEach(t => { for (let i = 1; i < t.length; i++) L += Math.hypot(t[i][0] - t[i - 1][0], t[i][1] - t[i - 1][1]); });
+  const pasos = NUBE_N - ts.length, I = L / Math.max(1, pasos), out = [];
+  ts.forEach(t => {
+    out.push(t[0].slice()); let D = 0, a = t[0];
+    for (let i = 1; i < t.length; i++){
+      let b = t[i], d = Math.hypot(b[0] - a[0], b[1] - a[1]);
+      while (I > 0 && D + d >= I && d > 0){ const k = (I - D) / d, q = [a[0] + k * (b[0] - a[0]), a[1] + k * (b[1] - a[1])]; out.push(q); a = q; d = Math.hypot(b[0] - a[0], b[1] - a[1]); D = 0; }
+      D += d; a = b;
+    }
+  });
+  while (out.length > NUBE_N) out.pop();
+  while (out.length < NUBE_N) out.push(out[out.length - 1].slice());
+  let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9; out.forEach(p => { x0 = Math.min(x0, p[0]); x1 = Math.max(x1, p[0]); y0 = Math.min(y0, p[1]); y1 = Math.max(y1, p[1]); });
+  const e = Math.max(x1 - x0, y1 - y0, 1); let cx = 0, cy = 0; out.forEach(p => { p[0] = (p[0] - x0) / e; p[1] = (p[1] - y0) / e; cx += p[0]; cy += p[1]; });
+  cx /= NUBE_N; cy /= NUBE_N; return out.map(p => [p[0] - cx, p[1] - cy]);
+}
+function nubeDist(A, B){
+  const n = A.length, paso = Math.max(1, Math.floor(Math.sqrt(n))); let mejor = 1e9;
+  const dist = (P, Q, ini) => { const usado = new Array(n).fill(false); let suma = 0, i = ini;
+    do { let m = 1e9, k = -1; for (let j = 0; j < n; j++) if (!usado[j]){ const d = (P[i][0] - Q[j][0]) ** 2 + (P[i][1] - Q[j][1]) ** 2; if (d < m){ m = d; k = j; } }
+      usado[k] = true; suma += (1 - ((i - ini + n) % n) / n) * Math.sqrt(m); i = (i + 1) % n; } while (i !== ini); return suma; };
+  for (let i = 0; i < n; i += paso) mejor = Math.min(mejor, dist(A, B, i), dist(B, A, i));
+  return mejor / n;
+}
+const NUBES = {};
+function nubesDe(may){
+  const k = may ? 'M' : 'm'; if (NUBES[k]) return NUBES[k];
+  const base = may ? TRAZOSM : TRAZOS, r = {};
+  Object.keys(base).forEach(L => {
+    const fs = [base[L]].concat(may ? (TRAZOSM_VAR[L.toUpperCase()] || []) : [].concat(TRAZOS_OTRA[L] || [], TRAZOS_LIGADA[L] || [], TRAZOS_VAR[L] || []));
+    r[L] = fs.map(f => nube(f.map(muestrear)));
+  });
+  return NUBES[k] = r;
+}
+function reconoce(L, may, lineas, dif){
+  // si hay una raya suelta que no toca la letra (se le ha escapado el dedo), se prueba también sin ella
+  const largo = t => { let s = 0; for (let i = 1; i < t.length; i++) s += Math.hypot(t[i][0] - t[i - 1][0], t[i][1] - t[i - 1][1]); return s; };
+  const suelta = (t, i) => largo(t) > 10 && lineas.every((o, j) => j === i || o.every(q => t.every(p => Math.hypot(p[0] - q[0], p[1] - q[1]) > 6)));
+  const pruebas = [lineas].concat(lineas.length > 2 ? lineas.map((t, i) => suelta(t, i) ? lineas.filter((o, j) => j !== i) : null).filter(Boolean) : []);
+  let mejor = null;
+  pruebas.forEach(ls => { const r = reconoce1(L, may, ls, dif); if (!mejor || (r.ok && !mejor.ok) || (r.ok === mejor.ok && r.dt / r.otra < mejor.dt / mejor.otra)) mejor = r; });
+  return mejor;
+}
+function reconoce1(L, may, lineas, dif){
+  const todas = nubesDe(may), yo = nube(lineas), d = {};
+  Object.keys(todas).forEach(K => d[K] = Math.min.apply(null, todas[K].map(t => nubeDist(yo, t))));
+  // letras que escritas de cierta forma son iguales y no compiten entre ellas: la n y la ñ (la rayita ya la
+  // vigila «falta») y la «a» con la «q» escrita sin bajar de las líneas
+  const gemelas = {n:'ñ', 'ñ':'n', a:'q', q:'a', N:'Ñ', 'Ñ':'N'}, gemela = gemelas[may ? L.toUpperCase() : L];
+  const dt = d[L]; let otra = 1e9, quien = ''; Object.keys(d).forEach(K => { const KK = may ? K.toUpperCase() : K; if (K !== L && KK !== gemela && d[K] < otra){ otra = d[K]; quien = K; } });
+  const F = dif === 1 ? 1.3 : dif === 3 ? 1.08 : 1.2, MAX = dif === 1 ? .09 : dif === 3 ? .07 : .085;
+  return {ok:dt <= MAX && dt <= otra * F, dt, otra, quien};
+}
 /* en la forma corta tiene que verse lo que la distingue de otras letras redondas (o, c, v…):
    el palo recto de la g, la p y la q (x, de arriba, a abajo) y la colita de la y (puntos por los que debe pasar) */
 const OTRA_PALO = { g:[64, 40, 70], p:[34, 40, 80], q:[66, 40, 80] }, OTRA_PUNTA = { y:[[34, 80]] };
 /* cuántas veces como mínimo hay que levantar el dedo: las letras con un trozo suelto (el punto de la i,
    la rayita de la ñ, el palito de la t…) no se dan por buenas hasta que el niño lo ha puesto */
-const MIN_TRAZOS = { i:2, j:2, 'ñ':2, t:2, f:2, x:2, k:2,
-  A:2, E:2, F:2, H:3, I:2, K:2, 'Ñ':2, Q:2, T:2, X:2, Y:2 };
+const MIN_TRAZOS = { i:2, j:2, 'ñ':2, t:2, x:2, k:2,
+  A:2, E:2, F:2, H:3, K:2, 'Ñ':2, Q:2, T:2, X:2, Y:2 };
 const FALTA_TRAZO = { i:'Ponle el punto', j:'Ponle el punto', 'ñ':'Ponle la rayita de arriba', 'Ñ':'Ponle la rayita de arriba', t:'Ponle la rayita', f:'Ponle la rayita' };
 function rasgoOk(L, ptsC){
   const pa = OTRA_PALO[L], pu = OTRA_PUNTA[L];
@@ -1063,7 +1164,8 @@ function trazo(oido){
     const cv = $('cv'), ctx = cv.getContext('2d'), W = Math.min(zona.clientWidth - 8, 340), H = W * 1.2, u = W / 100, dpr = window.devicePixelRatio || 1;
     cv.width = W * dpr; cv.height = H * dpr; cv.style.width = W + 'px'; cv.style.height = H + 'px'; cv.style.touchAction = 'none';
     const mu = tz.map(muestrear), todos = [].concat.apply([], mu), color = col(L);
-    const formas = [mu].concat(((may ? null : TRAZOS_OTRA[L]) || []).map(f => f.map(muestrear)));
+    // todas las formas de esta letra (imprenta, corta sin bajar de las líneas, ligada, otras variantes)
+    const formas = [mu].concat((may ? (TRAZOSM_VAR[LL] || []) : [].concat(TRAZOS_OTRA[L] || [], TRAZOS_LIGADA[L] || [], TRAZOS_VAR[L] || [])).map(f => f.map(muestrear)));
     const marcaNivel = () => zona.querySelectorAll('#nv .chip').forEach(b => b.classList.toggle('on', +b.dataset.n === nivel));
     function pintar(prog){
       ctx.setTransform(dpr * u, 0, 0, dpr * u, 0, 0); ctx.clearRect(0, 0, 100, H / u);
@@ -1098,17 +1200,22 @@ function trazo(oido){
       // se compara con cada forma y vale la que mejor encaje.
       const rc = pick(15, 13, 11), rf = pick(22, 19, 16), mc = pick(.62, .72, .8), mf = pick(.42, .34, .27), mt = pick(.3, .4, .5);
       let mejor = null;
-      formas.forEach((fm, k) => {
-        const tds = [].concat.apply([], fm), tc = caja(tds), uc = caja(pts), dx = tc[0] - uc[0], dy = tc[1] - uc[1];
-        const ptsC = pts.map(p => [p[0] + dx, p[1] + dy]);
-        // la forma corta es más pequeña y se parece más a otras letras (o, v, c…): se mira con más cuidado
-        const rk = k ? rc * .6 : rc;
-        let cu = 0, minT = 1;
-        fm.forEach(tr => { let c = 0; tr.forEach(q => { if (ptsC.some(p => Math.hypot(p[0] - q[0], p[1] - q[1]) < rk)) c++; }); cu += c; const frac = c / tr.length; if (frac < minT) minT = frac; });
-        let fu = 0; ptsC.forEach(p => { if (!tds.some(q => Math.hypot(p[0] - q[0], p[1] - q[1]) < rf)) fu++; });
-        const cubre = cu / tds.length, fuera = fu / ptsC.length, r = {ok:cubre >= (k ? Math.max(mc, .75) : mc) && fuera <= mf && minT >= (k ? Math.max(mt, .6) : mt) && (k === 0 || (uc[2] >= tc[2] * .45 && rasgoOk(L, ptsC))), cubre, fuera};   // la forma corta pide que se vea el ganchito (que no valga un palito «i»)
-        if (!mejor || (r.ok && !mejor.ok) || (r.ok === mejor.ok && r.cubre - r.fuera > mejor.cubre - mejor.fuera)) mejor = r;
+      // ¿pasa el trazo por donde va la letra? (en cualquier sitio y de cualquier tamaño: se centra y se ajusta
+      // a la altura de la forma). Esto quita los garabatos; QUÉ letra es lo decide reconoce(), más abajo.
+      formas.forEach(fm => {
+        const tds = [].concat.apply([], fm), tc = caja(tds), uc = caja(pts);
+        const th = Math.max.apply(null, tds.map(q => q[1])) - Math.min.apply(null, tds.map(q => q[1])), uh = Math.max.apply(null, pts.map(q => q[1])) - Math.min.apply(null, pts.map(q => q[1]));
+        [1, uh > 8 ? Math.min(1.7, Math.max(.6, th / uh)) : 1].forEach(e => {
+          const ptsC = pts.map(p => [tc[0] + (p[0] - uc[0]) * e, tc[1] + (p[1] - uc[1]) * e]);
+          let cu = 0, minT = 1;
+          fm.forEach(tr => { let c = 0; tr.forEach(q => { if (ptsC.some(p => Math.hypot(p[0] - q[0], p[1] - q[1]) < rc)) c++; }); cu += c; const frac = c / tr.length; if (frac < minT) minT = frac; });
+          let fu = 0; ptsC.forEach(p => { if (!tds.some(q => Math.hypot(p[0] - q[0], p[1] - q[1]) < rf)) fu++; });
+          const cubre = cu / tds.length, fuera = fu / ptsC.length, r = {ok:cubre >= mc && fuera <= mf && minT >= mt, cubre, fuera};
+          if (!mejor || (r.ok && !mejor.ok) || (r.ok === mejor.ok && r.cubre - r.fuera > mejor.cubre - mejor.fuera)) mejor = r;
+        });
       });
+      const rec = reconoce(L, may, lineas.filter(l => l.length), DF());   // ¿se parece más a esta letra que a las demás?
+      mejor = Object.assign({}, mejor, {ok:mejor.ok && rec.ok, rec});
       if (falta) mejor = Object.assign({}, mejor, {ok:false, falta:true});
       return mejor;
     }
@@ -1133,7 +1240,7 @@ function trazo(oido){
     $('tOk').onclick = () => {
       if (hecho) return; clearTimeout(espera); const q = nota();
       if (q.ok) acierta();
-      else { fallo = true; sMal(); const t = q.falta && q.cubre >= .5 ? '¡Casi! ' + (FALTA_TRAZO[LL] || 'Te falta un trocito') + '.' : q.cubre < .5 ? 'Te falta un trozo. ¡Sigue!' : q.fuera > .3 ? 'Intenta no salirte. ¡Otra vez!' : '¡Casi! Repasa lo que falta.'; $('msg').textContent = t; hablar(t); pistaHasta = Date.now() + 1800; pintar(); setTimeout(pintar, 1900); }
+      else { fallo = true; sMal(); const t = q.falta && q.cubre >= .5 ? '¡Casi! ' + (FALTA_TRAZO[LL] || 'Te falta un trocito') + '.' : q.rec && !q.rec.ok && q.rec.quien && q.rec.dt > q.rec.otra && q.cubre >= .5 ? 'Esa se parece más a la ' + (may ? q.rec.quien.toUpperCase() : q.rec.quien) + '. Mira bien la ' + LL + ' y prueba otra vez.' : q.cubre < .5 ? 'Te falta un trozo. ¡Sigue!' : q.fuera > .3 ? 'Intenta no salirte. ¡Otra vez!' : '¡Casi! Repasa lo que falta.'; $('msg').textContent = t; hablar(t); pistaHasta = Date.now() + 1800; pintar(); setTimeout(pintar, 1900); }
     };
     marcaNivel(); pintar();
     if (oido){ $('tOi').onclick = () => hablar('Escribe ' + nombreL(L)); later(() => hablar('Escucha y escribe la letra ' + nm(L)), 250); }
