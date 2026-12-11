@@ -569,6 +569,36 @@ function menu(){
     ['fuegos','🎆','Fuegos artificiales','Enciende los cohetes','#3a0ca3'],
     ['canasta','🏀','Canasta','Encesta en la letra','#e76f51'],
     ['monstruo','👾','Monstruo comilón','Dale la palabra','#6a4c93'],
+    ['sec','🌈 Más juegos divertidos'],
+    ['burbujas','🫧','Burbujas','Explota la letra','#0077b6'],
+    ['mariposas','🦋','Mariposas','Atrapa la letra','#52b788'],
+    ['fugaces','🌠','Estrellas fugaces','Pide un deseo','#3c096c'],
+    ['ovnis','🛸','Ovnis','Toca la letra','#7b2cbf'],
+    ['copos','❄️','Copos de nieve','Atrapa la letra','#48cae4'],
+    ['hojas','🍂','Hojas de otoño','Recoge la letra','#e09f3e'],
+    ['palomitas','🍿','Palomitas','Coge la letra','#d00000'],
+    ['patos','🦆','Patitos de feria','Dale a la letra','#00b4d8'],
+    ['luciernagas','✨','Luciérnagas','En el bosque','#1b4332'],
+    ['cangrejos','🦀','Cangrejos','Salen de la arena','#f4a261'],
+    ['abejas','🐝','Abejas','Sigue la letra','#e9c46a'],
+    ['fantasmas','👻','Fantasmas','Castillo encantado','#4a4e69'],
+    ['frutas','🍉','Frutas voladoras','Corta la letra','#2d6a4f'],
+    ['hormigas','🐜','Hormigas','Salva la tarta','#7f5539'],
+    ['coches','🚗','Coches','Para el coche','#495057'],
+    ['caracoles','🐌','Carrera de caracoles','Contesta y corre','#40916c'],
+    ['liebre','🐢','Tortuga y liebre','Gana a la liebre','#588157'],
+    ['luna','🚀','Carrera a la luna','Contesta y vuela','#3a0ca3'],
+    ['caballos','🏇','Carrera de caballos','Contesta y galopa','#bc6c25'],
+    ['vasos','🥤','Vasos mágicos','¿Dónde está la letra?','#e63946'],
+    ['cuantas','🔢','¿Cuántas hay?','Cuenta las letras','#f77f00'],
+    ['semaforo','🚦','Sí o no','¿Empieza por…?','#2a9d8f'],
+    ['cartero','📮','El cartero','Lleva las cartas','#d62828'],
+    ['huevos','🥚','Huevos sorpresa','¿Qué saldrá?','#f6bd60'],
+    ['tresraya','⭕','Tres en raya','Contra el móvil','#3a86ff'],
+    ['torre','🧱','Torre de bloques','Hazla muy alta','#8338ec'],
+    ['escondido','🙈','Dibujo escondido','¿Qué es?','#ff006e'],
+    ['rota','🧩','Palabra rota','Busca el trozo','#06d6a0'],
+    ['parejasAa','🔠','Grande y pequeña','Une las parejas','#118ab2'],
     ['ladrillos','🧱','Rompe ladrillos','Con la pelota','#f77f00'],
     ['rana','🐸','Rana saltarina','Salta y escribe','#2a9d8f'],
     ['ruleta','🎡','Ruleta','Gira y acierta','#d62828'],
@@ -649,7 +679,7 @@ function jugar(id, nombre){
   marcador();
   epoca++; limpia();
   if (!B && (id === 'leer' || id === 'leeletra' || id === 'leepal' || id === 'leefra')) micNavAntes();
-  ({leeletra:leeLetra, leepal:leePalabra, leefra:leeFrase, corre:corre, cesta:cesta, linterna:linterna, dragon:dragon, piano:piano, colorea:colorea, encadena:encadena, aventura:aventura, caramelos:caramelos, snake:snake, carrera:carrera, topos:topos, meteoros:meteoros, pajaro:pajaro, fuegos:fuegos, canasta:canasta, monstruo:monstruo, ladrillos:ladrillos, rana:rana, ruleta:ruleta, oca:oca, simon:simon, bingo:bingo, ahorcado:ahorcado, puzle:puzle, casitas:casitas, veoveo:veoveo, gemelas:gemelas, rasca:rasca, tesoro:tesoro, mercado:mercado, sombras:()=>quiz(gSombras), tren:tren, pegas:pegatinas, nombreJ:nombreJ, frases:frasesJ, pesca:pesca, sopa:sopa, album:album, comecoco:comecoco, une:une, oidoL:()=>trazo(1), dictaP:()=>dictado(0), dictaF:()=>dictado(1), seguP:()=>seguido(0, 0), seguF:()=>seguido(1, 0), copiaP:()=>seguido(0, 1), copiaF:()=>seguido(1, 1), oidoP:()=>escribe(1), conocer:()=>conocer(), trazo:()=>trazo(), escribe:()=>escribe(), silab:silab, leer:leer, cuentasil:()=>quiz(gCuentaSil), primsil:()=>quiz(gPrimSil), rima:()=>quiz(gRima), dictado:()=>quiz(gDictado), palabra:()=>quiz(gPalabra), ultima:()=>quiz(gUltima), intrusa:()=>quiz(gIntrusa), minus:()=>quiz(gMinus), nombre:()=>quiz(gNombre), tipo:()=>quiz(gTipo), sig:()=>quiz(gSig), cuenta:()=>quiz(gCuenta), ordena:ordena, caza:caza, globos:globos, escucha:()=>quiz(gEscucha), empieza:()=>quiz(gEmpieza), dibujo:()=>quiz(gDibujo), falta:()=>quiz(gFalta), sil:()=>quiz(gSil), mayus:()=>quiz(gMayus), antes:()=>quiz(gAntes), vocales:()=>quiz(gCuentaVocales), primvocal:()=>quiz(gPrimeraVocal), ultimasil:()=>quiz(gUltimaSil), alfabet:()=>quiz(gAlfabetico), repite:()=>quiz(gRepite), cuentaletra:()=>quiz(gCuentaLetraEnPalabra), parejas:parejas, maslarga:()=>quiz(gMasLarga), noesta:()=>quiz(gQueLetraNoEsta), memoria:memoria})[id]();
+  ({leeletra:leeLetra, leepal:leePalabra, leefra:leeFrase, corre:corre, cesta:cesta, linterna:linterna, dragon:dragon, piano:piano, colorea:colorea, encadena:encadena, aventura:aventura, caramelos:caramelos, snake:snake, carrera:carrera, topos:topos, meteoros:meteoros, pajaro:pajaro, fuegos:fuegos, canasta:canasta, monstruo:monstruo, burbujas:()=>tocaCosas('burbujas'), mariposas:()=>tocaCosas('mariposas'), fugaces:()=>tocaCosas('fugaces'), ovnis:()=>tocaCosas('ovnis'), copos:()=>tocaCosas('copos'), hojas:()=>tocaCosas('hojas'), palomitas:()=>tocaCosas('palomitas'), patos:()=>tocaCosas('patos'), luciernagas:()=>tocaCosas('luciernagas'), cangrejos:()=>tocaCosas('cangrejos'), abejas:()=>tocaCosas('abejas'), fantasmas:()=>tocaCosas('fantasmas'), frutas:()=>tocaCosas('frutas'), hormigas:()=>tocaCosas('hormigas'), coches:()=>tocaCosas('coches'), caracoles:()=>carreraVs('caracoles'), liebre:()=>carreraVs('liebre'), luna:()=>carreraVs('luna'), caballos:()=>carreraVs('caballos'), vasos:vasos, cuantas:cuantas, semaforo:semaforo, cartero:cartero, huevos:huevos, tresraya:tresraya, torre:torre, escondido:escondido, rota:rota, parejasAa:parejasAa, ladrillos:ladrillos, rana:rana, ruleta:ruleta, oca:oca, simon:simon, bingo:bingo, ahorcado:ahorcado, puzle:puzle, casitas:casitas, veoveo:veoveo, gemelas:gemelas, rasca:rasca, tesoro:tesoro, mercado:mercado, sombras:()=>quiz(gSombras), tren:tren, pegas:pegatinas, nombreJ:nombreJ, frases:frasesJ, pesca:pesca, sopa:sopa, album:album, comecoco:comecoco, une:une, oidoL:()=>trazo(1), dictaP:()=>dictado(0), dictaF:()=>dictado(1), seguP:()=>seguido(0, 0), seguF:()=>seguido(1, 0), copiaP:()=>seguido(0, 1), copiaF:()=>seguido(1, 1), oidoP:()=>escribe(1), conocer:()=>conocer(), trazo:()=>trazo(), escribe:()=>escribe(), silab:silab, leer:leer, cuentasil:()=>quiz(gCuentaSil), primsil:()=>quiz(gPrimSil), rima:()=>quiz(gRima), dictado:()=>quiz(gDictado), palabra:()=>quiz(gPalabra), ultima:()=>quiz(gUltima), intrusa:()=>quiz(gIntrusa), minus:()=>quiz(gMinus), nombre:()=>quiz(gNombre), tipo:()=>quiz(gTipo), sig:()=>quiz(gSig), cuenta:()=>quiz(gCuenta), ordena:ordena, caza:caza, globos:globos, escucha:()=>quiz(gEscucha), empieza:()=>quiz(gEmpieza), dibujo:()=>quiz(gDibujo), falta:()=>quiz(gFalta), sil:()=>quiz(gSil), mayus:()=>quiz(gMayus), antes:()=>quiz(gAntes), vocales:()=>quiz(gCuentaVocales), primvocal:()=>quiz(gPrimeraVocal), ultimasil:()=>quiz(gUltimaSil), alfabet:()=>quiz(gAlfabetico), repite:()=>quiz(gRepite), cuentaletra:()=>quiz(gCuentaLetraEnPalabra), parejas:parejas, maslarga:()=>quiz(gMasLarga), noesta:()=>quiz(gQueLetraNoEsta), memoria:memoria})[id]();
 }
 window.atras = () => {
   if (!$('modal').hidden){ cerrarLetras(); return 1; }
@@ -2628,6 +2658,421 @@ function canasta(){
   ronda(); requestAnimationFrame(bucle);
 }
 
+/* ======== MÁS JUEGOS DIVERTIDOS ======== */
+/* ---- motor común: cosas que se mueven y hay que tocar las de la letra ---- */
+const TOCA = {
+  burbujas:{emo:['🫧'], mov:'sube', g:['#0077b6', '#90e0ef'], deco:[['🪸', 40, 430, 34], ['🐚', 280, 438, 26], ['🐠', 70, 120, 26], ['🌿', 300, 420, 34]], txt:'Explota las burbujas de', fin:'¡Cuántas burbujas!'},
+  mariposas:{emo:['🦋'], mov:'zig', g:['#b5e48c', '#fefae0'], deco:[['🌷', 30, 430, 30], ['🌻', 90, 432, 30], ['🌼', 250, 432, 28], ['🌸', 305, 430, 30]], txt:'Atrapa las mariposas de', fin:'¡Qué jardín tan bonito!'},
+  fugaces:{emo:['🌠'], mov:'diag', g:['#03045e', '#3c096c'], deco:[['🌙', 50, 60, 34], ['🏔️', 260, 420, 46], ['🏔️', 80, 425, 40]], txt:'Pide un deseo a la estrella de', fin:'¡Todos tus deseos!'},
+  ovnis:{emo:['🛸'], mov:'horiz', g:['#240046', '#7b2cbf'], deco:[['🪐', 280, 60, 34], ['🌍', 50, 410, 40]], txt:'Toca los ovnis de', fin:'¡Has visto todos los ovnis!'},
+  copos:{emo:['❄️'], mov:'cae', g:['#a9d6e5', '#f8f9fa'], deco:[['⛄', 60, 418, 46], ['🌲', 270, 415, 46], ['🏠', 170, 420, 40]], txt:'Atrapa los copos de', fin:'¡Qué nevada!'},
+  hojas:{emo:['🍂', '🍁'], mov:'cae', g:['#ffb703', '#fefae0'], deco:[['🌳', 50, 410, 56], ['🦔', 260, 432, 30], ['🍄', 180, 436, 24]], txt:'Recoge las hojas de', fin:'¡Un montón de hojas!'},
+  palomitas:{emo:['🍿'], mov:'parab', g:['#d00000', '#ffba08'], deco:[['🎬', 40, 50, 30], ['🎞️', 290, 50, 30]], txt:'Coge las palomitas de', fin:'¡Ñam, qué palomitas!'},
+  patos:{emo:['🦆'], mov:'filas', g:['#4cc9f0', '#b8f2e6'], deco:[['🎪', 165, 45, 40], ['🎈', 40, 60, 26], ['🎈', 290, 60, 26]], txt:'Dale a los patitos de', fin:'¡Premio de la feria!'},
+  luciernagas:{emo:['✨'], mov:'brilla', g:['#081c15', '#1b4332'], deco:[['🌲', 30, 410, 50], ['🌲', 300, 405, 54], ['🦉', 270, 120, 30], ['🌙', 60, 50, 30]], txt:'Toca las luciérnagas de', fin:'¡El bosque brilla!'},
+  cangrejos:{emo:['🦀'], mov:'asoma', g:['#48cae4', '#ffe8a3'], deco:[['🏖️', 50, 60, 30], ['☀️', 290, 45, 34], ['🐚', 160, 430, 22]], txt:'Toca los cangrejos de', fin:'¡Qué playa más divertida!'},
+  abejas:{emo:['🐝'], mov:'zig', g:['#ffd60a', '#fff3b0'], deco:[['🍯', 40, 430, 34], ['🌻', 280, 425, 40], ['🌼', 170, 432, 30]], txt:'Sigue a las abejas de', fin:'¡Cuánta miel!'},
+  fantasmas:{emo:['👻'], mov:'brilla', g:['#22223b', '#4a4e69'], deco:[['🏰', 165, 405, 70], ['🦇', 60, 60, 26], ['🦇', 270, 90, 22], ['🎃', 40, 430, 30]], txt:'Asusta a los fantasmas de', fin:'¡El castillo es tuyo!'},
+  frutas:{emo:['🍉', '🍎', '🍊', '🍓', '🍌', '🍍'], mov:'parab', g:['#2d6a4f', '#95d5b2'], deco:[['🧺', 165, 430, 40]], txt:'Corta las frutas de', fin:'¡Qué macedonia!'},
+  hormigas:{emo:['🐜'], mov:'filas', g:['#7f5539', '#ddb892'], deco:[['🍰', 290, 420, 36], ['🌱', 40, 60, 26], ['🪨', 60, 430, 30]], txt:'Toca las hormigas de', fin:'¡No se han comido la tarta!'},
+  coches:{emo:['🚗', '🚕', '🚙', '🚌', '🚓'], mov:'filas', g:['#495057', '#6c757d'], deco:[['🚦', 30, 40, 30], ['🏢', 290, 40, 34]], txt:'Para los coches de', fin:'¡Eres un buen guardia!'}
+};
+function tocaCosas(id){
+  const T = TOCA[id]; limpia(); const ep = ++epoca, me = () => jugar(id, T.txt);
+  const W = 330, H = 450, meta = pick(6, 8, 10), VID = pick(5, 4, 3), v = pick(60, 85, 110), cada = pick(1.25, 1, .8);
+  zona.innerHTML = '<div class="preg" id="cP"></div><div class="cc"><canvas id="cv"></canvas></div>';
+  const esc = Math.max(.55, Math.min((zona.clientWidth - 8) / W, (zona.clientHeight - 90) / H, 1.15)), {cv, ctx, dpr} = lienzo(W * esc, H * esc);
+  const HOYOS = [[60, 150], [165, 120], [270, 150], [60, 290], [165, 260], [270, 290], [110, 380], [220, 380]];
+  let L = uno(activas()), hits = 0, vidas = VID, os = [], ps = [], tSp = .4, parado = false, ult = performance.now(), nuevaT = 0, rojo = 0;
+  const titulo = () => { $('cP').innerHTML = '<span style="font-size:17px">' + T.txt + '</span> <b style="color:' + col(L) + ';font-size:34px">' + letraGrande(L) + '</b> &nbsp;' + corazones(vidas) + ' <small>' + hits + ' de ' + meta + '</small>'; };
+  $('cP').onclick = () => hablar(T.txt + ' ' + nombreL(L));
+  function crea(){
+    const esT = Math.random() < .42 || !os.some(o => o.ch === L) && Math.random() < .6, ch = esT ? L : uno(otras(L, 6)), e = uno(T.emo), r = Math.random(), o = {ch, e, ph:Math.random() * 6, t:0};
+    switch (T.mov){
+      case 'sube': Object.assign(o, {x:40 + r * (W - 80), y:H + 30, vx:0, vy:-v}); break;
+      case 'cae': Object.assign(o, {x:40 + r * (W - 80), y:-30, vx:0, vy:v * .8, sway:1}); break;
+      case 'diag': Object.assign(o, {x:W * .4 + r * W * .7, y:-30, vx:-v * .7, vy:v * .65}); break;
+      case 'horiz': case 'zig': { const d = Math.random() < .5 ? 1 : -1; Object.assign(o, {x:d > 0 ? -30 : W + 30, y:80 + r * 280, vx:d * v, vy:0, zig:T.mov === 'zig'}); break; }
+      case 'filas': { const f = Math.floor(r * 3), d = f % 2 ? -1 : 1; Object.assign(o, {x:d > 0 ? -30 : W + 30, y:130 + f * 100, vx:d * v, vy:0}); break; }
+      case 'parab': Object.assign(o, {x:50 + r * (W - 100), y:H + 20, vx:(Math.random() - .5) * 60, vy:-(330 + Math.random() * 60), g:280}); break;
+      default: { const libres = HOYOS.filter(h => !os.some(q => q.x === h[0] && q.y === h[1])); if (!libres.length) return; const h = uno(libres); Object.assign(o, {x:h[0], y:h[1], vx:0, vy:0, vida:pick(2.6, 2.1, 1.6)}); }
+    }
+    os.push(o);
+  }
+  function chispa(o, c){ for (let i = 0; i < 18; i++){ const an = Math.random() * 6.28, s = 50 + Math.random() * 120; ps.push({x:o.x, y:o.y, vx:Math.cos(an) * s, vy:Math.sin(an) * s, t:.6, c:c || uno(['#ffd23f', '#fff', '#ff9f1c', '#80ed99'])}); } }
+  cv.onpointerdown = e => {
+    if (parado) return; const b = cv.getBoundingClientRect(), x = (e.clientX - b.left) / b.width * W, y = (e.clientY - b.top) / b.height * H;
+    let m = null, md = 1e9; os.forEach(o => { const d = Math.hypot(o.x - x, o.y - y); if (d < 42 && d < md){ m = o; md = d; } });
+    if (!m) return;
+    os.splice(os.indexOf(m), 1);
+    if (m.ch === L){
+      chispa(m); hits++; ganar(1, 0); sOk(); vib(30); hablar(nm(L)); punto(L, 1);
+      if (hits >= meta){ parado = true; ganar(PT() + 2); hablar('¡Muy bien! ' + T.fin); later(() => fin(hits, hits, me, T.fin + ' ' + meta + ' de ' + meta), 1500); return; }
+      if (hits % 3 === 0){ let n = uno(activas()); for (let k = 0; k < 6 && n === L && activas().length > 1; k++) n = uno(activas()); L = n; nuevaT = performance.now(); later(() => hablar('Ahora ' + nombreL(L)), 450); }
+    } else {
+      chispa(m, '#888'); vidas--; rojo = .3; sMal(); vib(100); hablar('Esa es ' + nombreL(m.ch) + '. Busca ' + nombreL(L));
+      if (vidas <= 0){ parado = true; later(() => fin(hits, hits, me, '¡Casi! Vamos otra vez'), 1300); }
+    }
+    titulo();
+  };
+  function actualiza(now){
+    const dt = Math.min(.05, (now - ult) / 1000); ult = now; if (rojo > 0) rojo -= dt;
+    ps.forEach(p => { p.x += p.vx * dt; p.y += p.vy * dt; p.vy += 150 * dt; p.t -= dt; }); ps = ps.filter(p => p.t > 0);
+    if (parado) return;
+    tSp += dt; if (tSp >= cada){ tSp = 0; crea(); }
+    os.forEach(o => {
+      o.t += dt; o.x += o.vx * dt; o.y += o.vy * dt; if (o.g) o.vy += o.g * dt;
+      if (o.sway) o.x += Math.sin(o.t * 2 + o.ph) * 40 * dt;
+      if (o.zig) o.y += Math.sin(o.t * 3 + o.ph) * 70 * dt;
+      if (T.mov === 'sube') o.x += Math.sin(o.t * 2 + o.ph) * 25 * dt;
+      if (T.mov === 'horiz'){ o.y += Math.sin(o.t * 4 + o.ph) * 30 * dt; }
+    });
+    os = os.filter(o => o.vida ? o.t < o.vida : (o.y > -50 && o.y < H + 50 && o.x > -50 && o.x < W + 50 && !(o.g && o.vy > 0 && o.y > H + 20)));
+  }
+  function dibuja(now){
+    ctx.setTransform(dpr * esc, 0, 0, dpr * esc, 0, 0);
+    const g = ctx.createLinearGradient(0, 0, 0, H); g.addColorStop(0, T.g[0]); g.addColorStop(1, T.g[1]); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    if (id === 'coches' || id === 'hormigas'){ ctx.fillStyle = id === 'coches' ? '#fff8' : '#0002'; for (let f = 0; f < 3; f++) for (let x = 0; x < W; x += 40) ctx.fillRect(x, 175 + f * 100 - 2, 22, 4); }
+    if (T.mov === 'asoma') HOYOS.forEach(h => { ctx.fillStyle = '#c9a66b'; ctx.beginPath(); ctx.ellipse(h[0], h[1] + 22, 30, 9, 0, 0, 7); ctx.fill(); });
+    T.deco.forEach(d => { ctx.font = d[3] + 'px sans-serif'; ctx.fillText(d[0], d[1], d[2]); });
+    os.forEach(o => {
+      let a = 1, s = 1;
+      if (o.vida){ const k = o.t / o.vida; a = T.mov === 'brilla' ? Math.min(1, o.t * 3, (o.vida - o.t) * 3) * (.75 + .25 * Math.sin(now / 120 + o.ph)) : 1; s = T.mov === 'asoma' ? Math.min(1, o.t * 4, (o.vida - o.t) * 4) : 1; }
+      ctx.globalAlpha = Math.max(0, a); ctx.save(); ctx.translate(o.x, o.y); ctx.scale(s || .01, s || .01);
+      if (o.vx < 0 && (T.mov === 'filas' || T.mov === 'horiz' || T.mov === 'zig')) ctx.scale(1, 1); else if (o.vx > 0 && T.mov === 'filas') ctx.scale(-1, 1);
+      ctx.font = '50px sans-serif'; ctx.fillText(o.e, 0, -6); ctx.restore();
+      bolaL(ctx, o.x, o.y + 8, 17 * (s || .01), o.ch); ctx.globalAlpha = 1;
+    });
+    ps.forEach(p => { ctx.globalAlpha = Math.max(0, p.t); ctx.fillStyle = p.c; ctx.beginPath(); ctx.arc(p.x, p.y, 3, 0, 7); ctx.fill(); }); ctx.globalAlpha = 1;
+    if (rojo > 0){ ctx.fillStyle = 'rgba(255,40,60,' + rojo + ')'; ctx.fillRect(0, 0, W, H); }
+    if (nuevaT && now - nuevaT < 1400){ ctx.globalAlpha = Math.max(0, 1 - (now - nuevaT) / 1400); ctx.font = 'bold 30px sans-serif'; ctx.fillStyle = '#fff'; ctx.strokeStyle = '#0006'; ctx.lineWidth = 4; ctx.strokeText('¡Ahora la ' + L + '!', W / 2, 200); ctx.fillText('¡Ahora la ' + L + '!', W / 2, 200); ctx.globalAlpha = 1; }
+  }
+  const visible = o => o.x > 20 && o.x < W - 20 && o.y > 30 && o.y < H - 30 && (!o.vida || (o.t > .3 && o.vida - o.t > .3));
+  window.__dbg = {W, H, get L(){ return L; }, donde(){ const o = os.find(o => o.ch === L && visible(o)); return o && {x:o.x, y:o.y}; }, mal(){ const o = os.find(o => o.ch !== L && visible(o) && !os.some(q => q.ch === L && Math.hypot(q.x - o.x, q.y - o.y) < 90)); return o && {x:o.x, y:o.y}; }};
+  function bucle(now){ if (ep !== epoca) return; actualiza(now); dibuja(now); requestAnimationFrame(bucle); }
+  titulo(); hablar(T.txt + ' ' + nombreL(L)); requestAnimationFrame(bucle);
+}
+
+/* ---- motor común: carreras contra el móvil respondiendo ---- */
+const CARRERAS = {
+  caracoles:{yo:'🐌', el:'🐌', meta:'🍓', pista:'#95d5b2', txt:'Carrera de caracoles'},
+  liebre:{yo:'🐢', el:'🐇', meta:'🥕', pista:'#d8f3dc', txt:'La tortuga y la liebre'},
+  luna:{yo:'🚀', el:'🛸', meta:'🌕', pista:'#3c096c', txt:'Carrera a la luna'},
+  caballos:{yo:'🏇', el:'🏇', meta:'🏁', pista:'#e9c46a', txt:'Carrera de caballos'}
+};
+function carreraVs(id){
+  const C = CARRERAS[id]; limpia(); const ep = ++epoca, me = () => jugar(id, C.txt);
+  const PASOS = pick(6, 8, 10), lento = pick(4.2, 3.2, 2.4) * 1000;
+  let yo = 0, el = 0, bien = 0, total = 0, parado = false;
+  zona.innerHTML = '<div style="margin:6px 8px;border-radius:18px;background:' + C.pista + ';padding:8px 6px;box-shadow:0 4px 0 #0002">' +
+    ['yo', 'el'].map(k => '<div style="position:relative;height:58px;border-bottom:3px dashed #0003"><span style="position:absolute;right:2px;top:8px;font-size:34px">' + C.meta + '</span><span id="r_' + k + '" style="position:absolute;left:0;top:4px;font-size:44px;transition:left .5s;display:inline-block;transform:scaleX(-1)' + (k === 'el' ? ';filter:hue-rotate(140deg)' : '') + '">' + C[k] + '</span><b style="position:absolute;left:4px;bottom:-2px;font-size:12px;color:#0008">' + (k === 'yo' ? 'TÚ' : 'MÓVIL') + '</b></div>').join('') +
+    '</div><div class="preg" id="qP"></div><div id="qO" style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap"></div>';
+  const mueve = () => { $('r_yo').style.left = 'calc(' + (yo / PASOS * 78) + '%)'; $('r_el').style.left = 'calc(' + (el / PASOS * 78) + '%)'; };
+  function termina(gano){
+    parado = true;
+    if (gano){ ganar(PT() + 3); confeti(30); hablar('¡Has ganado la carrera!'); later(() => fin(bien, Math.max(1, total), me, '¡Has ganado la carrera! 🏆'), 1500); }
+    else { hablar('¡Uy! Ha ganado el móvil. ¡Otra vez, que tú puedes!'); later(() => fin(bien, Math.max(1, total), me, 'Ha ganado el móvil. ¡Revancha!'), 1600); }
+  }
+  function rival(){ if (parado) return; el++; mueve(); beep(330, .06); if (el >= PASOS) return termina(false); later(rival, lento * (.8 + Math.random() * .4)); }
+  function pregunta(){
+    if (parado) return; const tipo = Math.random() < .5 ? 'dib' : 'let', L = uno(activas()), ops = $('qO'); ops.innerHTML = '';
+    let lista, ok, voz;
+    if (tipo === 'dib' && DIB[L] && DIB[L].length){
+      const p = uno(DIB[L]); ok = p; voz = '¿Cuál empieza por ' + nombreL(L) + '?';
+      const malos = mezclar(ALLW.filter(q => !tiene(q[0], L))).slice(0, 2); lista = mezclar([p].concat(malos));
+      $('qP').innerHTML = '¿Cuál empieza por <b style="color:' + col(L) + ';font-size:36px">' + L + '</b>?';
+      lista.forEach(q => boton(q[1], q === ok, () => q[0] + ' empieza por ' + nombreL(base(q[0])[0]) + '. Busca uno que empiece por ' + nombreL(L), 50));
+    } else {
+      voz = '¿Dónde está ' + nombreL(L) + '?'; lista = mezclar([L].concat(otras(L, 2)));
+      $('qP').innerHTML = '¿Dónde está la <b style="color:' + col(L) + '">' + nm(L) + '</b>? <span style="font-size:26px">🔊</span>';
+      lista.forEach(c => boton('<span style="color:' + col(c) + '">' + c + '</span>', c === L, () => 'Esa es ' + nombreL(c) + '. Busca ' + nombreL(L), 46));
+    }
+    $('qP').onclick = () => hablar(voz); hablar(voz);
+    function boton(h, esOk, porque, fs){
+      const b = document.createElement('button'); b.className = 'op'; b.innerHTML = h; b.style.cssText = 'font-size:' + fs + 'px;width:94px;min-height:86px;padding:6px'; if (esOk) b.dataset.k = 1;
+      b.onclick = () => {
+        if (parado || ops.dataset.bloq) return; total++;
+        if (esOk){ bien++; yo++; mueve(); sOk(); vib(25); ganar(1, 0); ops.dataset.bloq = 1; if (yo >= PASOS) return termina(true); later(() => { delete ops.dataset.bloq; pregunta(); }, 700); }
+        else { sMal(); vib(90); hablar(porque()); b.style.opacity = .35; b.disabled = true; }
+      };
+      ops.appendChild(b);
+    }
+  }
+  window.__dbg = {donde(){ return {sel:'#qO button[data-k]'}; }, mal(){ return {sel:'#qO button:not([data-k]):not([disabled])'}; }};
+  mueve(); hablar('¡Preparados, listos, ya! Contesta bien para correr'); later(pregunta, 1500); later(rival, lento + 1500);
+}
+
+/* ---- rondas de botones (helper) ---- */
+function rondas(id, nombre, total, haz){
+  let r = 0, bien = 0; const me = () => jugar(id, nombre);
+  function sig(){
+    limpia(); ++epoca; let fallo = false;
+    haz(r, {
+      mal(t){ fallo = true; sMal(); vib(90); hablar(t); },
+      ok(t, ms){ if (!fallo) bien++; sOk(); vib(25); ganar(1, 0); if (t) hablar(t); later(() => { r++; if (r >= total) fin(bien, total, me); else sig(); }, ms || 1300); }
+    });
+  }
+  sig();
+}
+const BTN = (h, ok, css) => { const b = document.createElement('button'); b.className = 'op'; b.innerHTML = h; b.style.cssText = css || ''; if (ok) b.dataset.k = 1; return b; };
+const DBG_BOT = () => { window.__dbg = {donde(){ return {sel:'#zona [data-k]:not([disabled])'}; }, mal(){ return {sel:'#zona .op:not([data-k]):not([disabled])'}; }}; };
+
+/* ---- Vasos mágicos: sigue el vaso que esconde la letra ---- */
+function vasos(){
+  DBG_BOT();
+  rondas('vasos', 'Vasos mágicos', pick(5, 6, 7), (r, R) => {
+    const L = uno(activas()), chs = mezclar([L].concat(otras(L, 2))), n = pick(3, 5, 8), vel = pick(480, 380, 290);
+    zona.innerHTML = '<div class="preg">' + puntos(r, pick(5, 6, 7)) + 'Mira dónde está la <b style="color:' + col(L) + ';font-size:36px">' + letraGrande(L) + '</b></div><div id="vM" style="position:relative;height:240px;margin:6px auto;width:320px"></div><div class="preg" id="vT"></div>';
+    const M = $('vM'), slot = [0, 1, 2], vs = chs.map((c, i) => {
+      const d = document.createElement('div'); d.style.cssText = 'position:absolute;top:56px;width:96px;height:180px;transition:left ' + vel + 'ms ease-in-out;left:' + (i * 110 + 2) + 'px;text-align:center';
+      d.innerHTML = '<div class="vaso" style="font-size:80px;transition:transform .35s;position:relative;z-index:2">🥤</div><div style="font:bold 46px Andika,sans-serif;color:' + col(c) + ';margin-top:-12px">' + c + '</div>';
+      M.appendChild(d); return d;
+    });
+    hablar('Mira dónde está ' + nombreL(L));
+    const sube = on => vs.forEach(d => d.firstChild.style.transform = on ? 'translateY(-56px)' : 'translateY(40px)');
+    sube(true);
+    later(() => { sube(false); $('vT').textContent = '¡Atento! Los vasos se mueven…'; }, 1700);
+    let k = 0;
+    const baraja = () => {
+      if (k++ >= n){ $('vT').innerHTML = '¿Dónde está la <b style="color:' + col(L) + '">' + L + '</b>? Toca el vaso'; hablar('¿Dónde está ' + nombreL(L) + '?'); listo(); return; }
+      const a = Math.floor(Math.random() * 3), b = (a + 1 + Math.floor(Math.random() * 2)) % 3; [slot[a], slot[b]] = [slot[b], slot[a]];
+      vs.forEach((d, i) => d.style.left = (slot[i] * 110 + 2) + 'px'); beep(600 + k * 30, .04); later(baraja, vel + 80);
+    };
+    later(baraja, 2400);
+    function listo(){
+      vs.forEach((d, i) => {
+        d.style.cursor = 'pointer'; d.className = 'op'; d.style.background = 'none'; d.style.boxShadow = 'none'; if (chs[i] === L) d.dataset.k = 1;
+        d.onclick = () => {
+          if (M.dataset.fin) return; d.firstChild.style.transform = 'translateY(-56px)';
+          if (chs[i] === L){ M.dataset.fin = 1; sube(true); R.ok('¡Muy bien! Ahí estaba ' + nombreL(L)); }
+          else { d.disabled = true; d.removeAttribute('data-k'); R.mal('Debajo había ' + nombreL(chs[i]) + '. La ' + nm(L) + ' está en otro vaso'); }
+        };
+      });
+    }
+  });
+}
+
+/* ---- ¿Cuántas hay? ---- */
+function cuantas(){
+  DBG_BOT(); const T = pick(5, 6, 8);
+  rondas('cuantas', '¿Cuántas hay?', T, (r, R) => {
+    const L = uno(activas()), tam = pick(9, 12, 16), n = 1 + Math.floor(Math.random() * pick(3, 4, 5)), cs = mezclar(Array(n).fill(L).concat(Array.from({length:tam - n}, () => uno(otras(L, 4)))));
+    zona.innerHTML = '<div class="preg">' + puntos(r, T) + '¿Cuántas <b style="color:' + col(L) + ';font-size:36px">' + L + '</b> hay?</div><div id="cG" style="width:100%;box-sizing:border-box;padding:0 8px;display:grid;grid-template-columns:repeat(' + (tam > 12 ? 4 : 3) + ',1fr);gap:6px;max-width:300px;margin:6px auto"></div><div id="cO" style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:8px"></div>';
+    cs.forEach(c => $('cG').insertAdjacentHTML('beforeend', '<div class="cl" style="background:#fff;border-radius:14px;font:bold 38px Andika,sans-serif;text-align:center;padding:4px 0;color:' + col(c) + '">' + c + '</div>'));
+    hablar('¿Cuántas ' + nm(L) + ' hay?');
+    for (let k = 1; k <= 5; k++){
+      const b = BTN(String(k), k === n, 'font-size:34px;width:56px;min-height:60px;padding:0');
+      b.onclick = () => {
+        if (b.disabled) return;
+        document.querySelectorAll('.cl').forEach((d, i) => { if (cs[i] === L) d.style.boxShadow = '0 0 0 4px ' + col(L); });
+        if (k === n){ document.querySelectorAll('#cO button').forEach(x => x.disabled = true); R.ok('¡Sí! Hay ' + n + '. ¡Muy bien contado!'); }
+        else { b.disabled = true; b.style.opacity = .3; b.removeAttribute('data-k'); R.mal('No son ' + k + '. Mira las que brillan y cuéntalas conmigo'); }
+      };
+      $('cO').appendChild(b);
+    }
+  });
+}
+
+/* ---- Semáforo: ¿empieza por…? sí o no ---- */
+function semaforo(){
+  DBG_BOT(); const T = pick(6, 8, 10);
+  rondas('semaforo', 'Sí o no', T, (r, R) => {
+    const L = uno(activas()), si = Math.random() < .5, pool = si ? (DIB[L] || []) : ALLW.filter(q => !tiene(q[0], L)), p = uno(pool.length ? pool : ALLW), es = tiene(p[0], L);
+    zona.innerHTML = '<div class="preg">' + puntos(r, T) + '¿<b>' + p[0] + '</b> empieza por <b style="color:' + col(L) + ';font-size:36px">' + L + '</b>?</div><div class="big" style="font-size:110px;text-align:center">' + p[1] + '</div><div id="sO" style="display:flex;gap:16px;justify-content:center"></div>';
+    hablar('¿' + p[0] + ' empieza por ' + nombreL(L) + '?');
+    [['✅ Sí', true, '#80ed99'], ['❌ No', false, '#ffadad']].forEach(([t, v, c]) => {
+      const b = BTN(t, v === es, 'font-size:32px;width:140px;background:' + c);
+      b.onclick = () => {
+        if (b.disabled) return;
+        if (v === es){ document.querySelectorAll('#sO button').forEach(x => x.disabled = true); R.ok(es ? '¡Sí! ' + p[0] + ' empieza por ' + nombreL(L) : '¡Muy bien! ' + p[0] + ' empieza por ' + nombreL(base(p[0])[0]) + ', no por ' + nombreL(L), 1800); }
+        else { b.disabled = true; b.style.opacity = .3; b.removeAttribute('data-k'); R.mal(es ? 'Escucha: ' + p[0] + '. Sí empieza por ' + nombreL(L) : 'Escucha: ' + p[0] + '. Empieza por ' + nombreL(base(p[0])[0]) + ', no por ' + nombreL(L)); }
+      };
+      $('sO').appendChild(b);
+    });
+  });
+}
+
+/* ---- Cartero: lleva la carta al buzón de su letra ---- */
+function cartero(){
+  DBG_BOT(); const T = pick(6, 8, 10);
+  rondas('cartero', 'El cartero', T, (r, R) => {
+    const p = uno(palsAct()), L = base(p[0])[0], chs = mezclar([L].concat(otras(L, pick(2, 2, 3))));
+    zona.innerHTML = '<div class="preg">' + puntos(r, T) + 'Lleva la carta al buzón de su letra</div><div id="kC" style="margin:4px auto;width:150px;background:#fff;border-radius:12px;box-shadow:0 4px 0 #0002;text-align:center;padding:6px;transition:transform .6s"><div style="font-size:70px">' + p[1] + '</div><b style="font-size:24px">' + p[0] + '</b><div style="font-size:22px">✉️</div></div><div id="kB" style="display:flex;gap:8px;justify-content:center;margin-top:10px"></div>';
+    hablar(p[0] + '. ¿En qué buzón va?');
+    chs.forEach(c => {
+      const b = BTN('<div style="font-size:54px">📮</div><div style="font:bold 40px Andika,sans-serif;color:' + col(c) + '">' + c + '</div>', c === L, 'width:' + (chs.length > 3 ? 78 : 96) + 'px;padding:4px;font-size:16px');
+      b.onclick = () => {
+        if (b.disabled) return;
+        if (c === L){ document.querySelectorAll('#kB button').forEach(x => x.disabled = true); const k = $('kC'), a = k.getBoundingClientRect(), z = b.getBoundingClientRect(); k.style.transform = 'translate(' + (z.left + z.width / 2 - a.left - a.width / 2) + 'px,' + (z.top - a.top) + 'px) scale(.2)'; R.ok(p[0] + ' empieza por ' + nombreL(L) + '. ¡Carta entregada!', 1700); }
+        else { b.disabled = true; b.style.opacity = .35; b.removeAttribute('data-k'); R.mal('Ese buzón es de ' + nombreL(c) + '. ' + p[0] + ' empieza por ' + nombreL(L)); }
+      };
+      $('kB').appendChild(b);
+    });
+  });
+}
+
+/* ---- Huevos sorpresa ---- */
+function huevos(){
+  DBG_BOT(); const T = pick(5, 6, 8), BICHOS = ['🐣', '🐥', '🦖', '🐢', '🐍', '🦕', '🐊', '🐧'];
+  rondas('huevos', 'Huevos sorpresa', T, (r, R) => {
+    const L = uno(activas()), n = pick(4, 6, 6), chs = mezclar([L].concat(otras(L, n - 1)));
+    zona.innerHTML = '<div class="preg">' + puntos(r, T) + 'Abre el huevo de la <b style="color:' + col(L) + ';font-size:36px">' + letraGrande(L) + '</b></div><div id="hG" style="width:100%;box-sizing:border-box;padding:0 8px;display:grid;grid-template-columns:repeat(3,1fr);gap:8px;max-width:330px;margin:8px auto"></div>';
+    hablar('Abre el huevo de ' + nombreL(L)); document.querySelector('.preg').onclick = () => hablar('Abre el huevo de ' + nombreL(L));
+    chs.forEach(c => {
+      const b = BTN('<div style="font-size:64px;line-height:1">🥚</div><div style="font:bold 36px Andika,sans-serif;color:' + col(c) + '">' + c + '</div>', c === L, 'padding:4px;background:#fff8e7');
+      b.onclick = () => {
+        if (b.disabled) return;
+        if (c === L){ document.querySelectorAll('#hG button').forEach(x => x.disabled = true); b.firstChild.textContent = uno(BICHOS); b.animate([{transform:'scale(1)'}, {transform:'scale(1.25) rotate(8deg)'}, {transform:'scale(1)'}], {duration:500}); R.ok('¡Ha salido un bichito! Era ' + nombreL(L)); }
+        else { b.disabled = true; b.firstChild.textContent = '🪹'; b.removeAttribute('data-k'); R.mal('Ese huevo era de ' + nombreL(c) + '. Busca ' + nombreL(L)); }
+      };
+      $('hG').appendChild(b);
+    });
+  });
+}
+
+/* ---- Tres en raya de letras ---- */
+function tresraya(){
+  limpia(); const ep = ++epoca, me = () => jugar('tresraya', 'Tres en raya');
+  const cel = Array(9).fill(null), chs = Array.from({length:9}, () => uno(activas().length > 2 ? activas() : activas().concat(otras('a', 3)))), LIN = [[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
+  let L = '', parado = false, bien = 0, total = 0;
+  zona.innerHTML = '<div class="preg" id="tP"></div><div id="tG" style="display:grid;grid-template-columns:repeat(3,96px);gap:8px;justify-content:center;margin-top:8px"></div><div class="preg" style="font-size:16px">Tú eres 🐱 y el móvil es 🐶</div>';
+  const bs = chs.map((c, i) => { const b = BTN('', false, 'width:96px;height:96px;min-height:0;padding:0;font:bold 50px Andika,sans-serif'); b.onclick = () => toca(i); $('tG').appendChild(b); return b; });
+  const pinta = () => bs.forEach((b, i) => { b.innerHTML = cel[i] ? (cel[i] === 'yo' ? '🐱' : '🐶') : '<span style="color:' + col(chs[i]) + '">' + chs[i] + '</span>'; b.style.background = cel[i] === 'yo' ? '#ffd6a5' : cel[i] ? '#bde0fe' : '#fff'; if (!cel[i] && chs[i] === L) b.dataset.k = 1; else b.removeAttribute('data-k'); });
+  const gana = q => LIN.some(l => l.every(i => cel[i] === q)), libres = () => cel.map((c, i) => c ? -1 : i).filter(i => i >= 0);
+  function nueva(){ const lb = libres(); L = chs[uno(lb)]; $('tP').innerHTML = 'Pon tu gatito en la <b style="color:' + col(L) + ';font-size:36px">' + letraGrande(L) + '</b>'; $('tP').onclick = () => hablar('Toca ' + nombreL(L)); hablar('Toca ' + nombreL(L)); pinta(); }
+  function acaba(t, g){ parado = true; pinta(); if (g){ ganar(PT() + 3); confeti(30); } hablar(t); later(() => fin(bien, Math.max(total, 1), me, t), 1700); }
+  function toca(i){
+    if (parado || cel[i]) return; total++;
+    if (chs[i] !== L){ sMal(); vib(90); hablar('Esa es ' + nombreL(chs[i]) + '. Busca ' + nombreL(L)); bs[i].animate([{transform:'translateX(-6px)'}, {transform:'translateX(6px)'}, {transform:'none'}], {duration:250}); return; }
+    bien++; cel[i] = 'yo'; sOk(); ganar(1, 0); pinta();
+    if (gana('yo')) return acaba('¡Tres en raya! ¡Has ganado!', true);
+    if (!libres().length) return acaba('¡Empate! Muy bien jugado', true);
+    parado = true; $('tP').textContent = 'Le toca al móvil… 🐶';
+    later(() => {
+      const lb = libres(); let j = -1;
+      if (DF() > 1) for (const q of ['el', 'yo']) for (const l of LIN){ const v = l.filter(k => !cel[k]); if (v.length === 1 && l.filter(k => cel[k] === q).length === 2 && j < 0 && (q === 'el' || DF() > 2 || Math.random() < .5)) j = v[0]; }
+      if (j < 0) j = uno(lb); cel[j] = 'el'; beep(400, .08); parado = false;
+      if (gana('el')) return acaba('¡Ha ganado el móvil! ¡Revancha!');
+      if (!libres().length) return acaba('¡Empate! Muy bien jugado', true);
+      nueva();
+    }, 900);
+  }
+  window.__dbg = {donde(){ return {sel:'#tG [data-k]'}; }, mal(){ return {sel:'#tG button:not([data-k])'}; }};
+  nueva();
+}
+
+/* ---- Torre de bloques ---- */
+function torre(){
+  limpia(); ++epoca; const me = () => jugar('torre', 'Torre de bloques'), META = pick(6, 8, 10); let h = 0, bien = 0, total = 0, L = '';
+  zona.innerHTML = '<div class="preg" id="oP"></div><div id="oO" style="display:flex;gap:10px;justify-content:center"></div><div id="oT" style="display:flex;flex-direction:column-reverse;align-items:center;min-height:200px;margin-top:10px;border-bottom:6px solid #6b4a33"></div>';
+  const COL = ['#ff595e', '#ffca3a', '#8ac926', '#1982c4', '#6a4c93', '#ff924c'];
+  function nueva(){
+    L = uno(activas()); $('oP').innerHTML = 'Pon el bloque de la <b style="color:' + col(L) + ';font-size:36px">' + letraGrande(L) + '</b> &nbsp;<small>' + h + ' de ' + META + '</small>'; $('oP').onclick = () => hablar('Busca ' + nombreL(L)); hablar('Busca ' + nombreL(L));
+    $('oO').innerHTML = '';
+    mezclar([L].concat(otras(L, 2))).forEach(c => {
+      const b = BTN(c, c === L, 'width:84px;min-height:74px;font:bold 44px Andika,sans-serif;color:#fff;background:' + uno(COL) + ';border-radius:10px');
+      b.onclick = () => {
+        if (b.disabled) return; total++;
+        if (c === L){
+          bien++; h++; sOk(); ganar(1, 0); punto(L, 1); $('oO').querySelectorAll('button').forEach(x => x.disabled = true);
+          const d = document.createElement('div'); d.textContent = c; d.style.cssText = 'width:' + (120 - h * 4) + 'px;height:' + (META > 8 ? 26 : 32) + 'px;background:' + b.style.background + ';color:#fff;font:bold 24px Andika,sans-serif;text-align:center;border-radius:6px;border:2px solid #0002';
+          $('oT').appendChild(d); d.animate([{transform:'translateY(-200px)'}, {transform:'none'}], {duration:400, easing:'cubic-bezier(.5,0,1,1)'});
+          if (h >= META){ ganar(PT() + 2); confeti(30); hablar('¡Qué torre tan alta!'); later(() => fin(bien, total, me, '¡Qué torre tan alta! ' + META + ' bloques'), 1500); }
+          else later(nueva, 800);
+        } else { b.disabled = true; b.style.opacity = .35; b.removeAttribute('data-k'); sMal(); vib(90); hablar('Ese bloque es ' + nombreL(c) + '. Busca ' + nombreL(L)); }
+      };
+      $('oO').appendChild(b);
+    });
+  }
+  DBG_BOT(); nueva();
+}
+
+/* ---- Dibujo escondido ---- */
+function escondido(){
+  DBG_BOT(); const T = pick(3, 4, 5);
+  rondas('escondido', 'Dibujo escondido', T, (r, R) => {
+    const p = uno(palsAct()), quita = pick(4, 5, 6), orden = mezclar([0, 1, 2, 3, 4, 5, 6, 7, 8]); let k = 0;
+    zona.innerHTML = '<div class="preg">' + puntos(r, T) + '<span id="eP"></span></div><div style="position:relative;width:210px;height:210px;margin:4px auto;background:#fff;border-radius:16px"><div style="font-size:150px;text-align:center;line-height:210px">' + p[1] + '</div><div id="eT" style="position:absolute;inset:0;display:grid;grid-template-columns:repeat(3,1fr)"></div></div><div id="eO" style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:8px"></div>';
+    for (let i = 0; i < 9; i++) $('eT').insertAdjacentHTML('beforeend', '<div style="background:' + ['#ff595e', '#ffca3a', '#8ac926', '#1982c4', '#6a4c93'][i % 5] + ';border:2px solid #fff;transition:opacity .4s;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:30px">❓</div>');
+    function paso(){
+      if (k >= quita) return adivina();
+      const L = uno(activas()); $('eP').innerHTML = 'Toca la <b style="color:' + col(L) + ';font-size:34px">' + letraGrande(L) + '</b> para quitar un cuadro'; hablar('Toca ' + nombreL(L)); $('eO').innerHTML = '';
+      mezclar([L].concat(otras(L, 2))).forEach(c => {
+        const b = BTN(c, c === L, 'width:84px;min-height:70px;font:bold 42px Andika,sans-serif;color:' + col(c));
+        b.onclick = () => {
+          if (b.disabled) return;
+          if (c === L){ $('eO').querySelectorAll('button').forEach(x => x.disabled = true); $('eT').children[orden[k++]].style.opacity = 0; sOk(); vib(20); later(paso, 600); }
+          else { b.disabled = true; b.style.opacity = .35; b.removeAttribute('data-k'); R.mal('Esa es ' + nombreL(c) + '. Busca ' + nombreL(L)); }
+        };
+        $('eO').appendChild(b);
+      });
+    }
+    function adivina(){
+      $('eP').textContent = '¿Qué es? Lee la palabra'; hablar('¿Qué dibujo es? Lee las palabras'); $('eO').innerHTML = '';
+      mezclar([p].concat(mezclar(ALLW.filter(q => q[0] !== p[0])).slice(0, 2))).forEach(q => {
+        const b = BTN(q[0], q === p, 'font-size:26px;min-height:60px;padding:6px 12px');
+        b.onclick = () => {
+          if (b.disabled) return;
+          if (q === p){ $('eO').querySelectorAll('button').forEach(x => x.disabled = true); [...$('eT').children].forEach(d => d.style.opacity = 0); R.ok('¡Sí! Es ' + ART(p[0]) + ' ' + p[0], 1800); }
+          else { b.disabled = true; b.style.opacity = .35; b.removeAttribute('data-k'); hablar(q[0]); R.mal('Ahí pone ' + q[0] + '. Mira el dibujo y lee otra vez'); }
+        };
+        $('eO').appendChild(b);
+      });
+    }
+    paso();
+  });
+}
+
+/* ---- Palabra rota: busca el trozo que falta ---- */
+function rota(){
+  DBG_BOT(); const T = pick(5, 6, 8);
+  rondas('rota', 'Palabra rota', T, (r, R) => {
+    const pool = palsAct().filter(q => Array.from(q[0]).length >= 4); const p = uno(pool.length ? pool : ALLW.filter(q => q[0].length >= 4));
+    const a = Array.from(p[0]), m = Math.ceil(a.length / 2), ini = a.slice(0, m).join(''), cola = a.slice(m).join('');
+    const malas = mezclar(ALLW.filter(q => Array.from(q[0]).length >= 4).map(q => Array.from(q[0]).slice(Math.ceil(Array.from(q[0]).length / 2)).join('')).filter(c => c !== cola)).filter((c, i, l) => l.indexOf(c) === i).slice(0, pick(2, 2, 3));
+    zona.innerHTML = '<div class="preg">' + puntos(r, T) + '¡Se ha roto la palabra! Busca el trozo</div><div style="font-size:90px;text-align:center">' + p[1] + '</div><div style="text-align:center;font:bold 44px Andika,sans-serif"><span style="background:#fff;border-radius:12px;padding:2px 10px">' + ini + '</span><span id="rC" style="display:inline-block;min-width:80px;border-bottom:4px dashed #999;margin-left:4px">&nbsp;</span></div><div id="rO" style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:14px"></div>';
+    hablar('Se ha roto ' + p[0] + '. ¿Qué trozo falta?');
+    mezclar([cola].concat(malas)).forEach(c => {
+      const b = BTN(c, c === cola, 'font:bold 34px Andika,sans-serif;min-height:64px;padding:4px 14px;background:#fff3b0');
+      b.onclick = () => {
+        if (b.disabled) return;
+        if (c === cola){ $('rO').querySelectorAll('button').forEach(x => x.disabled = true); $('rC').textContent = c; $('rC').style.borderBottom = '0'; R.ok('¡Muy bien! ' + ini + ' y ' + cola + ': ' + p[0], 1700); }
+        else { b.disabled = true; b.style.opacity = .35; b.removeAttribute('data-k'); R.mal(ini + ' con ' + c + ' no dice ' + p[0] + '. Escucha: ' + p[0]); }
+      };
+      $('rO').appendChild(b);
+    });
+  });
+}
+
+/* ---- Une grande y pequeña ---- */
+function parejasAa(){
+  limpia(); ++epoca; const me = () => jugar('parejasAa', 'Grande y pequeña'), TAB = pick(2, 3, 3), NP = pick(3, 4, 5); let tab = 0, bien = 0, total = 0;
+  function tablero(){
+    const ls = mezclar(activas().filter(l => l.toUpperCase() !== l)).slice(0, NP); while (ls.length < NP){ const o = otras('', 1)[0]; if (ls.indexOf(o) < 0) ls.push(o); }
+    const cs = mezclar(ls.map(l => [l, l]).concat(ls.map(l => [l.toUpperCase(), l]))); let sel = null, quedan = NP;
+    zona.innerHTML = '<div class="preg">' + puntos(tab, TAB) + 'Une la <b>GRANDE</b> con la <b>pequeña</b></div><div id="aG" style="width:100%;box-sizing:border-box;padding:0 8px;display:grid;grid-template-columns:repeat(' + (cs.length > 8 ? 4 : 3) + ',1fr);gap:8px;max-width:330px;margin:8px auto"></div>';
+    hablar('Une cada letra grande con su letra pequeña');
+    cs.forEach(([t, l]) => {
+      const b = BTN(t, false, 'font:bold 42px Andika,sans-serif;min-height:74px;padding:0;color:' + col(l)); b.dataset.l = l;
+      b.onclick = () => {
+        if (b.disabled) return;
+        if (!sel){ sel = b; b.style.boxShadow = '0 0 0 4px #ffb703'; hablar(nm(l)); marca(); return; }
+        if (sel === b){ sel = null; b.style.boxShadow = ''; marca(); return; }
+        total++;
+        if (sel.dataset.l === l && sel.textContent !== b.textContent){ bien++; sOk(); ganar(1, 0); punto(l, 1); [sel, b].forEach(x => { x.disabled = true; x.style.opacity = .25; x.style.boxShadow = ''; }); sel = null; hablar('¡Sí! ' + nm(l)); if (--quedan === 0){ tab++; if (tab >= TAB) later(() => fin(bien, total, me), 1200); else later(tablero, 1200); } }
+        else { sMal(); vib(90); hablar(sel.dataset.l === l ? 'Las dos son iguales. Busca una grande y una pequeña' : 'Esa es ' + nombreL(sel.dataset.l) + ' y esta es ' + nombreL(l) + '. No son pareja'); sel.style.boxShadow = ''; sel = null; }
+        marca();
+      };
+      $('aG').appendChild(b);
+    });
+    function marca(){ const bs = [...zona.querySelectorAll('#aG button')]; bs.forEach(x => x.removeAttribute('data-k')); bs.filter(x => !x.disabled && (sel ? x !== sel && x.dataset.l === sel.dataset.l : true)).slice(0, sel ? 9 : 1).forEach(x => x.dataset.k = 1); }
+    marca();
+  }
+  window.__dbg = {donde(){ return {sel:'#aG [data-k]'}; }, mal(){ return {sel:'#aG button:not([disabled]):not([data-k])'}; }};
+  tablero();
+}
+
 /* ---- 5. Rompe-ladrillos de letras ---- */
 function ladrillos(){
   limpia(); const ep = ++epoca;
@@ -4053,7 +4498,7 @@ function today(){ var d = new Date(); return d.getFullYear() + '-' + (d.getMonth
 
 var MIRROR = 'transform="translate(200,0) scale(-1,1)"';
 var SKIN = {s1:'#FFE4D3', s2:'#F9CBAA', s3:'#E8B08A', s4:'#C98E66', s5:'#9C6644', s6:'#6B4430'};
-var HCOL = {castano:'#7a4a2a', negro:'#2b201c', rubio:'#f2c45a', pelirrojo:'#d0582c', rosa:'#ff8fc7', azul:'#5aa9ff', morado:'#9b6bff', menta:'#5fdcb0', plata:'#d6dbe6', arcoiris:'rainbow'};
+var HCOL = {castano:'#7a4a2a', negro:'#2b201c', rubio:'#f2c45a', pelirrojo:'#d0582c', rosa:'#ff8fc7', azul:'#5aa9ff', morado:'#9b6bff', menta:'#5fdcb0', plata:'#d6dbe6', arcoiris:'rainbow', lila:'#c8a2ff', fucsia:'#ff3fa4', turquesa:'#2ec4d6', dorado:'#e8b923', blanco:'#f1ece2', granate:'#8a1c3b', neon:'#a6f43c'};
 var ECOL = {cafe:'#7a4a24', azul:'#3b82f6', verde:'#22a35a', miel:'#c98a2b', gris:'#7f93ad', violeta:'#8b5cf6', turquesa:'#14b8c4', rubi:'#e0245e'};
 var SPECIES = {
   gato:   {n:'Kitten',     name:'Michi',  c:'#ffb26b', b:'#ffe7cc'},
@@ -4181,6 +4626,28 @@ function hairParts(id, hf, hd, hl){
       b:'<path d="M38,90 C32,26 168,26 162,90 C170,120 160,140 170,165 C178,190 160,210 168,234 Q140,246 130,226 L132,140 L68,140 L70,226 Q60,246 32,234 C40,210 22,190 30,165 C40,140 30,120 38,90 Z" fill="' + hf + '"/>',
       f:'<path d="M44,104 C38,8 162,8 156,104 C152,82 134,62 104,62 C108,74 100,86 86,90 C70,92 56,96 44,104 Z" fill="' + hf + '"/>' +
         '<path d="M44,96 C38,118 50,134 44,152 C40,164 50,172 56,174 L60,168 C54,160 52,150 56,140 C60,126 52,112 53,100 Z" fill="' + hf + '"/><path d="M156,96 C162,118 150,134 156,152 C160,164 150,172 144,174 L140,168 C146,160 148,150 144,140 C140,126 148,112 147,100 Z" fill="' + hf + '"/>' + hlite};
+    case 'cola_alta': return {
+      b:headBack + '<path d="M94,26 C150,6 186,90 158,214 C150,170 146,110 106,40 Z" fill="' + hf + '"/><path d="M118,34 C150,40 168,110 154,190" stroke="' + hd + '" stroke-width="2" fill="none" opacity=".6"/>',
+      f:'<path d="M44,100 C40,12 160,12 156,100 C150,80 136,64 100,62 C64,64 50,80 44,100 Z" fill="' + hf + '"/><ellipse cx="100" cy="22" rx="12" ry="7" fill="#ff3fa4"/>' + star(100, 22, 5, 2, '#fff') + hlite};
+    case 'monos': return {
+      b:'<circle cx="54" cy="36" r="24" fill="' + hf + '"/><circle cx="146" cy="36" r="24" fill="' + hf + '"/><path d="M40,30 Q54,22 66,34 M132,34 Q146,22 160,30" stroke="' + hd + '" stroke-width="2" fill="none"/>' + headBack,
+      f:centerPart + sideLocks + '<rect x="62" y="50" width="16" height="6" rx="3" fill="#7c4dff" transform="rotate(-30 70 53)"/><rect x="122" y="50" width="16" height="6" rx="3" fill="#7c4dff" transform="rotate(30 130 53)"/>' + hlite};
+    case 'trenza_larga':
+      var tr = centerPart;
+      for (var q = 0; q < 8; q++) tr += '<ellipse cx="' + (152 - q * 2) + '" cy="' + (120 + q * 18) + '" rx="' + (13 - q * .7) + '" ry="12" fill="' + (q % 2 ? hd : hf) + '"/>';
+      return {b:headBack, f:tr + '<circle cx="136" cy="262" r="6" fill="#ff3fa4"/><path d="M136,266 L130,282 M136,266 L142,282" stroke="' + hf + '" stroke-width="4" stroke-linecap="round"/>' + hlite};
+    case 'liso_flequillo': return {
+      b:'<path d="M40,90 C34,28 166,28 160,90 L166,252 Q150,262 136,250 L134,140 L66,140 L64,250 Q50,262 34,252 Z" fill="' + hf + '"/>',
+      f:'<path d="M44,100 C38,8 162,8 156,100 L155,80 L45,80 Z" fill="' + hf + '"/><path d="M60,80 V72 M80,80 V70 M100,80 V70 M120,80 V70 M140,80 V72" stroke="' + hd + '" stroke-width="1.6"/>' + sideLocks + hlite};
+    case 'media_cola': return {
+      b:'<path d="M40,90 C34,28 166,28 160,90 L168,206 Q158,220 140,212 L134,140 L66,140 L60,212 Q42,220 32,206 Z" fill="' + hf + '"/><path d="M100,40 C126,30 140,60 128,96 C122,76 112,60 100,52 Z" fill="' + hd + '"/>',
+      f:'<path d="M44,104 C36,8 164,8 156,104 C153,86 146,72 134,64 C116,76 92,80 68,74 C56,82 48,92 44,104 Z" fill="' + hf + '"/><path d="M106,26 L94,18 L94,34 Z M106,26 L118,18 L118,34 Z" fill="#000" opacity=".75"/>' + sideLocks + hlite};
+    case 'bob': return {
+      b:'<path d="M38,92 C32,28 168,28 162,92 L164,142 Q150,152 136,144 L64,144 Q50,152 36,142 Z" fill="' + hf + '"/>',
+      f:'<path d="M44,100 C38,8 162,8 156,100 L154,82 Q100,90 46,82 Z" fill="' + hf + '"/><path d="M44,96 C40,118 42,134 46,144 L56,144 C52,128 52,112 53,100 Z M156,96 C160,118 158,134 154,144 L144,144 C148,128 148,112 147,100 Z" fill="' + hf + '"/>' + hlite};
+    case 'lateral': return {
+      b:headBack + '<path d="M60,54 C10,60 8,150 30,214 C40,180 36,120 72,80 Z" fill="' + hf + '"/><path d="M44,80 C24,110 22,160 32,200" stroke="' + hd + '" stroke-width="2" fill="none" opacity=".6"/>',
+      f:'<path d="M44,100 C40,12 160,12 156,100 C150,82 140,66 120,62 C100,64 72,70 56,82 C50,88 46,94 44,100Z" fill="' + hf + '"/><circle cx="58" cy="56" r="8" fill="#2ec4d6"/>' + star(58, 56, 4, 1.6, '#fff') + hlite};
     default: /* largo */ return {
       b:'<path d="M40,90 C34,28 166,28 160,90 L168,206 Q158,220 140,212 L134,140 L66,140 L60,212 Q42,220 32,206 Z" fill="' + hf + '"/>',
       f:'<path d="M44,104 C36,8 164,8 156,104 C153,86 146,72 134,64 C116,76 92,80 68,74 C56,82 48,92 44,104 Z" fill="' + hf + '"/>' + sideLocks + hlite};
@@ -4300,10 +4767,38 @@ function topSVG(id, sk, D){
         '<path d="M78,218 L122,218 L158,298 Q100,312 42,298 Z" fill="url(#g-pr)"/><path d="M100,222 L82,300 M100,222 L118,300" stroke="#ffd6eb" stroke-width="2" opacity=".8"/>' +
         '<path d="M72,158 Q100,148 128,158 L122,222 L78,222 Z" fill="#ff8fc7"/>' + neckV(sk) +
         '<path d="M88,222 L100,214 L112,222 L100,230Z" fill="#fff"/>' + star(70, 270, 3.5, 1.4, '#fff') + star(128, 262, 3.5, 1.4, '#fff') + star(100, 288, 3.5, 1.4, '#fff');
+    case 'crop_brillos':
+      D.push('<pattern id="pt-len" width="8" height="8" patternUnits="userSpaceOnUse"><rect width="8" height="8" fill="#d9dce8"/><circle cx="2" cy="2" r="1.6" fill="#fff"/><circle cx="6" cy="6" r="1.6" fill="#b6bccf"/></pattern>');
+      return '<path d="M86,150 L82,160 M114,150 L118,160" stroke="#d9dce8" stroke-width="4"/><path d="M74,160 Q100,154 126,160 L124,202 Q100,208 76,202 Z" fill="url(#pt-len)" stroke="#fff" stroke-width="1"/>' + star(100, 180, 8, 3.5, '#ff3fa4');
+    case 'chaqueta_cuero':
+      return sleeves('#1f1f26', true, 19) + '<path d="' + BODY + '" fill="#fff"/>' + neckV(sk) + '<path d="M68,158 Q84,150 92,152 L94,236 L72,232 Z" fill="#1f1f26"/><path d="M132,158 Q116,150 108,152 L106,236 L128,232 Z" fill="#1f1f26"/>' +
+        '<path d="M86,152 L76,176 L92,168Z M114,152 L124,176 L108,168Z" fill="#33333d"/><path d="M76,180 L86,230" stroke="#c0c4cc" stroke-width="1.5" stroke-dasharray="3 3"/><circle cx="72" cy="162" r="2" fill="#c0c4cc"/><circle cx="128" cy="162" r="2" fill="#c0c4cc"/><circle cx="66" cy="200" r="2" fill="#c0c4cc"/><circle cx="134" cy="200" r="2" fill="#c0c4cc"/><path d="M80,170 Q84,168 86,172" stroke="#666" stroke-width="2" fill="none"/>';
+    case 'corse':
+      return '<path d="M84,152 L82,162 M116,152 L118,162" stroke="#6a1b9a" stroke-width="4"/><path d="M74,160 Q100,154 126,160 L122,226 Q100,232 78,226 Z" fill="#7b2cbf"/><path d="M76,160 Q100,170 124,160 L124,166 Q100,176 76,166Z" fill="#c77dff"/>' +
+        '<path d="M94,176 L106,186 M106,176 L94,186 M94,190 L106,200 M106,190 L94,200 M94,204 L106,214 M106,204 L94,214" stroke="#ffd60a" stroke-width="1.8"/><path d="M82,172 V222 M118,172 V222" stroke="#5a189a" stroke-width="1.5"/>';
+    case 'chaqueta_escenario':
+      return sleeves('#d00000', true, 18) + '<path d="M70,158 Q100,148 130,158 L128,206 Q100,212 72,206 Z" fill="#d00000"/>' + neckV(sk) +
+        '<rect x="64" y="152" width="22" height="9" rx="3" fill="#ffc300"/><rect x="114" y="152" width="22" height="9" rx="3" fill="#ffc300"/><path d="M64,156 L60,166 M70,160 L68,168 M130,160 L132,168 M136,156 L140,166" stroke="#ffc300" stroke-width="2"/>' +
+        '<path d="M100,160 V206" stroke="#ffc300" stroke-width="2.5"/><circle cx="92" cy="172" r="2.5" fill="#ffc300"/><circle cx="92" cy="186" r="2.5" fill="#ffc300"/><circle cx="108" cy="172" r="2.5" fill="#ffc300"/><circle cx="108" cy="186" r="2.5" fill="#ffc300"/><path d="M61,214 L72,210 M139,214 L128,210" stroke="#ffc300" stroke-width="3"/>';
+    case 'hanbok':
+      return '<path d="M77,160 L61,218 M123,160 L139,218" stroke="#ffafcc" stroke-width="19" stroke-linecap="round"/><path d="M63,206 L59,220 M137,206 L141,220" stroke="#4361ee" stroke-width="16"/><path d="M65,198 L61,208 M135,198 L139,208" stroke="#ffd60a" stroke-width="14"/>' +
+        '<path d="M70,158 Q100,148 130,158 L128,196 Q100,202 72,196 Z" fill="#ffafcc"/><path d="M86,152 L104,186 L112,152" fill="none" stroke="#fff" stroke-width="5"/><path d="M104,186 Q92,200 88,222 M104,186 Q112,204 110,226" stroke="#e5383b" stroke-width="5" fill="none" stroke-linecap="round"/><circle cx="104" cy="186" r="5" fill="#e5383b"/>';
+    case 'sudadera_neon':
+      return '<path d="M74,156 Q100,178 126,156 Q122,140 100,140 Q78,140 74,156Z" fill="#8bd42a"/>' + sleeves('#a6f43c', true, 21) + '<path d="M64,158 Q100,146 136,158 L134,240 Q100,246 66,240 Z" fill="#a6f43c"/><path d="M80,186 Q100,176 120,186" stroke="#1f1f26" stroke-width="5" fill="none"/>' + star(100, 208, 12, 5, '#1f1f26') + '<path d="M66,232 L134,232" stroke="#8bd42a" stroke-width="6"/>';
+    case 'vestido_brillos':
+      D.push('<linearGradient id="g-vb" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff3b0"/><stop offset=".5" stop-color="#e8b923"/><stop offset="1" stop-color="#fff3b0"/></linearGradient>');
+      var vb = '<path d="M84,152 L82,162 M116,152 L118,162" stroke="#e8b923" stroke-width="4"/><path d="M74,160 Q100,154 126,160 L124,220 L136,268 Q100,276 64,268 L76,220 Z" fill="url(#g-vb)"/>';
+      for (var y = 170; y < 266; y += 12) for (var x = 80 + (y % 24 ? 6 : 0); x < 124; x += 12) vb += '<circle cx="' + x + '" cy="' + y + '" r="1.8" fill="#fff" opacity=".9"/>';
+      return vb + star(100, 186, 7, 3, '#fff');
+    case 'un_hombro':
+      return '<path d="M123,160 L139,218" stroke="#00b4d8" stroke-width="18" stroke-linecap="round"/><path d="M78,172 Q96,150 130,158 L126,214 Q100,220 76,214 Z" fill="#00b4d8"/><path d="M80,170 Q100,150 128,160" stroke="#90e0ef" stroke-width="3" fill="none"/>' + star(92, 192, 5, 2, '#fff') + star(112, 200, 4, 1.6, '#fff') + star(104, 180, 3, 1.2, '#fff');
+    case 'chaleco_cadenas':
+      return sleeves('#fff', false) + '<path d="' + BODY + '" fill="#fff"/>' + neckV(sk) + '<path d="M70,158 L90,154 L92,232 L73,230 Z M130,158 L110,154 L108,232 L127,230 Z" fill="#3a0ca3"/>' +
+        '<path d="M90,190 Q100,204 110,190 M90,202 Q100,218 110,202" stroke="#c0c4cc" stroke-width="2.4" fill="none" stroke-dasharray="3 2"/><rect x="77" y="200" width="9" height="7" rx="1" fill="#5a3fd6"/>';
     default: return sleeves('#ff8fc7') + '<path d="' + BODY + '" fill="#ff8fc7"/>' + neckV(sk) + '<path d="' + heart(110, 182, 4) + '" fill="#fff"/>';
   }
 }
-function isDress(id){ return id === 'princesa' || id === 'lunares'; }
+function isDress(id){ return id === 'princesa' || id === 'lunares' || id === 'vestido_brillos'; }
 
 function bottomSVG(id, D){
   var pants = 'M76,224 L124,224 L125,250 L118,314 L103,314 L100,256 L97,314 L82,314 L75,250 Z';
@@ -4320,6 +4815,13 @@ function bottomSVG(id, D){
       return '<path d="M77,224 L123,224 L120,316 L104,316 L100,258 L96,316 L80,316 Z" fill="#4c2a85"/>' + st;
     case 'tutu':
       return '<ellipse cx="100" cy="246" rx="44" ry="16" fill="#ffc2e2" opacity=".9"/><ellipse cx="100" cy="240" rx="38" ry="14" fill="#ffaad4" opacity=".95"/><ellipse cx="100" cy="232" rx="30" ry="10" fill="#ff8fc7"/>' + star(84, 244, 3, 1.2, '#fff') + star(118, 246, 3, 1.2, '#fff');
+    case 'cuero': return '<path d="' + pants + '" fill="#1f1f26"/><path d="M84,232 L86,306 M116,232 L114,306" stroke="#4a4a58" stroke-width="3" opacity=".8"/><rect x="76" y="224" width="48" height="6" fill="#33333d"/><rect x="96" y="223" width="8" height="8" rx="1" fill="#c0c4cc"/>';
+    case 'plisada': var pl = '<path d="M77,222 L123,222 L136,266 Q100,272 64,266 Z" fill="#f1ece2"/>'; for (var i = 0; i < 9; i++) pl += '<path d="M' + (80 + i * 5) + ',224 L' + (68 + i * 8) + ',268" stroke="#c9c2b2" stroke-width="1.4"/>'; return pl + '<rect x="77" y="221" width="46" height="5" fill="#1f1f26"/>';
+    case 'cargo': return '<path d="M74,224 L126,224 L128,312 L103,314 L100,256 L97,314 L72,312 Z" fill="#7f8c5a"/><rect x="76" y="262" width="14" height="16" rx="2" fill="#6b7849"/><rect x="110" y="262" width="14" height="16" rx="2" fill="#6b7849"/><path d="M76,266 H90 M110,266 H124" stroke="#59653c" stroke-width="1.5"/>';
+    case 'mini_brillos': var mb = '<path d="M77,222 L123,222 L130,258 Q100,264 70,258 Z" fill="#c0c4cc"/>'; for (var yy = 228; yy < 258; yy += 7) for (var xx = 76; xx < 126; xx += 7) mb += '<circle cx="' + (xx + (yy % 14 ? 3 : 0)) + '" cy="' + yy + '" r="1.6" fill="#fff"/>'; return mb;
+    case 'anchos': return '<path d="M76,224 L124,224 L134,314 L104,314 L100,256 L96,314 L66,314 Z" fill="#f8f9fa" stroke="#dee2e6"/><path d="M100,226 V252" stroke="#dee2e6" stroke-width="2"/>';
+    case 'chima': return '<path d="M74,212 L126,212 L156,312 Q100,324 44,312 Z" fill="#4361ee"/><path d="M86,214 L72,314 M100,214 V318 M114,214 L128,314" stroke="#3a0ca3" stroke-width="1.5" opacity=".6"/><rect x="74" y="208" width="52" height="8" rx="3" fill="#ffafcc"/>';
+    case 'shorts_cadena': return '<path d="M76,224 L124,224 L127,262 L103,264 L100,248 L97,264 L73,262 Z" fill="#4a6fb5"/><path d="M74,258 L98,260 M102,260 L126,258" stroke="#fff" stroke-width="2" stroke-dasharray="2 2"/><path d="M80,232 Q96,250 118,234" stroke="#c0c4cc" stroke-width="2.4" fill="none" stroke-dasharray="3 2"/>';
     default: return '<path d="' + pants + '" fill="#4a6fb5"/><path d="M100,226 V254" stroke="#3b5c9c" stroke-width="2"/><path d="M82,308 L97,308 M103,308 L118,308" stroke="#7d9ad6" stroke-width="3"/>';
   }
 }
@@ -4333,6 +4835,10 @@ function shoesSVG(id, sk){
       case 'bailarinas': s += '<ellipse cx="' + x + '" cy="322" rx="12" ry="7" fill="#ff8fc7"/><path d="M' + (x - 5) + ',316 L' + x + ',319 L' + (x - 5) + ',322Z M' + (x + 5) + ',316 L' + x + ',319 L' + (x + 5) + ',322Z" fill="#fff"/>'; break;
       case 'sandalias': s += '<ellipse cx="' + x + '" cy="321" rx="11" ry="6" fill="' + sk + '"/><ellipse cx="' + x + '" cy="326" rx="12" ry="4" fill="#c4874b"/><path d="M' + (x - 9) + ',318 L' + (x + 9) + ',318" stroke="#c4874b" stroke-width="3" stroke-linecap="round"/>'; break;
       case 'patines': s += '<rect x="' + (x - 8) + '" y="298" width="16" height="22" rx="4" fill="#fff" stroke="#d8d0f0"/><ellipse cx="' + x + '" cy="321" rx="12" ry="5" fill="#fff" stroke="#d8d0f0"/><rect x="' + (x - 11) + '" y="324" width="22" height="3" fill="#9aa"/><circle cx="' + (x - 7) + '" cy="331" r="3.6" fill="#ff5fa2"/><circle cx="' + x + '" cy="331" r="3.6" fill="#4dabf7"/><circle cx="' + (x + 7) + '" cy="331" r="3.6" fill="#ffd43b"/>'; break;
+      case 'botas_altas': s += '<rect x="' + (x - 9) + '" y="262" width="18" height="58" rx="5" fill="#f8f9fa" stroke="#ced4da"/><ellipse cx="' + x + '" cy="322" rx="12.5" ry="7" fill="#e9ecef" stroke="#ced4da"/><rect x="' + (x - 9) + '" y="262" width="18" height="6" rx="3" fill="#ff3fa4"/>'; break;
+      case 'plataforma': s += '<ellipse cx="' + x + '" cy="318" rx="13" ry="8" fill="#fff" stroke="#ced4da"/><rect x="' + (x - 14) + '" y="322" width="28" height="9" rx="4" fill="#ff3fa4"/><path d="M' + (x - 8) + ',316 L' + (x + 8) + ',316" stroke="#7c4dff" stroke-width="2.5"/>'; break;
+      case 'militares': s += '<rect x="' + (x - 9) + '" y="290" width="18" height="30" rx="4" fill="#1f1f26"/><ellipse cx="' + x + '" cy="322" rx="13" ry="7.5" fill="#1f1f26"/><rect x="' + (x - 13) + '" y="325" width="26" height="4" rx="2" fill="#495057"/><path d="M' + (x - 5) + ',296 L' + (x + 5) + ',300 M' + (x - 5) + ',302 L' + (x + 5) + ',306 M' + (x - 5) + ',308 L' + (x + 5) + ',312" stroke="#adb5bd" stroke-width="1.5"/>'; break;
+      case 'botines_brillo': s += '<rect x="' + (x - 8) + '" y="298" width="16" height="22" rx="4" fill="#c77dff"/><ellipse cx="' + x + '" cy="322" rx="12" ry="7" fill="#9d4edd"/><circle cx="' + (x - 3) + '" cy="306" r="1.4" fill="#fff"/><circle cx="' + (x + 3) + '" cy="312" r="1.4" fill="#fff"/><circle cx="' + x + '" cy="302" r="1.2" fill="#fff"/>'; break;
       default: s += '<ellipse cx="' + x + '" cy="322" rx="13" ry="7.5" fill="#fff" stroke="#d6cfee"/><path d="M' + (x - 12) + ',324 Q' + x + ',331 ' + (x + 12) + ',324" stroke="#ff5fa2" stroke-width="3" fill="none"/><circle cx="' + x + '" cy="318" r="1.5" fill="#7c4dff"/>';
     }
   });
@@ -4340,6 +4846,7 @@ function shoesSVG(id, sk){
 }
 
 function backSVG(id){
+  if (/^g_/.test(id || '')) return genAcc(id);
   switch (id) {
     case 'capa': return '<path d="M72,154 L128,154 L152,304 Q100,318 48,304 Z" fill="#e63950"/><path d="M80,156 L120,156 L138,296 Q100,306 62,296Z" fill="#b5172f" opacity=".35"/>';
     case 'hada': return '<g opacity=".85" stroke-width="2"><ellipse cx="58" cy="168" rx="30" ry="46" transform="rotate(-30 58 168)" fill="#bdf3ff" stroke="#7fd8ef"/><ellipse cx="142" cy="168" rx="30" ry="46" transform="rotate(30 142 168)" fill="#bdf3ff" stroke="#7fd8ef"/><ellipse cx="68" cy="228" rx="18" ry="28" transform="rotate(25 68 228)" fill="#ffd1f0" stroke="#f59ad5"/><ellipse cx="132" cy="228" rx="18" ry="28" transform="rotate(-25 132 228)" fill="#ffd1f0" stroke="#f59ad5"/></g>' + star(40, 140, 4, 1.6, '#fff') + star(162, 150, 4, 1.6, '#fff');
@@ -4359,12 +4866,15 @@ function backSVG(id){
 }
 
 function handSVG(id){
+  if (/^g_/.test(id || '')) return genAcc(id);
   switch (id) {
     case 'varita': return '<path d="M143,234 L160,182" stroke="#6b4423" stroke-width="4" stroke-linecap="round"/>' + star(162, 176, 11, 5, '#ffd34d', 'stroke="#f2a900" stroke-width="1.5"') + star(178, 160, 3, 1.2, '#fff6a8') + star(150, 160, 2.5, 1, '#fff6a8');
     case 'globo': return '<path d="M141,232 Q156,200 163,140" stroke="#888" stroke-width="1.5" fill="none"/><ellipse cx="164" cy="116" rx="18" ry="22" fill="#ff5f7e"/><path d="M160,137 L168,137 L164,142Z" fill="#ff5f7e"/><ellipse cx="158" cy="108" rx="5" ry="8" fill="#fff" opacity=".5"/>';
     case 'helado': return '<path d="M133,214 L149,214 L141,246 Z" fill="#e7a95b"/><path d="M136,220 L146,232 M146,220 L137,232" stroke="#c98a3b" stroke-width="1.3"/><circle cx="141" cy="206" r="10" fill="#ff9ccc"/><circle cx="141" cy="194" r="8" fill="#8ce99a"/><circle cx="143" cy="185" r="3.5" fill="#e03131"/>';
     case 'bolso': return '<path d="M136,232 Q148,224 156,240" stroke="#c2185b" stroke-width="3" fill="none"/><rect x="134" y="238" width="32" height="25" rx="7" fill="#ff7eb6"/><circle cx="150" cy="246" r="3" fill="#ffd34d"/>';
     case 'osito': return '<g fill="#b07a4f"><circle cx="148" cy="232" r="5"/><circle cx="166" cy="232" r="5"/><circle cx="157" cy="241" r="11"/><ellipse cx="157" cy="260" rx="11" ry="13"/></g><ellipse cx="157" cy="245" rx="5" ry="3.5" fill="#e6c3a0"/><circle cx="153" cy="239" r="1.5" fill="#2b1b1b"/><circle cx="161" cy="239" r="1.5" fill="#2b1b1b"/><path d="' + heart(157, 260, 4) + '" fill="#ff7eb6"/>';
+    case 'lightstick': return '<rect x="137" y="206" width="8" height="34" rx="3" fill="#f8f9fa" stroke="#ced4da"/><circle cx="141" cy="194" r="16" fill="#ff3fa4" opacity=".25"/><circle cx="141" cy="194" r="11" fill="#ffd6ec" stroke="#ff3fa4" stroke-width="2"/><path d="' + heart(141, 196, 5) + '" fill="#ff3fa4"/>';
+    case 'abanico': return '<path d="M141,232 L122,190 A40,40 0 0 1 162,184 Z" fill="#ffafcc" stroke="#e5383b" stroke-width="1.5"/><path d="M141,232 L130,188 M141,232 L141,184 M141,232 L152,186" stroke="#e5383b" stroke-width="1"/>';
     case 'microfono': return '<rect x="137" y="214" width="8" height="30" rx="3" fill="#333"/><circle cx="141" cy="207" r="9" fill="#c0c4cc"/><path d="M134,204 H148 M134,209 H148 M138,199 V215 M144,199 V215" stroke="#9aa0aa" stroke-width="1"/>';
     case 'libro': return '<path d="M124,198 L141,204 L158,198 L158,226 L141,232 L124,226Z" fill="#fff" stroke="#c38bff" stroke-width="2"/><path d="M141,204 V232" stroke="#c38bff" stroke-width="2"/><path d="M128,208 L137,211 M128,214 L137,217 M145,211 L154,208 M145,217 L154,214" stroke="#bbb" stroke-width="1.5"/>' + star(149, 222, 3, 1.2, '#ffd34d');
     case 'balon':
@@ -4378,16 +4888,61 @@ function handSVG(id){
   }
 }
 function neckSVG(id){
+  if (/^g_/.test(id || '')) return genAcc(id);
   switch (id) {
     case 'perlas': var p = ''; for (var i = 0; i <= 8; i++) { var t = i / 8, x = 84 + 32 * t, y = 152 + 26 * t * (1 - t); p += '<circle cx="' + x.toFixed(1) + '" cy="' + y.toFixed(1) + '" r="2.8" fill="#fff" stroke="#e3e3ef"/>'; } return p;
     case 'bufanda': return '<path d="M76,146 Q100,164 124,146 L126,160 Q100,176 74,160 Z" fill="#e03131"/><rect x="106" y="160" width="14" height="34" rx="4" fill="#c92a2a"/><path d="M108,190 V196 M113,190 V196 M118,190 V196" stroke="#fff" stroke-width="1.5"/>';
     case 'pajarita': return '<path d="M100,158 L86,150 L86,166 Z M100,158 L114,150 L114,166 Z" fill="#7c4dff"/><circle cx="100" cy="158" r="4" fill="#5b2fd6"/>';
     case 'colgante': return '<path d="M86,152 Q100,172 114,152" stroke="#f2c14e" stroke-width="1.5" fill="none"/><path d="' + heart(100, 170, 6) + '" fill="#ff4d8d" stroke="#f2c14e" stroke-width="1.5"/>';
+    case 'gargantilla': return '<path d="M84,148 Q100,158 116,148" stroke="#1f1f26" stroke-width="5" fill="none"/>' + star(100, 158, 5, 2, '#c0c4cc');
+    case 'cadena': return '<path d="M84,150 Q100,178 116,150" stroke="#c0c4cc" stroke-width="2.4" fill="none" stroke-dasharray="3 2"/><path d="' + heart(100, 176, 5) + '" fill="#c0c4cc"/>';
     case 'medalla': return '<path d="M88,150 L100,178 L112,150" stroke="#4dabf7" stroke-width="6" fill="none"/><circle cx="100" cy="184" r="10" fill="#ffd34d" stroke="#e0a800" stroke-width="2"/>' + star(100, 184, 5, 2.2, '#fff');
     default: return '';
   }
 }
+/* ---- accesorios generados: familia × dibujo (g_<familia>_<dibujo>) ---- */
+function iconoA(n, x, y, r){
+  var R = function(v){ return (+v).toFixed(1); };
+  switch (n) {
+    case 'corazon': return '<path d="' + heart(x, y + r * .15, r * .95) + '" fill="#ff4d8d" stroke="#c9184a" stroke-width="1"/>';
+    case 'estrella': return star(x, y, r, r * .45, '#ffd60a', 'stroke="#f4a100" stroke-width="1"');
+    case 'flor': var fl = ''; for (var i = 0; i < 5; i++){ var a = i * 1.2566 - 1.57; fl += '<circle cx="' + R(x + Math.cos(a) * r * .55) + '" cy="' + R(y + Math.sin(a) * r * .55) + '" r="' + R(r * .45) + '" fill="#ff8fc7"/>'; } return fl + '<circle cx="' + x + '" cy="' + y + '" r="' + R(r * .35) + '" fill="#ffd60a"/>';
+    case 'luna': return '<path d="M' + x + ',' + R(y - r) + ' A' + r + ',' + r + ' 0 1 0 ' + x + ',' + R(y + r) + ' A' + R(r * .7) + ',' + r + ' 0 1 1 ' + x + ',' + R(y - r) + ' Z" fill="#ffe066" stroke="#f4a100" stroke-width="1"/>';
+    case 'mariposa': return '<g fill="#9d4edd"><ellipse cx="' + R(x - r * .5) + '" cy="' + R(y - r * .3) + '" rx="' + R(r * .5) + '" ry="' + R(r * .55) + '"/><ellipse cx="' + R(x + r * .5) + '" cy="' + R(y - r * .3) + '" rx="' + R(r * .5) + '" ry="' + R(r * .55) + '"/></g><g fill="#c77dff"><ellipse cx="' + R(x - r * .4) + '" cy="' + R(y + r * .45) + '" rx="' + R(r * .35) + '" ry="' + R(r * .4) + '"/><ellipse cx="' + R(x + r * .4) + '" cy="' + R(y + r * .45) + '" rx="' + R(r * .35) + '" ry="' + R(r * .4) + '"/></g><rect x="' + R(x - r * .1) + '" y="' + R(y - r * .6) + '" width="' + R(r * .2) + '" height="' + R(r * 1.4) + '" rx="1" fill="#3c096c"/>';
+    case 'cereza': return '<path d="M' + R(x - r * .4) + ',' + R(y + r * .2) + ' Q' + x + ',' + R(y - r * .9) + ' ' + R(x + r * .3) + ',' + R(y - r) + ' M' + R(x + r * .45) + ',' + R(y + r * .25) + ' Q' + R(x + r * .4) + ',' + R(y - r * .5) + ' ' + R(x + r * .3) + ',' + R(y - r) + '" stroke="#2d6a4f" stroke-width="' + R(r * .14 + .6) + '" fill="none"/><circle cx="' + R(x - r * .45) + '" cy="' + R(y + r * .5) + '" r="' + R(r * .45) + '" fill="#d00000"/><circle cx="' + R(x + r * .45) + '" cy="' + R(y + r * .55) + '" r="' + R(r * .45) + '" fill="#e5383b"/>';
+    case 'nota': return '<ellipse cx="' + R(x - r * .35) + '" cy="' + R(y + r * .55) + '" rx="' + R(r * .45) + '" ry="' + R(r * .35) + '" fill="#3a0ca3"/><path d="M' + R(x + r * .08) + ',' + R(y + r * .5) + ' V' + R(y - r * .9) + ' Q' + R(x + r * .7) + ',' + R(y - r * .5) + ' ' + R(x + r * .6) + ',' + R(y - r * .1) + '" stroke="#3a0ca3" stroke-width="' + R(r * .2 + .5) + '" fill="none"/>';
+    case 'rayo': return '<path d="M' + R(x + r * .2) + ',' + R(y - r) + ' L' + R(x - r * .55) + ',' + R(y + r * .15) + ' L' + R(x - r * .05) + ',' + R(y + r * .15) + ' L' + R(x - r * .25) + ',' + R(y + r) + ' L' + R(x + r * .55) + ',' + R(y - r * .2) + ' L' + R(x + r * .05) + ',' + R(y - r * .2) + ' Z" fill="#ffd60a" stroke="#f4a100" stroke-width="1"/>';
+    case 'corona': return '<path d="M' + R(x - r) + ',' + R(y + r * .6) + ' L' + R(x - r) + ',' + R(y - r * .6) + ' L' + R(x - r * .5) + ',' + y + ' L' + x + ',' + R(y - r * .8) + ' L' + R(x + r * .5) + ',' + y + ' L' + R(x + r) + ',' + R(y - r * .6) + ' L' + R(x + r) + ',' + R(y + r * .6) + ' Z" fill="#ffc300" stroke="#e09100" stroke-width="1"/>';
+    case 'diamante': return '<path d="M' + R(x - r) + ',' + R(y - r * .3) + ' L' + R(x - r * .5) + ',' + R(y - r * .8) + ' L' + R(x + r * .5) + ',' + R(y - r * .8) + ' L' + R(x + r) + ',' + R(y - r * .3) + ' L' + x + ',' + R(y + r) + ' Z" fill="#90e0ef" stroke="#0096c7" stroke-width="1"/><path d="M' + R(x - r) + ',' + R(y - r * .3) + ' H' + R(x + r) + '" stroke="#0096c7" stroke-width=".8"/>';
+    case 'nube': return '<g fill="#fff" stroke="#adb5bd" stroke-width="1"><circle cx="' + R(x - r * .45) + '" cy="' + R(y + r * .15) + '" r="' + R(r * .45) + '"/><circle cx="' + R(x + r * .45) + '" cy="' + R(y + r * .15) + '" r="' + R(r * .45) + '"/><circle cx="' + x + '" cy="' + R(y - r * .2) + '" r="' + R(r * .55) + '"/></g><rect x="' + R(x - r * .5) + '" y="' + R(y) + '" width="' + R(r) + '" height="' + R(r * .55) + '" fill="#fff"/>';
+    case 'sol': var so = ''; for (var k = 0; k < 8; k++){ var b = k * .785; so += '<path d="M' + R(x + Math.cos(b) * r * .6) + ',' + R(y + Math.sin(b) * r * .6) + ' L' + R(x + Math.cos(b) * r) + ',' + R(y + Math.sin(b) * r) + '" stroke="#ff9f1c" stroke-width="' + R(r * .15 + .5) + '" stroke-linecap="round"/>'; } return so + '<circle cx="' + x + '" cy="' + y + '" r="' + R(r * .5) + '" fill="#ffd60a"/>';
+    case 'fresa': return '<path d="M' + R(x - r * .8) + ',' + R(y - r * .3) + ' Q' + x + ',' + R(y - r * .6) + ' ' + R(x + r * .8) + ',' + R(y - r * .3) + ' Q' + R(x + r * .6) + ',' + R(y + r * .6) + ' ' + x + ',' + R(y + r) + ' Q' + R(x - r * .6) + ',' + R(y + r * .6) + ' ' + R(x - r * .8) + ',' + R(y - r * .3) + ' Z" fill="#e5383b"/><path d="M' + R(x - r * .5) + ',' + R(y - r * .45) + ' L' + x + ',' + R(y - r) + ' L' + R(x + r * .5) + ',' + R(y - r * .45) + ' Z" fill="#40916c"/><circle cx="' + R(x - r * .3) + '" cy="' + R(y + r * .05) + '" r="' + R(r * .07 + .3) + '" fill="#ffe066"/><circle cx="' + R(x + r * .3) + '" cy="' + R(y + r * .1) + '" r="' + R(r * .07 + .3) + '" fill="#ffe066"/><circle cx="' + x + '" cy="' + R(y + r * .5) + '" r="' + R(r * .07 + .3) + '" fill="#ffe066"/>';
+    case 'lazo': return '<path d="M' + x + ',' + y + ' L' + R(x - r) + ',' + R(y - r * .6) + ' L' + R(x - r) + ',' + R(y + r * .6) + ' Z M' + x + ',' + y + ' L' + R(x + r) + ',' + R(y - r * .6) + ' L' + R(x + r) + ',' + R(y + r * .6) + ' Z" fill="#ff4f9a"/><circle cx="' + x + '" cy="' + y + '" r="' + R(r * .28) + '" fill="#d81b72"/>';
+    case 'gato': return '<path d="M' + R(x - r * .8) + ',' + R(y - r * .2) + ' L' + R(x - r * .7) + ',' + R(y - r) + ' L' + R(x - r * .2) + ',' + R(y - r * .55) + ' Z M' + R(x + r * .8) + ',' + R(y - r * .2) + ' L' + R(x + r * .7) + ',' + R(y - r) + ' L' + R(x + r * .2) + ',' + R(y - r * .55) + ' Z" fill="#ff9f43"/><circle cx="' + x + '" cy="' + R(y + r * .1) + '" r="' + R(r * .75) + '" fill="#ff9f43"/><circle cx="' + R(x - r * .3) + '" cy="' + y + '" r="' + R(r * .1 + .3) + '" fill="#222"/><circle cx="' + R(x + r * .3) + '" cy="' + y + '" r="' + R(r * .1 + .3) + '" fill="#222"/><circle cx="' + x + '" cy="' + R(y + r * .3) + '" r="' + R(r * .08 + .3) + '" fill="#ff4d8d"/>';
+    default: return ['#ff595e', '#ffca3a', '#8ac926', '#1982c4'].map(function(c, i){ var rr = r * (1 - i * .2); return '<path d="M' + R(x - rr) + ',' + R(y + r * .4) + ' A' + R(rr) + ',' + R(rr) + ' 0 0 1 ' + R(x + rr) + ',' + R(y + r * .4) + '" stroke="' + c + '" stroke-width="' + R(r * .2 + .5) + '" fill="none"/>'; }).join('');
+  }
+}
+function genAcc(id){
+  var p = id.split('_'), fm = p[1], n = p[2], I = function(x, y, r){ return iconoA(n, x, y, r); };
+  switch (fm) {
+    case 'hq': return '<rect x="56" y="62" width="18" height="3.5" rx="1.7" fill="#adb5bd" transform="rotate(-20 65 64)"/><rect x="126" y="62" width="18" height="3.5" rx="1.7" fill="#adb5bd" transform="rotate(20 135 64)"/>' + I(64, 56, 9) + I(136, 56, 9);
+    case 'dd': return '<path d="M48,78 Q100,26 152,78" stroke="#ff8fc7" stroke-width="6" fill="none" stroke-linecap="round"/>' + I(100, 34, 15);
+    case 'gf': return '<path d="M80,48 L100,2 L120,48 Z" fill="#4cc9f0"/><path d="M85,38 L115,38 M90,26 L110,26 M95,14 L105,14" stroke="#fff" stroke-width="3"/><ellipse cx="100" cy="48" rx="22" ry="5" fill="#3a86ff"/>' + I(100, -2, 9);
+    case 'pd': return '<path d="M47,108 V118 M153,108 V118" stroke="#e8b923" stroke-width="1.5"/>' + I(47, 124, 7) + I(153, 124, 7);
+    case 'pg': return I(136, 117, 8) + I(64, 118, 5);
+    case 'ga': return '<g opacity=".55">' + I(78, 98, 18) + I(122, 98, 18) + '</g><path d="M92,96 Q100,90 108,96" stroke="#3a2a52" stroke-width="3" fill="none"/><path d="M60,94 L48,92 M140,94 L152,92" stroke="#3a2a52" stroke-width="3"/>';
+    case 'cl': return '<path d="M84,150 Q100,176 116,150" stroke="#e8b923" stroke-width="1.6" fill="none"/>' + I(100, 178, 8);
+    case 'cg': return '<path d="M84,148 Q100,158 116,148" stroke="#1f1f26" stroke-width="5" fill="none"/>' + I(100, 160, 5.5);
+    case 'bs': return '<path d="M136,232 Q148,222 158,240" stroke="#6c757d" stroke-width="3" fill="none"/><rect x="134" y="238" width="34" height="26" rx="7" fill="#f8f9fa" stroke="#ced4da"/>' + I(151, 251, 8);
+    case 'vr': return '<path d="M143,234 L160,184" stroke="#e8b923" stroke-width="4" stroke-linecap="round"/>' + I(162, 174, 12) + star(178, 160, 3, 1.2, '#fff6a8') + star(150, 160, 2.5, 1, '#fff6a8');
+    case 'pl': return '<path d="M52,222 Q59,227 66,222 M134,222 Q141,227 148,222" stroke="#e8b923" stroke-width="3" fill="none"/>' + I(59, 218, 5) + I(141, 218, 5);
+    case 'al': return '<g opacity=".85">' + I(50, 182, 34) + I(150, 182, 34) + '</g>';
+    case 'cp': return '<path d="M72,154 L128,154 L152,304 Q100,318 48,304 Z" fill="#5a189a"/>' + I(56, 290, 9) + I(144, 290, 9) + I(100, 306, 8);
+  }
+  return '';
+}
 function headItemSVG(id){
+  if (/^g_/.test(id || '')) return genAcc(id);
   switch (id) {
     case 'gorra': return '<path d="M50,72 C48,24 152,24 150,72 Z" fill="#ff4d6d"/><path d="M40,74 Q100,60 160,74 Q164,84 152,84 Q100,74 48,84 Q36,84 40,74Z" fill="#d61f45"/><circle cx="100" cy="28" r="5" fill="#d61f45"/>' + star(100, 52, 8, 3.5, '#fff');
     case 'corona': return '<path d="M68,48 L64,14 L84,30 L100,6 L116,30 L136,14 L132,48 Z" fill="#ffd34d" stroke="#e0a800" stroke-width="2" stroke-linejoin="round"/><rect x="67" y="42" width="66" height="8" rx="3" fill="#f2b705"/><circle cx="100" cy="34" r="5" fill="#ff3b5c"/><circle cx="80" cy="38" r="3.5" fill="#4dabf7"/><circle cx="120" cy="38" r="3.5" fill="#51cf66"/>';
@@ -4409,6 +4964,10 @@ function headItemSVG(id){
     case 'explorador': return '<ellipse cx="100" cy="52" rx="72" ry="12" fill="#d9b77a"/><path d="M62,52 C60,12 140,12 138,52Z" fill="#e8c991"/><rect x="62" y="40" width="76" height="9" fill="#8b5a2b"/>';
     case 'astronauta': return '<ellipse cx="100" cy="150" rx="40" ry="9" fill="#cfd6e3"/><circle cx="100" cy="90" r="70" fill="#bfe9ff" fill-opacity=".22" stroke="#eef2f8" stroke-width="6"/><path d="M58,46 Q76,30 98,26" stroke="#fff" stroke-width="5" fill="none" stroke-linecap="round" opacity=".85"/>' + star(150, 38, 4, 1.6, '#fff');
     case 'birrete': return '<path d="M68,40 L68,60 Q100,70 132,60 L132,40 Z" fill="#2b2b3a"/><path d="M100,14 L164,34 L100,54 L36,34Z" fill="#3a3a4f"/><path d="M100,34 L150,44 L150,66" stroke="#ffd34d" stroke-width="2.5" fill="none"/><circle cx="100" cy="34" r="3" fill="#ffd34d"/><circle cx="150" cy="68" r="4" fill="#ffd34d"/>';
+    case 'cascomic': return '<path d="M46,96 C40,18 160,18 154,96" stroke="#2b2b3a" stroke-width="5" fill="none"/><rect x="38" y="84" width="14" height="24" rx="7" fill="#2b2b3a"/><rect x="148" y="84" width="14" height="24" rx="7" fill="#2b2b3a"/><path d="M45,104 Q52,128 78,128" stroke="#2b2b3a" stroke-width="3" fill="none"/><ellipse cx="80" cy="128" rx="5" ry="3.5" fill="#495057"/>';
+    case 'pinzas': return star(60, 58, 7, 3, '#ffd60a') + star(72, 50, 6, 2.6, '#ff3fa4') + star(140, 58, 7, 3, '#2ec4d6') + '<rect x="122" y="46" width="14" height="4" rx="2" fill="#c77dff" transform="rotate(25 129 48)"/>';
+    case 'diadema_brillos': var db = '<path d="M50,76 Q100,22 150,76" stroke="#e8b923" stroke-width="6" fill="none"/>'; for (var k = 0; k < 7; k++){ var an = Math.PI + (k + 1) * Math.PI / 8; db += '<circle cx="' + (100 + 52 * Math.cos(an)).toFixed(1) + '" cy="' + (78 + 44 * Math.sin(an)).toFixed(1) + '" r="3.2" fill="' + ['#fff','#ff3fa4','#fff','#2ec4d6','#fff','#ff3fa4','#fff'][k] + '"/>'; } return db;
+    case 'cinta': return '<path d="M44,72 Q100,44 156,72 L156,82 Q100,54 44,82 Z" fill="#ff3fa4"/>' + star(100, 60, 6, 2.6, '#fff');
     case 'tiara': return '<path d="M64,58 Q100,32 136,58 L132,62 Q100,40 68,62 Z" fill="#d6deea" stroke="#9aa9c2" stroke-width="1"/><path d="M100,24 L107,44 L93,44Z" fill="#eef3ff" stroke="#9aa9c2"/><path d="M80,36 L84,48 L76,49Z M120,36 L124,49 L116,48Z" fill="#eef3ff" stroke="#9aa9c2"/><circle cx="100" cy="40" r="4" fill="#ff4d8d"/>';
     default: return '';
   }
@@ -4417,11 +4976,13 @@ function faceUnderSVG(id){
   switch (id) {
     case 'pecas': var s = ''; [[64,112],[70,116],[62,118],[69,121],[58,114]].forEach(function(p){ s += '<circle cx="' + p[0] + '" cy="' + p[1] + '" r="1.6" fill="#b86b4b" opacity=".75"/><circle cx="' + (200 - p[0]) + '" cy="' + p[1] + '" r="1.6" fill="#b86b4b" opacity=".75"/>'; }); return s;
     case 'estrellitas': return star(64, 116, 5, 2, '#ffcc33') + star(136, 116, 5, 2, '#ffcc33') + star(56, 108, 2.6, 1, '#ffcc33') + star(144, 108, 2.6, 1, '#ffcc33');
+    case 'escenario': return star(60, 112, 4, 1.6, '#c77dff') + star(140, 112, 4, 1.6, '#c77dff') + '<circle cx="68" cy="118" r="1.5" fill="#fff"/><circle cx="132" cy="118" r="1.5" fill="#fff"/><circle cx="56" cy="104" r="1.3" fill="#ffd60a"/><circle cx="144" cy="104" r="1.3" fill="#ffd60a"/><path d="M70,104 l-3,3 l3,3 l3,-3z M130,104 l-3,3 l3,3 l3,-3z" fill="#ff3fa4"/>';
     case 'antifaz': return '<path d="M46,92 Q60,78 100,88 Q140,78 154,92 Q152,114 124,114 Q108,112 100,104 Q92,112 76,114 Q48,114 46,92Z" fill="#7c3aed"/>';
     default: return '';
   }
 }
 function faceOverSVG(id){
+  if (/^g_/.test(id || '')) return genAcc(id);
   switch (id) {
     case 'redondas': return '<g fill="#ffffff22" stroke="#3a2a52" stroke-width="3"><circle cx="78" cy="98" r="17"/><circle cx="122" cy="98" r="17"/></g><path d="M95,96 Q100,92 105,96 M61,96 L48,92 M139,96 L152,92" stroke="#3a2a52" stroke-width="3" fill="none"/>';
     case 'sol': return '<rect x="57" y="86" width="40" height="25" rx="10" fill="#1f1f2e"/><rect x="103" y="86" width="40" height="25" rx="10" fill="#1f1f2e"/><path d="M97,93 H103 M57,92 L46,90 M143,92 L154,90" stroke="#1f1f2e" stroke-width="3"/><path d="M64,92 L72,92 M110,92 L118,92" stroke="#fff" stroke-width="2.4" opacity=".6"/>';
@@ -4575,24 +5136,30 @@ const NOMV = v => v === 0 ? 'Original' : v >= 109 ? ['Negro','Gris','Blanco'][v 
 /* [id, nombre, precio]  (precio -1 = especial) */
 const ITEMS = {
   skin:[['s1','Muy clara',0],['s2','Clara',0],['s3','Dorada',0],['s4','Morena',0],['s5','Oscura',0],['s6','Muy oscura',0]],
-  hair:[['largo','Largo',0],['corto','Corto',0],['lado','Raya al lado',0],['rapado','Rapado',0],['despeinado','Despeinado',30],['flequillo','Media melena',0],['coletas','Coletas',30],['cola','Cola de caballo',35],['mono','Moño',30],['rizos','Rizos',40],['pinchos','De punta',40],['trenzas','Trenzas',50],['ondas','Ondas de princesa',60]],
-  hcol:[['castano','Castaño',0],['negro','Negro',0],['rubio','Rubio',0],['pelirrojo','Pelirrojo',20],['rosa','Rosa',40],['azul','Azul',40],['morado','Morado',40],['menta','Menta',40],['plata','Plata',50],['arcoiris','Arcoíris',90]],
+  hair:[['largo','Largo',0],['corto','Corto',0],['lado','Raya al lado',0],['rapado','Rapado',0],['despeinado','Despeinado',30],['flequillo','Media melena',0],['coletas','Coletas',30],['cola','Cola de caballo',35],['mono','Moño',30],['rizos','Rizos',40],['pinchos','De punta',40],['trenzas','Trenzas',50],['ondas','Ondas de princesa',60],['cola_alta','Coleta alta',60],['monos','Moños dobles',60],['trenza_larga','Trenza larga',70],['liso_flequillo','Liso con flequillo',50],['media_cola','Media coleta',50],['bob','Melenita',40],['lateral','Coleta de lado',50]],
+  hcol:[['castano','Castaño',0],['negro','Negro',0],['rubio','Rubio',0],['pelirrojo','Pelirrojo',20],['rosa','Rosa',40],['azul','Azul',40],['morado','Morado',40],['menta','Menta',40],['plata','Plata',50],['arcoiris','Arcoíris',90],['lila','Lila',40],['fucsia','Fucsia',40],['turquesa','Turquesa',40],['dorado','Dorado',50],['blanco','Blanco',50],['granate','Granate',40],['neon','Verde neón',60]],
   eyes:[['grandes','Grandes',0],['redondos','Redondos',0],['alegres','Alegres',0],['gato','De gato',30],['dormilones','Dormilones',30],['guino','Guiño',40],['brillo','Brillantes',40],['estrellas','Estrellas',60],['corazon','Corazones',60]],
   ecol:[['cafe','Marrón',0],['azul','Azul',0],['verde','Verde',0],['miel','Miel',20],['gris','Gris',20],['violeta','Violeta',40],['turquesa','Turquesa',40],['rubi','Rubí',50]],
   brows:[['suaves','Suaves',0],['gruesas','Gruesas',0],['arqueadas','Arqueadas',15],['finas','Finas',15],['enfado','Enfadadas',15]],
   mouth:[['sonrisa','Sonrisa',0],['abierta','Contenta',0],['timida','Tímida',0],['gatito','Gatito',25],['lengua','Lengua fuera',25],['sorpresa','¡Oh!',20],['dientes','Sonrisón',30],['risa','Risa',30],['beso','Besito',35]],
-  top:[['cam_rosa','Camiseta rosa',0],['cam_azul','Camiseta azul',0],['cam_amarilla','Camiseta sol',20],['estrella','Top de estrella',50],['rayas','Jersey de rayas',40],['sudadera','Sudadera',60],['jersey','Jersey de corazón',60],['chaqueta','Chaqueta vaquera',80],['heroe','Traje de superhéroe',120],['lunares','Vestido de lunares',100],['princesa','Vestido de princesa',150]],
-  bottom:[['vaqueros','Vaqueros',0],['shorts','Pantalón corto',0],['falda','Falda',30],['chandal','Chándal',40],['escocesa','Falda escocesa',50],['leggings','Mallas de estrellas',50],['tutu','Tutú',60]],
-  shoes:[['deportivas','Deportivas',0],['sandalias','Sandalias',30],['botas','Botas',40],['lluvia','Katiuskas',40],['bailarinas','Bailarinas',50],['patines','Patines',90]],
-  head:[['none','Nada',0],['lazo','Lazo',30],['gorra','Gorra',40],['gorro','Gorro de lana',40],['flores','Corona de flores',50],['gato','Orejas de gato',60],['conejo','Orejas de conejo',60],['auriculares','Auriculares',70],['bruja','Sombrero de bruja',80],['tiara','Tiara',100],['corona','Corona',150],['oso','Orejas de oso',60],['explorador','Sombrero de explorador',70],['astronauta','Casco de astronauta',100],['birrete','Birrete',70]],
-  face:[['none','Nada',0],['pecas','Pecas',20],['estrellitas','Estrellitas',30],['redondas','Gafas redondas',40],['sol','Gafas de sol',50],['corazon','Gafas de corazón',60],['antifaz','Antifaz',70],['sabio','Gafas de sabio',60]],
-  neck:[['none','Nada',0],['pajarita','Pajarita',30],['bufanda','Bufanda',40],['colgante','Colgante',50],['medalla','Medalla',60],['perlas','Collar de perlas',80]],
-  hand:[['none','Nada',0],['flor','Flor',20],['helado','Helado',25],['globo','Globo',30],['bolso','Bolso',60],['microfono','Micrófono',60],['osito','Osito',70],['varita','Varita mágica',80],['libro','Libro de cuentos',50],['balon','Balón',40],['calculadora','Calculadora',40]],
+  top:[['cam_rosa','Camiseta rosa',0],['cam_azul','Camiseta azul',0],['cam_amarilla','Camiseta sol',20],['estrella','Top de estrella',50],['rayas','Jersey de rayas',40],['sudadera','Sudadera',60],['jersey','Jersey de corazón',60],['chaqueta','Chaqueta vaquera',80],['heroe','Traje de superhéroe',120],['lunares','Vestido de lunares',100],['princesa','Vestido de princesa',150],['crop_brillos','Top de brillos',90],['chaqueta_cuero','Chaqueta de cuero',110],['corse','Corsé morado',100],['chaqueta_escenario','Chaqueta de escenario',130],['hanbok','Chaqueta coreana',120],['sudadera_neon','Sudadera neón',80],['vestido_brillos','Vestido de lentejuelas',150],['un_hombro','Top de un hombro',90],['chaleco_cadenas','Chaleco con cadenas',100]],
+  bottom:[['vaqueros','Vaqueros',0],['shorts','Pantalón corto',0],['falda','Falda',30],['chandal','Chándal',40],['escocesa','Falda escocesa',50],['leggings','Mallas de estrellas',50],['tutu','Tutú',60],['cuero','Pantalón de cuero',80],['plisada','Falda plisada',60],['cargo','Pantalón cargo',60],['mini_brillos','Minifalda de brillos',80],['anchos','Pantalón ancho',50],['chima','Falda coreana larga',100],['shorts_cadena','Shorts con cadena',70]],
+  shoes:[['deportivas','Deportivas',0],['sandalias','Sandalias',30],['botas','Botas',40],['lluvia','Katiuskas',40],['bailarinas','Bailarinas',50],['patines','Patines',90],['botas_altas','Botas altas',90],['plataforma','Zapatillas plataforma',70],['militares','Botas negras',70],['botines_brillo','Botines de brillos',80]],
+  head:[['none','Nada',0],['lazo','Lazo',30],['gorra','Gorra',40],['gorro','Gorro de lana',40],['flores','Corona de flores',50],['gato','Orejas de gato',60],['conejo','Orejas de conejo',60],['auriculares','Auriculares',70],['bruja','Sombrero de bruja',80],['tiara','Tiara',100],['corona','Corona',150],['oso','Orejas de oso',60],['explorador','Sombrero de explorador',70],['astronauta','Casco de astronauta',100],['birrete','Birrete',70],['cascomic','Micrófono de diadema',90],['pinzas','Horquillas de estrellas',40],['diadema_brillos','Diadema de brillos',70],['cinta','Cinta de pelo',30]],
+  face:[['none','Nada',0],['pecas','Pecas',20],['estrellitas','Estrellitas',30],['redondas','Gafas redondas',40],['sol','Gafas de sol',50],['corazon','Gafas de corazón',60],['antifaz','Antifaz',70],['sabio','Gafas de sabio',60],['escenario','Brillos de escenario',50]],
+  neck:[['none','Nada',0],['pajarita','Pajarita',30],['bufanda','Bufanda',40],['colgante','Colgante',50],['medalla','Medalla',60],['perlas','Collar de perlas',80],['gargantilla','Gargantilla',40],['cadena','Cadena',50]],
+  hand:[['none','Nada',0],['flor','Flor',20],['helado','Helado',25],['globo','Globo',30],['bolso','Bolso',60],['microfono','Micrófono',60],['osito','Osito',70],['varita','Varita mágica',80],['libro','Libro de cuentos',50],['balon','Balón',40],['calculadora','Calculadora',40],['lightstick','Barra de luz',80],['abanico','Abanico',50]],
   back:[['none','Nada',0],['mochila','Mochila',50],['capa','Capa',80],['hada','Alas de hada',120],['mariposa','Alas de mariposa',130],['angel','Alas de ángel',140],['capadorada','Capa dorada',150],['cohete','Mochila cohete',150]],
   bg:[['habitacion','Mi cuarto',0],['parque','Parque',40],['playa','Playa',50],['nieve','Nieve',60],['arcoiris','Arcoíris',80],['mar','Fondo del mar',80],['espacio','Espacio',100],['castillo','Castillo',120]],
   esp:[['gato','Gatito',0],['perro','Perrito',0],['conejo','Conejito',30],['pollito','Pollito',30],['panda','Panda',40],['dragon','Dragoncito',60]],
   pacc:[['none','Nada',0],['lazo','Lazo',30],['pajarita','Pajarita',30],['gafas','Gafas',40],['fiesta','Gorro de fiesta',40],['corona','Corona',80]]
 };
+/* 208 accesorios más: cada familia con 16 dibujos */
+(function(){
+  var IC = [['corazon','corazón'],['estrella','estrella'],['flor','flor'],['luna','luna'],['mariposa','mariposa'],['cereza','cerezas'],['nota','nota musical'],['rayo','rayo'],['corona','corona'],['diamante','diamante'],['nube','nube'],['sol','sol'],['fresa','fresa'],['lazo','lazo'],['gato','gatito'],['arcoiris','arcoíris']];
+  var FAM = [['hq','head','Horquillas',30],['dd','head','Diadema',40],['gf','head','Gorrito de fiesta',45],['pd','face','Pendientes',40],['pg','face','Pegatina',20],['ga','face','Gafas',50],['cl','neck','Collar',40],['cg','neck','Gargantilla',35],['bs','hand','Bolso',55],['vr','hand','Varita',60],['pl','hand','Pulseras',35],['al','back','Alas',90],['cp','back','Capa',70]];
+  FAM.forEach(function(f){ IC.forEach(function(c, i){ ITEMS[f[1]].push(['g_' + f[0] + '_' + c[0], f[2] + ' de ' + c[1], f[3] + (i % 4) * 5]); }); });
+})();
 const CATSA = [['skin','🎨','Piel','42 34 116 116'],['hair','💇','Pelo','8 0 184 184'],['hcol','🌈','Color del pelo','30 14 140 140'],['eyes','👀','Ojos','56 66 88 70'],['ecol','🔵','Color de ojos','56 66 88 70'],['brows','〰️','Cejas','56 58 88 70'],['mouth','👄','Boca','74 102 52 44'],['top','👕','Ropa de arriba','30 132 140 140'],['bottom','👖','Ropa de abajo','40 205 120 125'],['shoes','👟','Zapatos','62 282 76 56'],['head','👑','Cabeza','18 -22 164 164'],['face','🕶️','Cara y gafas','40 62 120 80'],['neck','📿','Cuello','56 126 88 88'],['hand','🪄','En la mano','92 92 96 176'],['back','🦋','Espalda','0 96 200 236'],['bg','🏞️','Fondo','0 -20 200 360']];
 const CATSP = [['esp','🐾','Mi mascota'],['pacc','🎀','Complemento'],['bg','🏞️','Fondo']];
 const VARC = {hair:1, top:1, bottom:1, shoes:1, head:1, face:1, neck:1, hand:1, back:1, bg:1, esp:1, pacc:1};
