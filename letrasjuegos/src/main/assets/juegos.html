@@ -74,6 +74,28 @@ html,body{margin:0;height:100%;font-family:'Escolar',"Comic Sans MS","Chalkboard
 
 .escena{background:#fff;border-radius:22px;box-shadow:0 4px 0 #0002;overflow:hidden;position:relative;height:270px;margin-bottom:8px}
 .escena svg{display:block;width:100%;height:100%}.escena .bgx{position:absolute;inset:0}.escena .fa{position:absolute;left:3%;bottom:0;width:46%;height:100%}.escena .fp{position:absolute;right:3%;bottom:6%;width:46%;height:52%}
+.csala{position:relative;width:100%;height:320px;border-radius:22px;overflow:hidden;box-shadow:0 4px 0 #0002;margin:8px 0}
+.cpared{position:absolute;left:0;right:0;top:0;height:40%}.csuelo{position:absolute;left:0;right:0;bottom:0;height:60%;box-shadow:inset 0 8px 10px -6px #0004}
+.ccel{position:absolute;width:16.66%;height:20%;border:0;background:none;font-size:34px;line-height:1;padding:0;z-index:2;font-family:inherit}
+.ccel.dec{outline:1px dashed #0003;outline-offset:-3px}.ccel:active{transform:scale(1.2)}
+.cav{position:absolute;left:8%;bottom:2%;width:25%;height:70%;transition:left .7s ease;z-index:3;pointer-events:auto}.cav svg,.cpt svg{width:100%;height:100%;display:block}
+.cpt{position:absolute;right:4%;bottom:2%;width:20%;height:24%;z-index:3}
+.cbur{position:absolute}.csala .vuela{position:absolute;font-size:34px;z-index:5;pointer-events:none;animation:vuela 1.5s forwards}
+.cnec{display:grid;grid-template-columns:1fr 1fr;gap:4px 12px}.cnec small{display:block;text-align:center;font-size:12px;margin-top:-4px}
+.cges{display:grid;grid-template-columns:repeat(4,1fr);gap:7px}.cges button,.cit{border:0;border-radius:16px;background:#fff;box-shadow:0 3px 0 #0002;padding:6px 2px;font-family:inherit;display:flex;flex-direction:column;align-items:center}
+.cges span,.cit span{font-size:30px;line-height:1.15}.cges small,.cit small{font-size:12px;font-weight:bold}.cit i{font-style:normal;font-size:12px;color:#7a5}
+.ccat{display:grid;grid-template-columns:repeat(4,1fr);gap:7px}.cit.on{box-shadow:0 0 0 3px #ff3fa4}.cmu{width:44px;height:34px;border-radius:10px;border:2px solid #0002;display:block}
+@keyframes gSaluda{0%,100%{transform:rotate(0)}20%,60%{transform:rotate(-6deg)}40%,80%{transform:rotate(6deg)}}.gSaluda{animation:gSaluda 1.2s;transform-origin:50% 90%}
+@keyframes gBaila{0%,100%{transform:translateX(0) rotate(0)}25%{transform:translateX(-10px) rotate(-10deg)}75%{transform:translateX(10px) rotate(10deg)}}.gBaila{animation:gBaila .6s 4;transform-origin:50% 95%}
+@keyframes gSalta{0%,100%{transform:translateY(0)}30%{transform:translateY(-40px) scale(.95,1.05)}60%{transform:translateY(0) scale(1.05,.95)}}.gSalta{animation:gSalta .6s 3}
+@keyframes gRie{0%,100%{transform:scale(1)}25%,75%{transform:scale(1.04,.97) rotate(-2deg)}50%{transform:scale(.98,1.03) rotate(2deg)}}.gRie{animation:gRie .4s 5}
+@keyframes gLlora{0%,100%{transform:translateY(0)}50%{transform:translateY(4px)}}.gLlora{animation:gLlora .5s 4}
+@keyframes gTiembla{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}.gTiembla{animation:gTiembla .15s 10}
+@keyframes gDuerme{0%,100%{transform:rotate(0)}50%{transform:rotate(-8deg) translateY(4px)}}.gDuerme{animation:gDuerme 1.2s 2;transform-origin:50% 95%}
+@keyframes gPiensa{0%,100%{transform:rotate(0)}50%{transform:rotate(5deg)}}.gPiensa{animation:gPiensa 1s 2;transform-origin:50% 95%}
+@keyframes gAbraza{0%,100%{transform:scale(1)}50%{transform:scale(1.08)}}.gAbraza{animation:gAbraza .5s 4}
+@keyframes gEstira{0%,100%{transform:scale(1)}50%{transform:scale(.94,1.1)}}.gEstira{animation:gEstira 1s 2;transform-origin:50% 100%}
+.pal{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;margin:8px 0}.pal button{border:3px solid #fff;border-radius:50%;aspect-ratio:1;padding:0;overflow:hidden;background:#fff;box-shadow:0 3px 0 #0003;position:relative}.pal button svg{width:100%;height:100%;display:block}.pal button.on{border-color:#ff3fa4;transform:scale(1.12);box-shadow:0 0 0 3px #ff3fa4}.pal button.on::after{content:'✓';position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:900;color:#fff;text-shadow:0 0 4px #000}.tonos{display:flex;gap:6px;justify-content:center}.tonos button{border:0;border-radius:14px;padding:8px 12px;font-family:inherit;font-weight:bold;font-size:15px;background:#eee;box-shadow:0 3px 0 #0002}.tonos button.on{background:#ffd6ec}
 .vc{display:flex;gap:8px;align-items:center}.vc input[type=range]{flex:1;height:34px}
 @keyframes breathe{0%,100%{transform:translateY(0)}50%{transform:translateY(-2.5px)}}@keyframes blink{0%,93%,100%{transform:scaleY(1)}96%{transform:scaleY(.08)}}@keyframes chomp{0%,100%{transform:scaleY(1)}50%{transform:scaleY(.3)}}
 .breathe{animation:breathe 3.6s ease-in-out infinite}.blinky{transform-box:fill-box;transform-origin:center;animation:blink 5s infinite}.chomp{transform-box:fill-box;transform-origin:center;animation:chomp .35s infinite}
@@ -5507,6 +5529,7 @@ function esDueno(m, cat, id, v){ return precio(cat, id, v) === 0 || !!m.own[clav
 function tiempo(){
   const m = M(), now = Date.now(), dt = Math.max(0, (now - (m.t || now)) / 60000); m.t = now;
   for (let i = 0; i < 2; i++){ m.h[i] = Math.max(5, m.h[i] - dt * .15); m.a[i] = Math.max(5, m.a[i] - dt * .12); }
+  if (m.en !== undefined){ m.en = Math.max(5, m.en - dt * .1); m.li = Math.max(5, m.li - dt * .1); }
 }
 function alegria(n){ const m = M(); for (let i = 0; i < 2; i++) m.a[i] = Math.min(100, m.a[i] + n); }
 const moodPet = m => m.h[1] < 30 ? 'hambre' : m.a[1] < 30 ? 'triste' : 'feliz';
@@ -5527,7 +5550,7 @@ function mundo(){
   zona.innerHTML = '<div class="escena" id="esc" style="width:100%">' + escenaHTML(m.eq, m.pt, moodPet(m)) + '</div>' +
     '<div class="nombres"><div id="nA"><b>' + m.an + '</b>' + barra(m.h[0], '🍽️') + barra(m.a[0], '😊') + '</div><div id="nP"><b>' + m.pn + '</b>' + barra(m.h[1], '🍽️') + barra(m.a[1], '😊') + '</div></div>' +
     '<div class="bts"><button class="grande" id="bVA">👗 Mi avatar</button><button class="grande" id="bVP" style="background:#ffb3d9">🐾 Mi mascota</button></div>' +
-    '<div class="bts"><button class="grande" id="bNom" style="background:#d9f7ff">✏️ Poner nombres</button></div>' +
+    '<div class="bts"><button class="grande" id="bCasa" style="background:#c8f7d4">🏠 Mi casa</button><button class="grande" id="bNom" style="background:#d9f7ff">✏️ Poner nombres</button></div>' +
     '<div class="preg" style="font-size:17px;margin:10px 0 4px">🍽️ Dale de comer</div><div id="ayuda" style="text-align:center;font-size:14px;margin-bottom:6px">' + (comidaSel !== null ? 'Ahora toca a ' + m.an + ' o a ' + m.pn : 'Toca una comida y luego toca a quien quieras darle') + '</div>' +
     '<div class="comida" id="com"></div>';
   COMIDA.forEach((f, i) => {
@@ -5540,7 +5563,7 @@ function mundo(){
   $('gAv').onclick = () => dar(0); $('gPt').onclick = () => dar(1);
   $('nA').onclick = () => dar(0); $('nP').onclick = () => dar(1);
   $('bVA').onclick = () => editor('a'); $('bVP').onclick = () => editor('p');
-  $('bNom').onclick = nombres;
+  $('bNom').onclick = nombres; $('bCasa').onclick = () => { csModo = 'vivir'; casa(); };
 }
 function dar(i){
   const m = M(), nom = i ? m.pn : m.an;
@@ -5580,7 +5603,13 @@ function actual(t, c){   // [id, variante] que se está viendo en esa categoría
   if (c === 'propa') return [x.pt.ropa || 'none', x.pt.vr || 0];
   return [x.eq[c], VARC[c] ? (x.eq.v[c] || 0) : 0];
 }
-let edF = 'bas';
+let edF = 'bas', edTono = 0;
+function VCSS(v){
+  if (!v) return 'none';
+  if (v >= 109) return ['grayscale(1) brightness(.3)', 'grayscale(1) brightness(.85)', 'grayscale(1) brightness(2.4)'][v - 109];
+  const i = v - 1, tone = Math.floor(i / 36);
+  return 'hue-rotate(' + ((i % 36) * 10) + 'deg)' + (tone === 1 ? ' brightness(1.28) saturate(.8)' : tone === 2 ? ' brightness(.72) saturate(1.1)' : '');
+}
 function editor(t, cat){
   epoca++; limpia(); enJuego = 'mundo-ed'; reiniciar = null; marcador();
   if (t !== edT){ pend = null; edC = t === 'a' ? 'hair' : 'esp'; }
@@ -5597,11 +5626,14 @@ function editor(t, cat){
   const fams = ['top', 'bottom', 'shoes'].indexOf(edC) >= 0 ? ['bas'].concat(Object.keys(RFAM).filter(k => ITEMS[edC].some(it => it[0].indexOf('r_' + k + '_') === 0))) : [];
   if (fams.length && fams.indexOf(edF) < 0){ const sf = /^r_(\w)_/.exec(selId || ''); edF = sf && fams.indexOf(sf[1]) >= 0 ? sf[1] : 'bas'; }
   if (fams.length) h += '<div class="chips" id="fams" style="margin-top:6px">' + fams.map(k => '<button class="chip' + (k === edF ? ' on' : '') + '" data-f="' + k + '">' + (k === 'bas' ? '⭐ Básicos' : RFAM[k]) + '</button>').join('') + '</div>';
-  h += '<div class="estilos" id="est2"></div>';
   if (VARC[edC]){
-    h += '<div class="coins" style="margin-top:10px">🎨 Elige el color: <span id="vN">' + NOMV(selV) + '</span></div><div class="vc"><button class="chip" id="vP">◀</button><input type="range" min="0" max="' + (NV - 1) + '" value="' + selV + '" id="vR"><button class="chip" id="vS">▶</button></div>' +
-      '<div class="rap"><button data-q="0">Original</button><button data-q="109">⚫ Negro</button><button data-q="110">🔘 Gris</button><button data-q="111">⚪ Blanco</button><button data-q="r">🎲 Sorpresa</button></div>';
+    if (selV >= 1 && selV <= 108) edTono = Math.floor((selV - 1) / 36);
+    h += '<div class="coins" style="margin-top:10px">🎨 Toca un color: <b id="vN">' + NOMV(selV) + '</b></div>' +
+      '<div class="tonos" id="tonos">' + ['🌈 Normales', '☀️ Claros', '🌙 Oscuros'].map((x, k) => '<button data-t="' + k + '"' + (k === edTono ? ' class="on"' : '') + '>' + x + '</button>').join('') + '</div>' +
+      '<div class="pal" id="pal"></div>' +
+      '<div class="rap"><button data-q="0">✨ Original</button><button data-q="109">⚫ Negro</button><button data-q="110">🔘 Gris</button><button data-q="111">⚪ Blanco</button><button data-q="r">🎲 Sorpresa</button></div>';
   }
+  h += '<div class="estilos" id="est2"></div>';
   const dueno = esDueno(m, edC, selId, selV), pr = precio(edC, selId, selV);
   h += '<div class="accion" id="acc">' + (dueno ? '<div>✅ Es tuyo y lo llevas puesto</div>' : '<button class="grande" id="bBuy">🛍️ Comprar por ' + pr + ' 🪙</button><div style="font-size:13px">Así te queda. Si no lo compras, no se queda puesto.</div>') + '</div>';
   zona.innerHTML = h; zona.scrollTop = top;
@@ -5623,11 +5655,22 @@ function editor(t, cat){
   if ($('fams')) $('fams').querySelectorAll('.chip').forEach(b => b.onclick = () => { edF = b.dataset.f; hablar(b.textContent.replace(/^⭐ /, '')); editor(t, edC); zona.scrollTop = 0; });
   if ($('sN')){ $('sN').onclick = () => cambiaGenero('nino'); $('sA').onclick = () => cambiaGenero('nina'); }
   $('cats').querySelectorAll('.chip').forEach(b => b.onclick = () => { pend = null; edC = b.dataset.c; hablar(b.textContent.replace(/^\S+\s/, '')); editor(t, edC); zona.scrollTop = 0; });
-  if ($('vR')){
+  if ($('pal')){
     const cambia = v => { v = Math.max(0, Math.min(NV - 1, v)); elige(edC, selId, v); };
-    $('vR').oninput = () => { $('vN').textContent = NOMV(+$('vR').value); };
-    $('vR').onchange = () => cambia(+$('vR').value);
-    $('vP').onclick = () => cambia(selV - 1); $('vS').onclick = () => cambia(selV + 1);
+    const sw = v => {
+      if (edC === 'bg') return ING.bgOnlySVG(selId, 'xMidYMid slice', v);
+      if (t === 'p'){ const p2 = Object.assign({}, vw.pt); if (edC === 'esp') p2.v = v; else if (edC === 'propa') p2.vr = v; else p2.va = v; return ptSVG(p2, 'feliz'); }
+      const e2 = JSON.parse(JSON.stringify(vw.eq)); e2.v[edC] = v; return avSVG(e2, {vb:info[3]});
+    };
+    const pal = $('pal');
+    for (let k = 0; k < 36; k++){
+      const v = 1 + edTono * 36 + k, b = document.createElement('button');
+      if (v === selV) b.className = 'on';
+      b.innerHTML = sw(v);
+      b.onclick = () => cambia(v);
+      pal.appendChild(b);
+    }
+    $('tonos').querySelectorAll('button').forEach(b => b.onclick = () => { edTono = +b.dataset.t; hablar(b.textContent.replace(/^\S+\s/, '')); editor(t, edC); });
     zona.querySelectorAll('[data-q]').forEach(b => b.onclick = () => cambia(b.dataset.q === 'r' ? 1 + Math.floor(Math.random() * 108) : +b.dataset.q));
   }
   if ($('bBuy')) $('bBuy').onclick = compra;
@@ -5658,6 +5701,216 @@ function cambiaGenero(g){
   const prev = GENEROS[m.eq.g], nuevo = GENEROS[g];
   Object.keys(nuevo).forEach(k => { if (m.eq[k] === prev[k]) m.eq[k] = nuevo[k]; });
   m.eq.g = g; pend = null; guardar(); hablar(g === 'nino' ? 'Ahora eres un niño' : 'Ahora eres una niña'); editor('a');
+}
+/* ======================================================================
+   MI CASA: decorar la casa con lo que se gana contestando preguntas,
+   cuidar al avatar (hambre, energía, limpieza, alegría) y hacer gestos
+   ====================================================================== */
+const HABS = [['salon','🛋️','Salón'],['cuarto','🛏️','Dormitorio'],['cocina','🍳','Cocina'],['bano','🛁','Baño'],['jardin','🌳','Jardín']];
+/* [id, emoji, nombre, precio, uso] */
+const MUEBLES = [
+  ['sofa','🛋️','Sofá',20,'sentar'],['silla','🪑','Silla',8,'sentar'],['tele','📺','Tele',30,'tele'],['radio','📻','Radio',15,'musica'],['ordenador','💻','Ordenador',35,'tele'],['consola','🎮','Consola',35,'jugar'],
+  ['lampara','💡','Lámpara',8,'luz'],['vela','🕯️','Vela',5,''],['cuadro','🖼️','Cuadro',12,''],['espejo','🪞','Espejo',12,'espejo'],['reloj','⏰','Reloj',8,'reloj'],['ventana','🪟','Ventana',15,''],
+  ['puerta','🚪','Puerta',10,''],['planta','🪴','Planta',8,'regar'],['cactus','🌵','Cactus',6,'regar'],['flores','💐','Ramo de flores',10,'regar'],['girasol','🌻','Girasol',6,'regar'],['tulipan','🌷','Tulipán',6,'regar'],
+  ['cama','🛏️','Cama',30,'dormir'],['osito','🧸','Osito',10,'jugar'],['libros','📚','Libros',10,'leer'],['libro','📖','Cuento',6,'leer'],['mochila','🎒','Mochila',8,''],['piano','🎹','Piano',45,'musica'],
+  ['guitarra','🎸','Guitarra',30,'musica'],['tambor','🥁','Tambor',20,'musica'],['micro','🎤','Micrófono',15,'cantar'],['pinturas','🎨','Pinturas',12,'pintar'],['ceras','🖍️','Ceras',6,'pintar'],['puzle','🧩','Puzle',8,'jugar'],
+  ['dado','🎲','Juego de mesa',8,'jugar'],['pelota','⚽','Balón',8,'jugar'],['baloncesto','🏀','Canasta',10,'jugar'],['cometa','🪁','Cometa',10,'jugar'],['yoyo','🪀','Yoyó',6,'jugar'],['robot','🤖','Robot',25,'jugar'],
+  ['cohete','🚀','Cohete de juguete',20,'jugar'],['globo','🎈','Globo',4,''],['regalo','🎁','Regalo',10,'regalo'],['trofeo','🏆','Trofeo',30,''],['estrella','⭐','Estrella',8,''],['arcoiris','🌈','Arcoíris',20,''],
+  ['cocinita','🍳','Fuego de cocina',25,'cocinar'],['olla','🍲','Olla',10,'comer'],['tetera','🫖','Tetera',8,'beber'],['taza','☕','Taza',4,'beber'],['tarta','🎂','Tarta',15,'comer'],['pizza','🍕','Pizza',10,'comer'],
+  ['frutero','🍎','Frutero',6,'comer'],['pan','🥖','Pan',4,'comer'],['leche','🥛','Leche',4,'beber'],['plato','🍽️','Mesa puesta',12,'comer'],['microondas','🍿','Palomitas',6,'comer'],['helado','🍦','Helado',6,'comer'],
+  ['banera','🛁','Bañera',35,'bano'],['ducha','🚿','Ducha',30,'ducha'],['vater','🚽','Váter',20,'vater'],['jabon','🧼','Jabón',4,'manos'],['cepillo','🪥','Cepillo de dientes',4,'dientes'],['toalla','🧺','Cesta de toallas',6,''],
+  ['patito','🦆','Patito de goma',4,'jugar'],['esponja','🧽','Esponja',4,'manos'],['escoba','🧹','Escoba',6,'limpiar'],['cubo','🪣','Cubo',4,'limpiar'],['lavadora','🫧','Pompas',6,'manos'],['papel','🧻','Papel',2,''],
+  ['arbol','🌳','Árbol',20,'sombra'],['pino','🌲','Pino',18,'sombra'],['palmera','🌴','Palmera',22,'sombra'],['seta','🍄','Seta',5,''],['fuente','⛲','Fuente',40,'agua'],['tobogan','🛝','Tobogán',45,'columpio'],
+  ['tienda','⛺','Tienda de campaña',30,'dormir'],['bici','🚲','Bici',35,'bici'],['patinete','🛴','Patinete',25,'bici'],['monopatin','🛹','Monopatín',20,'bici'],['piscina','🏊','Piscina',50,'nadar'],['barbacoa','🌭','Barbacoa',25,'comer'],
+  ['perrera','🏠','Casita de la mascota',30,'mascota'],['pecera','🐠','Pecera',20,'peces'],['pajaro','🦜','Loro',25,'peces'],['mariposa','🦋','Mariposa',8,''],['caracol','🐌','Caracol',4,''],['tortuga','🐢','Tortuga',15,'peces'],
+  ['arbolnav','🎄','Árbol de Navidad',30,'navidad'],['calabaza','🎃','Calabaza',10,''],['luna','🌙','Luna',10,''],['nube','☁️','Nube',6,''],['sol','☀️','Sol',8,''],['corazon','💖','Corazón',6,'']
+];
+const PAREDES = [['crema','#fff3d6','Crema',0],['rosa','#ffd6e8','Rosa',10],['celeste','#d6ecff','Celeste',10],['menta','#d4f7e4','Menta',10],['lila','#e9dcff','Lila',10],['amarillo','#fff1a8','Amarillo',10],
+  ['melocoton','#ffd9c2','Melocotón',12],['gris','#e6e8ee','Gris',12],['rayas','repeating-linear-gradient(90deg,#ffe3ef 0 16px,#fff 16px 32px)','Rayas rosas',20],['rayasaz','repeating-linear-gradient(90deg,#dceeff 0 16px,#fff 16px 32px)','Rayas azules',20],
+  ['lunares','radial-gradient(#ffb3d1 22%,transparent 24%) 0 0/26px 26px,#fff6fa','Lunares',25],['estrellas','radial-gradient(#fff 12%,transparent 14%) 0 0/22px 22px,#3d3a8c','Noche estrellada',30],
+  ['cuadros','repeating-conic-gradient(#e9f7ff 0 25%,#fff 0 50%) 0 0/28px 28px','Cuadritos',20],['arcoiris','linear-gradient(#ffb3b3,#ffe08a,#b8f2a4,#a8d8ff,#d7b8ff)','Arcoíris',40],['cielo','linear-gradient(#7cc8ff,#d8f1ff)','Cielo',0],['atardecer','linear-gradient(#ff9a8b,#ffd59e)','Atardecer',25]];
+const SUELOS = [['madera','repeating-linear-gradient(90deg,#d9a46c 0 38px,#c98f55 38px 40px)','Madera',0],['oscura','repeating-linear-gradient(90deg,#8a5a38 0 38px,#734a2e 38px 40px)','Madera oscura',12],
+  ['baldosas','repeating-conic-gradient(#fff 0 25%,#dfe6ee 0 50%) 0 0/40px 40px','Baldosas',10],['ajedrez','repeating-conic-gradient(#333 0 25%,#fff 0 50%) 0 0/40px 40px','Ajedrez',15],
+  ['alfombra','radial-gradient(circle at 50% 50%,#ff9ec7 0 40%,#ffc4dc 41% 60%,#f3d9a6 61%)','Alfombra rosa',20],['azul','linear-gradient(#9fc9ff,#7fb2f5)','Moqueta azul',12],
+  ['cesped','linear-gradient(#8fdc6a,#5cbf4a)','Césped',0],['arena','linear-gradient(#ffe7a8,#f2cf7a)','Arena',15],['piedra','radial-gradient(#cfd3da 30%,#b9bec8 32%) 0 0/30px 30px','Piedras',15],['marmol','linear-gradient(135deg,#fff,#e9e9f2,#fff)','Mármol',25]];
+const NECES = [['h','🍽️','Hambre'],['e','⚡','Energía'],['l','🧼','Limpieza'],['a','😊','Alegría']];
+const HCOLS = 6, HFILS = 5;
+let csModo = 'vivir', csSel = null, csTab = 'muebles', csOcup = false;
+function CS(){
+  const m = M();
+  if (!m.casa) m.casa = {hab:'salon', r:{}, inv:{}, own:{}};
+  const c = m.casa;
+  HABS.forEach(h => { if (!c.r[h[0]]) c.r[h[0]] = {p:h[0] === 'jardin' ? 'cielo' : 'crema', s:h[0] === 'jardin' ? 'cesped' : 'madera', it:{}}; });
+  if (m.en === undefined) m.en = 80; if (m.li === undefined) m.li = 80;
+  return c;
+}
+const necV = (m, k) => k === 'h' ? m.h[0] : k === 'a' ? m.a[0] : k === 'e' ? m.en : m.li;
+function necSube(m, k, n){ if (k === 'h') m.h[0] = Math.min(100, m.h[0] + n); else if (k === 'a') m.a[0] = Math.min(100, m.a[0] + n); else if (k === 'e') m.en = Math.min(100, m.en + n); else m.li = Math.min(100, m.li + n); }
+const mueble = id => MUEBLES.find(x => x[0] === id);
+function casa(){
+  epoca++; limpia(); enJuego = 'mundo-ed'; reiniciar = null; tiempo(); marcador(); csOcup = false;
+  const m = M(), c = CS(), R = c.r[c.hab], hab = HABS.find(h => h[0] === c.hab);
+  $('titulo').textContent = 'Mi casa'; $('bAtras').style.visibility = 'visible';
+  const pared = (PAREDES.find(x => x[0] === R.p) || PAREDES[0])[1], suelo = (SUELOS.find(x => x[0] === R.s) || SUELOS[0])[1];
+  let h = '<div class="chips" id="habs">' + HABS.map(x => '<button class="chip' + (x[0] === c.hab ? ' on' : '') + '" data-h="' + x[0] + '">' + x[1] + ' ' + x[2] + '</button>').join('') + '</div>';
+  h += '<div class="csala" id="sala"><div class="cpared" style="background:' + pared + '"></div><div class="csuelo" style="background:' + suelo + '"></div>';
+  for (let i = 0; i < HCOLS * HFILS; i++){
+    const id = R.it[i], mu = id && mueble(id);
+    h += '<button class="ccel' + (csModo === 'decorar' ? ' dec' : '') + '" data-i="' + i + '" style="left:' + (i % HCOLS) * (100 / HCOLS) + '%;top:' + Math.floor(i / HCOLS) * (100 / HFILS) + '%">' + (mu ? mu[1] : '') + '</button>';
+  }
+  h += '<div class="cav" id="cAv"' + (csModo === 'decorar' ? ' style="opacity:.45;pointer-events:none"' : '') + '>' + avSVG(m.eq) + '</div><div class="cpt" id="cPt">' + ptSVG(m.pt, moodPet(m)) + '</div><div class="cbur" id="cBur"></div></div>';
+  h += '<div class="cnec">' + NECES.map(n => '<div>' + barra(necV(m, n[0]), n[1]) + '<small>' + n[2] + '</small></div>').join('') + '</div>';
+  h += '<div class="bts"><button class="grande" id="cPreg" style="background:#c8f7d4">❓ Gana monedas</button><button class="grande" id="cModo" style="background:' + (csModo === 'vivir' ? '#ffe08a' : '#d9f7ff') + '">' + (csModo === 'vivir' ? '🛠️ Decorar' : '🧍 Vivir') + '</button></div>';
+  if (csModo === 'vivir'){
+    h += '<div class="preg" style="font-size:17px;margin:8px 0 4px">🙋 Gestos</div><div class="cges" id="cGes">' + GESTOS.map((g, i) => '<button data-g="' + i + '"><span>' + g[1] + '</span><small>' + g[2] + '</small></button>').join('') + '</div>';
+    h += '<div style="text-align:center;font-size:14px;margin:8px 0">Toca un mueble para usarlo. Toca a ' + m.an + ' o a ' + m.pn + ' para saludar.</div>';
+  } else {
+    h += '<div class="chips" id="ctabs" style="margin-top:8px">' + [['muebles','🪑 Cosas'],['pared','🖌️ Pared'],['suelo','🟫 Suelo']].map(t => '<button class="chip' + (t[0] === csTab ? ' on' : '') + '" data-t="' + t[0] + '">' + t[1] + '</button>').join('') + '</div>';
+    h += '<div style="text-align:center;font-size:14px;margin:6px 0" id="cAyu">' + (csTab === 'muebles' ? (csSel ? 'Ahora toca un hueco de la habitación para ponerlo. Toca algo puesto para quitarlo.' : 'Elige una cosa y luego toca dónde ponerla. Toca algo puesto para guardarlo.') : 'Toca un color para la ' + (csTab === 'pared' ? 'pared' : 'suelo') + ' del ' + hab[2].toLowerCase() + '.') + '</div>';
+    h += '<div class="ccat" id="cCat"></div>';
+  }
+  zona.innerHTML = h;
+  $('habs').querySelectorAll('.chip').forEach(b => b.onclick = () => { c.hab = b.dataset.h; guardar(); hablar(b.textContent.replace(/^\S+\s/, '')); casa(); });
+  $('cModo').onclick = () => { csModo = csModo === 'vivir' ? 'decorar' : 'vivir'; csSel = null; hablar(csModo === 'vivir' ? 'A vivir' : 'A decorar'); casa(); };
+  $('cPreg').onclick = () => csPregunta();
+  $('cAv').onclick = () => gesto(0); $('cPt').onclick = () => { hablar('Hola, soy ' + m.pn); burbuja('💖', 'cPt'); alegria(3); guardar(); };
+  zona.querySelectorAll('.ccel').forEach(b => b.onclick = () => celda(+b.dataset.i));
+  if (csModo === 'vivir') $('cGes').querySelectorAll('button').forEach(b => b.onclick = () => gesto(+b.dataset.g));
+  else {
+    $('ctabs').querySelectorAll('.chip').forEach(b => b.onclick = () => { csTab = b.dataset.t; csSel = null; casa(); });
+    const cat = $('cCat');
+    if (csTab === 'muebles') MUEBLES.forEach(mu => {
+      const n = c.inv[mu[0]] || 0, b = document.createElement('button'); b.className = 'cit' + (csSel === mu[0] ? ' on' : '');
+      b.innerHTML = '<span>' + mu[1] + '</span><small>' + mu[2] + '</small><i>' + (n ? 'Tienes ' + n : mu[3] + ' 🪙') + '</i>';
+      b.onclick = () => elijeMueble(mu); cat.appendChild(b);
+    });
+    else (csTab === 'pared' ? PAREDES : SUELOS).forEach(p => {
+      const key = csTab + ':' + p[0], tiene = !p[3] || c.own[key], b = document.createElement('button');
+      b.className = 'cit' + ((csTab === 'pared' ? R.p : R.s) === p[0] ? ' on' : '');
+      b.innerHTML = '<span class="cmu" style="background:' + p[1] + '"></span><small>' + p[2] + '</small><i>' + (tiene ? '✓' : p[3] + ' 🪙') + '</i>';
+      b.onclick = () => {
+        if (!tiene){ if ((S.mon || 0) < p[3]){ faltan(p[3]); return; } S.mon -= p[3]; c.own[key] = 1; sOk(); }
+        if (csTab === 'pared') R.p = p[0]; else R.s = p[0];
+        guardar(); hablar(p[2]); casa();
+      };
+      cat.appendChild(b);
+    });
+  }
+}
+function faltan(pr){ sMal(); hablar('Te faltan ' + (pr - (S.mon || 0)) + ' monedas. Contesta preguntas para ganar más.'); const b = $('cPreg'); if (b && b.animate) b.animate([{transform:'scale(1)'}, {transform:'scale(1.12)'}, {transform:'scale(1)'}], {duration:400, iterations:3}); }
+function elijeMueble(mu){
+  const c = CS();
+  if (!(c.inv[mu[0]] > 0)){
+    if ((S.mon || 0) < mu[3]){ faltan(mu[3]); return; }
+    S.mon -= mu[3]; c.inv[mu[0]] = 1; sOk(); hablar('Has comprado ' + mu[2] + '. Ahora toca dónde ponerlo.');
+  } else hablar(mu[2] + '. Toca dónde ponerlo.');
+  csSel = mu[0]; guardar(); marcador(); casa();
+}
+function celda(i){
+  const m = M(), c = CS(), R = c.r[c.hab], id = R.it[i];
+  if (csModo === 'decorar'){
+    if (id){ delete R.it[i]; c.inv[id] = (c.inv[id] || 0) + 1; hablar('Guardado'); beep(440, .08); guardar(); casa(); return; }
+    if (!csSel){ hablar('Primero elige una cosa de abajo'); return; }
+    if (!(c.inv[csSel] > 0)){ const mu = mueble(csSel); if (mu) elijeMueble(mu); return; }
+    R.it[i] = csSel; c.inv[csSel]--; if (!c.inv[csSel]) { delete c.inv[csSel]; csSel = null; }
+    sOk(); vib(20); guardar(); casa(); return;
+  }
+  if (!id){ andar(i); return; }
+  usar(mueble(id), i);
+}
+function andar(i, luego){
+  const av = $('cAv'); if (!av) return;
+  const x = (i % HCOLS) * (100 / HCOLS) + 100 / HCOLS / 2;
+  av.style.left = Math.max(0, Math.min(70, x - 15)) + '%';
+  later(() => { if (luego) luego(); }, 750);
+}
+/* [uso, burbuja, frase, necesidad, cantidad, gesto] */
+const USOS = {
+  dormir:['💤','A dormir. Buenas noches.','e',45,'dormir'], sentar:['😌','Qué cómodo. A descansar.','e',15,''], tele:['📺','Vamos a ver dibujos.','a',15,''],
+  jugar:['🎉','¡Qué divertido es jugar!','a',18,'saltar'], musica:['🎵','¡Música! La, la, la.','a',15,'bailar'], cantar:['🎶','¡A cantar!','a',15,'bailar'],
+  leer:['📖','Leer cuentos me encanta.','a',12,'leer'], pintar:['🎨','Voy a pintar un dibujo precioso.','a',12,''], comer:['😋','Ñam, ñam. ¡Qué rico!','h',30,'comer'],
+  beber:['🥤','Glu, glu. Qué bien sienta.','h',12,'comer'], cocinar:['🍳','¡A cocinar algo rico!','h',35,'comer'], bano:['🫧','Un baño con burbujas. ¡Qué limpito!','l',50,''],
+  ducha:['🚿','A la ducha. ¡Qué fresquito!','l',40,''], vater:['🧻','Al acabar, hay que lavarse las manos.','l',8,''], manos:['🫧','Manos limpias. ¡Muy bien!','l',15,''],
+  dientes:['🦷','A cepillarse los dientes. ¡Qué brillo!','l',15,''], limpiar:['✨','¡La casa queda reluciente!','a',8,''], regar:['💧','A regar las plantas.','a',6,''],
+  espejo:['💁','¡Qué guapa estoy hoy!','a',8,'beso'], reloj:['⏰','Tic, tac.','a',2,''], luz:['💡','¡Luz!','a',2,''], regalo:['🎁','¡Un regalo! ¿Qué será?','a',12,'sorpresa'],
+  sombra:['🌳','Qué sombra tan fresquita.','e',10,''], agua:['💦','¡Qué fuente tan bonita!','a',8,''], columpio:['🛝','¡Yuju! Por el tobogán.','a',18,'saltar'],
+  bici:['🚲','¡A dar una vuelta!','a',16,'saltar'], nadar:['🏊','¡A nadar en la piscina!','l',20,''], mascota:['🐾','La casita de mi mascota.','a',10,'abrazar'],
+  peces:['🐟','Hola, amiguito. ¿Tienes hambre?','a',8,'saludar'], navidad:['🎄','¡Feliz Navidad!','a',15,'bailar']
+};
+function usar(mu, i){
+  if (!mu || csOcup) return;
+  const m = M(), u = USOS[mu[4]];
+  if (!u){ andar(i, () => { burbuja(mu[1]); hablar('¡Qué ' + (/a$|as$/.test(base(mu[2])) ? 'bonita' : 'bonito') + '!'); }); return; }
+  if (u[2] === 'e' && mu[4] === 'dormir' && m.en >= 95){ hablar(m.an + ' no tiene sueño.'); return; }
+  if (u[2] === 'h' && m.h[0] >= 96){ hablar(m.an + ' está llenito. No quiere más.'); return; }
+  csOcup = true;
+  andar(i, () => {
+    hablar(u[1]); burbuja(u[0]); necSube(m, u[2], u[3]); if (u[2] !== 'a') necSube(m, 'a', 3);
+    if (u[4]) gesto(GESTOS.findIndex(g => g[0] === u[4]), true);
+    guardar();
+    later(() => { csOcup = false; casa(); }, 2200);
+  });
+}
+function burbuja(t, donde){
+  const sala = $('sala'), ref = $(donde || 'cAv'); if (!sala || !ref) return;
+  const e = document.createElement('div'); e.className = 'vuela'; e.textContent = t;
+  e.style.left = (ref.offsetLeft + ref.offsetWidth / 2 - 18) + 'px'; e.style.top = (ref.offsetTop + 10) + 'px'; sala.appendChild(e);
+  setTimeout(() => e.remove(), 1600);
+}
+/* [id, emoji, nombre, frase, cambios en la cara, animación] */
+const GESTOS = [
+  ['saludar','👋','Saludar','¡Hola!',{mouth:'abierta'},'gSaluda'], ['bailar','💃','Bailar','¡A bailar!',{mouth:'dientes'},'gBaila'],
+  ['saltar','🤸','Saltar','¡Hop, hop!',{mouth:'abierta'},'gSalta'], ['reir','😂','Reír','¡Ja, ja, ja!',{mouth:'risa',eyes:'alegres'},'gRie'],
+  ['llorar','😢','Llorar','Buaaa. Estoy triste.',{mouth:'timida',eyes:'dormilones'},'gLlora'], ['enfado','😠','Enfadarse','¡Hmmm! ¡Qué enfado!',{mouth:'timida',brows:'enfado'},'gTiembla'],
+  ['sorpresa','😮','Sorpresa','¡Oh! ¡Qué sorpresa!',{mouth:'sorpresa',eyes:'redondos'},'gSalta'], ['beso','😘','Beso','¡Muac!',{mouth:'beso',eyes:'guino'},'gRie'],
+  ['dormir','😴','Dormir','Zzz… Qué sueño.',{mouth:'timida',eyes:'dormilones'},'gDuerme'], ['pensar','🤔','Pensar','Mmm… Estoy pensando.',{mouth:'timida'},'gPiensa'],
+  ['aplaudir','👏','Aplaudir','¡Bravo, bravo!',{mouth:'dientes',eyes:'alegres'},'gSalta'], ['abrazar','🤗','Abrazar','¡Te quiero mucho!',{mouth:'sonrisa',eyes:'alegres'},'gAbraza'],
+  ['comer','😋','Comer','Ñam, ñam.',{mouth:'abierta'},'gRie'], ['leer','📖','Leer','Había una vez…',{hand:'libro'},'gPiensa'],
+  ['estirarse','🙆','Estirarse','¡Buenos días!',{mouth:'abierta'},'gEstira'], ['vergüenza','😊','Vergüenza','Ay, qué vergüenza…',{mouth:'timida'},'gPiensa']
+];
+function gesto(k, sinHablar){
+  const g = GESTOS[k], av = $('cAv'); if (!g || !av) return;
+  const m = M(), e2 = Object.assign(JSON.parse(JSON.stringify(m.eq)), g[4]);
+  av.innerHTML = avSVG(e2);
+  av.classList.remove(...GESTOS.map(x => x[5])); void av.offsetWidth; av.classList.add(g[5]);
+  if (!sinHablar){ hablar(g[3]); burbuja(g[1]); necSube(m, 'a', 2); guardar(); }
+  if (g[0] === 'llorar') burbuja('💧'); if (g[0] === 'dormir') burbuja('💤');
+  if (g[0] === 'abrazar'){ const pt = $('cPt'); av.style.left = '38%'; burbuja('💖', 'cPt'); if (pt) pt.classList.add('gSalta'); }
+  const ep = epoca;
+  setTimeout(() => { if (ep !== epoca || !$('cAv')) return; av.innerHTML = avSVG(m.eq); av.classList.remove(g[5]); }, 2400);
+}
+/* preguntas que dan monedas */
+const GENS_CASA = () => [gEmpieza, gDibujo, gFalta, gSil, gPalabra, gUltima, gIntrusa, gCuentaSil, gPrimSil, gRima, gCuentaVocales, gPrimeraVocal].filter(f => typeof f === 'function');
+function csPregunta(){
+  epoca++; limpia(); enJuego = 'mundo-ed'; marcador();
+  let q = null;
+  for (let t = 0; t < 10 && !q; t++){ try { const g = uno(GENS_CASA())(); if (g && g.ops && g.ops.length >= 2 && g.ok !== undefined) q = g; } catch (e) {} }
+  if (!q) q = gEmpieza();
+  let fallo = false, hecho = false;
+  zona.innerHTML = '<div class="coins">🪙 ' + (S.mon || 0) + ' · Cada acierto: +5 monedas para tu casa</div><div class="preg">' + q.p + '</div><div class="big" id="big">' + (q.big || '') + '</div><div class="ops n' + q.ops.length + '" id="ops"></div>' +
+    '<div class="bts"><button class="grande" id="cVolver" style="background:#ffe08a">🏠 Volver a casa</button></div>';
+  $('big').onclick = () => hablar(q.voz);
+  $('cVolver').onclick = casa;
+  q.ops.forEach(o => {
+    const b = document.createElement('button'); b.className = 'op' + (o.emo ? ' emo' : '') + (o.txt ? ' txt' : '') + (o.num ? ' num' : ''); b.innerHTML = o.h; if (o.c) b.style.color = o.c;
+    if (o.v === q.ok) b.dataset.k = 1;
+    b.onclick = () => {
+      if (hecho) return;
+      if (o.v === q.ok){
+        hecho = true; b.classList.add('bien'); sOk(); vib(30);
+        const gan = fallo ? 1 : 5; S.mon = (S.mon || 0) + gan; S.est++; guardar(); marcador();
+        hablar((q.dice || '¡Muy bien!') + '. Ganas ' + gan + (gan === 1 ? ' moneda.' : ' monedas.'));
+        if (q.rev) q.rev($('big')); if (typeof confeti === 'function' && !fallo) confeti(20);
+        later(csPregunta, 2200);
+      } else {
+        b.classList.remove('mal'); void b.offsetWidth; b.classList.add('mal'); sMal(); fallo = true; b.disabled = true;
+        hablar('No. ' + (o.say ? o.say + '. ' : '') + 'Fíjate bien: ' + (q.dice || 'prueba otra vez') + '.');
+        const ok = zona.querySelector('#ops [data-k]'); if (ok && ok.animate) ok.animate([{transform:'scale(1)'}, {transform:'scale(1.12)'}, {transform:'scale(1)'}], {duration:500, iterations:3});
+      }
+    };
+    $('ops').appendChild(b);
+  });
+  later(() => hablar(q.voz), 250);
 }
 /* ---- el botón atrás vuelve a Mi Mundo desde la tienda ---- */
 const _atras = window.atras;
