@@ -10,7 +10,9 @@
 @font-face{font-family:'Escolar';src:url('fonts/Andika-Bold.ttf') format('truetype');font-weight:bold;font-display:swap}
 @font-face{font-family:'Ligada';src:url('fonts/Pacifico-Regular.ttf') format('truetype');font-display:swap}
 /* letra ligada (cursiva de cole) solo donde se aprende UNA letra o sílaba suelta: no en menús, palabras ni números, para que se pueda leer rápido */
-.op:not(.emo):not(.txt):not(.num),.globo,#rej button,.eleg .ch i,#big b,#big span{font-family:'Ligada',cursive!important;font-weight:normal!important}
+/* (antes cursiva Pacifico, difícil de leer: ahora Andika, la letra pensada para aprender a leer) */
+.op:not(.emo):not(.txt):not(.num),.globo,#rej button,.eleg .ch i,#big b,#big span{font-family:'Escolar',sans-serif!important;font-weight:bold!important;letter-spacing:.03em}
+body{letter-spacing:.01em;line-height:1.3}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none}
 html,body{margin:0;height:100%;font-family:'Escolar',"Comic Sans MS","Chalkboard SE","Trebuchet MS",sans-serif;background:linear-gradient(180deg,#d9f7ff,#fff8e1 55%,#e8ffd9);color:#2b2d42;overflow:hidden}
 #app{display:flex;flex-direction:column;height:100%;max-width:560px;margin:0 auto}
