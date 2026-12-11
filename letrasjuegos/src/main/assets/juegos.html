@@ -548,6 +548,10 @@ function menu(){
     ['oidoP','🎧','Escucha y escribe palabra','Sin dibujo','#2a9d8f'],
     ['dictaP','📝','Dictado de palabras','Escríbela con el dedo','#06a77d'],
     ['dictaF','🗒️','Dictado de frases','Frases cortas con el dedo','#7b2cbf'],
+    ['seguP','✍️','Escribe la palabra seguida','Toda de una vez','#118ab2'],
+    ['seguF','✍️','Escribe la frase seguida','Palabra a palabra','#5a189a'],
+    ['copiaP','👀','Copia la palabra','Mírala y escríbela','#ef476f'],
+    ['copiaF','👀','Copia la frase','Mírala y escríbela','#f77f00'],
     ['trazo','✏️','Escribir letras','Con el dedo','#ff5a6e'],
     ['escribe','⌨️','Escribe la palabra','Con las letras','#2ec4b6'],
     ['silab','🧱','Une sílabas','Forma la palabra','#ffb000'],
@@ -641,7 +645,7 @@ function jugar(id, nombre){
   marcador();
   epoca++; limpia();
   if (!B && (id === 'leer' || id === 'leeletra' || id === 'leepal' || id === 'leefra')) micNavAntes();
-  ({leeletra:leeLetra, leepal:leePalabra, leefra:leeFrase, corre:corre, cesta:cesta, linterna:linterna, dragon:dragon, piano:piano, colorea:colorea, encadena:encadena, aventura:aventura, caramelos:caramelos, snake:snake, carrera:carrera, topos:topos, meteoros:meteoros, ladrillos:ladrillos, rana:rana, ruleta:ruleta, oca:oca, simon:simon, bingo:bingo, ahorcado:ahorcado, puzle:puzle, casitas:casitas, veoveo:veoveo, gemelas:gemelas, rasca:rasca, tesoro:tesoro, mercado:mercado, sombras:()=>quiz(gSombras), tren:tren, pegas:pegatinas, nombreJ:nombreJ, frases:frasesJ, pesca:pesca, sopa:sopa, album:album, comecoco:comecoco, une:une, oidoL:()=>trazo(1), dictaP:()=>dictado(0), dictaF:()=>dictado(1), oidoP:()=>escribe(1), conocer:()=>conocer(), trazo:()=>trazo(), escribe:()=>escribe(), silab:silab, leer:leer, cuentasil:()=>quiz(gCuentaSil), primsil:()=>quiz(gPrimSil), rima:()=>quiz(gRima), dictado:()=>quiz(gDictado), palabra:()=>quiz(gPalabra), ultima:()=>quiz(gUltima), intrusa:()=>quiz(gIntrusa), minus:()=>quiz(gMinus), nombre:()=>quiz(gNombre), tipo:()=>quiz(gTipo), sig:()=>quiz(gSig), cuenta:()=>quiz(gCuenta), ordena:ordena, caza:caza, globos:globos, escucha:()=>quiz(gEscucha), empieza:()=>quiz(gEmpieza), dibujo:()=>quiz(gDibujo), falta:()=>quiz(gFalta), sil:()=>quiz(gSil), mayus:()=>quiz(gMayus), antes:()=>quiz(gAntes), vocales:()=>quiz(gCuentaVocales), primvocal:()=>quiz(gPrimeraVocal), ultimasil:()=>quiz(gUltimaSil), alfabet:()=>quiz(gAlfabetico), repite:()=>quiz(gRepite), cuentaletra:()=>quiz(gCuentaLetraEnPalabra), parejas:parejas, maslarga:()=>quiz(gMasLarga), noesta:()=>quiz(gQueLetraNoEsta), memoria:memoria})[id]();
+  ({leeletra:leeLetra, leepal:leePalabra, leefra:leeFrase, corre:corre, cesta:cesta, linterna:linterna, dragon:dragon, piano:piano, colorea:colorea, encadena:encadena, aventura:aventura, caramelos:caramelos, snake:snake, carrera:carrera, topos:topos, meteoros:meteoros, ladrillos:ladrillos, rana:rana, ruleta:ruleta, oca:oca, simon:simon, bingo:bingo, ahorcado:ahorcado, puzle:puzle, casitas:casitas, veoveo:veoveo, gemelas:gemelas, rasca:rasca, tesoro:tesoro, mercado:mercado, sombras:()=>quiz(gSombras), tren:tren, pegas:pegatinas, nombreJ:nombreJ, frases:frasesJ, pesca:pesca, sopa:sopa, album:album, comecoco:comecoco, une:une, oidoL:()=>trazo(1), dictaP:()=>dictado(0), dictaF:()=>dictado(1), seguP:()=>seguido(0, 0), seguF:()=>seguido(1, 0), copiaP:()=>seguido(0, 1), copiaF:()=>seguido(1, 1), oidoP:()=>escribe(1), conocer:()=>conocer(), trazo:()=>trazo(), escribe:()=>escribe(), silab:silab, leer:leer, cuentasil:()=>quiz(gCuentaSil), primsil:()=>quiz(gPrimSil), rima:()=>quiz(gRima), dictado:()=>quiz(gDictado), palabra:()=>quiz(gPalabra), ultima:()=>quiz(gUltima), intrusa:()=>quiz(gIntrusa), minus:()=>quiz(gMinus), nombre:()=>quiz(gNombre), tipo:()=>quiz(gTipo), sig:()=>quiz(gSig), cuenta:()=>quiz(gCuenta), ordena:ordena, caza:caza, globos:globos, escucha:()=>quiz(gEscucha), empieza:()=>quiz(gEmpieza), dibujo:()=>quiz(gDibujo), falta:()=>quiz(gFalta), sil:()=>quiz(gSil), mayus:()=>quiz(gMayus), antes:()=>quiz(gAntes), vocales:()=>quiz(gCuentaVocales), primvocal:()=>quiz(gPrimeraVocal), ultimasil:()=>quiz(gUltimaSil), alfabet:()=>quiz(gAlfabetico), repite:()=>quiz(gRepite), cuentaletra:()=>quiz(gCuentaLetraEnPalabra), parejas:parejas, maslarga:()=>quiz(gMasLarga), noesta:()=>quiz(gQueLetraNoEsta), memoria:memoria})[id]();
 }
 window.atras = () => {
   if (!$('modal').hidden){ cerrarLetras(); return 1; }
@@ -1027,7 +1031,8 @@ const TRAZOSM_VAR = {
    (imprenta, ligada, corta…) como una «nube de puntos». No importa dónde la escriba, ni si es más grande o
    más pequeña, ni el orden ni el sentido de los trazos: vale si se parece más a la letra pedida que a las otras. ---- */
 const NUBE_N = 40;
-function nube(trazos){   // trazos: listas de puntos [x,y]
+function nube(trazos, NN){   // trazos: listas de puntos [x,y]
+  const NUBE_N = NN || 40;
   const ts = trazos.filter(t => t.length);
   let L = 0; ts.forEach(t => { for (let i = 1; i < t.length; i++) L += Math.hypot(t[i][0] - t[i - 1][0], t[i][1] - t[i - 1][1]); });
   const pasos = NUBE_N - ts.length, I = L / Math.max(1, pasos), out = [];
@@ -1384,6 +1389,197 @@ function dictado(frase){
     $('dP').onclick = () => { if (hecho) return; const hu = huecos[pos]; fallo = true; pistaHasta = Date.now() + 2500; pintar(); setTimeout(pintar, 2600); burbuja('Ahora va la <b style="color:' + col(hu.L) + '">' + (hu.may ? hu.L.toUpperCase() : hu.L) + '</b>', true); hablar('Ahora va ' + nombreL(hu.L)); };
     tira(); pintar();
     later(() => hablar((frase ? 'Escucha y escribe la frase: ' : 'Escucha y escribe: ') + texto), 300);
+  }
+  ronda();
+}
+/* ---- Escribir la palabra SEGUIDA (toda de una vez, como en el cuaderno), al dictado o copiándola ----
+   Se reconoce de dos maneras: si las letras están separadas, se cortan y se mira cada una; si van unidas
+   (ligada), se compara la palabra entera con cómo se escribe y con palabras parecidas (cambiando una letra). */
+const MUE = {}; const mue = d => MUE[d] || (MUE[d] = muestrear(d));
+function letraTrazos(c, ligada, may){
+  const f = may ? (TRAZOSM[c] || TRAZOS[c]) : ligada && TRAZOS_LIGADA[c] ? TRAZOS_LIGADA[c][0] : TRAZOS[c];
+  return f.map(mue);
+}
+function plantillaPalabra(letras, ligada, primeraMay, rangos){
+  let x = 0; const out = [];
+  letras.forEach((c, i) => {
+    const ts = letraTrazos(c, ligada, primeraMay && i === 0), xs = [].concat.apply([], ts).map(p => p[0]), x0 = Math.min.apply(null, xs), x1 = Math.max.apply(null, xs);
+    ts.forEach(t => out.push(t.map(p => [p[0] - x0 + x, p[1]])));
+    if (rangos) rangos.push([x, x + x1 - x0]);
+    x += (x1 - x0) + (ligada ? -3 : 7);
+  });
+  return out;
+}
+function grupos(lineas){   // junta los trazos que son de la misma letra: se tocan, se solapan a lo ancho, o es el punto de encima
+  const it = lineas.filter(l => l.length).map(t => { const xs = t.map(p => p[0]), ys = t.map(p => p[1]); return {t, x0:Math.min.apply(null, xs), x1:Math.max.apply(null, xs), y0:Math.min.apply(null, ys), y1:Math.max.apply(null, ys)}; });
+  const n = it.length, pa = it.map((c, i) => i), raiz = i => pa[i] === i ? i : (pa[i] = raiz(pa[i]));
+  const tocan = (a, b) => { for (let i = 0; i < a.t.length; i += 2) for (let j = 0; j < b.t.length; j += 2) if (Math.hypot(a.t[i][0] - b.t[j][0], a.t[i][1] - b.t[j][1]) < 3) return true; return false; };
+  for (let i = 0; i < n; i++) for (let j = i + 1; j < n; j++){
+    const a = it[i], b = it[j], sol = Math.min(a.x1, b.x1) - Math.max(a.x0, b.x0) + 6, an = Math.min(a.x1 - a.x0, b.x1 - b.x0) + 6;
+    const chico = c => c.x1 - c.x0 < 9 && c.y1 - c.y0 < 9, encima = (p, g) => { const cx = (p.x0 + p.x1) / 2; return cx > g.x0 - 5 && cx < g.x1 + 5 && p.y1 < g.y0 + 6; };
+    const junta = chico(a) || chico(b) ? (chico(a) ? encima(a, b) : encima(b, a)) : (sol > an * .45 || tocan(a, b));
+    if (junta) pa[raiz(i)] = raiz(j);
+  }
+  const g = {}; it.forEach((c, i) => { const r = raiz(i); (g[r] = g[r] || {ts:[], x0:1e9}).ts.push(c.t); g[r].x0 = Math.min(g[r].x0, c.x0); });
+  return Object.values(g).sort((a, b) => a.x0 - b.x0).map(o => o.ts);
+}
+function nubeDistRapida(A, B){   // como nubeDist pero mirando desde un solo punto de inicio (para descartar rápido)
+  const n = A.length, f = (P, Q) => { const u = new Array(n).fill(false); let s = 0; for (let i = 0; i < n; i++){ let m = 1e9, k = 0; for (let j = 0; j < n; j++) if (!u[j]){ const d = (P[i][0] - Q[j][0]) ** 2 + (P[i][1] - Q[j][1]) ** 2; if (d < m){ m = d; k = j; } } u[k] = true; s += (1 - i / n) * Math.sqrt(m); } return s; };
+  return Math.min(f(A, B), f(B, A)) / n;
+}
+function porVentanas(letras, lineas, dif, primeraMay){
+  // se estira lo escrito al ancho de la palabra modelo y se recorta el trozo de cada letra para ver qué letra parece
+  const ls0 = lineas.filter(l => l.length), pts = [].concat.apply([], ls0), cl = nubesDe(false);
+  const xs = pts.map(p => p[0]), a0 = Math.min.apply(null, xs), a1 = Math.max.apply(null, xs);
+  let mejor = null;
+  [true, false].forEach(lig => {
+    const rg = [], pl = plantillaPalabra(letras, lig, primeraMay, rg), t0 = rg[0][0], t1 = rg[rg.length - 1][1], e = (t1 - t0) / Math.max(1, a1 - a0);
+    const ls = ls0.map(t => t.map(p => [t0 + (p[0] - a0) * e, p[1]]));
+    let malas = [];
+    letras.forEach((c, i) => {
+      const m = (rg[i][1] - rg[i][0]) * .12, v0 = rg[i][0] + m, v1 = rg[i][1] - m, trozos = [];
+      ls.forEach(t => { let cur = []; t.forEach(p => { if (p[0] >= v0 && p[0] <= v1) cur.push(p); else if (cur.length){ trozos.push(cur); cur = []; } }); if (cur.length) trozos.push(cur); });
+      const tz = trozos.filter(t => t.length > 1); if (!tz.length){ malas.push({i, c, K:null}); return; }
+      const yo = nube(tz), d = {}; Object.keys(cl).forEach(K => d[K] = Math.min.apply(null, cl[K].map(x => nubeDist(yo, x))));
+      const gem = {n:'ñ', 'ñ':'n', a:'q', q:'a'}[c];   // las que escritas así son iguales no cuentan
+      const otras = Object.keys(d).filter(K => K !== c && K !== gem).sort((p, q) => d[p] - d[q]), rango = otras.filter(K => d[K] < d[c]).length;
+      if (rango > (dif === 1 ? 9 : dif === 3 ? 4 : 7)) malas.push({i, c, K:otras[0]});
+    });
+    if (!mejor || malas.length < mejor.length) mejor = malas;
+  });
+  return mejor;
+}
+function palabraEntera(letras, lineas, dif, primeraMay){
+  // la palabra unida se compara con la buena y con TODAS las que salen al cambiar, quitar o intercambiar una letra
+  const n = letras.length, ls0 = lineas.filter(l => l.length), N = Math.min(140, 26 * n), Nr = Math.min(64, 10 * n);
+  const yo = nube(ls0, N), yoR = nube(ls0, Nr), cache = {};
+  const plant = (ls, lig, NN) => { const k = ls.join('') + lig + NN; return cache[k] || (cache[k] = nube(plantillaPalabra(ls, lig, primeraMay), NN)); };
+  const dR = ls => Math.min(nubeDistRapida(yoR, plant(ls, true, Nr)), nubeDistRapida(yoR, plant(ls, false, Nr)));
+  const d = ls => Math.min(nubeDist(yo, plant(ls, true, N)), nubeDist(yo, plant(ls, false, N)));
+  const bueno = letras.join(''), vistas = {}; vistas[bueno] = 1; const otras = [];
+  const mete = ls => { const k = ls.join(''); if (!vistas[k] && ls.length){ vistas[k] = 1; otras.push(ls); } };
+  for (let i = 0; i < n; i++){
+    ALFA.forEach(c => { if (c !== letras[i]){ const ls = letras.slice(); ls[i] = c; mete(ls); } });
+    if (n > 1) mete(letras.filter((c, j) => j !== i));
+    if (i < n - 1){ const ls = letras.slice(); [ls[i], ls[i + 1]] = [ls[i + 1], ls[i]]; mete(ls); }
+    const ls = letras.slice(); ls.splice(i, 0, letras[i]); mete(ls);   // una letra repetida
+  }
+  const top = otras.map(ls => ({ls, d:dR(ls)})).sort((a, b) => a.d - b.d).slice(0, 10);
+  const dt = d(letras); let otra = 1e9, quien = null; top.forEach(o => { const x = d(o.ls); if (x < otra){ otra = x; quien = o.ls; } });
+  const F = dif === 1 ? 1.5 : dif === 3 ? 1.2 : 1.35, MAX = dif === 1 ? .09 : dif === 3 ? .065 : .075;
+  const malas = porVentanas(letras, lineas, dif, primeraMay);
+  return {ok:dt <= MAX && dt <= otra * F && !malas.length, dt, otra, quien, malas};
+}
+function seguido(frase, copia){
+  let r = 0, bien = 0; const META = frase ? 3 : 5, act = activas();
+  const okl = f => Array.from(base(f)).every(c => ' ,.¡!¿?'.indexOf(c) >= 0 || act.indexOf(c) >= 0);
+  let lista;
+  if (frase){
+    lista = mezclar(LFR[pick('2', '2', '3')].filter(okl).filter(f => f.split(' ').length <= pick(2, 3, 4)));
+    if (lista.length < META) lista = lista.concat(mezclar(palsAct().filter(p => base(p[0]).length <= pick(5, 6, 7)).map(p => Cap(ART(p[0])) + ' ' + p[0])));
+  } else {
+    const todas = palsAct().filter(p => base(p[0]).length <= pick(4, 6, 8)), solo = todas.filter(p => okl(p[0]));
+    lista = mezclar(solo).concat(mezclar(todas.filter(p => !okl(p[0]))));
+    if (!lista.length) lista = mezclar(ALLW.filter(p => base(p[0]).length <= 5));
+  }
+  function ronda(){
+    const item = lista[r % lista.length], texto = frase ? item : item[0], emoji = frase ? '' : item[1];
+    const pals = texto.split(' ').filter(w => base(w).replace(/[^a-zñ]/gi, '').length);
+    let wi = 0, lineas = [], hecho = false, fallo = false, espera = null; const ep = epoca;
+    zona.innerHTML = puntos(r, META) + '<div class="preg">' + (copia ? (frase ? 'Copia la frase' : 'Copia la palabra') : (frase ? 'Escucha y escribe la frase' : 'Escucha y escribe la palabra')) + '</div>' +
+      '<div style="display:flex;justify-content:center;align-items:center;gap:10px;margin:2px 0 4px">' + (emoji && (copia || DF() === 1) ? '<span style="font-size:40px">' + emoji + '</span>' : '') + '<button class="grande" id="sOi" style="padding:6px 16px">🔊 Otra vez</button></div>' +
+      '<div id="tira" style="display:flex;flex-wrap:wrap;justify-content:center;column-gap:16px;row-gap:2px;min-height:50px;margin:2px 0 6px;font-size:34px;font-weight:700"></div>' +
+      '<div class="lienzo"><canvas id="cv"></canvas><div class="burb" id="burb"></div></div>' +
+      '<div class="bts"><button class="grande" id="sP" style="background:#fff3c4">💡 Pista</button><button class="grande" id="sB" style="background:#ffe1e6">🧽 Borrar</button><button class="grande" id="sOk" style="background:#3cc46b;color:#fff">✅ Listo</button></div>';
+    const letrasDe = w => Array.from(base(w).toLowerCase()).filter(c => ALFA.indexOf(c) >= 0);
+    function tira(){   // la frase: lo ya escrito en color, la palabra de ahora resaltada; al copiar, se ve todo
+      $('tira').innerHTML = pals.map((w, i) => {
+        const ver = copia || i < wi, ahora = i === wi && !hecho;
+        return '<span style="padding:0 6px;border-radius:10px;' + (ahora ? 'background:#fff3c4;border-bottom:4px solid #ff9f1c;' : '') + 'color:' + (i < wi ? '#2b9348' : '#444') + '">' + (ver ? w : w.replace(/[a-záéíóúüñ]/gi, '_')) + '</span>';
+      }).join('');
+    }
+    const hueco = window.innerHeight - $('cv').parentElement.getBoundingClientRect().top - 90;
+    const cv = $('cv'), ctx = cv.getContext('2d'), W = Math.max(240, zona.clientWidth - 22), H = Math.max(150, Math.min(W * .75, hueco > 0 ? hueco : W * .62)), u = H / 120, dpr = window.devicePixelRatio || 1, ANCHO = W / u;
+    cv.width = W * dpr; cv.height = H * dpr; cv.style.width = W + 'px'; cv.style.height = H + 'px'; cv.style.touchAction = 'none';
+    let modelo = null;
+    function pintar(){
+      ctx.setTransform(dpr * u, 0, 0, dpr * u, 0, 0); ctx.clearRect(0, 0, ANCHO, 120);
+      const lin = (y, c, w, dash) => { ctx.strokeStyle = c; ctx.lineWidth = w; ctx.setLineDash(dash || []); ctx.beginPath(); ctx.moveTo(2, y); ctx.lineTo(ANCHO - 2, y); ctx.stroke(); };
+      ctx.fillStyle = 'rgba(255,230,120,.28)'; ctx.fillRect(2, 40, ANCHO - 4, 40);
+      lin(10, '#d9d2ee', .7, [2, 3]); lin(112, '#d9d2ee', .7, [2, 3]); lin(40, '#2f6fff', 1.8); lin(80, '#ff3d63', 1.8); ctx.setLineDash([]);
+      ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+      if (modelo){ ctx.strokeStyle = 'rgba(160,140,220,.35)'; ctx.lineWidth = 10; modelo.forEach(t => { ctx.beginPath(); t.forEach((q, i) => i ? ctx.lineTo(q[0], q[1]) : ctx.moveTo(q[0], q[1])); ctx.stroke(); }); }
+      ctx.strokeStyle = '#3a3a8c'; ctx.lineWidth = 7;
+      lineas.forEach(l => { ctx.beginPath(); l.forEach((q, i) => i ? ctx.lineTo(q[0], q[1]) : ctx.moveTo(q[0], q[1])); if (l.length === 1) ctx.lineTo(l[0][0] + .01, l[0][1]); ctx.stroke(); });
+    }
+    function burbuja(html, bien){
+      const b = $('burb'); if (!b) return; b.innerHTML = html; b.className = 'burb ver' + (bien ? '' : ' mal');
+      clearTimeout(b._t); b._t = setTimeout(() => { if (b.isConnected) b.className = 'burb' + (bien ? '' : ' mal'); }, bien ? 1100 : 3600);
+    }
+    // ¿está bien la palabra? → {ok} o el porqué
+    function mira(){
+      const w = pals[wi], ls = lineas.filter(l => l.length), L = letrasDe(w), may = w[0] !== w[0].toLowerCase();
+      if (!ls.length) return {ok:false, por:'vacio'};
+      let gs = grupos(ls);
+      // si salen más trozos que letras (una letra hecha en dos partes que no se tocan), se juntan los más cercanos
+      const ext = g => { const xs = [].concat.apply([], g).map(p => p[0]); return [Math.min.apply(null, xs), Math.max.apply(null, xs)]; };
+      while (gs.length > L.length && gs.length > 1){
+        let k = 0, m = 1e9; for (let i = 0; i < gs.length - 1; i++){ const h = ext(gs[i + 1])[0] - ext(gs[i])[1]; if (h < m){ m = h; k = i; } }
+        if (m > 12) break; gs.splice(k, 2, gs[k].concat(gs[k + 1]));
+      }
+      if (gs.length === L.length){   // letras separadas: una a una
+        const malas = [];
+        gs.forEach((g, i) => {
+          const c = L[i], okm = !faltaTrazo(c, g) && reconoce(c, false, g, DF()).ok, okM = i === 0 && !faltaTrazo(c.toUpperCase(), g) && reconoce(c, true, g, DF()).ok;
+          if (!okm && !okM) malas.push({i, c, g, falta:faltaTrazo(c, g) && reconoce(c, false, g, DF()).ok});
+        });
+        if (!malas.length) return {ok:true};
+        if (palabraEntera(L, ls, DF(), may).ok) return {ok:true};   // por si las ha unido de otra manera (ligada)
+        return {ok:false, por:'letras', malas};
+      }
+      const pe = palabraEntera(L, ls, DF(), may);
+      if (pe.ok) return {ok:true};
+      return {ok:false, por:'cuenta', n:gs.length, total:L.length, unida:gs.some(g => { const xs = [].concat.apply([], g).map(p => p[0]); return Math.max.apply(null, xs) - Math.min.apply(null, xs) > 60; })};
+    }
+    function acierta(){
+      clearTimeout(espera); wi++; lineas = []; modelo = null; sOk(); vib(20);
+      if (wi >= pals.length){
+        hecho = true; tira(); pintar(); pals.forEach(w => letrasDe(w).forEach(c => punto(c, fallo ? 0 : 1)));
+        if (!fallo){ bien++; ganar(PT() + (frase ? 3 : 2)); } else ganar(1, 0);
+        burbuja(uno(['¡Muy bien! 🌟', '¡Genial! 🎉', '¡Qué bien escribes! ✏️', '¡Perfecto! 💖']), true); hablar('¡Muy bien! Has escrito: ' + texto);
+        later(() => { r++; if (r >= META) fin(bien, META, () => seguido(frase, copia)); else ronda(); }, 2600);
+      } else { tira(); pintar(); burbuja('¡Bien! Ahora: <b>' + (copia ? pals[wi] : '…') + '</b>', true); hablar(copia ? 'Muy bien. Ahora copia: ' + pals[wi] : 'Muy bien. Ahora escribe: ' + pals[wi]); }
+    }
+    function corrige(){   // explica el porqué, en ese momento y en voz alta
+      const q = mira(); if (q.ok){ acierta(); return; }
+      fallo = true; sMal(); const w = pals[wi], L = letrasDe(w); let t, voz;
+      if (q.por === 'vacio'){ t = 'Escribe la palabra en el cuadro'; voz = 'Escribe ' + w + ' en el cuadro.'; }
+      else if (q.por === 'letras'){
+        const m = q.malas[0], ql = m.falta ? null : queLetra(m.g), num = ['primera', 'segunda', 'tercera', 'cuarta', 'quinta', 'sexta', 'séptima', 'octava', 'novena', 'décima'][m.i] || (m.i + 1) + 'ª';
+        if (m.falta){ t = '¡Casi! A la <b>' + m.c + '</b> ' + (FALTA_TRAZO[m.c] || 'le falta un trocito').replace('Ponle', 'ponle'); voz = 'Casi. A ' + nombreL(m.c) + ' ' + (FALTA_TRAZO[m.c] || 'le falta un trocito').toLowerCase() + '.'; }
+        else if (ql && ql.K !== m.c){ t = 'La ' + num + ' letra parece una <b style="color:' + col(ql.K) + '">' + ql.K + '</b>.<br>En «' + w + '» va la <b style="color:' + col(m.c) + '">' + m.c + '</b>.'; voz = 'La ' + num + ' letra parece ' + nombreL(ql.K) + '. En ' + w + ' va ' + nombreL(m.c) + '.'; }
+        else { t = 'La ' + num + ' letra no se entiende bien.<br>Tiene que ser la <b style="color:' + col(m.c) + '">' + m.c + '</b>.'; voz = 'La ' + num + ' letra no se entiende bien. Tiene que ser ' + nombreL(m.c) + '.'; }
+        q.malas.length > 1 && (t += '<br><small>(y ' + (q.malas.length - 1) + ' más)</small>');
+      } else if (q.n < q.total && !q.unida){ t = 'Me salen ' + q.n + ' letras y «' + w + '» tiene ' + q.total + '.<br>¿Falta alguna?'; voz = 'Me salen ' + q.n + ' letras, y ' + w + ' tiene ' + q.total + '. ¿Te falta alguna? Escucha: ' + w + '.'; }
+      else if (q.n > q.total && !q.unida){ t = 'Me salen ' + q.n + ' letras y «' + w + '» tiene ' + q.total + '.<br>¿Sobra alguna?'; voz = 'Me salen ' + q.n + ' letras, y ' + w + ' tiene ' + q.total + '. ¿Te sobra alguna? Escucha: ' + w + '.'; }
+      else { t = 'No entiendo bien la palabra.<br>Toca 💡 para ver cómo es.'; voz = 'No entiendo bien la palabra. Escríbela otra vez despacito, o toca la bombilla para verla.'; }
+      burbuja(t, false); hablar(voz);
+    }
+    const pos2 = e => { const b = cv.getBoundingClientRect(); return [(e.clientX - b.left) / b.width * ANCHO, (e.clientY - b.top) / b.height * 120]; };
+    cv.onpointerdown = e => { if (hecho) return; clearTimeout(espera); e.preventDefault(); try { cv.setPointerCapture(e.pointerId); } catch (x) {} lineas.push([pos2(e)]); pintar(); };
+    cv.onpointermove = e => { if (hecho || !lineas.length || e.buttons === 0 && e.pressure === 0) return; lineas[lineas.length - 1].push(pos2(e)); pintar(); };
+    cv.onpointerup = () => { if (hecho) return; clearTimeout(espera); espera = setTimeout(() => { if (!hecho && ep === epoca && mira().ok) acierta(); }, 1800); };
+    $('sOi').onclick = () => { hablar(texto); if (frase) later(() => hablar(pals[wi] || ''), 1800); };
+    $('sB').onclick = () => { clearTimeout(espera); lineas = []; pintar(); };
+    $('sOk').onclick = () => { if (!hecho){ clearTimeout(espera); corrige(); } };
+    $('sP').onclick = () => {   // pista: se ve la palabra dibujada flojita en el cuadro
+      if (hecho) return; fallo = true; const w = pals[wi], L = letrasDe(w), pl = plantillaPalabra(L, false, w[0] !== w[0].toLowerCase());
+      const xs = [].concat.apply([], pl).map(p => p[0]), an = Math.max.apply(null, xs) - Math.min.apply(null, xs), e = Math.min(1, (ANCHO - 12) / an), x0 = (ANCHO - an * e) / 2 - Math.min.apply(null, xs) * e;
+      modelo = pl.map(t => t.map(p => [x0 + p[0] * e, 80 - (80 - p[1]) * e])); pintar(); later(() => { modelo = null; pintar(); }, 3000);
+      hablar('Mira: ' + w + '. Se escribe así: ' + L.map(c => nm(c)).join(', '));
+    };
+    tira(); pintar();
+    later(() => hablar(copia ? (frase ? 'Copia la frase: ' : 'Copia la palabra: ') + texto : (frase ? 'Escucha y escribe la frase: ' : 'Escucha y escribe: ') + texto + (frase ? '. Primero: ' + pals[0] : '')), 300);
   }
   ronda();
 }
