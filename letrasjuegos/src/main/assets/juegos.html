@@ -4475,6 +4475,21 @@ function album(){
    MI MUNDO: avatar (niño o niña) + mascota tipo tamagochi, tienda de complementos y comida
    (muñecos dibujados con el mismo estilo que la app de inglés)
    ===================================================================== */
+/* ---- ROPA GENERADA: corte × estampado (r_<corte>_<estampado>) ---- */
+var PATS = ['liso','cuero','rayas','rayasv','lunares','cuadros','escoces','estrellas','corazones','flores','leopardo','camuflaje','brillos','degradado','calaveras','rayos','arcoiris','vaquero'];
+var ROPA_CORTES = {
+  top:[['v_corto','Vestido corto'],['v_largo','Vestido largo'],['v_tirantes','Vestido de tirantes'],['v_volantes','Vestido de volantes'],['v_manga','Vestido de manga larga'],['v_tubo','Vestido de tubo'],['v_princesa','Vestido de fiesta'],['v_mono','Mono'],['v_pichi','Pichi'],
+       ['b_camiseta','Camiseta'],['b_mlarga','Camiseta de manga larga'],['b_tirantes','Top de tirantes'],['b_blusa','Blusa con cuello'],['b_volantes','Blusa de volantes'],['b_polo','Polo'],['b_crop','Top corto'],['b_lazada','Blusa con lazo'],['b_rock','Camiseta rock'],
+       ['c_abierto','Chaleco'],['c_punto','Chaleco de punto'],['c_acolchado','Chaleco acolchado'],['c_flecos','Chaleco de flecos'],['c_parches','Chaleco con parches'],
+       ['j_motera','Chaqueta motera'],['j_bomber','Bomber'],['j_vaquera','Cazadora'],['j_corta','Chaqueta corta'],['j_blazer','Americana'],['j_rebeca','Rebeca'],['j_deportiva','Chaqueta deportiva'],
+       ['a_largo','Abrigo largo'],['a_trenca','Trenca'],['a_plumifero','Plumífero'],['a_peluche','Abrigo de peluche'],['a_capa','Capa abrigo']],
+  bottom:[['f_mini','Minifalda'],['f_plisada','Falda plisada'],['f_tubo','Falda de tubo'],['f_vuelo','Falda de vuelo'],['f_larga','Falda larga'],['f_volantes','Falda de volantes'],
+          ['p_shorts','Shorts'],['p_bermudas','Bermudas'],['p_faldapant','Falda pantalón'],
+          ['p_recto','Pantalón'],['p_pitillo','Pantalón pitillo'],['p_campana','Pantalón de campana'],['p_ancho','Pantalón ancho'],['p_jogger','Pantalón de chándal'],['p_cargo','Pantalón cargo']],
+  shoes:[['z_altas','Botas altas'],['z_mosquetera','Botas mosqueteras'],['z_rock','Botas rock'],['z_botines','Botines'],['z_cowboy','Botas de vaquero'],['z_zapas','Zapatillas'],['z_merceditas','Merceditas'],['z_agua','Botas de agua']]
+};
+var PAT_NOM = {liso:'de color rojo', cuero:'de cuero negro', rayas:'de rayas', rayasv:'de rayas verticales', lunares:'de lunares', cuadros:'de cuadros rock', escoces:'de cuadros escoceses', estrellas:'de estrellas', corazones:'de corazones', flores:'de flores', leopardo:'de leopardo', camuflaje:'de camuflaje', brillos:'de brillos', degradado:'de colores', calaveras:'de calaveras', rayos:'de rayos', arcoiris:'de arcoíris', vaquero:'de tela vaquera'};
+var RFAM = {v:'Vestidos', b:'Blusas', c:'Chalecos', j:'Chaquetas', a:'Abrigos', f:'Faldas', p:'Pantalones', z:'Calzado'};
 const ING = (function(){
 function shade(hex, p){
   var n = parseInt(hex.slice(1), 16), r = n >> 16, g = (n >> 8) & 255, b = n & 255;
@@ -4582,6 +4597,110 @@ var BG = {
   }
 };
 
+function patFill(p, D){
+  var id = 'rp-' + p, P = function(w, h, body){ D.push('<pattern id="' + id + '" width="' + w + '" height="' + h + '" patternUnits="userSpaceOnUse">' + body + '</pattern>'); return 'url(#' + id + ')'; };
+  switch (p) {
+    case 'liso': return '#e63946';
+    case 'cuero': D.push('<linearGradient id="' + id + '" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1b1b22"/><stop offset=".45" stop-color="#3d3d4a"/><stop offset=".55" stop-color="#22222a"/><stop offset="1" stop-color="#111"/></linearGradient>'); return 'url(#' + id + ')';
+    case 'rayas': return P(10, 10, '<rect width="10" height="10" fill="#fff"/><rect width="10" height="5" fill="#1d3557"/>');
+    case 'rayasv': return P(10, 10, '<rect width="10" height="10" fill="#fff"/><rect width="5" height="10" fill="#ffb703"/>');
+    case 'lunares': return P(14, 14, '<rect width="14" height="14" fill="#d62828"/><circle cx="4" cy="4" r="2.6" fill="#fff"/><circle cx="11" cy="11" r="2.6" fill="#fff"/>');
+    case 'cuadros': return P(16, 16, '<rect width="16" height="16" fill="#c1121f"/><rect width="8" height="8" fill="#111" opacity=".85"/><rect x="8" y="8" width="8" height="8" fill="#111" opacity=".85"/><rect x="8" width="8" height="8" fill="#5c0a10" opacity=".6"/>');
+    case 'escoces': return P(16, 16, '<rect width="16" height="16" fill="#2d6a4f"/><rect y="6" width="16" height="4" fill="#1b263b" opacity=".6"/><rect x="6" width="4" height="16" fill="#1b263b" opacity=".6"/><rect y="13" width="16" height="1" fill="#ffd60a"/><rect x="13" width="1" height="16" fill="#e63946"/>');
+    case 'estrellas': return P(16, 16, '<rect width="16" height="16" fill="#1d3557"/>' + star(5, 5, 3.4, 1.4, '#ffd60a') + star(12, 12, 2.6, 1.1, '#fff'));
+    case 'corazones': return P(14, 14, '<rect width="14" height="14" fill="#ffc2d1"/><path d="' + heart(4, 4, 2.6) + '" fill="#ff4d6d"/><path d="' + heart(11, 11, 2.6) + '" fill="#c9184a"/>');
+    case 'flores': var fl = '<rect width="18" height="18" fill="#a2d2ff"/>'; [[5, 5, '#ff8fc7'], [13, 13, '#fff']].forEach(function(q){ for (var i = 0; i < 5; i++){ var a = i * 1.2566; fl += '<circle cx="' + (q[0] + Math.cos(a) * 2.2).toFixed(1) + '" cy="' + (q[1] + Math.sin(a) * 2.2).toFixed(1) + '" r="1.6" fill="' + q[2] + '"/>'; } fl += '<circle cx="' + q[0] + '" cy="' + q[1] + '" r="1.2" fill="#ffd60a"/>'; }); return P(18, 18, fl);
+    case 'leopardo': return P(18, 18, '<rect width="18" height="18" fill="#e9c46a"/><path d="M3,4 q3,-3 5,1 q-2,3 -5,-1z M11,11 q4,-2 5,2 q-3,3 -5,-2z M12,2 q2,-1 3,1 q-2,2 -3,-1z M2,13 q2,-2 4,0 q-2,3 -4,0z" fill="none" stroke="#5c3d0b" stroke-width="1.6"/><circle cx="5.5" cy="4.5" r="1" fill="#8d5a1b"/><circle cx="13.5" cy="12.5" r="1.1" fill="#8d5a1b"/>');
+    case 'camuflaje': return P(24, 24, '<rect width="24" height="24" fill="#6b705c"/><path d="M0,4 q6,-4 10,2 q-4,5 -10,2z M12,12 q7,-3 10,3 q-5,5 -10,-1z M2,16 q4,-3 8,1 q-3,5 -8,1z" fill="#3f4238"/><path d="M14,2 q4,-2 6,2 q-3,3 -6,-1z M6,10 q3,-1 4,2 q-3,2 -4,-1z" fill="#a5a58d"/>');
+    case 'brillos': return P(8, 8, '<rect width="8" height="8" fill="#ced4da"/><circle cx="2" cy="2" r="1.6" fill="#fff"/><circle cx="6" cy="6" r="1.6" fill="#adb5bd"/><circle cx="6" cy="2" r=".8" fill="#ffd6ec"/>');
+    case 'degradado': D.push('<linearGradient id="' + id + '" x1="0" y1="0" x2="0" y2="320" gradientUnits="userSpaceOnUse"><stop offset=".4" stop-color="#7b2cbf"/><stop offset=".85" stop-color="#ff70a6"/></linearGradient>'); return 'url(#' + id + ')';
+    case 'calaveras': return P(16, 16, '<rect width="16" height="16" fill="#1b1b22"/><circle cx="6" cy="6" r="3.2" fill="#f1f1f1"/><rect x="4.4" y="8" width="3.2" height="2.2" rx=".6" fill="#f1f1f1"/><circle cx="4.9" cy="5.8" r=".8" fill="#1b1b22"/><circle cx="7.1" cy="5.8" r=".8" fill="#1b1b22"/><circle cx="13" cy="13" r="1" fill="#ff3fa4"/>');
+    case 'rayos': return P(16, 16, '<rect width="16" height="16" fill="#111"/><path d="M8,1 L4,8 L7,8 L5,15 L12,6 L9,6 Z" fill="#ffd60a"/>');
+    case 'arcoiris': return P(24, 24, ['#ff595e', '#ff924c', '#ffca3a', '#8ac926', '#1982c4', '#6a4c93'].map(function(c, i){ return '<rect y="' + i * 4 + '" width="24" height="4" fill="' + c + '"/>'; }).join(''));
+    default: /* vaquero */ return P(6, 6, '<rect width="6" height="6" fill="#4a6fb5"/><path d="M0,6 L6,0" stroke="#3b5c9c" stroke-width="1.2"/><path d="M0,0 L6,6" stroke="#6787c7" stroke-width=".5" opacity=".6"/>');
+  }
+}
+function genEsVestido(id){ return /^r_v_/.test(id || ''); }
+function genTop(id, sk, D){
+  var q = id.split('_'), c = q[2], F = patFill(q[3], D), tee = function(){ return sleeves('#fff') + '<path d="' + BODY + '" fill="#fff"/>' + neckV(sk); };
+  var skirt = function(y2, w2){ return '<path d="M76,214 L124,214 L' + (100 + w2) + ',' + y2 + ' Q100,' + (y2 + 10) + ' ' + (100 - w2) + ',' + y2 + ' Z" fill="' + F + '"/>'; };
+  var bodice = '<path d="M72,158 Q100,148 128,158 L124,220 L76,220 Z" fill="' + F + '"/>';
+  switch (q[1] + '_' + c) {
+    case 'v_corto': return sleeves(F) + skirt(266, 38) + bodice + neckV(sk);
+    case 'v_largo': return sleeves(F) + skirt(314, 46) + bodice + neckV(sk);
+    case 'v_tirantes': return '<path d="M84,150 L82,162 M116,150 L118,162" stroke="' + F + '" stroke-width="5"/>' + skirt(270, 40) + '<path d="M74,160 Q100,154 126,160 L124,220 L76,220 Z" fill="' + F + '"/>';
+    case 'v_volantes': return sleeves(F) + skirt(292, 48) + '<path d="M58,292 Q100,306 142,292 M64,268 Q100,280 136,268 M70,244 Q100,254 130,244" stroke="#fff" stroke-width="3" fill="none" opacity=".7"/>' + bodice + neckV(sk);
+    case 'v_manga': return sleeves(F, true, 18) + skirt(272, 36) + bodice + neckV(sk) + '<rect x="76" y="214" width="48" height="6" fill="#fff" opacity=".6"/>';
+    case 'v_tubo': return sleeves(F) + '<path d="M72,158 Q100,148 128,158 L126,276 Q100,282 74,276 Z" fill="' + F + '"/>' + neckV(sk);
+    case 'v_princesa': return '<circle cx="74" cy="162" r="13" fill="' + F + '"/><circle cx="126" cy="162" r="13" fill="' + F + '"/>' + skirt(304, 58) + bodice + neckV(sk) + '<path d="M90,220 L100,212 L110,220 L100,228Z" fill="#fff"/>';
+    case 'v_mono': return sleeves(F) + '<path d="M72,158 Q100,148 128,158 L127,252 L122,316 L103,316 L100,258 L97,316 L78,316 L73,252 Z" fill="' + F + '"/>' + neckV(sk) + '<rect x="74" y="218" width="52" height="6" fill="#1b1b22" opacity=".6"/>';
+    case 'v_pichi': return tee() + '<path d="M84,152 L88,180 M116,152 L112,180" stroke="' + F + '" stroke-width="6"/><path d="M84,178 L116,178 L120,220 L80,220 Z" fill="' + F + '"/>' + skirt(266, 40) + '<circle cx="88" cy="182" r="2.5" fill="#ffd60a"/><circle cx="112" cy="182" r="2.5" fill="#ffd60a"/>';
+    case 'b_camiseta': return sleeves(F) + '<path d="' + BODY + '" fill="' + F + '"/>' + neckV(sk);
+    case 'b_mlarga': return sleeves(F, true, 18) + '<path d="' + BODY + '" fill="' + F + '"/>' + neckV(sk);
+    case 'b_tirantes': return '<path d="M84,150 L82,162 M116,150 L118,162" stroke="' + F + '" stroke-width="5"/><path d="M74,160 Q100,154 126,160 L127,230 Q100,237 73,230 Z" fill="' + F + '"/>';
+    case 'b_blusa': return '<circle cx="74" cy="164" r="12" fill="' + F + '"/><circle cx="126" cy="164" r="12" fill="' + F + '"/><path d="' + BODY + '" fill="' + F + '"/>' + neckV(sk) + '<path d="M88,152 Q84,166 98,164 L100,156 Z M112,152 Q116,166 102,164 L100,156 Z" fill="#fff" stroke="#ddd"/>';
+    case 'b_volantes': return sleeves(F) + '<path d="' + BODY + '" fill="' + F + '"/>' + neckV(sk) + '<path d="M66,186 q4,6 8,0 M126,186 q4,6 8,0 M74,232 q6,7 13,0 q6,7 13,0 q6,7 13,0 q6,7 13,0" stroke="#fff" stroke-width="3" fill="none"/><path d="M80,170 q20,12 40,0" stroke="#fff" stroke-width="2.5" fill="none" opacity=".8"/>';
+    case 'b_polo': return sleeves(F) + '<path d="' + BODY + '" fill="' + F + '"/>' + neckV(sk) + '<path d="M86,151 L100,162 L114,151 L118,158 L100,166 L82,158Z" fill="#fff"/><path d="M100,164 V184" stroke="#fff" stroke-width="2"/><circle cx="100" cy="172" r="1.6" fill="#999"/><circle cx="100" cy="180" r="1.6" fill="#999"/>';
+    case 'b_crop': return sleeves(F) + '<path d="M70,158 Q100,148 130,158 L128,202 Q100,208 72,202 Z" fill="' + F + '"/>' + neckV(sk);
+    case 'b_lazada': return sleeves(F, true, 18) + '<path d="' + BODY + '" fill="' + F + '"/>' + neckV(sk) + '<path d="M100,160 L88,152 L88,168 Z M100,160 L112,152 L112,168 Z" fill="#fff" stroke="#ccc"/><path d="M98,162 L92,186 M102,162 L108,186" stroke="#fff" stroke-width="3"/>';
+    case 'b_rock': return sleeves(F, false, 21) + '<path d="M66,158 Q100,146 134,158 L132,236 Q100,242 68,236 Z" fill="' + F + '"/>' + neckV(sk) + '<circle cx="100" cy="192" r="16" fill="#111"/>' + star(100, 192, 12, 5, '#fff') + '<path d="M70,226 L130,226" stroke="#fff" stroke-width="2" stroke-dasharray="4 3" opacity=".7"/>';
+    case 'c_abierto': return tee() + '<path d="M70,158 L90,154 L92,232 L73,230 Z M130,158 L110,154 L108,232 L127,230 Z" fill="' + F + '"/>';
+    case 'c_punto': return tee() + '<path d="M72,160 Q86,154 90,154 L100,186 L110,154 Q114,154 128,160 L127,230 Q100,237 73,230 Z" fill="' + F + '"/><path d="M73,224 Q100,231 127,224" stroke="#fff" stroke-width="4" fill="none" opacity=".6"/>';
+    case 'c_acolchado': return tee() + '<path d="M68,158 L92,154 L93,234 L70,232 Z M132,158 L108,154 L107,234 L130,232 Z" fill="' + F + '" stroke="#0003" stroke-width="1"/><path d="M70,176 H92 M70,196 H93 M70,216 H93 M108,176 H130 M107,196 H130 M107,216 H130" stroke="#0004" stroke-width="2"/>';
+    case 'c_flecos': return tee() + '<path d="M70,158 L90,154 L92,224 L73,222 Z M130,158 L110,154 L108,224 L127,222 Z" fill="' + F + '"/><path d="M75,224 V246 M79,224 V246 M83,224 V246 M87,224 V246 M113,224 V246 M117,224 V246 M121,224 V246 M125,224 V246" stroke="' + F + '" stroke-width="2.4"/>';
+    case 'c_parches': return tee() + '<path d="M70,158 L90,154 L92,232 L73,230 Z M130,158 L110,154 L108,232 L127,230 Z" fill="' + F + '"/>' + star(80, 186, 6, 2.5, '#ffd60a') + '<circle cx="120" cy="190" r="6" fill="#ff3fa4"/><path d="' + heart(81, 214, 5) + '" fill="#e63946"/><path d="M116,210 L124,216 M124,210 L116,216" stroke="#fff" stroke-width="2.5"/>';
+    case 'j_motera': return tee() + sleeves(F, true, 19) + '<path d="M68,158 Q84,150 92,152 L104,236 L72,232 Z" fill="' + F + '"/><path d="M132,158 Q116,150 108,152 L106,236 L128,232 Z" fill="' + F + '"/><path d="M88,154 L74,178 L92,172Z M112,154 L126,178 L108,172Z" fill="#0004"/><path d="M92,160 L102,234" stroke="#c0c4cc" stroke-width="2" stroke-dasharray="3 2"/><circle cx="72" cy="162" r="2" fill="#c0c4cc"/><circle cx="128" cy="162" r="2" fill="#c0c4cc"/><rect x="70" y="222" width="60" height="5" fill="#0005"/>';
+    case 'j_bomber': return sleeves(F, true, 21) + '<path d="M66,158 Q100,146 134,158 L132,232 Q100,238 68,232 Z" fill="' + F + '"/><path d="M84,152 Q100,160 116,152" stroke="#222" stroke-width="5" fill="none"/><rect x="68" y="226" width="64" height="8" rx="3" fill="#222"/><path d="M100,158 V228" stroke="#c0c4cc" stroke-width="2"/><path d="M58,214 L64,216 M142,214 L136,216" stroke="#222" stroke-width="6"/>';
+    case 'j_vaquera': return tee() + sleeves(F, true, 18) + '<path d="M68,158 Q84,150 92,152 L95,236 L72,232 Z M132,158 Q116,150 108,152 L105,236 L128,232 Z" fill="' + F + '"/><path d="M86,152 L80,172 L92,166Z M114,152 L120,172 L108,166Z" fill="#0003"/><circle cx="90" cy="196" r="2.2" fill="#ffd34d"/><circle cx="110" cy="196" r="2.2" fill="#ffd34d"/><path d="M76,198 L88,198 M112,198 L124,198" stroke="#0004" stroke-width="2"/>';
+    case 'j_corta': return tee() + sleeves(F, true, 18) + '<path d="M68,158 Q84,150 94,152 L94,200 L70,200 Z M132,158 Q116,150 106,152 L106,200 L130,200 Z" fill="' + F + '"/><path d="M70,198 H94 M106,198 H130" stroke="#fff" stroke-width="2" opacity=".7"/>';
+    case 'j_blazer': return tee() + sleeves(F, true, 18) + '<path d="M68,158 Q84,150 92,152 L100,206 L98,244 L72,240 Z M132,158 Q116,150 108,152 L100,206 L102,244 L128,240 Z" fill="' + F + '"/><path d="M90,152 L84,186 L96,180Z M110,152 L116,186 L104,180Z" fill="#0004"/><circle cx="100" cy="214" r="2.4" fill="#ffd60a"/><circle cx="100" cy="226" r="2.4" fill="#ffd60a"/><path d="M76,214 H88" stroke="#0004" stroke-width="2"/>';
+    case 'j_rebeca': return tee() + sleeves(F, true, 17) + '<path d="M70,158 Q86,152 94,154 L96,234 L73,230 Z M130,158 Q114,152 106,154 L104,234 L127,230 Z" fill="' + F + '"/><circle cx="92" cy="180" r="2.2" fill="#fff"/><circle cx="93" cy="200" r="2.2" fill="#fff"/><circle cx="94" cy="220" r="2.2" fill="#fff"/><path d="M73,226 Q85,230 96,228 M104,228 Q115,230 127,226" stroke="#fff" stroke-width="3" fill="none" opacity=".6"/>';
+    case 'j_deportiva': return sleeves(F, true, 18) + '<path d="M77,160 L61,218 M123,160 L139,218" stroke="#fff" stroke-width="3" opacity=".9"/><path d="' + BODY + '" fill="' + F + '"/><path d="M90,150 L100,158 L110,150 L110,160 L90,160Z" fill="#fff"/><path d="M100,158 V232" stroke="#fff" stroke-width="2.5"/><circle cx="100" cy="166" r="2.5" fill="#c0c4cc"/>';
+    case 'a_largo': return sleeves(F, true, 19) + '<path d="M66,158 Q84,150 94,152 L98,286 Q80,290 60,284 Z M134,158 Q116,150 106,152 L102,286 Q120,290 140,284 Z" fill="' + F + '"/><path d="M68,216 H132" stroke="#0005" stroke-width="6"/><rect x="94" y="212" width="12" height="9" rx="2" fill="#c0c4cc"/><path d="M90,152 L82,184 L96,176Z M110,152 L118,184 L104,176Z" fill="#0003"/>';
+    case 'a_trenca': return sleeves(F, true, 19) + '<path d="M66,158 Q100,146 134,158 L140,276 Q100,286 60,276 Z" fill="' + F + '"/><path d="M78,150 Q100,170 122,150 L120,140 Q100,148 80,140Z" fill="' + F + '" stroke="#0003"/><path d="M88,180 h10 M88,206 h10 M88,232 h10" stroke="#8d5a2b" stroke-width="4" stroke-linecap="round"/><path d="M102,180 h8 M102,206 h8 M102,232 h8" stroke="#ddd" stroke-width="1.5"/>';
+    case 'a_plumifero': return sleeves(F, true, 23) + '<path d="M64,158 Q100,144 136,158 L136,262 Q100,272 64,262 Z" fill="' + F + '" stroke="#0003"/><path d="M64,184 Q100,192 136,184 M64,210 Q100,218 136,210 M64,236 Q100,244 136,236" stroke="#0004" stroke-width="2.5" fill="none"/><path d="M80,146 Q100,160 120,146 L120,156 Q100,170 80,156Z" fill="' + F + '" stroke="#0003"/><path d="M100,160 V266" stroke="#c0c4cc" stroke-width="2"/>';
+    case 'a_peluche': var pe = sleeves(F, true, 22) + '<path d="M64,158 Q100,146 136,158 L138,270 Q100,280 62,270 Z" fill="' + F + '"/>'; for (var k = 0; k < 9; k++) pe += '<circle cx="' + (66 + k * 8.5) + '" cy="' + (272 + Math.sin(k) * 2).toFixed(1) + '" r="6" fill="' + F + '"/><circle cx="' + (66 + k * 8.5) + '" cy="152" r="5" fill="#fff" opacity=".85"/>'; return pe + '<path d="M100,160 V272" stroke="#fff" stroke-width="3" opacity=".7"/>';
+    case 'a_capa': return tee() + '<path d="M66,154 Q100,140 134,154 L150,262 Q100,276 50,262 Z" fill="' + F + '"/><path d="M84,152 Q100,166 116,152" stroke="#fff" stroke-width="5" fill="none"/><circle cx="100" cy="162" r="4" fill="#ffd60a"/>';
+  }
+  return '';
+}
+function genBottom(id, D){
+  var q = id.split('_'), F = patFill(q[3], D), legs = function(x1, x2, x3, y){ return '<path d="M76,224 L124,224 L' + x1 + ',' + y + ' L' + x2 + ',' + y + ' L100,256 L' + (200 - x2) + ',' + y + ' L' + (200 - x1) + ',' + y + ' Z" fill="' + F + '"/>'; };
+  switch (q[1] + '_' + q[2]) {
+    case 'f_mini': return '<path d="M77,222 L123,222 L130,254 Q100,260 70,254 Z" fill="' + F + '"/>';
+    case 'f_plisada': var pl = '<path d="M77,222 L123,222 L136,266 Q100,272 64,266 Z" fill="' + F + '"/>'; for (var i = 0; i < 9; i++) pl += '<path d="M' + (80 + i * 5) + ',224 L' + (68 + i * 8) + ',268" stroke="#0003" stroke-width="1.4"/>'; return pl;
+    case 'f_tubo': return '<path d="M77,222 L123,222 L121,282 Q100,286 79,282 Z" fill="' + F + '"/><path d="M100,262 V284" stroke="#0004" stroke-width="2"/>';
+    case 'f_vuelo': return '<path d="M78,222 L122,222 L150,270 Q100,284 50,270 Z" fill="' + F + '"/><path d="M90,226 L72,274 M110,226 L128,274" stroke="#0002" stroke-width="2"/>';
+    case 'f_larga': return '<path d="M77,222 L123,222 L140,314 Q100,322 60,314 Z" fill="' + F + '"/>';
+    case 'f_volantes': return '<path d="M77,222 L123,222 L142,280 Q100,290 58,280 Z" fill="' + F + '"/><path d="M68,244 q8,6 16,0 q8,6 16,0 q8,6 16,0 q8,6 16,0 M60,264 q10,7 20,0 q10,7 20,0 q10,7 20,0 q10,7 20,0" stroke="#fff" stroke-width="2.5" fill="none" opacity=".75"/>';
+    case 'p_shorts': return '<path d="M76,224 L124,224 L127,262 L103,264 L100,248 L97,264 L73,262 Z" fill="' + F + '"/>';
+    case 'p_bermudas': return '<path d="M76,224 L124,224 L126,286 L103,288 L100,252 L97,288 L74,286 Z" fill="' + F + '"/><path d="M75,280 H98 M102,280 H125" stroke="#0003" stroke-width="2"/>';
+    case 'p_faldapant': return '<path d="M76,224 L124,224 L134,270 L104,272 L100,252 L96,272 L66,270 Z" fill="' + F + '"/>';
+    case 'p_recto': return legs(125, 103, 0, 314) + '<path d="M100,226 V254" stroke="#0003" stroke-width="2"/>';
+    case 'p_pitillo': return '<path d="M77,224 L123,224 L119,316 L104,316 L100,258 L96,316 L81,316 Z" fill="' + F + '"/>';
+    case 'p_campana': return '<path d="M76,224 L124,224 L122,284 L132,316 L104,316 L100,258 L96,316 L68,316 L78,284 Z" fill="' + F + '"/>';
+    case 'p_ancho': return legs(134, 104, 0, 316);
+    case 'p_jogger': return '<path d="M76,224 L124,224 L124,306 L104,306 L100,256 L96,306 L76,306 Z" fill="' + F + '"/><path d="M78,308 H96 M104,308 H122" stroke="#222" stroke-width="6"/><path d="M78,230 L80,300 M122,230 L120,300" stroke="#fff" stroke-width="2.5"/>';
+    case 'p_cargo': return legs(128, 103, 0, 314) + '<rect x="76" y="264" width="14" height="16" rx="2" fill="#0002"/><rect x="110" y="264" width="14" height="16" rx="2" fill="#0002"/>';
+  }
+  return '';
+}
+function genShoes(id, D){
+  var q = id.split('_'), F = patFill(q[3], D), s = '';
+  [87, 113].forEach(function(x){
+    switch (q[2]) {
+      case 'altas': s += '<rect x="' + (x - 9) + '" y="262" width="18" height="58" rx="5" fill="' + F + '" stroke="#0003"/><ellipse cx="' + x + '" cy="322" rx="12.5" ry="7" fill="' + F + '" stroke="#0003"/><ellipse cx="' + x + '" cy="326" rx="12" ry="3" fill="#0004"/>'; break;
+      case 'mosquetera': s += '<rect x="' + (x - 10) + '" y="240" width="20" height="80" rx="6" fill="' + F + '" stroke="#0003"/><ellipse cx="' + x + '" cy="322" rx="12.5" ry="7" fill="' + F + '"/><path d="M' + (x - 10) + ',248 H' + (x + 10) + '" stroke="#0003" stroke-width="2"/>'; break;
+      case 'rock': s += '<rect x="' + (x - 10) + '" y="284" width="20" height="36" rx="4" fill="' + F + '"/><ellipse cx="' + x + '" cy="320" rx="14" ry="7" fill="' + F + '"/><rect x="' + (x - 15) + '" y="322" width="30" height="9" rx="3" fill="#111"/><path d="M' + (x - 10) + ',292 H' + (x + 10) + ' M' + (x - 10) + ',304 H' + (x + 10) + '" stroke="#c0c4cc" stroke-width="3"/><rect x="' + (x + 5) + '" y="289" width="5" height="6" fill="#c0c4cc"/>'; break;
+      case 'botines': s += '<rect x="' + (x - 8) + '" y="298" width="16" height="22" rx="4" fill="' + F + '"/><ellipse cx="' + x + '" cy="322" rx="12" ry="7" fill="' + F + '"/><rect x="' + (x + 2) + '" y="324" width="6" height="6" fill="#222"/>'; break;
+      case 'cowboy': s += '<path d="M' + (x - 9) + ',276 L' + (x + 9) + ',276 L' + (x + 8) + ',316 L' + (x + 16) + ',322 L' + (x - 10) + ',326 Z" fill="' + F + '" stroke="#0003"/><path d="M' + (x - 5) + ',286 q5,8 10,0" stroke="#ffd60a" stroke-width="1.6" fill="none"/>'; break;
+      case 'zapas': s += '<ellipse cx="' + x + '" cy="322" rx="13" ry="7.5" fill="' + F + '"/><path d="M' + (x - 13) + ',325 Q' + x + ',331 ' + (x + 13) + ',325" stroke="#fff" stroke-width="3.5" fill="none"/><path d="M' + (x - 4) + ',317 l8,0 M' + (x - 4) + ',320 l8,0" stroke="#fff" stroke-width="1.4"/>'; break;
+      case 'merceditas': s += '<ellipse cx="' + x + '" cy="322" rx="12" ry="7" fill="' + F + '"/><path d="M' + (x - 9) + ',316 H' + (x + 9) + '" stroke="' + F + '" stroke-width="3"/><circle cx="' + (x + 6) + '" cy="316" r="1.8" fill="#ffd60a"/>'; break;
+      default: s += '<rect x="' + (x - 8.5) + '" y="284" width="17" height="36" rx="5" fill="' + F + '"/><rect x="' + (x - 8.5) + '" y="284" width="17" height="6" rx="3" fill="#0003"/><ellipse cx="' + x + '" cy="322" rx="12.5" ry="7" fill="' + F + '"/><ellipse cx="' + x + '" cy="326" rx="12" ry="3" fill="#0005"/>';
+    }
+  });
+  return s;
+}
 function hairParts(id, hf, hd, hl){
   var headBack = '<ellipse cx="100" cy="84" rx="58" ry="52" fill="' + hf + '"/>';
   var hlite = '<path d="M70,46 Q100,34 130,46" stroke="' + hl + '" stroke-width="5" fill="none" stroke-linecap="round" opacity=".65"/>';
@@ -4736,6 +4855,7 @@ var BODY = 'M70,158 Q100,146 130,158 L127,230 Q100,237 73,230 Z';
 function sleeves(c, long, w){ return '<path d="M77,160 L' + (long ? '61,218' : '65,188') + ' M123,160 L' + (long ? '139,218' : '135,188') + '" stroke="' + c + '" stroke-width="' + (w || 18) + '" stroke-linecap="round"/>'; }
 function neckV(sk){ return '<path d="M89,151 Q100,165 111,151 Z" fill="' + sk + '"/>'; }
 function topSVG(id, sk, D){
+  if (/^r_/.test(id || '')) return genTop(id, sk, D);
   switch (id) {
     case 'cam_azul': return sleeves('#5aa9ff') + '<path d="' + BODY + '" fill="#5aa9ff"/>' + neckV(sk);
     case 'cam_amarilla': return sleeves('#ffd84d') + '<path d="' + BODY + '" fill="#ffd84d"/>' + neckV(sk) + '<circle cx="100" cy="192" r="12" fill="#ff9f43"/><circle cx="96" cy="189" r="1.6" fill="#7a3d00"/><circle cx="104" cy="189" r="1.6" fill="#7a3d00"/><path d="M95,195 Q100,199 105,195" stroke="#7a3d00" stroke-width="1.6" fill="none"/>';
@@ -4798,9 +4918,10 @@ function topSVG(id, sk, D){
     default: return sleeves('#ff8fc7') + '<path d="' + BODY + '" fill="#ff8fc7"/>' + neckV(sk) + '<path d="' + heart(110, 182, 4) + '" fill="#fff"/>';
   }
 }
-function isDress(id){ return id === 'princesa' || id === 'lunares' || id === 'vestido_brillos'; }
+function isDress(id){ return genEsVestido(id) || id === 'princesa' || id === 'lunares' || id === 'vestido_brillos'; }
 
 function bottomSVG(id, D){
+  if (/^r_/.test(id || '')) return genBottom(id, D);
   var pants = 'M76,224 L124,224 L125,250 L118,314 L103,314 L100,256 L97,314 L82,314 L75,250 Z';
   switch (id) {
     case 'shorts': return '<path d="M76,224 L124,224 L127,262 L103,264 L100,248 L97,264 L73,262 Z" fill="#ff9f43"/><path d="M100,226 V248" stroke="#e07b1e" stroke-width="2"/>';
@@ -4826,7 +4947,8 @@ function bottomSVG(id, D){
   }
 }
 
-function shoesSVG(id, sk){
+function shoesSVG(id, sk, D){
+  if (/^r_/.test(id || '')) return genShoes(id, D || []);
   var s = '';
   [87, 113].forEach(function(x){
     switch (id) {
@@ -5011,7 +5133,7 @@ function avatarSVG(eq, o){
   s += vf(V.back, backSVG(eq.back));
   s += vf(V.hair, hair.b);
   s += '<path d="M90,226 V314 M110,226 V314" stroke="' + sk + '" stroke-width="15" stroke-linecap="round"/>';
-  s += vf(V.shoes, shoesSVG(eq.shoes, sk));
+  s += vf(V.shoes, shoesSVG(eq.shoes, sk, D));
   if (!isDress(eq.top)) s += vf(V.bottom, bottomSVG(eq.bottom, D));
   s += '<rect x="92" y="132" width="16" height="24" fill="' + skd + '"/>';
   s += '<path d="M74,156 Q100,148 126,156 L122,226 L78,226 Z" fill="' + sk + '"/>';
@@ -5160,6 +5282,10 @@ const ITEMS = {
   var FAM = [['hq','head','Horquillas',30],['dd','head','Diadema',40],['gf','head','Gorrito de fiesta',45],['pd','face','Pendientes',40],['pg','face','Pegatina',20],['ga','face','Gafas',50],['cl','neck','Collar',40],['cg','neck','Gargantilla',35],['bs','hand','Bolso',55],['vr','hand','Varita',60],['pl','hand','Pulseras',35],['al','back','Alas',90],['cp','back','Capa',70]];
   FAM.forEach(function(f){ IC.forEach(function(c, i){ ITEMS[f[1]].push(['g_' + f[0] + '_' + c[0], f[2] + ' de ' + c[1], f[3] + (i % 4) * 5]); }); });
 })();
+/* 1044 prendas generadas: cada corte con 18 estampados */
+(function(){
+  ['top','bottom','shoes'].forEach(function(c){ ROPA_CORTES[c].forEach(function(ct, i){ PATS.forEach(function(p, j){ ITEMS[c].push(['r_' + ct[0] + '_' + p, ct[1] + ' ' + PAT_NOM[p], 40 + ((i * 7 + j * 5) % 9) * 10]); }); }); });
+})();
 const CATSA = [['skin','🎨','Piel','42 34 116 116'],['hair','💇','Pelo','8 0 184 184'],['hcol','🌈','Color del pelo','30 14 140 140'],['eyes','👀','Ojos','56 66 88 70'],['ecol','🔵','Color de ojos','56 66 88 70'],['brows','〰️','Cejas','56 58 88 70'],['mouth','👄','Boca','74 102 52 44'],['top','👕','Ropa de arriba','30 132 140 140'],['bottom','👖','Ropa de abajo','40 205 120 125'],['shoes','👟','Zapatos','62 282 76 56'],['head','👑','Cabeza','18 -22 164 164'],['face','🕶️','Cara y gafas','40 62 120 80'],['neck','📿','Cuello','56 126 88 88'],['hand','🪄','En la mano','92 92 96 176'],['back','🦋','Espalda','0 96 200 236'],['bg','🏞️','Fondo','0 -20 200 360']];
 const CATSP = [['esp','🐾','Mi mascota'],['pacc','🎀','Complemento'],['bg','🏞️','Fondo']];
 const VARC = {hair:1, top:1, bottom:1, shoes:1, head:1, face:1, neck:1, hand:1, back:1, bg:1, esp:1, pacc:1};
@@ -5258,6 +5384,7 @@ function actual(t, c){   // [id, variante] que se está viendo en esa categoría
   if (c === 'pacc') return [x.pt.acc, x.pt.va || 0];
   return [x.eq[c], VARC[c] ? (x.eq.v[c] || 0) : 0];
 }
+let edF = 'bas';
 function editor(t, cat){
   epoca++; limpia(); enJuego = 'mundo-ed'; reiniciar = null; marcador();
   if (t !== edT){ pend = null; edC = t === 'a' ? 'hair' : 'esp'; }
@@ -5271,6 +5398,9 @@ function editor(t, cat){
   h += '<div class="coins">🪙 ' + (S.mon || 0) + ' &nbsp;·&nbsp; 🎁 ' + totalComplementos().toLocaleString('es-ES') + ' complementos</div>';
   if (t === 'a') h += '<div class="bts"><button class="grande' + (m.eq.g === 'nino' ? ' selb' : '') + '" id="sN">👦 Niño</button><button class="grande' + (m.eq.g === 'nina' ? ' selb' : '') + '" id="sA" style="background:#ffb3d9">👧 Niña</button></div>';
   h += '<div class="chips" id="cats">' + cats.map(c => '<button class="chip' + (c[0] === edC ? ' on' : '') + '" data-c="' + c[0] + '">' + c[1] + ' ' + c[2] + '</button>').join('') + '</div>';
+  const fams = ['top', 'bottom', 'shoes'].indexOf(edC) >= 0 ? ['bas'].concat(Object.keys(RFAM).filter(k => ITEMS[edC].some(it => it[0].indexOf('r_' + k + '_') === 0))) : [];
+  if (fams.length && fams.indexOf(edF) < 0){ const sf = /^r_(\w)_/.exec(selId || ''); edF = sf && fams.indexOf(sf[1]) >= 0 ? sf[1] : 'bas'; }
+  if (fams.length) h += '<div class="chips" id="fams" style="margin-top:6px">' + fams.map(k => '<button class="chip' + (k === edF ? ' on' : '') + '" data-f="' + k + '">' + (k === 'bas' ? '⭐ Básicos' : RFAM[k]) + '</button>').join('') + '</div>';
   h += '<div class="estilos" id="est2"></div>';
   if (VARC[edC]){
     h += '<div class="coins" style="margin-top:10px">🎨 Elige el color: <span id="vN">' + NOMV(selV) + '</span></div><div class="vc"><button class="chip" id="vP">◀</button><input type="range" min="0" max="' + (NV - 1) + '" value="' + selV + '" id="vR"><button class="chip" id="vS">▶</button></div>' +
@@ -5279,18 +5409,22 @@ function editor(t, cat){
   const dueno = esDueno(m, edC, selId, selV), pr = precio(edC, selId, selV);
   h += '<div class="accion" id="acc">' + (dueno ? '<div>✅ Es tuyo y lo llevas puesto</div>' : '<button class="grande" id="bBuy">🛍️ Comprar por ' + pr + ' 🪙</button><div style="font-size:13px">Así te queda. Si no lo compras, no se queda puesto.</div>') + '</div>';
   zona.innerHTML = h; zona.scrollTop = top;
-  const g = $('est2');
-  ITEMS[edC].forEach(it => {
+  const g = $('est2'), lista = fams.length ? ITEMS[edC].filter(it => edF === 'bas' ? it[0].indexOf('r_') !== 0 : it[0].indexOf('r_' + edF + '_') === 0) : ITEMS[edC];
+  const obs = 'IntersectionObserver' in window ? new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting && e.target.__pinta){ e.target.__pinta(); e.target.__pinta = null; obs.unobserve(e.target); } }), {root:null, rootMargin:'300px'}) : null;
+  lista.forEach(it => {
     const v = VARC[edC] ? (edC === 'bg' || true ? selV : 0) : 0;
-    let thumb;
-    if (edC === 'bg') thumb = ING.bgOnlySVG(it[0], 'xMidYMid slice', v);
-    else if (t === 'p'){ const pt2 = Object.assign({}, vw.pt); if (edC === 'esp'){ pt2.sp = it[0]; pt2.v = v; } else { pt2.acc = it[0]; pt2.va = v; } thumb = ptSVG(pt2, 'feliz'); }
-    else { const e2 = JSON.parse(JSON.stringify(vw.eq)); e2[edC] = it[0]; if (VARC[edC]) e2.v[edC] = v; thumb = avSVG(e2, {vb:info[3]}); }
+    const thumb = () => {
+      if (edC === 'bg') return ING.bgOnlySVG(it[0], 'xMidYMid slice', v);
+      if (t === 'p'){ const pt2 = Object.assign({}, vw.pt); if (edC === 'esp'){ pt2.sp = it[0]; pt2.v = v; } else { pt2.acc = it[0]; pt2.va = v; } return ptSVG(pt2, 'feliz'); }
+      const e2 = JSON.parse(JSON.stringify(vw.eq)); e2[edC] = it[0]; if (VARC[edC]) e2.v[edC] = v; return avSVG(e2, {vb:info[3]});
+    };
     const b = document.createElement('button'); b.className = 'es' + (it[0] === selId ? ' on' : '');
-    b.innerHTML = thumb + '<small>' + (esDueno(m, edC, it[0], v) ? '✓ ' : precio(edC, it[0], v) + ' 🪙 ') + it[1] + '</small>';
+    const txt = '<small>' + (esDueno(m, edC, it[0], v) ? '✓ ' : precio(edC, it[0], v) + ' 🪙 ') + it[1] + '</small>';
     b.onclick = () => elige(edC, it[0], v);
+    if (obs && lista.length > 40 && it[0] !== selId){ b.innerHTML = '<div style="flex:1"></div>' + txt; b.__pinta = () => { b.innerHTML = thumb() + txt; }; obs.observe(b); } else b.innerHTML = thumb() + txt;
     g.appendChild(b);
   });
+  if ($('fams')) $('fams').querySelectorAll('.chip').forEach(b => b.onclick = () => { edF = b.dataset.f; hablar(b.textContent.replace(/^⭐ /, '')); editor(t, edC); zona.scrollTop = 0; });
   if ($('sN')){ $('sN').onclick = () => cambiaGenero('nino'); $('sA').onclick = () => cambiaGenero('nina'); }
   $('cats').querySelectorAll('.chip').forEach(b => b.onclick = () => { pend = null; edC = b.dataset.c; hablar(b.textContent.replace(/^\S+\s/, '')); editor(t, edC); zona.scrollTop = 0; });
   if ($('vR')){
