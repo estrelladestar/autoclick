@@ -1133,15 +1133,20 @@ function reconoce(L, may, lineas, dif){
   pruebas.forEach(ls => { const r = reconoce1(L, may, ls, dif); if (!mejor || (r.ok && !mejor.ok) || (r.ok === mejor.ok && r.dt / r.otra < mejor.dt / mejor.otra)) mejor = r; });
   return mejor;
 }
+function suaviza(t){   // quita el temblor del dedo: cada punto se mezcla con sus vecinos (los extremos no se mueven)
+  if (t.length < 5) return t;
+  return t.map((p, i) => { if (i === 0 || i === t.length - 1) return p; let x = 0, y = 0, n = 0; for (let k = -2; k <= 2; k++){ const q = t[Math.max(0, Math.min(t.length - 1, i + k))]; x += q[0]; y += q[1]; n++; } return [x / n, y / n]; });
+}
 function reconoce1(L, may, lineas, dif){
-  const todas = nubesDe(may), yo = nube(lineas), d = {};
+  const todas = nubesDe(may), yo = nube(lineas.map(suaviza)), d = {};
   Object.keys(todas).forEach(K => d[K] = Math.min.apply(null, todas[K].map(t => nubeDist(yo, t))));
   // letras que escritas de cierta forma son iguales y no compiten entre ellas: la n y la ñ (la rayita ya la
   // vigila «falta») y la «a» con la «q» escrita sin bajar de las líneas
   const gemelas = {n:'ñ', 'ñ':'n', a:'q', q:'a', N:'Ñ', 'Ñ':'N'}, gemela = gemelas[may ? L.toUpperCase() : L];
   const dt = d[L]; let otra = 1e9, quien = ''; Object.keys(d).forEach(K => { const KK = may ? K.toUpperCase() : K; if (K !== L && KK !== gemela && d[K] < otra){ otra = d[K]; quien = K; } });
   const F = dif === 1 ? 1.3 : dif === 3 ? 1.08 : 1.2, MAX = dif === 1 ? .09 : dif === 3 ? .07 : .085;
-  return {ok:dt <= MAX && dt <= otra * F, dt, otra, quien};
+  // vale si se parece bastante y más que a otras, o si es la letra a la que MÁS se parece aunque tiemble un poco
+  return {ok:(dt <= MAX && dt <= otra * F) || (dt <= otra * (dif === 1 ? 1.35 : dif === 3 ? 1.05 : 1.2) && dt <= MAX * (dif === 3 ? 1.35 : 1.6)), dt, otra, quien};
 }
 /* en la forma corta tiene que verse lo que la distingue de otras letras redondas (o, c, v…):
    el palo recto de la g, la p y la q (x, de arriba, a abajo) y la colita de la y (puntos por los que debe pasar) */
@@ -1466,18 +1471,50 @@ function plantillaPalabra(letras, ligada, primeraMay, rangos){
   });
   return out;
 }
-function grupos(lineas){   // junta los trazos que son de la misma letra: se tocan, se solapan a lo ancho, o es el punto de encima
+function grupos(lineas, estricto){   // junta los trazos que son de la misma letra: se tocan, se solapan a lo ancho, o es el punto de encima
   const it = lineas.filter(l => l.length).map(t => { const xs = t.map(p => p[0]), ys = t.map(p => p[1]); return {t, x0:Math.min.apply(null, xs), x1:Math.max.apply(null, xs), y0:Math.min.apply(null, ys), y1:Math.max.apply(null, ys)}; });
   const n = it.length, pa = it.map((c, i) => i), raiz = i => pa[i] === i ? i : (pa[i] = raiz(pa[i]));
   const tocan = (a, b) => { for (let i = 0; i < a.t.length; i += 2) for (let j = 0; j < b.t.length; j += 2) if (Math.hypot(a.t[i][0] - b.t[j][0], a.t[i][1] - b.t[j][1]) < 3) return true; return false; };
   for (let i = 0; i < n; i++) for (let j = i + 1; j < n; j++){
     const a = it[i], b = it[j], sol = Math.min(a.x1, b.x1) - Math.max(a.x0, b.x0) + 6, an = Math.min(a.x1 - a.x0, b.x1 - b.x0) + 6;
     const chico = c => c.x1 - c.x0 < 9 && c.y1 - c.y0 < 9, encima = (p, g) => { const cx = (p.x0 + p.x1) / 2; return cx > g.x0 - 5 && cx < g.x1 + 5 && p.y1 < g.y0 + 6; };
-    const junta = chico(a) || chico(b) ? (chico(a) ? encima(a, b) : encima(b, a)) : (sol > an * .45 || tocan(a, b));
+    if (chico(a) || chico(b)) continue;   // los puntos y rayitas se ponen luego con UNA sola letra
+    const junta = estricto ? sol > an * .8 : (sol > an * .45 || tocan(a, b));
     if (junta) pa[raiz(i)] = raiz(j);
   }
+  // el punto de la i/j o la rayita de la ñ va con la letra que tiene justo debajo (la más cercana), no con dos
+  const chico2 = c => c.x1 - c.x0 < 9 && c.y1 - c.y0 < 9;
+  it.forEach((p, i) => {
+    if (!chico2(p)) return; const cx = (p.x0 + p.x1) / 2; let best = -1, bd = 1e9;
+    it.forEach((g, j) => { if (j === i || chico2(g)) return; if (!(cx > g.x0 - 5 && cx < g.x1 + 5 && p.y1 < g.y0 + 6)) return; const d = Math.abs(cx - (g.x0 + g.x1) / 2) + Math.max(0, g.y0 - p.y1) * .5; if (d < bd){ bd = d; best = j; } });
+    if (best < 0) it.forEach((g, j) => { if (j === i || chico2(g)) return; const d = Math.abs(cx - (g.x0 + g.x1) / 2); if (d < bd && d < 20){ bd = d; best = j; } });
+    if (best >= 0) pa[raiz(i)] = raiz(best);
+  });
   const g = {}; it.forEach((c, i) => { const r = raiz(i); (g[r] = g[r] || {ts:[], x0:1e9}).ts.push(c.t); g[r].x0 = Math.min(g[r].x0, c.x0); });
   return Object.values(g).sort((a, b) => a.x0 - b.x0).map(o => o.ts);
+}
+function segmenta(L, ls, dif){
+  // reparte los trazos (de izquierda a derecha) entre las letras de la palabra de la forma en que cada trozo
+  // se parezca más a su letra: sirve cuando las letras están tan juntas que se tocan
+  const at = grupos(ls, true), a = at.length, n = L.length;
+  if (a < n || a > n * 3 + 2) return null;
+  const todas = nubesDe(false), cache = {};
+  const dists = (i, j) => { const k = i + ',' + j; if (cache[k]) return cache[k]; const tr = [].concat.apply([], at.slice(i, j)), yo = nube(tr.map(suaviza)), d = {};
+    Object.keys(todas).forEach(K => d[K] = Math.min.apply(null, todas[K].map(t => nubeDist(yo, t)))); return cache[k] = d; };
+  const gem = {n:'ñ', 'ñ':'n', a:'q', q:'a'};
+  const coste = (i, j, c) => { const d = dists(i, j); let o = 1e9; Object.keys(d).forEach(K => { if (K !== c && K !== gem[c] && d[K] < o) o = d[K]; }); return d[c] / Math.max(o, 1e-6); };
+  const B = [], P = [];
+  for (let k = 0; k <= n; k++){ B.push(new Array(a + 1).fill(1e9)); P.push(new Array(a + 1).fill(-1)); }
+  B[0][0] = 0;
+  for (let k = 1; k <= n; k++) for (let j = k; j <= a; j++) for (let len = 1; len <= 3 && j - len >= k - 1; len++){
+    const i = j - len; if (B[k - 1][i] >= 1e9) continue; const v = B[k - 1][i] + coste(i, j, L[k - 1]);
+    if (v < B[k][j]){ B[k][j] = v; P[k][j] = i; }
+  }
+  if (B[n][a] >= 1e9) return null;
+  const segs = []; let j = a; for (let k = n; k > 0; k--){ const i = P[k][j]; segs.unshift([].concat.apply([], at.slice(i, j))); j = i; }
+  const malas = [];
+  segs.forEach((g, i) => { const c = L[i]; if (faltaTrazo(c, g) || !reconoce(c, false, g, Math.max(dif, 3)).ok) malas.push({i, c, g, falta:faltaTrazo(c, g) && reconoce(c, false, g, dif).ok}); });
+  return malas;
 }
 function nubeDistRapida(A, B){   // como nubeDist pero mirando desde un solo punto de inicio (para descartar rápido)
   const n = A.length, f = (P, Q) => { const u = new Array(n).fill(false); let s = 0; for (let i = 0; i < n; i++){ let m = 1e9, k = 0; for (let j = 0; j < n; j++) if (!u[j]){ const d = (P[i][0] - Q[j][0]) ** 2 + (P[i][1] - Q[j][1]) ** 2; if (d < m){ m = d; k = j; } } u[k] = true; s += (1 - i / n) * Math.sqrt(m); } return s; };
@@ -1577,6 +1614,8 @@ function seguido(frase, copia){
       const w = pals[wi], ls = lineas.filter(l => l.length), L = letrasDe(w), may = w[0] !== w[0].toLowerCase();
       if (!ls.length) return {ok:false, por:'vacio'};
       let gs = grupos(ls);
+      // letras escritas muy juntas (se tocan un poco): se prueba a separarlas trazo a trazo
+      if (gs.length < L.length){ const g2 = grupos(ls, true); if (g2.length === L.length) gs = g2; }
       // si salen más trozos que letras (una letra hecha en dos partes que no se tocan), se juntan los más cercanos
       const ext = g => { const xs = [].concat.apply([], g).map(p => p[0]); return [Math.min.apply(null, xs), Math.max.apply(null, xs)]; };
       while (gs.length > L.length && gs.length > 1){
@@ -1591,10 +1630,15 @@ function seguido(frase, copia){
         });
         if (!malas.length) return {ok:true};
         if (palabraEntera(L, ls, DF(), may).ok) return {ok:true};   // por si las ha unido de otra manera (ligada)
-        return {ok:false, por:'letras', malas};
+        const sg = may ? null : segmenta(L, ls, DF());
+        if (sg && !sg.length) return {ok:true};
+        return {ok:false, por:'letras', malas:sg && sg.length < malas.length ? sg : malas};
       }
       const pe = palabraEntera(L, ls, DF(), may);
       if (pe.ok) return {ok:true};
+      const sg = may ? null : segmenta(L, ls, DF());
+      if (sg && !sg.length) return {ok:true};
+      if (sg && sg.length === 1) return {ok:false, por:'letras', malas:sg};
       return {ok:false, por:'cuenta', n:gs.length, total:L.length, unida:gs.some(g => { const xs = [].concat.apply([], g).map(p => p[0]); return Math.max.apply(null, xs) - Math.min.apply(null, xs) > 60; })};
     }
     function acierta(){
