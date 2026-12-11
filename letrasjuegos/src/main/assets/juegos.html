@@ -77,6 +77,9 @@ html,body{margin:0;height:100%;font-family:'Escolar',"Comic Sans MS","Chalkboard
 .csala{position:relative;width:100%;height:320px;border-radius:22px;overflow:hidden;box-shadow:0 4px 0 #0002;margin:8px 0}
 .cpared{position:absolute;left:0;right:0;top:0;height:40%}.csuelo{position:absolute;left:0;right:0;bottom:0;height:60%;box-shadow:inset 0 8px 10px -6px #0004}
 .ccel{position:absolute;width:16.66%;height:20%;border:0;background:none;font-size:34px;line-height:1;padding:0;z-index:2;font-family:inherit}
+.cdoor{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;z-index:1}.cdoor small{position:absolute;bottom:-2px;left:50%;transform:translateX(-50%);background:#fff;border-radius:8px;padding:0 4px;font-size:10px;font-weight:bold;white-space:nowrap;box-shadow:0 1px 0 #0003}
+.ccel svg{width:100%;height:100%;display:block}.cit svg{display:block}.csel{display:flex;gap:10px;align-items:center;background:#fff;border-radius:16px;padding:8px;margin:8px 0;box-shadow:0 3px 0 #0002;font-size:14px}.csico{width:56px;height:56px;font-size:44px;line-height:56px;text-align:center;flex:none}
+.cpal{display:flex;gap:6px;overflow-x:auto;padding:4px 2px 8px}.cpal button{flex:none;width:52px;height:52px;border-radius:50%;border:3px solid #fff;background:#fff;box-shadow:0 2px 0 #0003;font-size:30px;padding:4px;display:flex;align-items:center;justify-content:center}.cpal button.on{border-color:#ff3fa4;box-shadow:0 0 0 3px #ff3fa4}
 .ccel.dec{outline:1px dashed #0003;outline-offset:-3px}.ccel:active{transform:scale(1.2)}
 .cav{position:absolute;left:8%;bottom:2%;width:25%;height:70%;transition:left .7s ease;z-index:3;pointer-events:auto}.cav svg,.cpt svg{width:100%;height:100%;display:block}
 .cpt{position:absolute;right:4%;bottom:2%;width:20%;height:24%;z-index:3}
@@ -5747,88 +5750,163 @@ function cambiaGenero(g){
   m.eq.g = g; pend = null; guardar(); hablar(g === 'nino' ? 'Ahora eres un niño' : 'Ahora eres una niña'); editor('a');
 }
 /* ======================================================================
-   MI CASA: decorar la casa con lo que se gana contestando preguntas,
-   cuidar al avatar (hambre, energía, limpieza, alegría) y hacer gestos
+   MI CASA: una casa con puertas (salón, cocina, pasillo, baño, 3 dormitorios y jardín),
+   decoración en muchos colores, necesidades del avatar, gestos y preguntas que dan monedas
    ====================================================================== */
-const HABS = [['salon','🛋️','Salón'],['cuarto','🛏️','Dormitorio'],['cocina','🍳','Cocina'],['bano','🛁','Baño'],['jardin','🌳','Jardín']];
-/* [id, emoji, nombre, precio, uso] */
-const MUEBLES = [
-  ['sofa','🛋️','Sofá',20,'sentar'],['silla','🪑','Silla',8,'sentar'],['tele','📺','Tele',30,'tele'],['radio','📻','Radio',15,'musica'],['ordenador','💻','Ordenador',35,'tele'],['consola','🎮','Consola',35,'jugar'],
-  ['lampara','💡','Lámpara',8,'luz'],['vela','🕯️','Vela',5,''],['cuadro','🖼️','Cuadro',12,''],['espejo','🪞','Espejo',12,'espejo'],['reloj','⏰','Reloj',8,'reloj'],['ventana','🪟','Ventana',15,''],
-  ['puerta','🚪','Puerta',10,''],['planta','🪴','Planta',8,'regar'],['cactus','🌵','Cactus',6,'regar'],['flores','💐','Ramo de flores',10,'regar'],['girasol','🌻','Girasol',6,'regar'],['tulipan','🌷','Tulipán',6,'regar'],
-  ['cama','🛏️','Cama',30,'dormir'],['osito','🧸','Osito',10,'jugar'],['libros','📚','Libros',10,'leer'],['libro','📖','Cuento',6,'leer'],['mochila','🎒','Mochila',8,''],['piano','🎹','Piano',45,'musica'],
-  ['guitarra','🎸','Guitarra',30,'musica'],['tambor','🥁','Tambor',20,'musica'],['micro','🎤','Micrófono',15,'cantar'],['pinturas','🎨','Pinturas',12,'pintar'],['ceras','🖍️','Ceras',6,'pintar'],['puzle','🧩','Puzle',8,'jugar'],
-  ['dado','🎲','Juego de mesa',8,'jugar'],['pelota','⚽','Balón',8,'jugar'],['baloncesto','🏀','Canasta',10,'jugar'],['cometa','🪁','Cometa',10,'jugar'],['yoyo','🪀','Yoyó',6,'jugar'],['robot','🤖','Robot',25,'jugar'],
-  ['cohete','🚀','Cohete de juguete',20,'jugar'],['globo','🎈','Globo',4,''],['regalo','🎁','Regalo',10,'regalo'],['trofeo','🏆','Trofeo',30,''],['estrella','⭐','Estrella',8,''],['arcoiris','🌈','Arcoíris',20,''],
-  ['cocinita','🍳','Fuego de cocina',25,'cocinar'],['olla','🍲','Olla',10,'comer'],['tetera','🫖','Tetera',8,'beber'],['taza','☕','Taza',4,'beber'],['tarta','🎂','Tarta',15,'comer'],['pizza','🍕','Pizza',10,'comer'],
-  ['frutero','🍎','Frutero',6,'comer'],['pan','🥖','Pan',4,'comer'],['leche','🥛','Leche',4,'beber'],['plato','🍽️','Mesa puesta',12,'comer'],['microondas','🍿','Palomitas',6,'comer'],['helado','🍦','Helado',6,'comer'],
-  ['banera','🛁','Bañera',35,'bano'],['ducha','🚿','Ducha',30,'ducha'],['vater','🚽','Váter',20,'vater'],['jabon','🧼','Jabón',4,'manos'],['cepillo','🪥','Cepillo de dientes',4,'dientes'],['toalla','🧺','Cesta de toallas',6,''],
-  ['patito','🦆','Patito de goma',4,'jugar'],['esponja','🧽','Esponja',4,'manos'],['escoba','🧹','Escoba',6,'limpiar'],['cubo','🪣','Cubo',4,'limpiar'],['lavadora','🫧','Pompas',6,'manos'],['papel','🧻','Papel',2,''],
-  ['arbol','🌳','Árbol',20,'sombra'],['pino','🌲','Pino',18,'sombra'],['palmera','🌴','Palmera',22,'sombra'],['seta','🍄','Seta',5,''],['fuente','⛲','Fuente',40,'agua'],['tobogan','🛝','Tobogán',45,'columpio'],
-  ['tienda','⛺','Tienda de campaña',30,'dormir'],['bici','🚲','Bici',35,'bici'],['patinete','🛴','Patinete',25,'bici'],['monopatin','🛹','Monopatín',20,'bici'],['piscina','🏊','Piscina',50,'nadar'],['barbacoa','🌭','Barbacoa',25,'comer'],
-  ['perrera','🏠','Casita de la mascota',30,'mascota'],['pecera','🐠','Pecera',20,'peces'],['pajaro','🦜','Loro',25,'peces'],['mariposa','🦋','Mariposa',8,''],['caracol','🐌','Caracol',4,''],['tortuga','🐢','Tortuga',15,'peces'],
-  ['arbolnav','🎄','Árbol de Navidad',30,'navidad'],['calabaza','🎃','Calabaza',10,''],['luna','🌙','Luna',10,''],['nube','☁️','Nube',6,''],['sol','☀️','Sol',8,''],['corazon','💖','Corazón',6,'']
+const HABS = [['salon','🛋️','Salón'],['cocina','🍳','Cocina'],['pasillo','🚪','Pasillo'],['bano','🛁','Baño'],['cuarto1','🛏️','Dormitorio 1'],['cuarto2','🛏️','Dormitorio 2'],['cuarto3','🛏️','Dormitorio 3'],['jardin','🌳','Jardín']];
+const PUERTAS = { salon:[[7,'cocina'],[9,'pasillo'],[11,'jardin']], cocina:[[7,'salon']], pasillo:[[6,'salon'],[7,'bano'],[8,'cuarto1'],[9,'cuarto2'],[10,'cuarto3']],
+  bano:[[7,'pasillo']], cuarto1:[[7,'pasillo']], cuarto2:[[7,'pasillo']], cuarto3:[[7,'pasillo']], jardin:[[7,'salon']] };
+const habNom = h => (HABS.find(x => x[0] === h) || HABS[0])[2];
+/* dibujos propios (ventanas y muebles grandes) en un cuadro de 100 × 100 */
+const MSVG = {
+  v_cuadrada:'<rect x="14" y="10" width="72" height="80" rx="4" fill="#fff" stroke="#c98f55" stroke-width="6"/><rect x="20" y="16" width="60" height="68" fill="#9fdcff"/><path d="M50,16 V84 M20,50 H80" stroke="#fff" stroke-width="5"/><circle cx="66" cy="30" r="7" fill="#fff6a8"/>',
+  v_doble:'<path d="M8,8 H92" stroke="#8a5a38" stroke-width="5"/><rect x="18" y="14" width="64" height="72" fill="#9fdcff" stroke="#fff" stroke-width="5"/><path d="M50,14 V86" stroke="#fff" stroke-width="5"/><path d="M10,10 Q22,50 12,92 L26,92 Q34,50 26,10 Z M90,10 Q78,50 88,92 L74,92 Q66,50 74,10 Z" fill="#ff8fb8"/>',
+  v_redonda:'<circle cx="50" cy="50" r="40" fill="#9fdcff" stroke="#c0c4cc" stroke-width="8"/><path d="M50,10 V90 M10,50 H90" stroke="#fff" stroke-width="4"/><circle cx="50" cy="50" r="40" fill="none" stroke="#8a8f9a" stroke-width="2"/>',
+  v_arco:'<path d="M16,92 V44 A34,34 0 0 1 84,44 V92 Z" fill="#9fdcff" stroke="#fff" stroke-width="6"/><path d="M50,12 V92 M16,56 H84" stroke="#fff" stroke-width="4"/><path d="M10,94 H90" stroke="#c98f55" stroke-width="6"/>',
+  v_ventanal:'<rect x="4" y="8" width="92" height="84" fill="#9fdcff" stroke="#fff" stroke-width="5"/><path d="M35,8 V92 M65,8 V92" stroke="#fff" stroke-width="4"/><path d="M8,80 Q30,70 50,80 Q70,70 92,80 V90 H8 Z" fill="#7fd36b"/>',
+  v_flores:'<rect x="16" y="8" width="68" height="66" fill="#9fdcff" stroke="#fff" stroke-width="6"/><path d="M50,8 V74" stroke="#fff" stroke-width="4"/><rect x="10" y="74" width="80" height="18" rx="4" fill="#c97a4a"/><g><circle cx="24" cy="70" r="7" fill="#ff5fa2"/><circle cx="42" cy="68" r="7" fill="#ffd23f"/><circle cx="60" cy="70" r="7" fill="#ff6b6b"/><circle cx="78" cy="68" r="7" fill="#b48cff"/></g>',
+  v_persiana:'<rect x="14" y="10" width="72" height="80" fill="#9fdcff" stroke="#fff" stroke-width="6"/><g stroke="#e8e0d0" stroke-width="6">' + [16,24,32,40,48].map(y => '<path d="M17,' + y + ' H83"/>').join('') + '</g><path d="M80,52 V70" stroke="#888" stroke-width="2"/>',
+  v_noche:'<rect x="14" y="10" width="72" height="80" fill="#2b2d6e" stroke="#fff" stroke-width="6"/><path d="M50,10 V90 M14,50 H86" stroke="#fff" stroke-width="4"/><path d="M68,24 a10,10 0 1 0 6,16 a8,8 0 1 1 -6,-16" fill="#fff6a8"/><circle cx="28" cy="30" r="2" fill="#fff"/><circle cx="34" cy="68" r="2" fill="#fff"/><circle cx="70" cy="72" r="2" fill="#fff"/>',
+  v_buhardilla:'<path d="M50,8 L92,46 V92 H8 V46 Z" fill="#9fdcff" stroke="#fff" stroke-width="6"/><path d="M50,8 V92 M8,62 H92" stroke="#fff" stroke-width="4"/>',
+  v_vidriera:'<path d="M18,92 V40 A32,32 0 0 1 82,40 V92 Z" fill="#fff" stroke="#555" stroke-width="4"/><path d="M18,92 V40 A32,32 0 0 1 50,8 V92 Z" fill="#ff8fb8" opacity=".8"/><path d="M50,8 A32,32 0 0 1 82,40 V92 H50 Z" fill="#9fdcff" opacity=".8"/><circle cx="50" cy="44" r="12" fill="#ffd23f" stroke="#555" stroke-width="3"/>',
+  cortinas:'<path d="M4,6 H96" stroke="#8a5a38" stroke-width="6" stroke-linecap="round"/><path d="M8,8 Q20,40 10,94 H40 Q34,50 46,8 Z M92,8 Q80,40 90,94 H60 Q66,50 54,8 Z" fill="#b48cff"/><path d="M16,52 H34 M84,52 H66" stroke="#ffd23f" stroke-width="4"/>',
+  armario:'<rect x="12" y="4" width="76" height="92" rx="4" fill="#d9a46c" stroke="#8a5a38" stroke-width="4"/><path d="M50,4 V96" stroke="#8a5a38" stroke-width="3"/><circle cx="44" cy="50" r="3" fill="#5c3d2e"/><circle cx="56" cy="50" r="3" fill="#5c3d2e"/>',
+  estanteria:'<rect x="10" y="4" width="80" height="92" fill="#c98f55" stroke="#8a5a38" stroke-width="4"/>' + [8,38,68].map((y, k) => '<rect x="14" y="' + y + '" width="72" height="26" fill="#f3d9b3"/>' + [0,1,2,3,4].map(j => '<rect x="' + (17 + j * 13) + '" y="' + (y + 6 + (j % 2) * 3) + '" width="10" height="' + (20 - (j % 2) * 3) + '" fill="' + ['#ff6b6b','#4dabf7','#ffd23f','#69db7c','#b48cff'][(j + k) % 5] + '"/>').join('')).join(''),
+  mesa:'<rect x="6" y="40" width="88" height="12" rx="4" fill="#c98f55"/><path d="M16,52 V92 M84,52 V92" stroke="#8a5a38" stroke-width="7"/><ellipse cx="50" cy="38" rx="14" ry="4" fill="#fff"/><path d="M42,36 L44,24 H56 L58,36" fill="#ff8fb8"/>',
+  mesita:'<rect x="18" y="34" width="64" height="58" rx="4" fill="#d9a46c" stroke="#8a5a38" stroke-width="3"/><path d="M18,62 H82" stroke="#8a5a38" stroke-width="3"/><circle cx="50" cy="48" r="3" fill="#5c3d2e"/><circle cx="50" cy="78" r="3" fill="#5c3d2e"/><path d="M44,34 L40,14 H60 L56,34 Z" fill="#ffd23f"/>',
+  comoda:'<rect x="8" y="24" width="84" height="70" rx="4" fill="#f3d9b3" stroke="#c98f55" stroke-width="4"/>' + [30,52,74].map(y => '<rect x="14" y="' + y + '" width="72" height="16" rx="3" fill="#ffe8c8" stroke="#c98f55" stroke-width="2"/><circle cx="50" cy="' + (y + 8) + '" r="3" fill="#c98f55"/>').join(''),
+  escritorio:'<rect x="4" y="44" width="92" height="10" fill="#c98f55"/><rect x="60" y="54" width="30" height="40" fill="#d9a46c" stroke="#8a5a38" stroke-width="2"/><path d="M10,54 V94" stroke="#8a5a38" stroke-width="6"/><rect x="22" y="16" width="34" height="24" rx="3" fill="#333"/><rect x="25" y="19" width="28" height="18" fill="#9fdcff"/><path d="M39,40 V44" stroke="#333" stroke-width="4"/>',
+  litera:'<path d="M10,4 V96 M90,4 V96" stroke="#8a5a38" stroke-width="7"/><rect x="10" y="24" width="80" height="12" fill="#4dabf7"/><rect x="10" y="74" width="80" height="12" fill="#ff8fb8"/><rect x="14" y="16" width="22" height="9" rx="4" fill="#fff"/><rect x="14" y="66" width="22" height="9" rx="4" fill="#fff"/><path d="M76,36 V74 M84,36 V74 M76,46 H84 M76,58 H84" stroke="#8a5a38" stroke-width="3"/>',
+  cuna:'<rect x="10" y="40" width="80" height="44" rx="6" fill="none" stroke="#f3d9b3" stroke-width="6"/>' + [22,34,46,58,70,82].map(x => '<path d="M' + x + ',40 V84" stroke="#f3d9b3" stroke-width="4"/>').join('') + '<path d="M14,84 V96 M86,84 V96" stroke="#c98f55" stroke-width="6"/><path d="M50,4 V20" stroke="#999" stroke-width="2"/><circle cx="40" cy="24" r="5" fill="#ffd23f"/><circle cx="60" cy="24" r="5" fill="#ff8fb8"/><path d="M36,20 H64" stroke="#999" stroke-width="2"/>',
+  nevera:'<rect x="20" y="4" width="60" height="92" rx="8" fill="#f1f5f9" stroke="#b8c2cc" stroke-width="3"/><path d="M20,38 H80" stroke="#b8c2cc" stroke-width="3"/><path d="M28,16 V30 M28,48 V70" stroke="#8a93a0" stroke-width="5" stroke-linecap="round"/><circle cx="64" cy="22" r="5" fill="#ff6b6b"/><rect x="56" y="50" width="12" height="10" fill="#ffd23f"/>',
+  horno:'<rect x="10" y="10" width="80" height="84" rx="6" fill="#e9ecef" stroke="#8a93a0" stroke-width="3"/><rect x="20" y="40" width="60" height="44" rx="4" fill="#333"/><rect x="26" y="46" width="48" height="32" rx="3" fill="#ff9f43" opacity=".7"/><circle cx="26" cy="24" r="5" fill="#555"/><circle cx="42" cy="24" r="5" fill="#555"/><circle cx="58" cy="24" r="5" fill="#555"/><circle cx="74" cy="24" r="5" fill="#555"/>',
+  fregadero:'<rect x="6" y="44" width="88" height="50" fill="#d9a46c" stroke="#8a5a38" stroke-width="3"/><rect x="4" y="38" width="92" height="10" fill="#e9ecef"/><rect x="26" y="40" width="40" height="6" fill="#9fdcff"/><path d="M46,40 V22 Q46,16 54,16 H58 V24" stroke="#8a93a0" stroke-width="5" fill="none"/><path d="M50,48 V94" stroke="#8a5a38" stroke-width="2"/>',
+  lavabo:'<path d="M14,40 H86 Q86,64 50,66 Q14,64 14,40 Z" fill="#fff" stroke="#b8c2cc" stroke-width="3"/><rect x="42" y="64" width="16" height="32" fill="#fff" stroke="#b8c2cc" stroke-width="3"/><path d="M50,40 V26 H62" stroke="#8a93a0" stroke-width="5" fill="none"/><rect x="30" y="4" width="40" height="18" rx="4" fill="#cfefff" stroke="#b8c2cc" stroke-width="2"/>',
+  alfombra:'<ellipse cx="50" cy="70" rx="46" ry="22" fill="#ff8fb8"/><ellipse cx="50" cy="70" rx="34" ry="15" fill="#ffc4dc"/><ellipse cx="50" cy="70" rx="18" ry="8" fill="#ff8fb8"/>',
+  alfombra2:'<path d="M6,60 H94 L86,94 H14 Z" fill="#4dabf7"/><path d="M14,66 H86 L80,88 H20 Z" fill="none" stroke="#ffd23f" stroke-width="3" stroke-dasharray="6 4"/>',
+  lamparapie:'<path d="M50,30 V90" stroke="#555" stroke-width="4"/><ellipse cx="50" cy="92" rx="18" ry="5" fill="#555"/><path d="M30,32 L38,6 H62 L70,32 Z" fill="#ffe08a" stroke="#d4a017" stroke-width="2"/><ellipse cx="50" cy="34" rx="22" ry="6" fill="#fff6a8" opacity=".6"/>',
+  chimenea:'<rect x="6" y="14" width="88" height="82" fill="#c9705a"/><rect x="2" y="8" width="96" height="10" fill="#8a5a38"/>' + [26,42,58,74,90].map((y, k) => '<path d="M6,' + y + ' H94" stroke="#a95a46" stroke-width="2"/>').join('') + '<path d="M24,96 V50 Q50,30 76,50 V96 Z" fill="#2b1b1b"/><path d="M38,94 Q36,74 46,66 Q44,80 52,70 Q60,80 56,94 Z" fill="#ff9f43"/><path d="M44,94 Q44,82 50,78 Q56,86 54,94 Z" fill="#ffd23f"/>',
+  perchero:'<path d="M50,10 V90" stroke="#8a5a38" stroke-width="5"/><path d="M34,94 L50,84 L66,94" stroke="#8a5a38" stroke-width="5" fill="none"/><path d="M50,16 L36,26 M50,16 L64,26" stroke="#8a5a38" stroke-width="4"/><path d="M28,26 Q30,46 26,62 H42 Q40,44 40,26 Z" fill="#ff6b6b"/><circle cx="64" cy="30" r="8" fill="#4dabf7"/>',
+  espejog:'<ellipse cx="50" cy="48" rx="34" ry="44" fill="#d4a017"/><ellipse cx="50" cy="48" rx="28" ry="38" fill="#dff4ff"/><path d="M36,26 L46,20 M34,36 L50,24" stroke="#fff" stroke-width="4" stroke-linecap="round"/>',
+  banco:'<rect x="6" y="46" width="88" height="10" rx="3" fill="#c98f55"/><rect x="6" y="28" width="88" height="8" rx="3" fill="#c98f55"/><path d="M14,36 V46 M86,36 V46 M14,56 V90 M86,56 V90" stroke="#555" stroke-width="5"/>',
+  valla:'<path d="M2,52 H98 M2,76 H98" stroke="#fff" stroke-width="7"/>' + [8,30,52,74,94].map(x => '<path d="M' + (x - 8) + ',94 V30 L' + x + ',20 L' + (x + 8) + ',30 V94 Z" fill="#fff" stroke="#ccc" stroke-width="2"/>').join(''),
+  farola:'<path d="M50,26 V92" stroke="#333" stroke-width="6"/><ellipse cx="50" cy="94" rx="16" ry="4" fill="#333"/><path d="M36,28 L42,8 H58 L64,28 Z" fill="#ffe08a" stroke="#333" stroke-width="3"/>',
+  columpio:'<path d="M10,94 L30,8 L50,94 M50,94 L70,8 L90,94 M26,10 H74" stroke="#c0392b" stroke-width="6" fill="none"/><path d="M42,10 V66 M58,10 V66" stroke="#555" stroke-width="2"/><rect x="38" y="64" width="24" height="6" rx="2" fill="#ffd23f"/>',
+  caseta:'<path d="M10,48 L50,12 L90,48 Z" fill="#e74c3c"/><rect x="18" y="46" width="64" height="48" fill="#d9a46c"/><path d="M38,94 V72 A12,12 0 0 1 62,72 V94 Z" fill="#3b2a1e"/><rect x="38" y="52" width="24" height="8" rx="2" fill="#fff"/>',
+  maceta:'<path d="M30,62 H70 L64,94 H36 Z" fill="#c97a4a"/><path d="M50,62 Q30,40 34,18 Q48,30 50,50 Q52,26 68,14 Q72,40 50,62" fill="#5cbf4a"/><circle cx="50" cy="20" r="7" fill="#ff5fa2"/>',
+  colgante:'<path d="M50,0 V26" stroke="#8a5a38" stroke-width="2"/><path d="M30,26 H70 L64,48 H36 Z" fill="#c97a4a"/><path d="M36,46 Q24,70 30,94 M50,48 Q50,74 46,92 M64,46 Q76,70 70,94" stroke="#5cbf4a" stroke-width="5" fill="none"/>',
+  lamparatecho:'<path d="M50,0 V30" stroke="#555" stroke-width="2"/><path d="M24,52 Q50,14 76,52 Z" fill="#ff8fb8"/><circle cx="50" cy="54" r="7" fill="#fff6a8"/>',
+  cuadro2:'<rect x="10" y="14" width="80" height="62" fill="#d4a017"/><rect x="16" y="20" width="68" height="50" fill="#bde7ff"/><path d="M16,70 L40,40 L56,58 L66,48 L84,70 Z" fill="#5cbf4a"/><circle cx="70" cy="32" r="7" fill="#ffd23f"/>',
+  pizarra:'<rect x="8" y="12" width="84" height="62" rx="3" fill="#2f5d3a" stroke="#c98f55" stroke-width="5"/><text x="20" y="44" font-size="20" fill="#fff" font-family="sans-serif">a b c</text><path d="M24,58 H70" stroke="#fff" stroke-width="2"/>',
+  calendario:'<rect x="20" y="14" width="60" height="72" rx="4" fill="#fff" stroke="#ccc" stroke-width="2"/><rect x="20" y="14" width="60" height="18" fill="#ff6b6b"/><text x="50" y="72" font-size="30" font-weight="bold" text-anchor="middle" fill="#333" font-family="sans-serif">11</text>'
+};
+/* [id, dibujo (emoji o «s:nombre»), nombre, precio, uso] por zonas de la casa */
+const CATM = [
+  ['ventanas','🪟','Ventanas',[['v1','s:v_cuadrada','Ventana',15,''],['v2','s:v_doble','Ventana con cortinas',20,''],['v3','s:v_redonda','Ventana redonda',18,''],['v4','s:v_arco','Ventana de arco',20,''],['v5','s:v_ventanal','Ventanal',30,''],['v6','s:v_flores','Ventana con flores',25,'regar'],['v7','s:v_persiana','Ventana con persiana',18,''],['v8','s:v_noche','Ventana de noche',18,''],['v9','s:v_buhardilla','Ventana de buhardilla',20,''],['v10','s:v_vidriera','Vidriera de colores',35,''],['cortinas','s:cortinas','Cortinas',15,''],['ventana','🪟','Ventanita',10,'']]],
+  ['plantas','🪴','Plantas',[['planta','🪴','Planta',8,'regar'],['maceta','s:maceta','Maceta con flor',10,'regar'],['colgante','s:colgante','Planta colgante',12,'regar'],['cactus','🌵','Cactus',6,'regar'],['flores','💐','Ramo de flores',10,'regar'],['girasol','🌻','Girasol',6,'regar'],['tulipan','🌷','Tulipán',6,'regar'],['rosa','🌹','Rosa',6,'regar'],['cerezo','🌸','Flor de cerezo',6,'regar'],['hibisco','🌺','Hibisco',6,'regar'],['margarita','🌼','Margarita',5,'regar'],['trebol','🍀','Trébol',4,'regar'],['hierba','🌿','Hierbas',4,'regar'],['brote','🌱','Brote',3,'regar'],['espiga','🌾','Espigas',4,''],['arce','🍁','Hoja de otoño',3,''],['bonsai','🌳','Arbolito',15,'regar'],['pino2','🌲','Abeto',15,'regar'],['palmera2','🌴','Palmera',18,'regar'],['seta','🍄','Seta',5,'']]],
+  ['salon','🛋️','Salón',[['sofa','🛋️','Sofá',20,'sentar'],['silla','🪑','Silla',8,'sentar'],['tele','📺','Tele',30,'tele'],['radio','📻','Radio',15,'musica'],['mesa','s:mesa','Mesa',20,'comer'],['mesita','s:mesita','Mesita con lámpara',15,'luz'],['estanteria','s:estanteria','Estantería con libros',25,'leer'],['chimenea','s:chimenea','Chimenea',40,'calor'],['lamparapie','s:lamparapie','Lámpara de pie',15,'luz'],['lamparatecho','s:lamparatecho','Lámpara de techo',12,'luz'],['alfombra','s:alfombra','Alfombra redonda',15,''],['alfombra2','s:alfombra2','Alfombra',15,''],['cuadro','🖼️','Cuadro',12,''],['cuadro2','s:cuadro2','Cuadro de paisaje',15,''],['reloj','⏰','Despertador',8,'reloj'],['relojpared','🕰️','Reloj de pared',15,'reloj'],['telefono','☎️','Teléfono',10,'telefono'],['jarron','🏺','Jarrón',12,''],['estatua','🗿','Estatua',20,''],['farolillo','🏮','Farolillo',8,'luz'],['vela','🕯️','Vela',5,''],['lampara','💡','Bombilla',8,'luz'],['perchero','s:perchero','Perchero',12,''],['puerta','🚪','Puerta de adorno',10,''],['ordenador','💻','Ordenador',35,'tele'],['pantalla','🖥️','Pantalla',30,'tele'],['consola','🎮','Consola',35,'jugar'],['joystick','🕹️','Mando',15,'jugar'],['camara','📷','Cámara de fotos',15,'foto'],['disco','📀','Disco',6,'musica'],['periodico','🗞️','Periódico',3,'leer'],['globoterr','🌍','Bola del mundo',15,'leer'],['mapa','🗺️','Mapa',8,'leer'],['telescopio','🔭','Telescopio',30,'mirar'],['microscopio','🔬','Microscopio',30,'mirar'],['bola','🪩','Bola de discoteca',25,'musica'],['campana','🔔','Campanita',5,''],['timbre','🛎️','Timbre',6,'']]],
+  ['cocina','🍳','Cocina',[['nevera','s:nevera','Nevera',35,'comer'],['horno','s:horno','Horno',35,'cocinar'],['fregadero','s:fregadero','Fregadero',30,'limpiar'],['cocinita','🍳','Sartén',15,'cocinar'],['olla','🍲','Olla',10,'comer'],['paella','🥘','Paellera',12,'comer'],['tetera','🫖','Tetera',8,'beber'],['taza','☕','Taza',4,'beber'],['bol','🥣','Bol',4,'comer'],['cubiertos','🍴','Cubiertos',4,''],['plato','🍽️','Mesa puesta',12,'comer'],['tarro','🫙','Tarro',4,''],['miel','🍯','Miel',5,'comer'],['sal','🧂','Salero',3,''],['tarta','🎂','Tarta',15,'comer'],['magdalena','🧁','Magdalena',5,'comer'],['galletas','🍪','Galletas',4,'comer'],['donut','🍩','Donut',4,'comer'],['tortitas','🥞','Tortitas',6,'comer'],['pan','🥖','Pan',4,'comer'],['queso','🧀','Queso',5,'comer'],['huevo','🥚','Huevo',3,'comer'],['pizza','🍕','Pizza',10,'comer'],['espagueti','🍝','Espaguetis',8,'comer'],['sopa','🍜','Sopa',8,'comer'],['ensalada','🥗','Ensalada',6,'comer'],['frutero','🍎','Manzana',4,'comer'],['platano','🍌','Plátano',3,'comer'],['uvas','🍇','Uvas',4,'comer'],['fresas','🍓','Fresas',4,'comer'],['sandia','🍉','Sandía',5,'comer'],['pina','🍍','Piña',5,'comer'],['zanahoria','🥕','Zanahoria',3,'comer'],['tomate','🍅','Tomate',3,'comer'],['maiz','🌽','Maíz',3,'comer'],['leche','🥛','Leche',4,'beber'],['zumo','🧃','Zumo',4,'beber'],['helado','🍦','Helado',6,'comer'],['microondas','🍿','Palomitas',6,'comer'],['cesta','🧺','Cesta',6,'']]],
+  ['bano','🛁','Baño',[['banera','🛁','Bañera',35,'bano'],['ducha','🚿','Ducha',30,'ducha'],['vater','🚽','Váter',20,'vater'],['lavabo','s:lavabo','Lavabo',25,'manos'],['espejog','s:espejog','Espejo grande',20,'espejo'],['espejo','🪞','Espejo',12,'espejo'],['jabon','🧼','Jabón',4,'manos'],['cepillo','🪥','Cepillo de dientes',4,'dientes'],['crema','🧴','Crema',4,'manos'],['peine','🪮','Peine',4,'peinar'],['esponja','🧽','Esponja',4,'manos'],['lavadora','🫧','Pompas',6,'manos'],['patito','🦆','Patito de goma',4,'jugar'],['papel','🧻','Papel',2,''],['toalla','🧺','Cesta de toallas',6,''],['escoba','🧹','Escoba',6,'limpiar'],['cubo','🪣','Cubo',4,'limpiar']]],
+  ['cuarto','🛏️','Dormitorio',[['cama','🛏️','Cama',30,'dormir'],['litera','s:litera','Litera',40,'dormir'],['cuna','s:cuna','Cuna',30,'dormir'],['armario','s:armario','Armario',30,'vestir'],['comoda','s:comoda','Cómoda',25,'vestir'],['escritorio','s:escritorio','Escritorio',30,'leer'],['pizarra','s:pizarra','Pizarra',20,'pintar'],['calendario','s:calendario','Calendario',6,''],['osito','🧸','Osito',10,'jugar'],['libros','📚','Libros',10,'leer'],['libro','📖','Cuento',6,'leer'],['mochila','🎒','Mochila',8,''],['lazo','🎀','Lazo',4,''],['corona','👑','Corona',20,'espejo'],['vestido','👗','Vestido',10,'vestir'],['camiseta','👕','Camiseta',6,'vestir'],['abrigo','🧥','Abrigo',10,'vestir'],['sombrero','👒','Sombrero',8,'vestir'],['chistera','🎩','Chistera',10,'vestir'],['zapatillas','👟','Zapatillas',8,'vestir'],['botas','👢','Botas',8,'vestir'],['bolso','👜','Bolso',8,''],['paraguas','☂️','Paraguas',6,''],['bufanda','🧣','Bufanda',5,''],['guantes','🧤','Guantes',4,''],['calcetines','🧦','Calcetines',3,''],['joya','💎','Diamante',25,''],['movil','📱','Móvil',20,'telefono'],['bolamagica','🔮','Bola mágica',20,''],['varita','🪄','Varita mágica',15,'magia'],['lana','🧶','Ovillo de lana',4,''],['caja','📦','Caja',4,''],['luna','🌙','Luna',10,'dormir'],['estrella','⭐','Estrella',8,''],['nube','☁️','Nube',6,''],['sol','☀️','Sol',8,''],['corazon','💖','Corazón',6,'']]],
+  ['juguetes','🧸','Juguetes',[['puzle','🧩','Puzle',8,'jugar'],['dado','🎲','Juego de mesa',8,'jugar'],['ajedrez','♟️','Ajedrez',10,'jugar'],['cartas','🃏','Cartas',5,'jugar'],['diana','🎯','Diana',10,'jugar'],['bolos','🎳','Bolos',12,'jugar'],['pingpong','🏓','Ping-pong',12,'jugar'],['pelota','⚽','Balón',8,'jugar'],['baloncesto','🏀','Canasta',10,'jugar'],['tenis','🎾','Pelota de tenis',5,'jugar'],['cometa','🪁','Cometa',10,'jugar'],['yoyo','🪀','Yoyó',6,'jugar'],['robot','🤖','Robot',25,'jugar'],['cohete','🚀','Cohete de juguete',20,'jugar'],['tren','🚂','Tren',20,'jugar'],['coche','🚗','Cochecito',12,'jugar'],['bus','🚌','Autobús',12,'jugar'],['avion','✈️','Avión',15,'jugar'],['helicoptero','🚁','Helicóptero',15,'jugar'],['barco','⛵','Barquito',12,'jugar'],['tiovivo','🎠','Tiovivo',30,'jugar'],['pinata','🪅','Piñata',12,'regalo'],['munecas','🪆','Muñecas',12,'jugar'],['unicornio','🦄','Unicornio',20,'jugar'],['dino','🦖','Dinosaurio',20,'jugar'],['dragon','🐉','Dragón',20,'jugar'],['perrito','🐶','Perrito de peluche',10,'jugar'],['gatito','🐱','Gatito de peluche',10,'jugar'],['osopanda','🐼','Panda de peluche',10,'jugar'],['zorro','🦊','Zorrito de peluche',10,'jugar'],['marciano','👾','Marcianito',8,'jugar'],['piano','🎹','Piano',45,'musica'],['guitarra','🎸','Guitarra',30,'musica'],['violin','🎻','Violín',30,'musica'],['trompeta','🎺','Trompeta',25,'musica'],['saxo','🎷','Saxofón',25,'musica'],['acordeon','🪗','Acordeón',25,'musica'],['banjo','🪕','Banjo',20,'musica'],['tambor','🥁','Tambor',20,'musica'],['micro','🎤','Micrófono',15,'cantar'],['pinturas','🎨','Pinturas',12,'pintar'],['ceras','🖍️','Ceras',6,'pintar'],['lapiz','✏️','Lápiz',3,'pintar'],['regla','📏','Regla',3,''],['patines','⛸️','Patines',12,'bici'],['trineo','🛷','Trineo',15,'jugar'],['globo','🎈','Globo',4,''],['regalo','🎁','Regalo',10,'regalo'],['trofeo','🏆','Trofeo',30,''],['medalla','🥇','Medalla',15,''],['confeti','🎉','Confeti',4,'bailar'],['serpentina','🎊','Fiesta',4,'bailar']]],
+  ['jardin','🌳','Jardín',[['arbol','🌳','Árbol',20,'sombra'],['pino','🌲','Pino',18,'sombra'],['palmera','🌴','Palmera',22,'sombra'],['fuente','⛲','Fuente',40,'agua'],['tobogan','🛝','Tobogán',45,'columpio'],['columpio','s:columpio','Columpio',40,'columpio'],['banco','s:banco','Banco',20,'sentar'],['valla','s:valla','Valla',10,''],['farola','s:farola','Farola',15,'luz'],['caseta','s:caseta','Caseta del perro',30,'mascota'],['tienda','⛺','Tienda de campaña',30,'dormir'],['sombrilla','⛱️','Sombrilla',15,'sombra'],['bici','🚲','Bici',35,'bici'],['patinete','🛴','Patinete',25,'bici'],['monopatin','🛹','Monopatín',20,'bici'],['piscina','🏊','Piscina',50,'nadar'],['barbacoa','🌭','Barbacoa',25,'comer'],['tractor','🚜','Tractor',30,'jugar'],['roca','🪨','Roca',4,''],['tronco','🪵','Tronco',5,'sentar'],['nido','🪺','Nido',6,''],['perrera','🏠','Casita de la mascota',30,'mascota'],['casita','🏡','Casita de muñecas',35,'jugar'],['canoa','🛶','Canoa',25,'nadar'],['cana','🎣','Caña de pescar',10,'peces'],['pecera','🐠','Pecera',20,'peces'],['pajaro','🦜','Loro',25,'peces'],['mariposa','🦋','Mariposa',8,''],['abeja','🐝','Abeja',5,''],['mariquita','🐞','Mariquita',5,''],['rana','🐸','Rana',8,'peces'],['erizo','🦔','Erizo',10,'peces'],['ardilla','🐿️','Ardilla',10,'peces'],['conejo','🐇','Conejo',12,'peces'],['gallina','🐓','Gallina',12,'peces'],['pato','🦢','Cisne',12,'peces'],['caracol','🐌','Caracol',4,''],['tortuga','🐢','Tortuga',15,'peces'],['planeta','🪐','Planeta',12,''],['arcoiris','🌈','Arcoíris',20,'']]],
+  ['fiestas','🎄','Fiestas',[['arbolnav','🎄','Árbol de Navidad',30,'navidad'],['calabaza','🎃','Calabaza',10,''],['munecodenieve','⛄','Muñeco de nieve',15,'navidad'],['calcetin','🧦','Calcetín de Navidad',5,'navidad'],['estrellanav','🌟','Estrella brillante',8,'navidad'],['campananav','🔔','Campana de Navidad',6,'navidad'],['vela2','🕯️','Vela de fiesta',5,''],['bandera','🚩','Banderín',4,''],['farol','🎐','Campanita de viento',6,''],['carpa','🎏','Banderolas de peces',8,''],['brillos','✨','Brillos',4,'magia'],['muñecos','🎎','Muñecos de fiesta',10,'']]]
 ];
+const MUEBLES = []; CATM.forEach(c => c[3].forEach(it => { it[5] = c[0]; MUEBLES.push(it); }));
+const mueble = id => MUEBLES.find(x => x[0] === id);
+const NVC = 42;   // cada decoración: el color original y 41 más
+function vcssM(v){ if (!v) return ''; if (v > 36) return ['grayscale(1) brightness(.45)', 'grayscale(1)', 'sepia(1)', 'grayscale(1) brightness(1.6)', 'saturate(2.2)'][v - 37]; return 'hue-rotate(' + (v * 10) + 'deg)' + (v % 3 === 1 ? ' brightness(1.15)' : v % 3 === 2 ? ' saturate(1.3)' : ''); }
+const nomC = v => !v ? 'Original' : v > 36 ? ['Negro','Gris','Antiguo','Plata','Muy vivo'][v - 37] : 'Color ' + v;
+function iconoM(id, v, tam){
+  const mu = mueble(id); if (!mu) return '';
+  const f = vcssM(v), st = f ? 'filter:' + f + ';' : '';
+  if (mu[1].indexOf('s:') === 0) return '<svg viewBox="0 0 100 100" style="width:' + (tam || '100%') + ';height:' + (tam || '100%') + ';' + st + '">' + MSVG[mu[1].slice(2)] + '</svg>';
+  return '<span style="display:inline-block;' + st + '">' + mu[1] + '</span>';
+}
+const totalDecor = () => MUEBLES.length * NVC;
 const PAREDES = [['crema','#fff3d6','Crema',0],['rosa','#ffd6e8','Rosa',10],['celeste','#d6ecff','Celeste',10],['menta','#d4f7e4','Menta',10],['lila','#e9dcff','Lila',10],['amarillo','#fff1a8','Amarillo',10],
   ['melocoton','#ffd9c2','Melocotón',12],['gris','#e6e8ee','Gris',12],['rayas','repeating-linear-gradient(90deg,#ffe3ef 0 16px,#fff 16px 32px)','Rayas rosas',20],['rayasaz','repeating-linear-gradient(90deg,#dceeff 0 16px,#fff 16px 32px)','Rayas azules',20],
   ['lunares','radial-gradient(#ffb3d1 22%,transparent 24%) 0 0/26px 26px,#fff6fa','Lunares',25],['estrellas','radial-gradient(#fff 12%,transparent 14%) 0 0/22px 22px,#3d3a8c','Noche estrellada',30],
-  ['cuadros','repeating-conic-gradient(#e9f7ff 0 25%,#fff 0 50%) 0 0/28px 28px','Cuadritos',20],['arcoiris','linear-gradient(#ffb3b3,#ffe08a,#b8f2a4,#a8d8ff,#d7b8ff)','Arcoíris',40],['cielo','linear-gradient(#7cc8ff,#d8f1ff)','Cielo',0],['atardecer','linear-gradient(#ff9a8b,#ffd59e)','Atardecer',25]];
+  ['cuadros','repeating-conic-gradient(#e9f7ff 0 25%,#fff 0 50%) 0 0/28px 28px','Cuadritos',20],['arcoiris','linear-gradient(#ffb3b3,#ffe08a,#b8f2a4,#a8d8ff,#d7b8ff)','Arcoíris',40],['cielo','linear-gradient(#7cc8ff,#d8f1ff)','Cielo',0],['atardecer','linear-gradient(#ff9a8b,#ffd59e)','Atardecer',25],
+  ['ladrillo','repeating-linear-gradient(0deg,#c9705a 0 14px,#f3d9c8 14px 16px)','Ladrillo',20],['azulejo','repeating-conic-gradient(#e0f4ff 0 25%,#fff 0 50%) 0 0/18px 18px','Azulejos',15],['madera','repeating-linear-gradient(90deg,#e8c49a 0 22px,#d9b07f 22px 24px)','Madera',20],['verde','#c8f0c0','Verde',10]];
 const SUELOS = [['madera','repeating-linear-gradient(90deg,#d9a46c 0 38px,#c98f55 38px 40px)','Madera',0],['oscura','repeating-linear-gradient(90deg,#8a5a38 0 38px,#734a2e 38px 40px)','Madera oscura',12],
   ['baldosas','repeating-conic-gradient(#fff 0 25%,#dfe6ee 0 50%) 0 0/40px 40px','Baldosas',10],['ajedrez','repeating-conic-gradient(#333 0 25%,#fff 0 50%) 0 0/40px 40px','Ajedrez',15],
   ['alfombra','radial-gradient(circle at 50% 50%,#ff9ec7 0 40%,#ffc4dc 41% 60%,#f3d9a6 61%)','Alfombra rosa',20],['azul','linear-gradient(#9fc9ff,#7fb2f5)','Moqueta azul',12],
-  ['cesped','linear-gradient(#8fdc6a,#5cbf4a)','Césped',0],['arena','linear-gradient(#ffe7a8,#f2cf7a)','Arena',15],['piedra','radial-gradient(#cfd3da 30%,#b9bec8 32%) 0 0/30px 30px','Piedras',15],['marmol','linear-gradient(135deg,#fff,#e9e9f2,#fff)','Mármol',25]];
+  ['cesped','linear-gradient(#8fdc6a,#5cbf4a)','Césped',0],['arena','linear-gradient(#ffe7a8,#f2cf7a)','Arena',15],['piedra','radial-gradient(#cfd3da 30%,#b9bec8 32%) 0 0/30px 30px','Piedras',15],['marmol','linear-gradient(135deg,#fff,#e9e9f2,#fff)','Mármol',25],
+  ['rosa','linear-gradient(#ffd6e8,#ffb3d1)','Moqueta rosa',12],['terrazo','radial-gradient(#e8a 8%,transparent 10%) 0 0/18px 18px,radial-gradient(#8bd 8%,transparent 10%) 9px 9px/18px 18px,#f4efe6','Terrazo',20]];
 const NECES = [['h','🍽️','Hambre'],['e','⚡','Energía'],['l','🧼','Limpieza'],['a','😊','Alegría']];
 const HCOLS = 6, HFILS = 5;
-let csModo = 'vivir', csSel = null, csTab = 'muebles', csOcup = false;
+let csModo = 'vivir', csSel = null, csV = 0, csTab = 'muebles', csCat = 'ventanas', csOcup = false;
 function CS(){
   const m = M();
   if (!m.casa) m.casa = {hab:'salon', r:{}, inv:{}, own:{}};
   const c = m.casa;
-  HABS.forEach(h => { if (!c.r[h[0]]) c.r[h[0]] = {p:h[0] === 'jardin' ? 'cielo' : 'crema', s:h[0] === 'jardin' ? 'cesped' : 'madera', it:{}}; });
+  if (c.r.cuarto && !c.r.cuarto1){ c.r.cuarto1 = c.r.cuarto; delete c.r.cuarto; }
+  if (!HABS.some(h => h[0] === c.hab)) c.hab = 'salon';
+  HABS.forEach(h => { if (!c.r[h[0]]) c.r[h[0]] = {p:h[0] === 'jardin' ? 'cielo' : h[0] === 'bano' ? 'azulejo' : 'crema', s:h[0] === 'jardin' ? 'cesped' : h[0] === 'bano' || h[0] === 'cocina' ? 'baldosas' : 'madera', it:{}}; });
+  // las puertas van fijas: si había algo en su sitio, se guarda
+  HABS.forEach(h => (PUERTAS[h[0]] || []).forEach(p => { const k = c.r[h[0]].it[p[0]]; if (k){ c.inv[k] = (c.inv[k] || 0) + 1; delete c.r[h[0]].it[p[0]]; } }));
   if (m.en === undefined) m.en = 80; if (m.li === undefined) m.li = 80;
   return c;
 }
+const kId = k => String(k).split('~')[0], kV = k => +(String(k).split('~')[1] || 0), kK = (id, v) => v ? id + '~' + v : id;
 const necV = (m, k) => k === 'h' ? m.h[0] : k === 'a' ? m.a[0] : k === 'e' ? m.en : m.li;
 function necSube(m, k, n){ if (k === 'h') m.h[0] = Math.min(100, m.h[0] + n); else if (k === 'a') m.a[0] = Math.min(100, m.a[0] + n); else if (k === 'e') m.en = Math.min(100, m.en + n); else m.li = Math.min(100, m.li + n); }
-const mueble = id => MUEBLES.find(x => x[0] === id);
+const precioM = (id, v) => { const mu = mueble(id); return mu ? mu[3] + (v ? 3 : 0) : 0; };
+const puertaEn = (hab, i) => (PUERTAS[hab] || []).find(p => p[0] === i);
+const PUERTA_SVG = '<svg viewBox="0 0 60 100" style="width:72%;height:100%"><rect x="4" y="2" width="52" height="98" rx="4" fill="#a8693c" stroke="#6b3f1f" stroke-width="4"/><rect x="11" y="10" width="38" height="34" rx="3" fill="#bf7d4b"/><rect x="11" y="52" width="38" height="40" rx="3" fill="#bf7d4b"/><circle cx="46" cy="56" r="4" fill="#ffd23f"/></svg>';
 function casa(){
   epoca++; limpia(); enJuego = 'mundo-ed'; reiniciar = null; tiempo(); marcador(); csOcup = false;
-  const m = M(), c = CS(), R = c.r[c.hab], hab = HABS.find(h => h[0] === c.hab);
+  const m = M(), c = CS(), R = c.r[c.hab];
   $('titulo').textContent = 'Mi casa'; $('bAtras').style.visibility = 'visible';
   const pared = (PAREDES.find(x => x[0] === R.p) || PAREDES[0])[1], suelo = (SUELOS.find(x => x[0] === R.s) || SUELOS[0])[1];
   let h = '<div class="chips" id="habs">' + HABS.map(x => '<button class="chip' + (x[0] === c.hab ? ' on' : '') + '" data-h="' + x[0] + '">' + x[1] + ' ' + x[2] + '</button>').join('') + '</div>';
+  h += '<div class="coins" style="margin-top:4px">📍 Estás en: <b>' + habNom(c.hab) + '</b> · 🎁 ' + totalDecor().toLocaleString('es-ES') + ' decoraciones</div>';
   h += '<div class="csala" id="sala"><div class="cpared" style="background:' + pared + '"></div><div class="csuelo" style="background:' + suelo + '"></div>';
   for (let i = 0; i < HCOLS * HFILS; i++){
-    const id = R.it[i], mu = id && mueble(id);
-    h += '<button class="ccel' + (csModo === 'decorar' ? ' dec' : '') + '" data-i="' + i + '" style="left:' + (i % HCOLS) * (100 / HCOLS) + '%;top:' + Math.floor(i / HCOLS) * (100 / HFILS) + '%">' + (mu ? mu[1] : '') + '</button>';
+    const pu = puertaEn(c.hab, i), k = R.it[i], pos = 'left:' + (i % HCOLS) * (100 / HCOLS) + '%;top:' + Math.floor(i / HCOLS) * (100 / HFILS) + '%';
+    if (pu){ h += '<button class="ccel cdoor" data-i="' + i + '" style="' + pos + '">' + PUERTA_SVG + '<small>' + (HABS.find(x => x[0] === pu[1]) || [])[1] + ' ' + habNom(pu[1]) + '</small></button>'; continue; }
+    h += '<button class="ccel' + (csModo === 'decorar' ? ' dec' : '') + '" data-i="' + i + '" style="' + pos + '">' + (k ? iconoM(kId(k), kV(k)) : '') + '</button>';
   }
-  h += '<div class="cav" id="cAv"' + (csModo === 'decorar' ? ' style="opacity:.45;pointer-events:none"' : '') + '>' + avSVG(m.eq) + '</div><div class="cpt" id="cPt">' + ptSVG(m.pt, moodPet(m)) + '</div><div class="cbur" id="cBur"></div></div>';
+  h += '<div class="cav" id="cAv"' + (csModo === 'decorar' ? ' style="opacity:.45;pointer-events:none"' : '') + '>' + avSVG(m.eq) + '</div><div class="cpt" id="cPt">' + ptSVG(m.pt, moodPet(m)) + '</div></div>';
   h += '<div class="cnec">' + NECES.map(n => '<div>' + barra(necV(m, n[0]), n[1]) + '<small>' + n[2] + '</small></div>').join('') + '</div>';
   h += '<div class="bts"><button class="grande" id="cPreg" style="background:#c8f7d4">❓ Gana monedas</button><button class="grande" id="cModo" style="background:' + (csModo === 'vivir' ? '#ffe08a' : '#d9f7ff') + '">' + (csModo === 'vivir' ? '🛠️ Decorar' : '🧍 Vivir') + '</button></div>';
   if (csModo === 'vivir'){
+    h += '<div style="text-align:center;font-size:14px;margin:6px 0">🚪 Toca una puerta para ir a otra habitación. Toca un mueble para usarlo.</div>';
     h += '<div class="preg" style="font-size:17px;margin:8px 0 4px">🙋 Gestos</div><div class="cges" id="cGes">' + GESTOS.map((g, i) => '<button data-g="' + i + '"><span>' + g[1] + '</span><small>' + g[2] + '</small></button>').join('') + '</div>';
-    h += '<div style="text-align:center;font-size:14px;margin:8px 0">Toca un mueble para usarlo. Toca a ' + m.an + ' o a ' + m.pn + ' para saludar.</div>';
   } else {
-    h += '<div class="chips" id="ctabs" style="margin-top:8px">' + [['muebles','🪑 Cosas'],['pared','🖌️ Pared'],['suelo','🟫 Suelo']].map(t => '<button class="chip' + (t[0] === csTab ? ' on' : '') + '" data-t="' + t[0] + '">' + t[1] + '</button>').join('') + '</div>';
-    h += '<div style="text-align:center;font-size:14px;margin:6px 0" id="cAyu">' + (csTab === 'muebles' ? (csSel ? 'Ahora toca un hueco de la habitación para ponerlo. Toca algo puesto para quitarlo.' : 'Elige una cosa y luego toca dónde ponerla. Toca algo puesto para guardarlo.') : 'Toca un color para la ' + (csTab === 'pared' ? 'pared' : 'suelo') + ' del ' + hab[2].toLowerCase() + '.') + '</div>';
+    h += '<div class="chips" id="ctabs" style="margin-top:8px">' + [['muebles','🪑 Decoración'],['pared','🖌️ Pared'],['suelo','🟫 Suelo']].map(t => '<button class="chip' + (t[0] === csTab ? ' on' : '') + '" data-t="' + t[0] + '">' + t[1] + '</button>').join('') + '</div>';
+    if (csTab === 'muebles'){
+      h += '<div class="chips" id="ccats" style="margin-top:6px">' + CATM.map(x => '<button class="chip' + (x[0] === csCat ? ' on' : '') + '" data-c="' + x[0] + '">' + x[1] + ' ' + x[2] + '</button>').join('') + '</div>';
+      if (csSel){
+        const mu = mueble(csSel), k = kK(csSel, csV), n = c.inv[k] || 0;
+        h += '<div class="csel"><div class="csico">' + iconoM(csSel, csV) + '</div><div><b>' + mu[2] + '</b> · ' + nomC(csV) + '<br>' + (n ? '✅ Tienes ' + n + '. Toca un hueco de la habitación.' : precioM(csSel, csV) + ' 🪙 · Toca un hueco y se compra y se pone.') + '</div></div>';
+        h += '<div class="coins">🎨 Elige el color</div><div class="cpal" id="cPal"></div>';
+      } else h += '<div style="text-align:center;font-size:14px;margin:6px 0">Elige una cosa, su color, y toca dónde ponerla. Toca algo puesto para guardarlo.</div>';
+    } else h += '<div style="text-align:center;font-size:14px;margin:6px 0">Toca un color para ' + (csTab === 'pared' ? 'la pared' : 'el suelo') + ' de: ' + habNom(c.hab) + '.</div>';
     h += '<div class="ccat" id="cCat"></div>';
   }
   zona.innerHTML = h;
-  $('habs').querySelectorAll('.chip').forEach(b => b.onclick = () => { c.hab = b.dataset.h; guardar(); hablar(b.textContent.replace(/^\S+\s/, '')); casa(); });
-  $('cModo').onclick = () => { csModo = csModo === 'vivir' ? 'decorar' : 'vivir'; csSel = null; hablar(csModo === 'vivir' ? 'A vivir' : 'A decorar'); casa(); };
+  $('habs').querySelectorAll('.chip').forEach(b => b.onclick = () => irA(b.dataset.h));
+  $('cModo').onclick = () => { csModo = csModo === 'vivir' ? 'decorar' : 'vivir'; hablar(csModo === 'vivir' ? 'A vivir' : 'A decorar'); casa(); };
   $('cPreg').onclick = () => csPregunta();
   $('cAv').onclick = () => gesto(0); $('cPt').onclick = () => { hablar('Hola, soy ' + m.pn); burbuja('💖', 'cPt'); alegria(3); guardar(); };
   zona.querySelectorAll('.ccel').forEach(b => b.onclick = () => celda(+b.dataset.i));
   if (csModo === 'vivir') $('cGes').querySelectorAll('button').forEach(b => b.onclick = () => gesto(+b.dataset.g));
   else {
-    $('ctabs').querySelectorAll('.chip').forEach(b => b.onclick = () => { csTab = b.dataset.t; csSel = null; casa(); });
+    $('ctabs').querySelectorAll('.chip').forEach(b => b.onclick = () => { csTab = b.dataset.t; casa(); });
     const cat = $('cCat');
-    if (csTab === 'muebles') MUEBLES.forEach(mu => {
-      const n = c.inv[mu[0]] || 0, b = document.createElement('button'); b.className = 'cit' + (csSel === mu[0] ? ' on' : '');
-      b.innerHTML = '<span>' + mu[1] + '</span><small>' + mu[2] + '</small><i>' + (n ? 'Tienes ' + n : mu[3] + ' 🪙') + '</i>';
-      b.onclick = () => elijeMueble(mu); cat.appendChild(b);
-    });
-    else (csTab === 'pared' ? PAREDES : SUELOS).forEach(p => {
+    if (csTab === 'muebles'){
+      $('ccats').querySelectorAll('.chip').forEach(b => b.onclick = () => { csCat = b.dataset.c; csSel = null; hablar(b.textContent.replace(/^\S+\s/, '')); casa(); });
+      if ($('cPal')) for (let v = 0; v < NVC; v++){ const b = document.createElement('button'); if (v === csV) b.className = 'on'; b.innerHTML = iconoM(csSel, v); b.onclick = () => { csV = v; beep(600, .05); casa(); }; $('cPal').appendChild(b); }
+      const lista = (CATM.find(x => x[0] === csCat) || CATM[0])[3];
+      lista.forEach(mu => {
+        const n = Object.keys(c.inv).filter(k => kId(k) === mu[0]).reduce((s, k) => s + c.inv[k], 0), b = document.createElement('button'); b.className = 'cit' + (csSel === mu[0] ? ' on' : '');
+        b.innerHTML = '<span>' + iconoM(mu[0], 0, '36px') + '</span><small>' + mu[2] + '</small><i>' + (n ? 'Tienes ' + n : mu[3] + ' 🪙') + '</i>';
+        b.onclick = () => { csSel = mu[0]; csV = 0; hablar(mu[2] + '. Elige el color y toca dónde ponerlo.'); casa(); };
+        cat.appendChild(b);
+      });
+    } else (csTab === 'pared' ? PAREDES : SUELOS).forEach(p => {
       const key = csTab + ':' + p[0], tiene = !p[3] || c.own[key], b = document.createElement('button');
       b.className = 'cit' + ((csTab === 'pared' ? R.p : R.s) === p[0] ? ' on' : '');
       b.innerHTML = '<span class="cmu" style="background:' + p[1] + '"></span><small>' + p[2] + '</small><i>' + (tiene ? '✓' : p[3] + ' 🪙') + '</i>';
@@ -5841,34 +5919,32 @@ function casa(){
     });
   }
 }
+function irA(h){ const c = CS(); c.hab = h; guardar(); hablar(habNom(h)); casa(); }
 function faltan(pr){ sMal(); hablar('Te faltan ' + (pr - (S.mon || 0)) + ' monedas. Contesta preguntas para ganar más.'); const b = $('cPreg'); if (b && b.animate) b.animate([{transform:'scale(1)'}, {transform:'scale(1.12)'}, {transform:'scale(1)'}], {duration:400, iterations:3}); }
-function elijeMueble(mu){
-  const c = CS();
-  if (!(c.inv[mu[0]] > 0)){
-    if ((S.mon || 0) < mu[3]){ faltan(mu[3]); return; }
-    S.mon -= mu[3]; c.inv[mu[0]] = 1; sOk(); hablar('Has comprado ' + mu[2] + '. Ahora toca dónde ponerlo.');
-  } else hablar(mu[2] + '. Toca dónde ponerlo.');
-  csSel = mu[0]; guardar(); marcador(); casa();
-}
 function celda(i){
-  const m = M(), c = CS(), R = c.r[c.hab], id = R.it[i];
+  const m = M(), c = CS(), R = c.r[c.hab], pu = puertaEn(c.hab, i), k = R.it[i];
+  if (pu){ if (csModo === 'vivir' && !csOcup){ csOcup = true; andar(i, () => { beep(380, .08); irA(pu[1]); }); } else irA(pu[1]); return; }
   if (csModo === 'decorar'){
-    if (id){ delete R.it[i]; c.inv[id] = (c.inv[id] || 0) + 1; hablar('Guardado'); beep(440, .08); guardar(); casa(); return; }
+    if (k){ delete R.it[i]; c.inv[k] = (c.inv[k] || 0) + 1; hablar('Guardado'); beep(440, .08); guardar(); casa(); return; }
     if (!csSel){ hablar('Primero elige una cosa de abajo'); return; }
-    if (!(c.inv[csSel] > 0)){ const mu = mueble(csSel); if (mu) elijeMueble(mu); return; }
-    R.it[i] = csSel; c.inv[csSel]--; if (!c.inv[csSel]) { delete c.inv[csSel]; csSel = null; }
-    sOk(); vib(20); guardar(); casa(); return;
+    const kk = kK(csSel, csV);
+    if (!(c.inv[kk] > 0)){
+      const pr = precioM(csSel, csV);
+      if ((S.mon || 0) < pr){ faltan(pr); return; }
+      S.mon -= pr; c.inv[kk] = 1; hablar('¡Comprado!');
+    }
+    R.it[i] = kk; c.inv[kk]--; if (!c.inv[kk]) delete c.inv[kk];
+    sOk(); vib(20); guardar(); marcador(); casa(); return;
   }
-  if (!id){ andar(i); return; }
-  usar(mueble(id), i);
+  if (!k){ andar(i); return; }
+  usar(mueble(kId(k)), i);
 }
 function andar(i, luego){
   const av = $('cAv'); if (!av) return;
   const x = (i % HCOLS) * (100 / HCOLS) + 100 / HCOLS / 2;
-  av.style.left = Math.max(0, Math.min(70, x - 15)) + '%';
+  av.style.left = Math.max(0, Math.min(75, x - 12.5)) + '%';
   later(() => { if (luego) luego(); }, 750);
 }
-/* [uso, burbuja, frase, necesidad, cantidad, gesto] */
 const USOS = {
   dormir:['💤','A dormir. Buenas noches.','e',45,'dormir'], sentar:['😌','Qué cómodo. A descansar.','e',15,''], tele:['📺','Vamos a ver dibujos.','a',15,''],
   jugar:['🎉','¡Qué divertido es jugar!','a',18,'saltar'], musica:['🎵','¡Música! La, la, la.','a',15,'bailar'], cantar:['🎶','¡A cantar!','a',15,'bailar'],
@@ -5879,7 +5955,10 @@ const USOS = {
   espejo:['💁','¡Qué guapa estoy hoy!','a',8,'beso'], reloj:['⏰','Tic, tac.','a',2,''], luz:['💡','¡Luz!','a',2,''], regalo:['🎁','¡Un regalo! ¿Qué será?','a',12,'sorpresa'],
   sombra:['🌳','Qué sombra tan fresquita.','e',10,''], agua:['💦','¡Qué fuente tan bonita!','a',8,''], columpio:['🛝','¡Yuju! Por el tobogán.','a',18,'saltar'],
   bici:['🚲','¡A dar una vuelta!','a',16,'saltar'], nadar:['🏊','¡A nadar en la piscina!','l',20,''], mascota:['🐾','La casita de mi mascota.','a',10,'abrazar'],
-  peces:['🐟','Hola, amiguito. ¿Tienes hambre?','a',8,'saludar'], navidad:['🎄','¡Feliz Navidad!','a',15,'bailar']
+  peces:['🐟','Hola, amiguito. ¿Tienes hambre?','a',8,'saludar'], navidad:['🎄','¡Feliz Navidad!','a',15,'bailar'],
+  calor:['🔥','Qué calentito junto al fuego.','e',15,''], telefono:['📞','¿Diga? ¡Hola, abuela!','a',10,'saludar'], foto:['📸','¡Patata! Una foto.','a',10,'reir'],
+  mirar:['🔍','¡Qué cosas tan pequeñitas y lejanas!','a',10,'sorpresa'], peinar:['💇','A peinarse. ¡Qué guapa!','l',10,'beso'], magia:['✨','¡Abracadabra!','a',12,'sorpresa'],
+  vestir:['👗','¡A cambiarse de ropa!','a',5,'']
 };
 function usar(mu, i){
   if (!mu || csOcup) return;
@@ -5891,6 +5970,7 @@ function usar(mu, i){
   andar(i, () => {
     hablar(u[1]); burbuja(u[0]); necSube(m, u[2], u[3]); if (u[2] !== 'a') necSube(m, 'a', 3);
     if (u[4]) gesto(GESTOS.findIndex(g => g[0] === u[4]), true);
+    if (mu[4] === 'vestir'){ guardar(); later(() => editor('a', 'top'), 1300); return; }
     guardar();
     later(() => { csOcup = false; casa(); }, 2200);
   });
