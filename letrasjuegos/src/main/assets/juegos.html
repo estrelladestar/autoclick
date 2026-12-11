@@ -565,6 +565,10 @@ function menu(){
     ['carrera','🏎️','Carrera','Recoge la letra','#e63946'],
     ['topos','🔨','Topos','Dale a la letra','#8d5a2b'],
     ['meteoros','☄️','Meteoritos','Salva el planeta','#5a2a9a'],
+    ['pajaro','🐦','Pájaro volador','Vuela por la letra','#2b9fd8'],
+    ['fuegos','🎆','Fuegos artificiales','Enciende los cohetes','#3a0ca3'],
+    ['canasta','🏀','Canasta','Encesta en la letra','#e76f51'],
+    ['monstruo','👾','Monstruo comilón','Dale la palabra','#6a4c93'],
     ['ladrillos','🧱','Rompe ladrillos','Con la pelota','#f77f00'],
     ['rana','🐸','Rana saltarina','Salta y escribe','#2a9d8f'],
     ['ruleta','🎡','Ruleta','Gira y acierta','#d62828'],
@@ -645,7 +649,7 @@ function jugar(id, nombre){
   marcador();
   epoca++; limpia();
   if (!B && (id === 'leer' || id === 'leeletra' || id === 'leepal' || id === 'leefra')) micNavAntes();
-  ({leeletra:leeLetra, leepal:leePalabra, leefra:leeFrase, corre:corre, cesta:cesta, linterna:linterna, dragon:dragon, piano:piano, colorea:colorea, encadena:encadena, aventura:aventura, caramelos:caramelos, snake:snake, carrera:carrera, topos:topos, meteoros:meteoros, ladrillos:ladrillos, rana:rana, ruleta:ruleta, oca:oca, simon:simon, bingo:bingo, ahorcado:ahorcado, puzle:puzle, casitas:casitas, veoveo:veoveo, gemelas:gemelas, rasca:rasca, tesoro:tesoro, mercado:mercado, sombras:()=>quiz(gSombras), tren:tren, pegas:pegatinas, nombreJ:nombreJ, frases:frasesJ, pesca:pesca, sopa:sopa, album:album, comecoco:comecoco, une:une, oidoL:()=>trazo(1), dictaP:()=>dictado(0), dictaF:()=>dictado(1), seguP:()=>seguido(0, 0), seguF:()=>seguido(1, 0), copiaP:()=>seguido(0, 1), copiaF:()=>seguido(1, 1), oidoP:()=>escribe(1), conocer:()=>conocer(), trazo:()=>trazo(), escribe:()=>escribe(), silab:silab, leer:leer, cuentasil:()=>quiz(gCuentaSil), primsil:()=>quiz(gPrimSil), rima:()=>quiz(gRima), dictado:()=>quiz(gDictado), palabra:()=>quiz(gPalabra), ultima:()=>quiz(gUltima), intrusa:()=>quiz(gIntrusa), minus:()=>quiz(gMinus), nombre:()=>quiz(gNombre), tipo:()=>quiz(gTipo), sig:()=>quiz(gSig), cuenta:()=>quiz(gCuenta), ordena:ordena, caza:caza, globos:globos, escucha:()=>quiz(gEscucha), empieza:()=>quiz(gEmpieza), dibujo:()=>quiz(gDibujo), falta:()=>quiz(gFalta), sil:()=>quiz(gSil), mayus:()=>quiz(gMayus), antes:()=>quiz(gAntes), vocales:()=>quiz(gCuentaVocales), primvocal:()=>quiz(gPrimeraVocal), ultimasil:()=>quiz(gUltimaSil), alfabet:()=>quiz(gAlfabetico), repite:()=>quiz(gRepite), cuentaletra:()=>quiz(gCuentaLetraEnPalabra), parejas:parejas, maslarga:()=>quiz(gMasLarga), noesta:()=>quiz(gQueLetraNoEsta), memoria:memoria})[id]();
+  ({leeletra:leeLetra, leepal:leePalabra, leefra:leeFrase, corre:corre, cesta:cesta, linterna:linterna, dragon:dragon, piano:piano, colorea:colorea, encadena:encadena, aventura:aventura, caramelos:caramelos, snake:snake, carrera:carrera, topos:topos, meteoros:meteoros, pajaro:pajaro, fuegos:fuegos, canasta:canasta, monstruo:monstruo, ladrillos:ladrillos, rana:rana, ruleta:ruleta, oca:oca, simon:simon, bingo:bingo, ahorcado:ahorcado, puzle:puzle, casitas:casitas, veoveo:veoveo, gemelas:gemelas, rasca:rasca, tesoro:tesoro, mercado:mercado, sombras:()=>quiz(gSombras), tren:tren, pegas:pegatinas, nombreJ:nombreJ, frases:frasesJ, pesca:pesca, sopa:sopa, album:album, comecoco:comecoco, une:une, oidoL:()=>trazo(1), dictaP:()=>dictado(0), dictaF:()=>dictado(1), seguP:()=>seguido(0, 0), seguF:()=>seguido(1, 0), copiaP:()=>seguido(0, 1), copiaF:()=>seguido(1, 1), oidoP:()=>escribe(1), conocer:()=>conocer(), trazo:()=>trazo(), escribe:()=>escribe(), silab:silab, leer:leer, cuentasil:()=>quiz(gCuentaSil), primsil:()=>quiz(gPrimSil), rima:()=>quiz(gRima), dictado:()=>quiz(gDictado), palabra:()=>quiz(gPalabra), ultima:()=>quiz(gUltima), intrusa:()=>quiz(gIntrusa), minus:()=>quiz(gMinus), nombre:()=>quiz(gNombre), tipo:()=>quiz(gTipo), sig:()=>quiz(gSig), cuenta:()=>quiz(gCuenta), ordena:ordena, caza:caza, globos:globos, escucha:()=>quiz(gEscucha), empieza:()=>quiz(gEmpieza), dibujo:()=>quiz(gDibujo), falta:()=>quiz(gFalta), sil:()=>quiz(gSil), mayus:()=>quiz(gMayus), antes:()=>quiz(gAntes), vocales:()=>quiz(gCuentaVocales), primvocal:()=>quiz(gPrimeraVocal), ultimasil:()=>quiz(gUltimaSil), alfabet:()=>quiz(gAlfabetico), repite:()=>quiz(gRepite), cuentaletra:()=>quiz(gCuentaLetraEnPalabra), parejas:parejas, maslarga:()=>quiz(gMasLarga), noesta:()=>quiz(gQueLetraNoEsta), memoria:memoria})[id]();
 }
 window.atras = () => {
   if (!$('modal').hidden){ cerrarLetras(); return 1; }
@@ -2386,6 +2390,242 @@ function meteoros(){
   window.__dbg = {get L(){ return L; }, get as(){ return as; }, W, H, esc};
   function bucle(now){ if (ep !== epoca) return; actualiza(now); dibuja(now); requestAnimationFrame(bucle); }
   titulo(); hablar('Toca los meteoritos que tienen la ' + nm(L) + ' antes de que lleguen al planeta.'); requestAnimationFrame(bucle);
+}
+
+/* ---- Pájaro volador: vuela por el hueco de la letra buena ---- */
+function pajaro(){
+  limpia(); const ep = ++epoca;
+  const W = 330, H = 450, meta = pick(5, 7, 9), VID = pick(5, 4, 3), vx = pick(70, 90, 112), hueco = pick(150, 130, 112), GR = pick(520, 600, 680), SALTO = pick(-230, -250, -265);
+  zona.innerHTML = '<div class="preg" id="cP"></div><div class="cc"><canvas id="cv"></canvas></div>';
+  const esc = Math.max(.55, Math.min((zona.clientWidth - 8) / W, (zona.clientHeight - 90) / H, 1.15)), {cv, ctx, dpr} = lienzo(W * esc, H * esc);
+  const nubes = Array.from({length:5}, (_, i) => ({x:i * 80 + Math.random() * 40, y:30 + Math.random() * 120, v:12 + Math.random() * 10}));
+  let L = uno(activas()), hits = 0, vidas = VID, ave = {y:H / 2, vy:0}, tubos = [], ps = [], parado = false, empezado = false, ult = performance.now(), rojo = 0, inv = 0;
+  const titulo = () => { $('cP').innerHTML = 'Vuela por la <b style="color:' + col(L) + ';font-size:34px">' + letraGrande(L) + '</b> &nbsp;' + corazones(vidas) + ' <small>' + hits + ' de ' + meta + '</small>'; };
+  $('cP').onclick = () => hablar('Vuela por ' + nombreL(L));
+  function crea(){
+    const malas = otras(L, 3), buena = Math.random() < .5 ? 0 : 1, ys = [H * .3, H * .66];
+    tubos.push({x:W + 40, ys, chs:[buena === 0 ? L : malas[0], buena === 1 ? L : malas[1]], hecho:false});
+  }
+  const salta = () => { if (parado) return; if (!empezado){ empezado = true; crea(); } ave.vy = SALTO; beep(700, .05); };
+  cv.onpointerdown = salta;
+  function choca(t, i){
+    const ch = t.chs[i]; t.hecho = true;
+    if (ch === L){
+      hits++; ganar(1, 0); sOk(); vib(30); hablar(nm(L)); punto(L, 1);
+      for (let k = 0; k < 14; k++){ const an = Math.random() * 6.28; ps.push({x:80, y:ave.y, vx:Math.cos(an) * 120, vy:Math.sin(an) * 120, t:.6, c:uno(['#ffd23f', '#fff', '#ff9f1c'])}); }
+      if (hits >= meta){ parado = true; ganar(PT() + 2); hablar('¡Muy bien! ¡Has volado muy lejos!'); later(() => fin(hits, hits, pajaro, '¡Has llegado al nido! ' + meta + ' letras'), 1400); return; }
+      if (hits % 3 === 0){ let n = uno(activas()); for (let k = 0; k < 6 && n === L && activas().length > 1; k++) n = uno(activas()); L = n; later(() => hablar('Ahora vuela por ' + nombreL(L)), 500); }
+    } else {
+      vidas--; rojo = .35; inv = 1; sMal(); vib(120); hablar('Esa es ' + nombreL(ch) + '. Tenías que ir por ' + nombreL(L));
+      if (vidas <= 0) acaba();
+    }
+    titulo();
+  }
+  function acaba(){ parado = true; later(() => fin(hits, hits, pajaro, 'El pajarito se ha cansado. ¡Otra vez!'), 1300); }
+  function actualiza(now){
+    const dt = Math.min(.05, (now - ult) / 1000); ult = now; if (rojo > 0) rojo -= dt; if (inv > 0) inv -= dt;
+    ps.forEach(p => { p.x += p.vx * dt; p.y += p.vy * dt; p.t -= dt; }); ps = ps.filter(p => p.t > 0);
+    nubes.forEach(n => { n.x -= n.v * dt; if (n.x < -60) n.x = W + 40; });
+    if (parado || !empezado) return;
+    ave.vy += GR * dt; ave.y += ave.vy * dt;
+    if (ave.y < 20){ ave.y = 20; ave.vy = 0; }
+    if (ave.y > H - 40){ ave.y = H - 40; ave.vy = SALTO * .8; if (inv <= 0){ vidas--; rojo = .35; inv = 1.2; sMal(); vib(100); hablar('¡Cuidado con el suelo! Toca para volar'); titulo(); if (vidas <= 0) acaba(); } }
+    tubos.forEach(t => {
+      t.x -= vx * dt;
+      if (!t.hecho && Math.abs(t.x - 80) < 22){
+        const i = Math.abs(ave.y - t.ys[0]) < Math.abs(ave.y - t.ys[1]) ? 0 : 1;
+        if (Math.abs(ave.y - t.ys[i]) < hueco / 2) choca(t, i);
+        else if (t.x < 80){ t.hecho = true; if (inv <= 0){ vidas--; rojo = .35; inv = 1; sMal(); vib(100); hablar('Te has chocado con la nube. Pasa por el hueco de ' + nombreL(L)); titulo(); if (vidas <= 0) acaba(); } }
+      }
+    });
+    tubos = tubos.filter(t => t.x > -60);
+    if (!tubos.length || tubos[tubos.length - 1].x < W - 210) crea();
+  }
+  function dibuja(now){
+    ctx.setTransform(dpr * esc, 0, 0, dpr * esc, 0, 0);
+    const g = ctx.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#6ec6ff'); g.addColorStop(1, '#d6f0ff'); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+    ctx.font = '34px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; nubes.forEach(n => { ctx.globalAlpha = .8; ctx.fillText('☁️', n.x, n.y); }); ctx.globalAlpha = 1;
+    ctx.fillStyle = '#5cb85c'; ctx.fillRect(0, H - 22, W, 22); ctx.fillStyle = '#3e8e3e'; for (let x = (-(now / 10) % 20); x < W; x += 20) ctx.fillRect(x, H - 22, 10, 4);
+    tubos.forEach(t => {
+      const h2 = hueco / 2; ctx.fillStyle = '#7d5ba6';
+      const tramos = [[0, t.ys[0] - h2], [t.ys[0] + h2, t.ys[1] - h2], [t.ys[1] + h2, H - 22]];
+      tramos.forEach(([a, b]) => { if (b > a){ ctx.fillStyle = '#9b72cf'; ctx.fillRect(t.x - 24, a, 48, b - a); ctx.fillStyle = '#7d5ba6'; ctx.fillRect(t.x - 28, a === 0 ? b - 12 : a, 56, 12); if (a !== 0 && b !== H - 22) ctx.fillRect(t.x - 28, b - 12, 56, 12); } });
+      t.chs.forEach((ch, i) => bolaL(ctx, t.x, t.ys[i], 22, ch, t.hecho ? '#ddd' : '#fff6c2'));
+    });
+    ctx.save(); ctx.translate(80, ave.y); ctx.rotate(Math.max(-.5, Math.min(.8, ave.vy / 500))); if (inv > 0 && Math.floor(now / 100) % 2) ctx.globalAlpha = .4;
+    ctx.font = '38px sans-serif'; ctx.scale(-1, 1); ctx.fillText('🐦', 0, 0); ctx.restore(); ctx.globalAlpha = 1;
+    ps.forEach(p => { ctx.globalAlpha = Math.max(0, p.t); ctx.fillStyle = p.c; ctx.beginPath(); ctx.arc(p.x, p.y, 3, 0, 7); ctx.fill(); }); ctx.globalAlpha = 1;
+    if (rojo > 0){ ctx.fillStyle = 'rgba(255,40,60,' + rojo + ')'; ctx.fillRect(0, 0, W, H); }
+    if (!empezado){ ctx.fillStyle = 'rgba(0,0,0,.35)'; ctx.fillRect(0, H / 2 + 40, W, 50); ctx.fillStyle = '#fff'; ctx.font = 'bold 22px sans-serif'; ctx.fillText('👆 Toca para volar', W / 2, H / 2 + 65); }
+  }
+  window.__dbg = {get L(){ return L; }, get tubos(){ return tubos; }, get ave(){ return ave; }, get vidas(){ return vidas; }, W, H};
+  function bucle(now){ if (ep !== epoca) return; actualiza(now); dibuja(now); requestAnimationFrame(bucle); }
+  titulo(); hablar('Toca la pantalla para volar. Pasa por el hueco que tiene ' + nombreL(L)); requestAnimationFrame(bucle);
+}
+
+/* ---- Fuegos artificiales: toca el cohete de la letra antes de que explote ---- */
+function fuegos(){
+  limpia(); const ep = ++epoca;
+  const W = 330, H = 450, meta = pick(6, 8, 10), VID = pick(5, 4, 3), vel = pick(110, 140, 175), cada = pick(1.3, 1, .8);
+  zona.innerHTML = '<div class="preg" id="cP"></div><div class="cc"><canvas id="cv"></canvas></div>';
+  const esc = Math.max(.55, Math.min((zona.clientWidth - 8) / W, (zona.clientHeight - 90) / H, 1.15)), {cv, ctx, dpr} = lienzo(W * esc, H * esc);
+  let L = uno(activas()), hits = 0, vidas = VID, cs = [], ps = [], tSp = .6, parado = false, ult = performance.now(), nuevaT = 0;
+  const titulo = () => { $('cP').innerHTML = 'Enciende la <b style="color:' + col(L) + ';font-size:34px">' + letraGrande(L) + '</b> &nbsp;' + corazones(vidas) + ' <small>' + hits + ' de ' + meta + '</small>'; };
+  $('cP').onclick = () => hablar('Toca ' + nombreL(L));
+  const COLS = ['#ff4d6d', '#ffd23f', '#4cc9f0', '#80ed99', '#c77dff', '#ff9f1c'];
+  function crea(){ const esT = Math.random() < .42; cs.push({x:40 + Math.random() * (W - 80), y:H + 20, vy:-vel * (.85 + Math.random() * .3), ch:esT ? L : uno(otras(L, 6)), c:uno(COLS), cima:110 + Math.random() * 120}); }
+  function explota(c, gris){
+    const n = gris ? 14 : 46;
+    for (let i = 0; i < n; i++){ const an = i / n * 6.283, v = (gris ? 50 : 90) + Math.random() * 70; ps.push({x:c.x, y:c.y, vx:Math.cos(an) * v, vy:Math.sin(an) * v, t:1 + Math.random() * .4, c:gris ? '#888' : (Math.random() < .3 ? '#fff' : c.c)}); }
+    if (!gris) ruido(.3, .12);
+  }
+  cv.onpointerdown = e => {
+    if (parado) return; const b = cv.getBoundingClientRect(), x = (e.clientX - b.left) / b.width * W, y = (e.clientY - b.top) / b.height * H;
+    let m = null, md = 1e9; cs.forEach(c => { const d = Math.hypot(c.x - x, c.y - y); if (d < 44 && d < md){ m = c; md = d; } });
+    if (!m) return;
+    cs.splice(cs.indexOf(m), 1);
+    if (m.ch === L){
+      explota(m); hits++; ganar(1, 0); sOk(); vib(30); hablar(nm(L)); punto(L, 1);
+      if (hits >= meta){ parado = true; ganar(PT() + 2); hablar('¡Qué fiesta tan bonita!'); for (let k = 0; k < 4; k++) later(() => explota({x:50 + Math.random() * 230, y:80 + Math.random() * 120, c:uno(COLS)}), k * 250); later(() => fin(hits, hits, fuegos, '¡Qué fiesta de fuegos! ' + meta + ' cohetes'), 1800); return; }
+      if (hits % 3 === 0){ let n = uno(activas()); for (let k = 0; k < 6 && n === L && activas().length > 1; k++) n = uno(activas()); L = n; nuevaT = performance.now(); later(() => hablar('Ahora enciende ' + nombreL(L)), 450); }
+    } else {
+      explota(m, true); vidas--; sMal(); vib(100); hablar('Esa es ' + nombreL(m.ch) + '. Busca ' + nombreL(L));
+      if (vidas <= 0){ parado = true; later(() => fin(hits, hits, fuegos, 'Se acabaron los cohetes. ¡Otra vez!'), 1200); }
+    }
+    titulo();
+  };
+  function actualiza(now){
+    const dt = Math.min(.05, (now - ult) / 1000); ult = now;
+    ps.forEach(p => { p.x += p.vx * dt; p.y += p.vy * dt; p.vy += 60 * dt; p.vx *= .985; p.t -= dt; }); ps = ps.filter(p => p.t > 0);
+    if (parado) return;
+    tSp += dt; if (tSp >= cada){ tSp = 0; crea(); }
+    for (let i = cs.length - 1; i >= 0; i--){ const c = cs[i]; c.y += c.vy * dt; if (c.y < c.cima){ cs.splice(i, 1); explota(c, true); if (c.ch === L) hablar('Se ha escapado ' + nombreL(L)); } }
+  }
+  function dibuja(now){
+    ctx.setTransform(dpr * esc, 0, 0, dpr * esc, 0, 0);
+    const g = ctx.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#05061f'); g.addColorStop(1, '#23305e'); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+    ctx.font = '30px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('🌕', 280, 40);
+    ctx.fillStyle = '#10142e'; [[0, 60], [50, 90], [95, 50], [150, 110], [205, 70], [255, 95], [300, 60]].forEach(([x, h]) => ctx.fillRect(x, H - h, 46, h));
+    ctx.fillStyle = '#ffd23f'; for (let x = 8; x < W; x += 16) for (let y = H - 40; y < H - 8; y += 18) if ((x * 7 + y) % 5 < 2) ctx.fillRect(x, y, 5, 7);
+    cs.forEach(c => {
+      ctx.strokeStyle = 'rgba(255,200,120,.5)'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(c.x, c.y + 28); ctx.lineTo(c.x + Math.sin(now / 60 + c.x) * 3, c.y + 60); ctx.stroke();
+      ctx.fillStyle = c.c; ctx.beginPath(); ctx.moveTo(c.x, c.y - 36); ctx.lineTo(c.x + 14, c.y - 18); ctx.lineTo(c.x - 14, c.y - 18); ctx.fill();
+      bolaL(ctx, c.x, c.y, 20, c.ch);
+    });
+    ps.forEach(p => { ctx.globalAlpha = Math.max(0, Math.min(1, p.t)); ctx.fillStyle = p.c; ctx.beginPath(); ctx.arc(p.x, p.y, 2.6, 0, 7); ctx.fill(); }); ctx.globalAlpha = 1;
+    if (nuevaT && now - nuevaT < 1400){ ctx.globalAlpha = Math.max(0, 1 - (now - nuevaT) / 1400); ctx.font = 'bold 30px sans-serif'; ctx.fillStyle = '#fff'; ctx.fillText('¡Ahora la ' + L + '!', W / 2, 200); ctx.globalAlpha = 1; }
+  }
+  window.__dbg = {get L(){ return L; }, get cs(){ return cs; }, W, H};
+  function bucle(now){ if (ep !== epoca) return; actualiza(now); dibuja(now); requestAnimationFrame(bucle); }
+  titulo(); hablar('Toca los cohetes que tienen ' + nombreL(L) + ' antes de que suban al cielo.'); requestAnimationFrame(bucle);
+}
+
+/* ---- Monstruo comilón: dale las letras de la palabra en orden ---- */
+function monstruo(){
+  let r = 0, bien = 0; ronda();
+  function ronda(){
+  limpia(); ++epoca;
+  const pals = palsAct().filter(p => { const n = Array.from(base(p[0])).length; return n >= 2 && n <= pick(4, 5, 7) && /^[a-zñ]+$/.test(base(p[0])); });
+  const p = uno(pals.length ? pals : ALLW), letras = Array.from(base(p[0])), extra = pick(1, 2, 3);
+  let fichas = mezclar(letras.concat(otras(letras[0], extra * 3).filter(c => letras.indexOf(c) < 0).slice(0, extra))), pos = 0, fallos = 0;
+  zona.innerHTML = '<div class="preg">' + puntos(r) + '<div style="font-size:54px;line-height:1">' + p[1] + '</div><div id="mHueco" style="display:flex;gap:6px;justify-content:center;margin:6px 0"></div></div>' +
+    '<div id="mBoca" style="font-size:84px;text-align:center;line-height:1.05;transition:transform .15s">👾</div><div id="mOps" style="display:flex;flex-wrap:wrap;gap:10px;justify-content:center;padding:4px 8px"></div>';
+  const hueco = $('mHueco'), boca = $('mBoca'), ops = $('mOps');
+  const pinta = () => { hueco.innerHTML = letras.map((c, i) => '<span style="width:34px;height:42px;border-bottom:4px solid #999;font:bold 32px Andika,sans-serif;color:' + (i < pos ? col(c) : '#0000') + '">' + (i < pos ? c : '_') + '</span>').join(''); };
+  pinta(); hablar('El monstruo tiene hambre. Dale las letras de ' + p[0] + ', en orden');
+  boca.onclick = () => hablar(p[0]);
+  fichas.forEach(c => {
+    const b = document.createElement('button'); b.className = 'op'; b.textContent = c; b.style.cssText = 'font:bold 36px Andika,sans-serif;width:64px;height:64px;padding:0;margin:0;flex:0 0 auto;color:' + col(c);
+    b.onclick = () => {
+      if (b.disabled) return;
+      if (c === letras[pos]){
+        b.disabled = true; b.style.visibility = 'hidden'; pos++; pinta(); sOk(); vib(20); hablar(nm(c));
+        boca.textContent = '😋'; boca.style.transform = 'scale(1.18)'; later(() => { boca.textContent = '👾'; boca.style.transform = ''; }, 350);
+        const rb = boca.getBoundingClientRect(), rz = zona.getBoundingClientRect(); chispas(zona, rb.left - rz.left + rb.width / 2, rb.top - rz.top + 40, 6, ['🍬', '✨', '🍭']);
+        if (pos >= letras.length){
+          if (!fallos) bien++; ganar(2, 0); hablar('¡Ñam! ' + p[0] + '. ¡Qué rico!'); boca.textContent = '🤩';
+          later(() => { r++; if (r >= N) fin(bien, N, monstruo); else ronda(); }, 1600);
+        }
+      } else {
+        fallos++; sMal(); vib(80); boca.textContent = '🤢'; later(() => { boca.textContent = '👾'; }, 600);
+        const sig = letras[pos], quedan = letras.indexOf(c, pos) > pos;
+        hablar('Esa es ' + nombreL(c) + '. ' + (quedan ? 'Va después. ' : 'No está en ' + p[0] + '. ') + 'Ahora toca ' + nombreL(sig));
+        b.animate([{transform:'translateX(-6px)'}, {transform:'translateX(6px)'}, {transform:'none'}], {duration:250});
+      }
+    };
+    ops.appendChild(b);
+  });
+  }
+}
+
+/* ---- Canasta: lanza el balón a la canasta de la letra ---- */
+function canasta(){
+  limpia(); const ep = ++epoca;
+  const W = 330, H = 450, meta = pick(5, 7, 9), VID = pick(5, 4, 3), nC = pick(2, 3, 3), mueve = DF() > 1 ? pick(0, 26, 46) : 0;
+  zona.innerHTML = '<div class="preg" id="cP"></div><div class="cc"><canvas id="cv"></canvas></div>';
+  const esc = Math.max(.55, Math.min((zona.clientWidth - 8) / W, (zona.clientHeight - 90) / H, 1.15)), {cv, ctx, dpr} = lienzo(W * esc, H * esc);
+  let L = '', hits = 0, vidas = VID, aros = [], bola = null, ps = [], parado = false, ult = performance.now(), ini = null, t0 = 0, hint = 1;
+  const titulo = () => { $('cP').innerHTML = 'Encesta en la <b style="color:' + col(L) + ';font-size:34px">' + letraGrande(L) + '</b> &nbsp;' + corazones(vidas) + ' <small>' + hits + ' de ' + meta + '</small>'; };
+  $('cP').onclick = () => hablar('Encesta en ' + nombreL(L));
+  function ronda(){
+    L = uno(activas()); const chs = mezclar([L].concat(otras(L, nC - 1))), paso = W / nC;
+    aros = chs.map((ch, i) => ({bx:paso * (i + .5), x:paso * (i + .5), y:120 + (i % 2) * 40, ch, f:Math.random() * 6}));
+    bola = {x:W / 2, y:H - 60, vx:0, vy:0, vuela:false}; titulo(); hablar('Encesta en ' + nombreL(L));
+  }
+  const xy = e => { const b = cv.getBoundingClientRect(); return {x:(e.clientX - b.left) / b.width * W, y:(e.clientY - b.top) / b.height * H}; };
+  cv.onpointerdown = e => { if (parado || !bola || bola.vuela) return; ini = xy(e); t0 = performance.now(); };
+  cv.onpointerup = e => {
+    if (!ini || !bola || bola.vuela) return; const f = xy(e), dx = f.x - ini.x, dy = f.y - ini.y; ini = null;
+    if (dy > -25) { hablar('Desliza el dedo hacia arriba, hacia la canasta'); return; }
+    // apuntamos: el balón sube hasta la altura de los aros en la dirección del deslizamiento
+    let tx = bola.x + dx / -dy * (bola.y - 140); const T = .85, ayuda = pick(55, 34, 18), fut = performance.now() + T * 1000; hint = 0;
+    let cerca = null, dm = 1e9; aros.forEach(a => { const d = Math.abs(a.x - tx); if (d < dm){ dm = d; cerca = a; } });
+    if (cerca && dm < ayuda) tx = cerca.bx + Math.sin(fut / 700 + cerca.f) * mueve;   // ayudita para apuntar
+    bola.vx = (tx - bola.x) / T; bola.vy = (140 - bola.y - .5 * 620 * T * T) / T; bola.vuela = true; bola.t = 0; beep(500, .05);
+  };
+  function cae(a){
+    bola.vuela = false;
+    if (!a){ sMal(); hablar('¡Fuera! Apunta a la canasta de ' + nombreL(L)); bola = {x:W / 2, y:H - 60, vx:0, vy:0, vuela:false}; return; }
+    if (a.ch === L){
+      hits++; ganar(1, 0); sOk(); vib(30); hablar('¡Canasta! ' + nm(L)); punto(L, 1);
+      for (let k = 0; k < 22; k++){ const an = Math.random() * 6.28, v = 60 + Math.random() * 120; ps.push({x:a.x, y:a.y, vx:Math.cos(an) * v, vy:Math.sin(an) * v, t:.7, c:uno(['#ffd23f', '#ff9f1c', '#fff', '#80ed99'])}); }
+      if (hits >= meta){ parado = true; ganar(PT() + 2); hablar('¡Eres un campeón del baloncesto!'); later(() => fin(hits, hits, canasta, '¡Campeón! ' + meta + ' canastas'), 1500); return; }
+      bola = null; later(ronda, 1100);
+    } else {
+      vidas--; sMal(); vib(100); hablar('Esa canasta es ' + nombreL(a.ch) + '. Tenías que encestar en ' + nombreL(L)); titulo();
+      if (vidas <= 0){ parado = true; later(() => fin(hits, hits, canasta, '¡Otra vez! Casi lo tienes'), 1500); return; }
+      bola = {x:W / 2, y:H - 60, vx:0, vy:0, vuela:false};
+    }
+  }
+  function actualiza(now){
+    const dt = Math.min(.05, (now - ult) / 1000); ult = now;
+    ps.forEach(p => { p.x += p.vx * dt; p.y += p.vy * dt; p.vy += 200 * dt; p.t -= dt; }); ps = ps.filter(p => p.t > 0);
+    aros.forEach(a => { a.x = a.bx + Math.sin(now / 700 + a.f) * mueve; });
+    if (!bola || !bola.vuela) return;
+    bola.t += dt; bola.x += bola.vx * dt; bola.y += bola.vy * dt; bola.vy += 620 * dt;
+    if (bola.vy > 0 && bola.y >= 132){
+      let m = null, md = 1e9; aros.forEach(a => { const d = Math.abs(a.x - bola.x) + Math.abs(a.y + 12 - bola.y) * .3; if (Math.abs(a.x - bola.x) < 36 && Math.abs(bola.y - (a.y + 12)) < 26 && d < md){ m = a; md = d; } });
+      if (m) cae(m); else if (bola.y > H - 40 || bola.x < -30 || bola.x > W + 30) cae(null);
+    }
+  }
+  function dibuja(now){
+    ctx.setTransform(dpr * esc, 0, 0, dpr * esc, 0, 0);
+    const g = ctx.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#ffe8c7'); g.addColorStop(1, '#f4a261'); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+    ctx.fillStyle = '#c97c3d'; ctx.fillRect(0, H - 90, W, 90); ctx.strokeStyle = '#fff8'; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(W / 2, H - 20, 70, 3.14, 6.28); ctx.stroke();
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    aros.forEach(a => {
+      ctx.fillStyle = '#fff'; ctx.strokeStyle = '#444'; ctx.lineWidth = 2; ctx.fillRect(a.x - 40, a.y - 62, 80, 56); ctx.strokeRect(a.x - 40, a.y - 62, 80, 56);
+      ctx.fillStyle = col(a.ch); ctx.font = 'bold 36px Andika,sans-serif'; ctx.fillText(a.ch, a.x, a.y - 34);
+      ctx.strokeStyle = '#e63946'; ctx.lineWidth = 4; ctx.beginPath(); ctx.ellipse(a.x, a.y + 4, 28, 7, 0, 0, 7); ctx.stroke();
+      ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.5; for (let k = -2; k <= 2; k++){ ctx.beginPath(); ctx.moveTo(a.x + k * 12, a.y + 8); ctx.lineTo(a.x + k * 7, a.y + 34); ctx.stroke(); }
+    });
+    if (bola){ ctx.font = '40px sans-serif'; ctx.save(); ctx.translate(bola.x, bola.y); ctx.rotate(bola.vuela ? now / 120 : 0); ctx.fillText('🏀', 0, 0); ctx.restore(); }
+    if (hint && bola && !bola.vuela){ const k = (now / 900) % 1; ctx.globalAlpha = 1 - k; ctx.font = '30px sans-serif'; ctx.fillText('👆', W / 2 + 30, H - 60 - k * 90); ctx.globalAlpha = 1; ctx.font = 'bold 15px sans-serif'; ctx.fillStyle = '#5a2a00'; ctx.fillText('Desliza hacia arriba para lanzar', W / 2, H - 14); }
+    ps.forEach(p => { ctx.globalAlpha = Math.max(0, p.t); ctx.fillStyle = p.c; ctx.beginPath(); ctx.arc(p.x, p.y, 3, 0, 7); ctx.fill(); }); ctx.globalAlpha = 1;
+  }
+  window.__dbg = {get L(){ return L; }, get aros(){ return aros; }, get bola(){ return bola; }, W, H};
+  function bucle(now){ if (ep !== epoca) return; actualiza(now); dibuja(now); requestAnimationFrame(bucle); }
+  ronda(); requestAnimationFrame(bucle);
 }
 
 /* ---- 5. Rompe-ladrillos de letras ---- */
