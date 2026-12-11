@@ -5753,9 +5753,9 @@ function cambiaGenero(g){
    MI CASA: una casa con puertas (salón, cocina, pasillo, baño, 3 dormitorios y jardín),
    decoración en muchos colores, necesidades del avatar, gestos y preguntas que dan monedas
    ====================================================================== */
-const HABS = [['salon','🛋️','Salón'],['cocina','🍳','Cocina'],['pasillo','🚪','Pasillo'],['bano','🛁','Baño'],['cuarto1','🛏️','Dormitorio 1'],['cuarto2','🛏️','Dormitorio 2'],['cuarto3','🛏️','Dormitorio 3'],['jardin','🌳','Jardín']];
-const PUERTAS = { salon:[[7,'cocina'],[9,'pasillo'],[11,'jardin']], cocina:[[7,'salon']], pasillo:[[6,'salon'],[7,'bano'],[8,'cuarto1'],[9,'cuarto2'],[10,'cuarto3']],
-  bano:[[7,'pasillo']], cuarto1:[[7,'pasillo']], cuarto2:[[7,'pasillo']], cuarto3:[[7,'pasillo']], jardin:[[7,'salon']] };
+const HABS = [['salon','🛋️','Salón'],['cocina','🍳','Cocina'],['pasillo','🚪','Pasillo'],['bano','🛁','Baño'],['cuarto1','🛏️','Dormitorio'],['jardin','🌳','Jardín']];
+const PUERTAS = { salon:[[7,'cocina'],[9,'pasillo'],[11,'jardin']], cocina:[[7,'salon']], pasillo:[[7,'salon'],[8,'bano'],[10,'cuarto1']],
+  bano:[[7,'pasillo']], cuarto1:[[7,'pasillo']], jardin:[[7,'salon']] };
 const habNom = h => (HABS.find(x => x[0] === h) || HABS[0])[2];
 /* dibujos propios (ventanas y muebles grandes) en un cuadro de 100 × 100 */
 const MSVG = {
@@ -5842,6 +5842,8 @@ function CS(){
   if (!m.casa) m.casa = {hab:'salon', r:{}, inv:{}, own:{}};
   const c = m.casa;
   if (c.r.cuarto && !c.r.cuarto1){ c.r.cuarto1 = c.r.cuarto; delete c.r.cuarto; }
+  // los dormitorios 2 y 3 ya no existen: lo que hubiera en ellos se guarda para poder ponerlo en otro sitio
+  ['cuarto2', 'cuarto3'].forEach(q => { if (c.r[q]){ Object.values(c.r[q].it || {}).forEach(k => c.inv[k] = (c.inv[k] || 0) + 1); delete c.r[q]; } });
   if (!HABS.some(h => h[0] === c.hab)) c.hab = 'salon';
   HABS.forEach(h => { if (!c.r[h[0]]) c.r[h[0]] = {p:h[0] === 'jardin' ? 'cielo' : h[0] === 'bano' ? 'azulejo' : 'crema', s:h[0] === 'jardin' ? 'cesped' : h[0] === 'bano' || h[0] === 'cocina' ? 'baldosas' : 'madera', it:{}}; });
   // las puertas van fijas: si había algo en su sitio, se guarda
