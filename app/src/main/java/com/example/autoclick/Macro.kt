@@ -302,6 +302,7 @@ object Macro {
         main.removeCallbacksAndMessages(null)
         val s = svc
         if (s != null) {
+            s.esconderTeclado(false) // al parar, el teclado vuelve a salir como siempre
             s.setOverlayText("▶")
             toast(s, msg)
             if (alert) buzz(s)
@@ -839,6 +840,8 @@ object Macro {
             }
             showProgress()
             val c = cmds[i]
+            // En las Sencilla el teclado no sale mientras comenta; en la historia sí, porque ese paso lo usa
+            if (BuildConfig.FLAVOR.startsWith("sencilla")) s.esconderTeclado(c.op != "historia")
             val here = loop * 100000 + i
             if (here != tracedAt) {
                 tracedAt = here

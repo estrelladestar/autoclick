@@ -324,6 +324,17 @@ class ClickService : AccessibilityService() {
         badge?.text = Macro.pubTotal(this, lastUrl).toString()
     }
 
+    /**
+     * Impide que salga el teclado (o lo vuelve a permitir). Mientras se comenta no hace falta: el texto se
+     * pone directamente en la caja, y así la caja y la flecha no quedan escondidas debajo.
+     */
+    fun esconderTeclado(esconder: Boolean) {
+        try {
+            softKeyboardController.setShowMode(if (esconder) SHOW_MODE_HIDDEN else SHOW_MODE_AUTO)
+        } catch (e: Exception) {
+        }
+    }
+
     /** ¿Se ve el botón flotante? */
     fun overlayShown(): Boolean = overlayRoot != null
 
