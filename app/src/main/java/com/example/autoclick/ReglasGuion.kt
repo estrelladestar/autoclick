@@ -5,6 +5,16 @@ object ReglasGuion {
     /** Máximo de enlaces de publicación que se pueden guardar (Star App Sencilla empieza con 5 y se añaden con ➕). */
     const val MAX_ENLACES = 30
 
+    /**
+     * Qué enlace toca (luego se hace «resto» entre los que haya). [vuelta] = turnos de cuenta ya terminados.
+     * modo 0: cambia en cada turno de cuenta · 1: cambia cuando han pasado todas las cuentas · 2: no cambia.
+     */
+    fun turnoEnlace(modo: Int, vuelta: Int, cuentas: Int): Int = when (modo) {
+        1 -> vuelta / maxOf(cuentas, 1)
+        2 -> 0
+        else -> vuelta
+    }
+
     private val PUBLICACION = Regex("/(p|reel|reels|tv)/([A-Za-z0-9_-]+)")
 
     /** Código de la publicación o reel dentro del enlace (null si no es una publicación). */

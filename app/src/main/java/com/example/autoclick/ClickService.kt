@@ -138,6 +138,8 @@ class ClickService : AccessibilityService() {
     private var overlay: Button? = null
     /** Lo que se añade a la pantalla: el botón flotante y su ✕ para quitarlo. */
     private var overlayRoot: View? = null
+    /** Solo en las Sencilla: círculo flotante con los comentarios escritos en la publicación abierta. */
+    private var badge: TextView? = null
     private var overlayLp: WindowManager.LayoutParams? = null
     private var pickView: View? = null
 
@@ -243,9 +245,27 @@ class ClickService : AccessibilityService() {
             elevation = 6 * d
             setOnClickListener { Macro.skip() }
         }
+        val numero = TextView(this).apply {
+            textSize = 17f
+            setTextColor(android.graphics.Color.WHITE)
+            setTypeface(null, android.graphics.Typeface.BOLD)
+            gravity = Gravity.CENTER
+            background = android.graphics.drawable.GradientDrawable().apply {
+                shape = android.graphics.drawable.GradientDrawable.OVAL
+                setColor(0xFF8E24AA.toInt())
+                setStroke((2 * d).toInt(), android.graphics.Color.WHITE)
+            }
+            elevation = 6 * d
+            contentDescription = "Comentarios en esta publicación"
+        }
         val box = android.widget.LinearLayout(this).apply {
             orientation = android.widget.LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
+            if (BuildConfig.FLAVOR.startsWith("sencilla")) {
+                addView(numero, android.widget.LinearLayout.LayoutParams(
+                    (48 * d).toInt(), (48 * d).toInt()).apply { rightMargin = (6 * d).toInt() })
+                badge = numero
+            }
             addView(b)
             if (BuildConfig.FLAVOR.startsWith("sencilla")) {
                 addView(saltar, android.widget.LinearLayout.LayoutParams(
@@ -254,7 +274,7 @@ class ClickService : AccessibilityService() {
             addView(close, android.widget.LinearLayout.LayoutParams(
                 (34 * d).toInt(), (34 * d).toInt()).apply { leftMargin = (6 * d).toInt() })
         }
-        b.setOnTouchListener { _, e ->
+        val arrastrar = View.OnTouchListener { _, e ->
             when (e.action) {
                 MotionEvent.ACTION_DOWN -> {
                     startX = lp.x; startY = lp.y
@@ -286,6 +306,9 @@ class ClickService : AccessibilityService() {
                 else -> false
             }
         }
+        b.setOnTouchListener(arrastrar)
+        // El número también sirve para mover el botón (y para iniciar o parar)
+        numero.setOnTouchListener(arrastrar)
         // Más estrecho, para que tape menos pantalla (el texto baja a otra línea)
         b.maxWidth = (screenSize().first * 0.58f).toInt()
         b.textSize = 12f
@@ -293,6 +316,12 @@ class ClickService : AccessibilityService() {
         overlay = b
         overlayRoot = box
         overlayLp = lp
+        refreshBadge()
+    }
+
+    /** Pone en el número flotante lo escrito en la publicación abierta ahora. */
+    fun refreshBadge() {
+        badge?.text = Macro.pubTotal(this, lastUrl).toString()
     }
 
     /** ¿Se ve el botón flotante? */
@@ -552,6 +581,7 @@ class ClickService : AccessibilityService() {
         overlay = null
         overlayRoot = null
         overlayLp = null
+        badge = null
     }
 
     // ---------- Elegir un punto de la pantalla ----------
@@ -690,6 +720,7 @@ class ClickService : AccessibilityService() {
     private fun openLink(url: String) {
         val u = if (url.contains("://")) url else "https://$url"
         lastUrl = u
+        refreshBadge()
         try {
             startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(u)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
         } catch (e: Exception) {

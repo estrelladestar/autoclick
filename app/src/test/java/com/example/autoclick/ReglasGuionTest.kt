@@ -13,4 +13,11 @@ class ReglasGuionTest {
     @Test fun describeVarias() = assertEquals("3 menciones sin frase", ReglasGuion.describirMenciones(3, false))
     @Test fun pasoDeEnlace() = assertEquals("Abrir el enlace de la publicación", ReglasGuion.pasoEnTexto("enlace"))
     @Test fun pasoDeEscribir() = assertEquals("Escribir un comentario con 2 menciones sin frase", ReglasGuion.pasoEnTexto("escribir menciones 2 sinfrase"))
+
+    @Test fun cambioDeEnlace() {
+        assertEquals(3, ReglasGuion.turnoEnlace(0, 3, 4))
+        assertEquals(0, ReglasGuion.turnoEnlace(1, 3, 4))
+        assertEquals(1, ReglasGuion.turnoEnlace(1, 4, 4))
+        assertEquals(0, ReglasGuion.turnoEnlace(2, 7, 4))
+    }
 }

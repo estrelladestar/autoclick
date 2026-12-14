@@ -341,6 +341,37 @@ object Macro {
         ctx.getSharedPreferences("cfg", android.content.Context.MODE_PRIVATE).edit().putString("registro", log.toString()).apply()
     }
 
+    /** Comentarios escritos en cada publicación: {"código": {"total": 30, "dias": {...}, "cuentas": {...}}}. No se borra con los días. */
+    fun loadPubs(ctx: android.content.Context): org.json.JSONObject = try {
+        org.json.JSONObject(ctx.getSharedPreferences("cfg", android.content.Context.MODE_PRIVATE).getString("registro_publicaciones", "{}") ?: "{}")
+    } catch (e: Exception) {
+        org.json.JSONObject()
+    }
+
+    /** La misma publicación cuenta junta aunque el enlace lleve cosas distintas detrás. */
+    private fun clavePub(url: String): String =
+        ReglasGuion.idPublicacion(url) ?: url.trim().substringAfter("://").trimEnd('/')
+
+    fun pubTotal(ctx: android.content.Context, url: String): Int =
+        if (url.isBlank()) 0 else loadPubs(ctx).optJSONObject(clavePub(url))?.optInt("total", 0) ?: 0
+
+    fun addPubCount(ctx: android.content.Context, url: String, account: String?) {
+        if (url.isBlank()) return
+        val log = loadPubs(ctx)
+        val k = clavePub(url)
+        val pub = log.optJSONObject(k) ?: org.json.JSONObject().also { log.put(k, it) }
+        pub.put("url", url)
+        pub.put("total", pub.optInt("total", 0) + 1)
+        val dias = pub.optJSONObject("dias") ?: org.json.JSONObject().also { pub.put("dias", it) }
+        dias.put(today(), dias.optInt(today(), 0) + 1)
+        val cuentas = pub.optJSONObject("cuentas") ?: org.json.JSONObject().also { pub.put("cuentas", it) }
+        val c = account?.lowercase() ?: "(sin saber la cuenta)"
+        cuentas.put(c, cuentas.optInt(c, 0) + 1)
+        ctx.getSharedPreferences("cfg", android.content.Context.MODE_PRIVATE).edit().putString("registro_publicaciones", log.toString()).apply()
+    }
+
+    fun todayKey(): String = today()
+
     private var mencionesDeFabricaPuestas = false
 
     /**
@@ -1278,8 +1309,13 @@ object Macro {
                 } else {
                     val all = s.savedLinks()
                     if (all.isEmpty()) false else {
-                        val idx = all[linkTurn % all.size]
-                        linkTurn++
+                        // En las Sencilla se elige cuándo cambiar: en cada cuenta (0), al pasar todas (1) o nunca (2)
+                        val turno = if (!BuildConfig.FLAVOR.startsWith("sencilla")) linkTurn++
+                        else ReglasGuion.turnoEnlace(
+                            s.getSharedPreferences("cfg", android.content.Context.MODE_PRIVATE).getInt("s_enlace_modo", 0),
+                            loop, accounts.size
+                        )
+                        val idx = all[turno % all.size]
                         s.openSavedLink(idx)
                     }
                 }
@@ -1332,12 +1368,23 @@ object Macro {
                         advance(c.extra())
                     }
                     else -> {
-                        nudgeToFind(n)
+                        // La caja de comentarios (y la flecha) puede quedar escondida debajo del teclado:
+                        // «atrás» solo baja el teclado, el comentario escrito se queda en la caja y se vuelve a buscar
+                        if (esFlecha(n) && (tries == 1 || tries == 4 || tries == 8) && tecladoAbierto()) {
+                            trace("  no veo la flecha: bajo el teclado, que puede estar tapando la caja")
+                            s.performGlobalAction(android.accessibilityservice.AccessibilityService.GLOBAL_ACTION_BACK)
+                        } else {
+                            nudgeToFind(n)
+                        }
                         retry("la imagen $n en la pantalla")
                     }
                 }
             }
         }
+
+        /** ¿La imagen [n] es la flecha de publicar el comentario? */
+        private fun esFlecha(n: Int): Boolean =
+            StepStore.load(s).filter { it.type == "image" }.getOrNull(n - 1)?.value?.lowercase()?.contains("flecha") == true
 
         /**
          * Para las imágenes fijas: el bocadillo 💬 (abrir comentarios) y la flecha ➤ (publicar el comentario).
@@ -1922,6 +1969,8 @@ object Macro {
             recoveries = 0
             val who = current
             if (who == null) pending++ else addCount(s, who)
+            addPubCount(s, s.lastUrl, who)
+            s.refreshBadge()
             // Menciones de este comentario (@nombre)
             val handles = Regex("@[A-Za-z0-9._]+").findAll(text).map { it.value.trimEnd('.') }.toList()
             mentionsRun += handles.size

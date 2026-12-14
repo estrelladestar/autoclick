@@ -44,6 +44,7 @@ class SencillaActivity : Activity() {
     private val botonesElegir = mutableListOf<TextView>()
     private var enlaceElegido = -1 // el enlace que usa el guion en todas las vueltas; -1 = todos en orden
     private lateinit var estadoEnlaces: TextView
+    private lateinit var enlaceModoSpin: Spinner
     private val fotos = mutableListOf<ImageView>()
     private val fotoPendiente = arrayOfNulls<Runnable>(ReglasGuion.MAX_ENLACES)
     private val fotoHandler = Handler(Looper.getMainLooper())
@@ -373,6 +374,12 @@ class SencillaActivity : Activity() {
         textoMas()
         seccion.addView(masEnlaces, lpRaiz(arriba = 8))
 
+        texto("🔄 Cambiar de enlace (opcional). Una «vuelta» son los comentarios seguidos de una cuenta:")
+        enlaceModoSpin = lista(
+            listOf("Siguiente enlace en cada vuelta", "Siguiente enlace cuando pasen todas las cuentas", "No cambiar: solo el primer enlace"),
+            prefs.getInt("s_enlace_modo", 0)
+        )
+        texto("Si marcas ● en un enlace, se usa solo ese.")
         refrescarEnlaces()
 
         seccionNueva("👥 2. Cuentas (en orden; vacío = todas)", MORADO)
@@ -487,6 +494,16 @@ class SencillaActivity : Activity() {
             setPadding(dp(16), dp(18), dp(16), dp(18))
             setOnClickListener { empezar() }
         }, lpRaiz(arriba = 8, abajo = 14))
+
+        root.addView(Button(ctx).apply {
+            text = "📌 Cuánto he comentado en cada publicación"
+            isAllCaps = false
+            setTextColor(Color.WHITE)
+            setTypeface(null, Typeface.BOLD)
+            background = conEfecto(redondo(ROSA, 16))
+            setPadding(dp(16), dp(12), dp(16), dp(12))
+            setOnClickListener { verPorPublicacion() }
+        }, lpRaiz(arriba = 6))
 
         root.addView(Button(ctx).apply {
             text = "📊 Ver lo hecho: comentarios y menciones"
@@ -727,9 +744,9 @@ class SencillaActivity : Activity() {
         if (!::estadoEnlaces.isInitialized) return
         botonesElegir.forEachIndexed { i, b -> b.text = if (i == enlaceElegido) "●" else "○" }
         estadoEnlaces.text = if (enlaceElegido in linkBoxes.indices) {
-            "Ahora el guion usa solo el enlace ${enlaceElegido + 1}. Pulsa ● para volver a usar todos en orden."
+            "Ahora el guion usa solo el enlace ${enlaceElegido + 1}. Pulsa ● para quitar la marca."
         } else {
-            "Ahora el guion usa todos los enlaces, en orden."
+            "No hay ningún enlace marcado: se usa lo elegido abajo en «Cambiar de enlace»."
         }
     }
 
@@ -822,6 +839,7 @@ class SencillaActivity : Activity() {
         }
         prefs.edit()
             .putString("s_cuentas", cuentasBox.text.toString().trim())
+            .putInt("s_enlace_modo", enlaceModoSpin.selectedItemPosition)
             .putInt("s_nmen", nMencionesSpin.selectedItemPosition)
             .putBoolean("s_frase", fraseBox.isChecked)
             .putInt("s_frases_op", frasesSpin.selectedItemPosition)
@@ -885,6 +903,9 @@ class SencillaActivity : Activity() {
         }
         val cuentas = cuentasBox.text.toString().trim().split(Regex("[\\s,;]+")).filter { it.isNotEmpty() }
         if (cuentas.size == 1) out.add("En el cuadro 2 pon 2 o más cuentas, o déjalo vacío para usar todas las de Instagram.")
+        if (enlaceModoSpin.selectedItemPosition == 1 && cuentas.isEmpty()) {
+            out.add("Para cambiar de enlace cuando pasen todas las cuentas, escribe tus cuentas en el cuadro 2.")
+        }
         if (frasesSpin.selectedItemPosition == 2 && frasesTextoBox.text.toString().trim().isEmpty()) {
             out.add("Escribe tus frases (cuadro 5), o elige otra opción.")
         }
@@ -924,6 +945,44 @@ class SencillaActivity : Activity() {
         AlertDialog.Builder(this)
             .setTitle("Lo hecho (últimos 7 días)")
             .setMessage(resumen + sb.toString())
+            .setPositiveButton("Cerrar", null)
+            .show()
+    }
+
+    /** Comentarios escritos en cada publicación: primero tus enlaces de ahora y después las anteriores. */
+    private fun verPorPublicacion() {
+        val pubs = Macro.loadPubs(this)
+        val hoy = Macro.todayKey()
+        val vistas = HashSet<String>()
+        val sb = StringBuilder()
+        fun detalle(p: org.json.JSONObject?) {
+            val total = p?.optInt("total", 0) ?: 0
+            val deHoy = p?.optJSONObject("dias")?.optInt(hoy, 0) ?: 0
+            sb.append("💬 $total comentarios (hoy $deHoy)\n")
+            val cuentas = p?.optJSONObject("cuentas") ?: return
+            for (k in cuentas.keys().asSequence().sorted()) sb.append("   • $k: ${cuentas.optInt(k)}\n")
+        }
+        linkBoxes.forEachIndexed { i, campo ->
+            val url = campo.text.toString().trim()
+            if (url.isEmpty()) return@forEachIndexed
+            val clave = idPublicacion(url) ?: url.substringAfter("://").trimEnd('/')
+            vistas.add(clave)
+            val nota = (prefs.getString("s_nota$i", "") ?: "").trim()
+            sb.append("🔗 Enlace ${i + 1}" + (if (nota.isEmpty()) "" else " · $nota") + "\n")
+            detalle(pubs.optJSONObject(clave))
+            sb.append("\n")
+        }
+        val antes = pubs.keys().asSequence().filter { it !in vistas }.toList()
+        if (antes.isNotEmpty()) sb.append("— Publicaciones que ya no están en tus enlaces —\n\n")
+        for (k in antes) {
+            val p = pubs.optJSONObject(k)
+            sb.append((p?.optString("url") ?: k) + "\n")
+            detalle(p)
+            sb.append("\n")
+        }
+        AlertDialog.Builder(this)
+            .setTitle("Por publicación")
+            .setMessage(sb.toString().ifEmpty { "Todavía no hay enlaces ni comentarios." } + "\nSe cuenta desde esta versión.")
             .setPositiveButton("Cerrar", null)
             .show()
     }
