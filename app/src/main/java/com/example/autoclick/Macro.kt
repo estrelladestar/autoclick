@@ -371,6 +371,19 @@ object Macro {
         ctx.getSharedPreferences("cfg", android.content.Context.MODE_PRIVATE).edit().putString("registro_publicaciones", log.toString()).apply()
     }
 
+    /** Quita uno: el comentario se escribió pero no se pudo publicar. */
+    fun removePubCount(ctx: android.content.Context, url: String, account: String?) {
+        val log = loadPubs(ctx)
+        val pub = log.optJSONObject(clavePub(url)) ?: return
+        fun menos(o: org.json.JSONObject?, k: String) {
+            if (o != null && o.optInt(k, 0) > 0) o.put(k, o.optInt(k) - 1)
+        }
+        menos(pub, "total")
+        menos(pub.optJSONObject("dias"), today())
+        menos(pub.optJSONObject("cuentas"), account?.lowercase() ?: "(sin saber la cuenta)")
+        ctx.getSharedPreferences("cfg", android.content.Context.MODE_PRIVATE).edit().putString("registro_publicaciones", log.toString()).apply()
+    }
+
     fun todayKey(): String = today()
 
     private var mencionesDeFabricaPuestas = false
@@ -1368,6 +1381,16 @@ object Macro {
                     }
                     optional -> {
                         trace("  imagen $n no está: sigo sin ella. En pantalla: ${describirPantalla()}")
+                        advance(c.extra())
+                    }
+                    // Si tras varios intentos sigue sin verse la flecha, no se para ahí: se salta ese comentario y sigue
+                    BuildConfig.FLAVOR.startsWith("sencilla") && esFlecha(n) && tries >= 10 -> {
+                        trace("  no consigo ver la flecha: salto este comentario y sigo. En pantalla: ${describirPantalla()}")
+                        if (checkMention != null) {
+                            checkMention = null
+                            removePubCount(s, s.lastUrl, current) // no se llegó a publicar: no se cuenta
+                            s.refreshBadge()
+                        }
                         advance(c.extra())
                     }
                     else -> {
