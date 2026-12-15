@@ -45,6 +45,11 @@ class SencillaActivity : Activity() {
     private var enlaceElegido = -1 // el enlace que usa el guion en todas las vueltas; -1 = todos en orden
     private lateinit var estadoEnlaces: TextView
     private lateinit var avisos: LinearLayout
+    private var tiendaBoxRef: EditText? = null
+    private var enlaceTiendaRef: EditText? = null
+    private var fechaTienda = ""
+    private var botonFechaRef: Button? = null
+    private var listaTiendasRef: LinearLayout? = null
     private lateinit var enlaceModoSpin: Spinner
     private val fotos = mutableListOf<ImageView>()
     private val fotoPendiente = arrayOfNulls<Runnable>(ReglasGuion.MAX_ENLACES)
@@ -391,43 +396,25 @@ class SencillaActivity : Activity() {
         seccionNueva("🏪 Tiendas y fecha de fin del sorteo", INDIGO)
         texto("Se quedan guardadas aunque borres el enlace.")
         val tiendaBox = caja("", pista = "Nombre de la tienda")
+        tiendaBoxRef = tiendaBox
         val enlaceTiendaBox = caja("", pista = "Enlace de la publicación (para ver quién gana)")
-        var fechaElegida = ""
+        enlaceTiendaRef = enlaceTiendaBox
         val botonFecha = Button(ctx).apply {
             isAllCaps = false
-            text = "📅 Elegir fecha de fin"
+            text = "📅 Elegir fecha de fin (se guarda sola)"
         }
+        botonFechaRef = botonFecha
         seccion.addView(botonFecha, lpRaiz(arriba = 6))
         botonFecha.setOnClickListener {
             val hoy = java.util.Calendar.getInstance()
             android.app.DatePickerDialog(ctx, { _, a, m, d ->
-                fechaElegida = String.format(java.util.Locale.US, "%04d-%02d-%02d", a, m + 1, d)
-                botonFecha.text = "📅 Acaba el " + fechaBonita(fechaElegida)
+                fechaTienda = String.format(java.util.Locale.US, "%04d-%02d-%02d", a, m + 1, d)
+                botonFecha.text = "📅 Acaba el " + fechaBonita(fechaTienda)
+                guardarTiendaAuto(true)
             }, hoy.get(java.util.Calendar.YEAR), hoy.get(java.util.Calendar.MONTH), hoy.get(java.util.Calendar.DAY_OF_MONTH)).show()
         }
         val listaTiendas = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL }
-        Button(ctx).apply {
-            isAllCaps = false
-            text = "💾 Guardar tienda y fecha"
-            setTextColor(Color.WHITE)
-            setTypeface(null, Typeface.BOLD)
-            background = conEfecto(redondo(INDIGO, 16))
-            setOnClickListener {
-                val nombre = tiendaBox.text.toString().trim().replace("\n", " ")
-                if (nombre.isEmpty() || fechaElegida.isEmpty()) {
-                    toast("Pon el nombre de la tienda y elige la fecha")
-                } else {
-                    guardarTiendas(leerTiendas() + Triple(fechaElegida, nombre.replace("|", " "), enlaceTiendaBox.text.toString().trim()))
-                    enlaceTiendaBox.setText("")
-                    tiendaBox.setText("")
-                    fechaElegida = ""
-                    botonFecha.text = "📅 Elegir fecha de fin"
-                    pintarTiendas(listaTiendas)
-                    pedirNotificaciones()
-                    toast("Guardado")
-                }
-            }
-        }.also { seccion.addView(it, lpRaiz(arriba = 6)) }
+        listaTiendasRef = listaTiendas
         seccion.addView(listaTiendas, lpRaiz(arriba = 4))
         pintarTiendas(listaTiendas)
 
@@ -639,6 +626,7 @@ class SencillaActivity : Activity() {
 
     override fun onPause() {
         super.onPause()
+        guardarTiendaAuto(false)
         guardar()
     }
 
@@ -1016,6 +1004,25 @@ class SencillaActivity : Activity() {
 
     private fun guardarTiendas(lista: List<Triple<String, String, String>>) {
         prefs.edit().putString("tiendas_fin", lista.sortedBy { it.first }.joinToString("\n") { "${it.first}|${it.second}|${it.third}" }).apply()
+    }
+
+    /** Guarda la tienda (nombre, enlace y fecha) sola cuando están el nombre y la fecha. */
+    private fun guardarTiendaAuto(avisar: Boolean) {
+        val nombre = (tiendaBoxRef?.text?.toString() ?: "").trim().replace("\n", " ").replace("|", " ")
+        if (fechaTienda.isEmpty()) return
+        if (nombre.isEmpty()) {
+            if (avisar) toast("Escribe el nombre de la tienda y vuelve a elegir la fecha")
+            return
+        }
+        val enlace = (enlaceTiendaRef?.text?.toString() ?: "").trim().replace("|", "")
+        guardarTiendas(leerTiendas() + Triple(fechaTienda, nombre, enlace))
+        tiendaBoxRef?.setText("")
+        enlaceTiendaRef?.setText("")
+        fechaTienda = ""
+        botonFechaRef?.text = "📅 Elegir fecha de fin (se guarda sola)"
+        listaTiendasRef?.let { pintarTiendas(it) }
+        pedirNotificaciones()
+        toast("✅ Guardado: $nombre")
     }
 
     private fun fechaBonita(f: String): String = f.split("-").reversed().joinToString("/")
