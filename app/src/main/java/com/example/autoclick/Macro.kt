@@ -749,9 +749,9 @@ object Macro {
                     later(3500L)
                     return
                 }
-                val mirar = if (sencilla) tries in setOf(2, 4, 6, 8, 13, 15, 17) else tries == 2 || tries == 8 || tries == 15
+                val mirar = if (sencilla) (tries in 2..10 || tries in 13..18) else tries == 2 || tries == 8 || tries == 15
                 // A veces el botón de comentar está un poco más abajo: se baja solo un poco (dos veces como mucho)
-                val bajar = sencilla && tries in setOf(3, 5, 14, 16)
+                val bajar = sencilla && (tries in 3..10 || tries in 14..18)
                 if (mirar || bajar) {
                     val (w, h) = s.screenSize()
                     val b = findIg { t, r, node ->
@@ -763,7 +763,7 @@ object Macro {
                         s.tapAt(b.exactCenterX(), b.exactCenterY())
                     } else if (bajar) {
                         trace("  no veo el bocadillo: bajo un poco")
-                        s.swipe(w * 0.5f, h * 0.66f, w * 0.5f, h * 0.50f, 550L)
+                        s.swipe(w * 0.5f, h * 0.70f, w * 0.5f, h * 0.48f, 600L)
                     }
                 }
             }
