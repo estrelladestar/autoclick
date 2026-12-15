@@ -49,6 +49,8 @@ class SencillaActivity : Activity() {
     private var enlaceTiendaRef: EditText? = null
     private var fechaTienda = ""
     private var ultimoEnlaceCopiado = ""
+    private var seccionTiendas: View? = null
+    private var scrollRef: ScrollView? = null
     private var botonFechaRef: Button? = null
     private var listaTiendasRef: LinearLayout? = null
     private lateinit var enlaceModoSpin: Spinner
@@ -338,6 +340,15 @@ class SencillaActivity : Activity() {
                 setOnClickListener { guardarParaEnlace(i) }
             }
             botonesGuardar.add(guardarBtn)
+            // 🏪 Pasa este enlace a «Tiendas», preparado para poner la fecha de fin
+            val tiendaBtn = TextView(ctx).apply {
+                text = "🏪"
+                textSize = 22f
+                gravity = Gravity.CENTER
+                setPadding(dp(4), dp(4), dp(4), dp(4))
+                contentDescription = "Pasar el enlace ${i + 1} a tiendas"
+                setOnClickListener { pasarATienda(i) }
+            }
             val fila = LinearLayout(ctx).apply {
                 orientation = LinearLayout.HORIZONTAL
                 gravity = Gravity.CENTER_VERTICAL
@@ -345,6 +356,7 @@ class SencillaActivity : Activity() {
                 addView(columna, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f).apply { leftMargin = dp(10) })
                 addView(elegir, LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply { leftMargin = dp(4) })
                 addView(guardarBtn, LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply { leftMargin = dp(2) })
+                addView(tiendaBtn, LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply { leftMargin = dp(2) })
             }
             filasEnlaces.addView(fila, lpRaiz(arriba = 10))
             alEscribir(campo) {
@@ -408,6 +420,9 @@ class SencillaActivity : Activity() {
         texto("Se quedan guardadas aunque borres el enlace.")
         val tiendaBox = caja("", pista = "Nombre de la tienda")
         tiendaBoxRef = tiendaBox
+        tiendaBox.imeOptions = android.view.inputmethod.EditorInfo.IME_ACTION_DONE
+        tiendaBox.setOnEditorActionListener { _, _, _ -> guardarTiendaAuto(true); false }
+        seccionTiendas = seccion
         val enlaceTiendaBox = caja("", pista = "Enlace de la publicación (para ver quién gana)")
         enlaceTiendaRef = enlaceTiendaBox
         val botonFecha = Button(ctx).apply {
@@ -578,7 +593,7 @@ class SencillaActivity : Activity() {
             gravity = Gravity.CENTER
         }, lpRaiz())
 
-        setContentView(ScrollView(ctx).apply {
+        setContentView(ScrollView(ctx).also { scrollRef = it }.apply {
             background = degradado(FONDO_ARRIBA, FONDO_ABAJO, 0)
             addView(root)
         })
@@ -1015,6 +1030,30 @@ class SencillaActivity : Activity() {
 
     private fun guardarTiendas(lista: List<Triple<String, String, String>>) {
         prefs.edit().putString("tiendas_fin", lista.sortedBy { it.first }.joinToString("\n") { "${it.first}|${it.second}|${it.third}" }).apply()
+    }
+
+    /** 🏪: copia el enlace i a «Tiendas» (con su nota como nombre si la hay), baja hasta allí y abre la fecha. */
+    private fun pasarATienda(i: Int) {
+        val u = linkBoxes[i].text.toString().trim()
+        if (u.isEmpty()) {
+            toast("Pon primero el enlace ${i + 1}")
+            return
+        }
+        enlaceTiendaRef?.setText(u)
+        ultimoEnlaceCopiado = u
+        val nota = (prefs.getString("s_nota$i", "") ?: "").trim()
+        if (nota.isNotEmpty() && (tiendaBoxRef?.text?.toString() ?: "").isBlank()) tiendaBoxRef?.setText(nota)
+        fechaTienda = ""
+        botonFechaRef?.text = "📅 Elegir fecha de fin (se guarda sola)"
+        val destino = seccionTiendas
+        scrollRef?.post { if (destino != null) scrollRef?.smoothScrollTo(0, destino.top - dp(8)) }
+        if ((tiendaBoxRef?.text?.toString() ?: "").isBlank()) {
+            tiendaBoxRef?.requestFocus()
+            toast("Enlace pasado a Tiendas: escribe el nombre y pulsa «Hecho»; luego elige la fecha")
+        } else {
+            toast("Enlace pasado a Tiendas: elige la fecha de fin")
+            botonFechaRef?.performClick()
+        }
     }
 
     /** Guarda la tienda (nombre, enlace y fecha) sola cuando están el nombre y la fecha. */
