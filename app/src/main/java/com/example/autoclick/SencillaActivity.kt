@@ -382,6 +382,47 @@ class SencillaActivity : Activity() {
         texto("Si marcas ● en un enlace, se usa solo ese.")
         refrescarEnlaces()
 
+        // Lista aparte de sorteos (tienda y fecha de fin): no depende de los enlaces, así no se pierde al borrarlos
+        seccionNueva("🏪 Tiendas y fecha de fin del sorteo", INDIGO)
+        texto("Se quedan guardadas aunque borres el enlace.")
+        val tiendaBox = caja("", pista = "Nombre de la tienda")
+        var fechaElegida = ""
+        val botonFecha = Button(ctx).apply {
+            isAllCaps = false
+            text = "📅 Elegir fecha de fin"
+        }
+        seccion.addView(botonFecha, lpRaiz(arriba = 6))
+        botonFecha.setOnClickListener {
+            val hoy = java.util.Calendar.getInstance()
+            android.app.DatePickerDialog(ctx, { _, a, m, d ->
+                fechaElegida = String.format(java.util.Locale.US, "%04d-%02d-%02d", a, m + 1, d)
+                botonFecha.text = "📅 Acaba el " + fechaBonita(fechaElegida)
+            }, hoy.get(java.util.Calendar.YEAR), hoy.get(java.util.Calendar.MONTH), hoy.get(java.util.Calendar.DAY_OF_MONTH)).show()
+        }
+        val listaTiendas = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL }
+        Button(ctx).apply {
+            isAllCaps = false
+            text = "💾 Guardar tienda y fecha"
+            setTextColor(Color.WHITE)
+            setTypeface(null, Typeface.BOLD)
+            background = conEfecto(redondo(INDIGO, 16))
+            setOnClickListener {
+                val nombre = tiendaBox.text.toString().trim().replace("\n", " ")
+                if (nombre.isEmpty() || fechaElegida.isEmpty()) {
+                    toast("Pon el nombre de la tienda y elige la fecha")
+                } else {
+                    guardarTiendas(leerTiendas() + Pair(fechaElegida, nombre))
+                    tiendaBox.setText("")
+                    fechaElegida = ""
+                    botonFecha.text = "📅 Elegir fecha de fin"
+                    pintarTiendas(listaTiendas)
+                    toast("Guardado")
+                }
+            }
+        }.also { seccion.addView(it, lpRaiz(arriba = 6)) }
+        seccion.addView(listaTiendas, lpRaiz(arriba = 4))
+        pintarTiendas(listaTiendas)
+
         seccionNueva("👥 2. Cuentas (en orden; vacío = todas)", MORADO)
         texto("Sepáralas con espacios. Con 2 o más, la app cambia de cuenta sola.")
         cuentasBox = caja(prefs.getString("s_cuentas", "") ?: "", pista = "cuenta1 cuenta2 …")
@@ -947,6 +988,58 @@ class SencillaActivity : Activity() {
             .setMessage(resumen + sb.toString())
             .setPositiveButton("Cerrar", null)
             .show()
+    }
+
+    // ---- Tiendas y fecha de fin del sorteo (aparte de los enlaces) ----
+
+    /** Cada línea guardada es «aaaa-mm-dd|tienda». */
+    private fun leerTiendas(): List<Pair<String, String>> =
+        (prefs.getString("tiendas_fin", "") ?: "").lines().filter { it.contains("|") }
+            .map { Pair(it.substringBefore("|"), it.substringAfter("|")) }
+
+    private fun guardarTiendas(lista: List<Pair<String, String>>) {
+        prefs.edit().putString("tiendas_fin", lista.sortedBy { it.first }.joinToString("\n") { "${it.first}|${it.second}" }).apply()
+    }
+
+    private fun fechaBonita(f: String): String = f.split("-").reversed().joinToString("/")
+
+    private fun pintarTiendas(caja: LinearLayout) {
+        caja.removeAllViews()
+        val hoy = Macro.todayKey()
+        for (t in leerTiendas()) {
+            val (fecha, nombre) = t
+            val fila = LinearLayout(this).apply {
+                orientation = LinearLayout.HORIZONTAL
+                gravity = Gravity.CENTER_VERTICAL
+            }
+            fila.addView(TextView(this).apply {
+                val estado = when {
+                    fecha < hoy -> " · acabado"
+                    fecha == hoy -> " · ¡acaba hoy!"
+                    else -> ""
+                }
+                text = "🏪 $nombre\n📅 ${fechaBonita(fecha)}$estado"
+                textSize = 15f
+                setTextColor(if (fecha <= hoy) ROJO else TEXTO)
+            }, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
+            fila.addView(TextView(this).apply {
+                text = "✕"
+                textSize = 20f
+                setPadding(dp(14), dp(8), dp(8), dp(8))
+                contentDescription = "Borrar $nombre"
+                setOnClickListener {
+                    AlertDialog.Builder(this@SencillaActivity)
+                        .setMessage("¿Borrar «$nombre»?")
+                        .setPositiveButton("Borrar") { _, _ ->
+                            guardarTiendas(leerTiendas() - t)
+                            pintarTiendas(caja)
+                        }
+                        .setNegativeButton("Cancelar", null)
+                        .show()
+                }
+            })
+            caja.addView(fila, lpRaiz(arriba = 8))
+        }
     }
 
     /** Comentarios escritos en cada publicación: primero tus enlaces de ahora y después las anteriores. */
