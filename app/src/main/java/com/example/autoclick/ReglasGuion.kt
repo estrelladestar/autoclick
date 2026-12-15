@@ -15,6 +15,13 @@ object ReglasGuion {
         else -> vuelta
     }
 
+    /** Días que faltan de [hoy] a [fecha] (las dos «aaaa-mm-dd»); null si no se entiende. */
+    fun diasHasta(hoy: String, fecha: String): Long? = try {
+        java.time.LocalDate.parse(fecha).toEpochDay() - java.time.LocalDate.parse(hoy).toEpochDay()
+    } catch (e: Exception) {
+        null
+    }
+
     private val PUBLICACION = Regex("/(p|reel|reels|tv)/([A-Za-z0-9_-]+)")
 
     /** Código de la publicación o reel dentro del enlace (null si no es una publicación). */

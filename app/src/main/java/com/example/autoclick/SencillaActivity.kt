@@ -44,6 +44,7 @@ class SencillaActivity : Activity() {
     private val botonesElegir = mutableListOf<TextView>()
     private var enlaceElegido = -1 // el enlace que usa el guion en todas las vueltas; -1 = todos en orden
     private lateinit var estadoEnlaces: TextView
+    private lateinit var avisos: LinearLayout
     private lateinit var enlaceModoSpin: Spinner
     private val fotos = mutableListOf<ImageView>()
     private val fotoPendiente = arrayOfNulls<Runnable>(ReglasGuion.MAX_ENLACES)
@@ -207,6 +208,10 @@ class SencillaActivity : Activity() {
             setPadding(0, dp(6), 0, 0)
         })
         root.addView(cabecera, lpRaiz(abajo = 12))
+
+        // Carteles de los sorteos que acaban (arriba del todo, para verlos al abrir)
+        avisos = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL }
+        root.addView(avisos, lpRaiz())
 
         // Estado de la accesibilidad (verde si está activada, naranja si falta)
         estado = TextView(ctx).apply {
@@ -418,6 +423,7 @@ class SencillaActivity : Activity() {
                     fechaElegida = ""
                     botonFecha.text = "📅 Elegir fecha de fin"
                     pintarTiendas(listaTiendas)
+                    pedirNotificaciones()
                     toast("Guardado")
                 }
             }
@@ -613,8 +619,17 @@ class SencillaActivity : Activity() {
         return null
     }
 
+    /** Desde Android 13 hay que pedir permiso para poder avisar. */
+    private fun pedirNotificaciones() {
+        if (android.os.Build.VERSION.SDK_INT >= 33 &&
+            checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS) != android.content.pm.PackageManager.PERMISSION_GRANTED
+        ) requestPermissions(arrayOf(android.Manifest.permission.POST_NOTIFICATIONS), 90)
+    }
+
     override fun onResume() {
         super.onResume()
+        pintarAvisos()
+        if (leerTiendas().isNotEmpty()) AvisoSorteos.programar(this)
         asegurarImagenes()
         traerMencionesDeOtraApp()
         val activa = ClickService.instance != null
@@ -1005,7 +1020,35 @@ class SencillaActivity : Activity() {
 
     private fun fechaBonita(f: String): String = f.split("-").reversed().joinToString("/")
 
+    /** Cartel arriba cuando quedan 2 días o menos; el día del sorteo, rojo y más grande. */
+    private fun pintarAvisos() {
+        if (!::avisos.isInitialized) return
+        avisos.removeAllViews()
+        val hoy = Macro.todayKey()
+        for ((fecha, nombre, _) in leerTiendas()) {
+            val dias = ReglasGuion.diasHasta(hoy, fecha) ?: continue
+            if (dias < 0 || dias > 2) continue
+            val esHoy = dias == 0L
+            avisos.addView(TextView(this).apply {
+                text = when (dias) {
+                    0L -> "🔴 ¡HOY ES EL SORTEO!\n$nombre"
+                    1L -> "⏰ Queda 1 día: $nombre"
+                    else -> "⏰ Quedan 2 días: $nombre"
+                }
+                textSize = if (esHoy) 26f else 16f
+                gravity = Gravity.CENTER
+                setTypeface(null, Typeface.BOLD)
+                setTextColor(if (esHoy) Color.WHITE else ROJO)
+                background = redondo(if (esHoy) ROJO else Color.parseColor("#FFEBEE"), 16, ROJO)
+                val alto = if (esHoy) 26 else 12
+                setPadding(dp(14), dp(alto), dp(14), dp(alto))
+            }, lpRaiz(abajo = 10))
+        }
+    }
+
     private fun pintarTiendas(caja: LinearLayout) {
+        pintarAvisos()
+        AvisoSorteos.programar(this)
         caja.removeAllViews()
         val hoy = Macro.todayKey()
         for (t in leerTiendas()) {

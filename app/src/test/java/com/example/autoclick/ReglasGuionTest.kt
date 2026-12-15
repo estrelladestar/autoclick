@@ -20,4 +20,10 @@ class ReglasGuionTest {
         assertEquals(1, ReglasGuion.turnoEnlace(1, 4, 4))
         assertEquals(0, ReglasGuion.turnoEnlace(2, 7, 4))
     }
+
+    @Test fun diasParaElSorteo() {
+        assertEquals(2L, ReglasGuion.diasHasta("2026-12-30", "2027-01-01"))
+        assertEquals(0L, ReglasGuion.diasHasta("2026-12-15", "2026-12-15"))
+        assertNull(ReglasGuion.diasHasta("2026-12-15", "mal"))
+    }
 }
