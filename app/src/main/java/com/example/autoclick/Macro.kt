@@ -621,6 +621,7 @@ object Macro {
 
         /** Tras un Atrás de cierre, el siguiente paso vuelve a abrir el enlace: así no se comenta en otra publicación. */
         private var reabrir = false
+        private var repeticiones = 0
         private fun atrasYReabrir() {
             s.performGlobalAction(android.accessibilityservice.AccessibilityService.GLOBAL_ACTION_BACK)
             reabrir = true
@@ -1407,6 +1408,16 @@ object Macro {
                             s.refreshBadge()
                         }
                         reabrir = true // antes de seguir se vuelve a abrir el enlace: así no se comenta en otra publicación
+                        // Si se salió de la publicación, se vuelve al enlace y se repite ese comentario (hasta 3 veces seguidas)
+                        val ini = (i downTo 0).firstOrNull { cmds[it].op == "imagen" && cmds[it].arg.trim().startsWith("1") }
+                        if (ini != null && repeticiones < 3) {
+                            repeticiones++
+                            trace("  vuelvo al enlace y repito el comentario (vez $repeticiones)")
+                            i = ini - 1
+                            advance(2000L)
+                            return@locateSavedImage
+                        }
+                        repeticiones = 0
                         advance(c.extra())
                     }
                     else -> {
@@ -2010,6 +2021,7 @@ object Macro {
         private fun countComment(text: String) {
             skipsInARow = 0
             recoveries = 0
+            repeticiones = 0
             val who = current
             if (who == null) pending++ else addCount(s, who)
             addPubCount(s, s.lastUrl, who)
