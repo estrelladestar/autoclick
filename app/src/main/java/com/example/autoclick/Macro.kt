@@ -738,6 +738,10 @@ object Macro {
                 atrasYReabrir()
             }
             if (tries == 0) trace("  En pantalla: ${describirPantalla()}")
+            if (what == "la caja de texto" && BuildConfig.FLAVOR.startsWith("sencilla") && (tries == 1 || tries == 7 || tries == 14) && s.lastUrl.isNotEmpty()) {
+                trace("  no veo la caja: vuelvo a abrir el enlace antes de pulsar ningún bocadillo")
+                s.openUrl(s.lastUrl)
+            }
             if (what == "la caja de texto") {
                 // Sin caja: se abre la de comentarios pulsando el bocadillo de Instagram (por su nombre)
                 if (tries == 2 || tries == 8 || tries == 15) {
@@ -1391,6 +1395,7 @@ object Macro {
                             removePubCount(s, s.lastUrl, current) // no se llegó a publicar: no se cuenta
                             s.refreshBadge()
                         }
+                        reabrir = true // antes de seguir se vuelve a abrir el enlace: así no se comenta en otra publicación
                         advance(c.extra())
                     }
                     else -> {
@@ -1477,6 +1482,7 @@ object Macro {
             val down = attempt == 2 || attempt == 4 || attempt == 6
             val up = attempt == 9 || attempt == 11 || attempt == 13 || attempt == 15
             if (!down && !up) return
+            if (BuildConfig.FLAVOR.startsWith("sencilla") && esFlecha(n)) return
             val keyboard = try {
                 s.windows.any { it.type == AccessibilityWindowInfo.TYPE_INPUT_METHOD }
             } catch (e: Exception) { false }
