@@ -48,6 +48,7 @@ class SencillaActivity : Activity() {
     private var tiendaBoxRef: EditText? = null
     private var enlaceTiendaRef: EditText? = null
     private var fechaTienda = ""
+    private var ultimoEnlaceCopiado = ""
     private var botonFechaRef: Button? = null
     private var listaTiendasRef: LinearLayout? = null
     private lateinit var enlaceModoSpin: Spinner
@@ -347,6 +348,16 @@ class SencillaActivity : Activity() {
             }
             filasEnlaces.addView(fila, lpRaiz(arriba = 10))
             alEscribir(campo) {
+                // El enlace que pegas arriba se copia solo al cuadro del enlace de «Tiendas» (si no has puesto otro ahí)
+                val u = campo.text.toString().trim()
+                val destino = enlaceTiendaRef
+                if (destino != null && u.contains("instagram.com") || destino != null && u.contains("tiktok.com")) {
+                    val actual = destino!!.text.toString().trim()
+                    if (actual.isEmpty() || actual == ultimoEnlaceCopiado) {
+                        ultimoEnlaceCopiado = u
+                        destino.setText(u)
+                    }
+                }
                 guardarListas()
                 pedirFoto(i)
                 refrescarGuardados()
