@@ -738,14 +738,22 @@ object Macro {
                 atrasYReabrir()
             }
             if (tries == 0) trace("  En pantalla: ${describirPantalla()}")
-            if (what == "la caja de texto" && BuildConfig.FLAVOR.startsWith("sencilla") && (tries == 1 || tries == 7 || tries == 14) && s.lastUrl.isNotEmpty()) {
-                trace("  no veo la caja: vuelvo a abrir el enlace antes de pulsar ningún bocadillo")
-                s.openUrl(s.lastUrl)
-            }
             if (what == "la caja de texto") {
                 // Sin caja: se abre la de comentarios pulsando el bocadillo de Instagram (por su nombre)
-                if (tries == 2 || tries == 8 || tries == 15) {
-                    val (_, h) = s.screenSize()
+                val sencilla = BuildConfig.FLAVOR.startsWith("sencilla") && s.lastUrl.isNotEmpty()
+                if (sencilla && (tries == 1 || tries == 12)) {
+                    // Primero se vuelve al enlace: así el bocadillo que se pulse es el de ESA publicación
+                    trace("  no veo la caja: vuelvo a abrir el enlace")
+                    s.openUrl(s.lastUrl)
+                    tries++
+                    later(3500L)
+                    return
+                }
+                val mirar = if (sencilla) tries in setOf(2, 4, 6, 8, 13, 15, 17) else tries == 2 || tries == 8 || tries == 15
+                // A veces el botón de comentar está un poco más abajo: se baja solo un poco (dos veces como mucho)
+                val bajar = sencilla && tries in setOf(3, 5, 14, 16)
+                if (mirar || bajar) {
+                    val (w, h) = s.screenSize()
                     val b = findIg { t, r, node ->
                         r.exactCenterY() > h * 0.1f && (node.viewIdResourceName?.let { it.endsWith("row_feed_button_comment") || it.endsWith("comment_button") } == true ||
                             t == "comentar" || t == "comment" || t == "comentarios" || t == "comments" || t.startsWith("comentar") || t.startsWith("ver los") || t.startsWith("ver comentario") || t.startsWith("view all"))
@@ -753,6 +761,9 @@ object Macro {
                     if (b != null) {
                         trace("  pulso el bocadillo de comentarios de Instagram")
                         s.tapAt(b.exactCenterX(), b.exactCenterY())
+                    } else if (bajar) {
+                        trace("  no veo el bocadillo: bajo un poco")
+                        s.swipe(w * 0.5f, h * 0.66f, w * 0.5f, h * 0.50f, 550L)
                     }
                 }
             }
