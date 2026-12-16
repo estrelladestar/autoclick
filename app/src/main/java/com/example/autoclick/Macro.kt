@@ -2588,8 +2588,7 @@ object Macro {
         }
 
         private fun storyDone(): Boolean {
-            // Sin saber qué cuenta está puesta no se puede saber si ya la subió: se sube
-            if (current.isNullOrBlank()) return false
+            // Sin saber qué cuenta está puesta se apunta como «?»: así una publicación solo se sube una vez así, no cinco
             val hechas = (s.getSharedPreferences("cfg", android.content.Context.MODE_PRIVATE).getString("historias_hechas", "") ?: "").lines()
             // También la forma antigua de apuntarlo (cuenta|enlace entero)
             val sinArroba = hechas.map { it.replace("|@", "|") }
@@ -2600,7 +2599,6 @@ object Macro {
         }
 
         private fun markStoryDone() {
-            if (current.isNullOrBlank()) return
             val p = s.getSharedPreferences("cfg", android.content.Context.MODE_PRIVATE)
             val old = (p.getString("historias_hechas", "") ?: "").lines().filter { it.isNotBlank() }
             p.edit().putString("historias_hechas", (old + storyKey()).distinct().takeLast(500).joinToString("\n")).apply()
