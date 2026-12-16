@@ -661,6 +661,17 @@ object Macro {
                 else atrasYReabrir()
                 return true
             }
+            // Pantalla de «Guardado / Organizar las publicaciones que has guardado»: se abrió sin querer. Se cierra con Atrás (sin reabrir el enlace)
+            val guardado = findIg { t, _, _ ->
+                t.contains("empezar una colección") || t.contains("organizar las publicaciones") || t.contains("start a collection") ||
+                    t.startsWith("las colecciones te ayudan")
+            } != null
+            if (guardado) {
+                cierresSeguidos++
+                trace("  se ha abierto la pantalla de «Guardado» (colecciones): la cierro con Atrás y sigo")
+                s.performGlobalAction(android.accessibilityservice.AccessibilityService.GLOBAL_ACTION_BACK)
+                return true
+            }
             val permiso = findEnTodasLasVentanas { t, r, n ->
                 !n.isEditable && t in setOf("ahora no", "no ahora", "más tarde", "later", "no permitir", "denegar", "not now", "don't allow", "no thanks", "no, gracias")
             }
