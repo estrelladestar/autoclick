@@ -622,6 +622,21 @@ object Macro {
         /** Tras un Atrás de cierre, el siguiente paso vuelve a abrir el enlace: así no se comenta en otra publicación. */
         private var reabrir = false
         private var repeticiones = 0
+        private var saltadosSeguidos = 0
+
+        /** Al acabar una vuelta: si el guion sube historias y a alguna cuenta de tu lista le falta la de este enlace, te lo dice. */
+        private fun avisarSiFaltanHistorias() {
+            if (!BuildConfig.FLAVOR.startsWith("sencilla") || cmds.none { it.op == "historia" } || s.lastUrl.isEmpty()) return
+            val pub = ReglasGuion.idPublicacion(s.lastUrl) ?: return
+            val hechas = (s.getSharedPreferences("cfg", android.content.Context.MODE_PRIVATE).getString("historias_hechas", "") ?: "")
+                .lines().filter { it.substringAfter("|").let { x -> x == pub || ReglasGuion.idPublicacion(x) == pub } }
+                .map { it.substringBefore("|").lowercase().removePrefix("@") }.toSet()
+            val faltan = accounts.map { it.lowercase().removePrefix("@").trim() }.filter { it.isNotEmpty() && it !in hechas }.distinct()
+            if (faltan.isEmpty()) return
+            trace("  ⏳ Faltan por subir la historia de este enlace: " + faltan.joinToString(", ") { "@$it" })
+            toast(s, "Faltan por subir la historia: " + faltan.joinToString(", ") { "@$it" })
+            buzz(s)
+        }
         private fun atrasYReabrir() {
             s.performGlobalAction(android.accessibilityservice.AccessibilityService.GLOBAL_ACTION_BACK)
             reabrir = true
@@ -832,6 +847,7 @@ object Macro {
             nextDue = System.currentTimeMillis()
             if (i >= cmds.size) {
                 loop++
+                avisarSiFaltanHistorias()
                 if (loop >= repeats) {
                     finish("Guion terminado: $repeats vuelta(s)" + (if (used > 0) ", $used comentario(s) escritos" else ""))
                     return
@@ -1418,6 +1434,11 @@ object Macro {
                             return@locateSavedImage
                         }
                         repeticiones = 0
+                        saltadosSeguidos++
+                        if (saltadosSeguidos >= 3) {
+                            finish("No consigue publicar: 3 comentarios seguidos saltados. Guion detenido; mira la pantalla y pulsa «🐞 Informe».")
+                            return
+                        }
                         advance(c.extra())
                     }
                     else -> {
@@ -2022,6 +2043,7 @@ object Macro {
             skipsInARow = 0
             recoveries = 0
             repeticiones = 0
+            saltadosSeguidos = 0
             val who = current
             if (who == null) pending++ else addCount(s, who)
             addPubCount(s, s.lastUrl, who)

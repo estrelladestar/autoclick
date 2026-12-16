@@ -558,6 +558,16 @@ class SencillaActivity : Activity() {
         }, lpRaiz(arriba = 8, abajo = 14))
 
         root.addView(Button(ctx).apply {
+            text = "💾 Copia de seguridad (guardar o restaurar todo)"
+            isAllCaps = false
+            setTextColor(Color.WHITE)
+            setTypeface(null, Typeface.BOLD)
+            background = conEfecto(redondo(INDIGO, 16))
+            setPadding(dp(16), dp(12), dp(16), dp(12))
+            setOnClickListener { copiaDeSeguridad() }
+        }, lpRaiz(arriba = 6))
+
+        root.addView(Button(ctx).apply {
             text = "📖 Historias ya subidas (qué cuenta y qué enlace)"
             isAllCaps = false
             setTextColor(Color.WHITE)
@@ -1033,13 +1043,141 @@ class SencillaActivity : Activity() {
 
     // ---- Tiendas y fecha de fin del sorteo (aparte de los enlaces) ----
 
-    /** Cada línea guardada es «aaaa-mm-dd|tienda|enlace». */
-    private fun leerTiendas(): List<Triple<String, String, String>> =
-        (prefs.getString("tiendas_fin", "") ?: "").lines().filter { it.contains("|") }
-            .map { it.split("|", limit = 3) }.map { Triple(it[0], it[1], it.getOrElse(2) { "" }) }
+    /** Una tienda guardada. [res]: «» (sin saber), «gane» o «no». */
+    private data class Tienda(val fecha: String, val nombre: String, val enlace: String, val res: String = "", val ganador: String = "")
 
-    private fun guardarTiendas(lista: List<Triple<String, String, String>>) {
-        prefs.edit().putString("tiendas_fin", lista.sortedBy { it.first }.joinToString("\n") { "${it.first}|${it.second}|${it.third}" }).apply()
+    /** Cada línea guardada es «aaaa-mm-dd|tienda|enlace|resultado|ganador». */
+    private fun leerTiendas(): List<Tienda> =
+        (prefs.getString("tiendas_fin", "") ?: "").lines().filter { it.contains("|") }
+            .map { it.split("|", limit = 5) }
+            .map { Tienda(it[0], it[1], it.getOrElse(2) { "" }, it.getOrElse(3) { "" }, it.getOrElse(4) { "" }) }
+
+    private fun guardarTiendas(lista: List<Tienda>) {
+        prefs.edit().putString("tiendas_fin", lista.sortedBy { it.fecha }.joinToString("\n") { "${it.fecha}|${it.nombre}|${it.enlace}|${it.res}|${it.ganador}" }).apply()
+    }
+
+    /** Apunta si ganaste y quién ganó. */
+    private fun resultadoTienda(t: Tienda, caja: LinearLayout) {
+        fun poner(res: String, ganador: String) {
+            guardarTiendas(leerTiendas().map { if (it == t) it.copy(res = res, ganador = ganador.trim().replace("|", " ")) else it })
+            pintarTiendas(caja)
+        }
+        AlertDialog.Builder(this)
+            .setTitle("Resultado: ${t.nombre}")
+            .setItems(arrayOf("🎉 Gané", "❌ No gané (apuntar quién ganó)", "Sin saber todavía")) { _, w ->
+                when (w) {
+                    0 -> poner("gane", "")
+                    2 -> poner("", "")
+                    else -> {
+                        val campo = EditText(this).apply { hint = "@cuenta que ganó (puedes dejarlo vacío)"; setSingleLine() }
+                        AlertDialog.Builder(this)
+                            .setTitle("¿Quién ganó?")
+                            .setView(campo)
+                            .setPositiveButton("Guardar") { _, _ -> poner("no", campo.text.toString()) }
+                            .setNegativeButton("Cancelar", null)
+                            .show()
+                    }
+                }
+            }
+            .setNegativeButton("Cerrar", null)
+            .show()
+    }
+
+    // ---- Copia de seguridad ----
+
+    private fun copiaDeSeguridad() {
+        AlertDialog.Builder(this)
+            .setTitle("Copia de seguridad")
+            .setMessage("Guarda tus enlaces, cuentas, menciones, frases, tiendas e historias hechas en un texto, para pasarlo a otro móvil o recuperarlo.")
+            .setPositiveButton("Copiar y compartir") { _, _ ->
+                val o = org.json.JSONObject()
+                for ((k, v) in prefs.all) {
+                    val item = org.json.JSONObject()
+                    when (v) {
+                        is String -> item.put("t", "s").put("v", v)
+                        is Int -> item.put("t", "i").put("v", v)
+                        is Long -> item.put("t", "l").put("v", v)
+                        is Boolean -> item.put("t", "b").put("v", v)
+                        is Float -> item.put("t", "f").put("v", v.toDouble())
+                        else -> continue
+                    }
+                    o.put(k, item)
+                }
+                val texto = "STARAPP-COPIA:" + o.toString()
+                (getSystemService(Context.CLIPBOARD_SERVICE) as android.content.ClipboardManager)
+                    .setPrimaryClip(android.content.ClipData.newPlainText("copia", texto))
+                toast("Copia hecha y copiada. Pégala en WhatsApp o en Notas para guardarla")
+                try {
+                    startActivity(Intent.createChooser(Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, texto), "Guardar la copia en…"))
+                } catch (e: Exception) {
+                }
+            }
+            .setNeutralButton("Restaurar") { _, _ ->
+                val campo = EditText(this).apply { hint = "Pega aquí la copia"; minLines = 4; gravity = Gravity.TOP }
+                AlertDialog.Builder(this)
+                    .setTitle("Restaurar copia")
+                    .setMessage("Cambia lo que hay ahora por lo de la copia.")
+                    .setView(campo)
+                    .setPositiveButton("Restaurar") { _, _ ->
+                        try {
+                            val o = org.json.JSONObject(campo.text.toString().trim().removePrefix("STARAPP-COPIA:"))
+                            val e = prefs.edit()
+                            for (k in o.keys()) {
+                                val it = o.getJSONObject(k)
+                                when (it.getString("t")) {
+                                    "s" -> e.putString(k, it.getString("v"))
+                                    "i" -> e.putInt(k, it.getInt("v"))
+                                    "l" -> e.putLong(k, it.getLong("v"))
+                                    "b" -> e.putBoolean(k, it.getBoolean("v"))
+                                    "f" -> e.putFloat(k, it.getDouble("v").toFloat())
+                                }
+                            }
+                            e.apply()
+                            toast("Copia restaurada")
+                            recreate()
+                        } catch (e: Exception) {
+                            toast("Esa copia no se entiende: pégala entera, desde el principio")
+                        }
+                    }
+                    .setNegativeButton("Cancelar", null)
+                    .show()
+            }
+            .setNegativeButton("Cerrar", null)
+            .show()
+    }
+
+    /** Marcar a mano qué cuentas subieron la historia de un enlace. */
+    private fun marcarHistoriasAMano() {
+        val enlaces = linkBoxes.withIndex().mapNotNull { (i, c) -> idPublicacion(c.text.toString().trim())?.let { Triple(i, c.text.toString().trim(), it) } }
+        if (enlaces.isEmpty()) {
+            toast("Pon primero algún enlace")
+            return
+        }
+        AlertDialog.Builder(this)
+            .setTitle("¿De qué enlace?")
+            .setItems(enlaces.map { "Enlace ${it.first + 1}: ${it.third}" }.toTypedArray()) { _, w ->
+                val pub = enlaces[w].third
+                val lineas = (prefs.getString("historias_hechas", "") ?: "").lines().filter { it.contains("|") }
+                val hechas = lineas.filter { it.substringAfter("|").let { x -> x == pub || idPublicacion(x) == pub } }
+                    .map { it.substringBefore("|").removePrefix("@").lowercase() }.toSet()
+                val mias = cuentasBox.text.toString().split(Regex("[\\s,;]+")).map { it.removePrefix("@").lowercase() }.filter { it.isNotEmpty() }
+                val todas = (mias + hechas).distinct()
+                if (todas.isEmpty()) { toast("Escribe antes tus cuentas en el cuadro 2"); return@setItems }
+                val marcadas = BooleanArray(todas.size) { todas[it] in hechas }
+                AlertDialog.Builder(this)
+                    .setTitle("Ya subieron la historia")
+                    .setMultiChoiceItems(todas.map { "@$it" }.toTypedArray(), marcadas) { _, i, v -> marcadas[i] = v }
+                    .setPositiveButton("Guardar") { _, _ ->
+                        val resto = lineas.filterNot { it.substringAfter("|").let { x -> x == pub || idPublicacion(x) == pub } }
+                        val nuevas = todas.filterIndexed { i, _ -> marcadas[i] }.map { "$it|$pub" }
+                        prefs.edit().putString("historias_hechas", (resto + nuevas).distinct().joinToString("\n")).apply()
+                        toast("Guardado")
+                    }
+                    .setNegativeButton("Cancelar", null)
+                    .show()
+            }
+            .setNegativeButton("Cerrar", null)
+            .show()
     }
 
     /** 🏪: copia el enlace i a «Tiendas» (con su nota como nombre si la hay), baja hasta allí y abre la fecha. */
@@ -1075,7 +1213,7 @@ class SencillaActivity : Activity() {
             return
         }
         val enlace = (enlaceTiendaRef?.text?.toString() ?: "").trim().replace("|", "")
-        guardarTiendas(leerTiendas() + Triple(fechaTienda, nombre, enlace))
+        guardarTiendas(leerTiendas() + Tienda(fechaTienda, nombre, enlace))
         tiendaBoxRef?.setText("")
         enlaceTiendaRef?.setText("")
         fechaTienda = ""
@@ -1120,6 +1258,11 @@ class SencillaActivity : Activity() {
         val hoy = Macro.todayKey()
         for (t in leerTiendas()) {
             val (fecha, nombre, enlace) = t
+            val resultado = when (t.res) {
+                "gane" -> "\n🎉 ¡Gané!"
+                "no" -> "\n❌ No gané" + (if (t.ganador.isNotEmpty()) " · ganó " + t.ganador else "")
+                else -> ""
+            }
             val fila = LinearLayout(this).apply {
                 orientation = LinearLayout.HORIZONTAL
                 gravity = Gravity.CENTER_VERTICAL
@@ -1130,7 +1273,7 @@ class SencillaActivity : Activity() {
                     fecha == hoy -> " · ¡acaba hoy!"
                     else -> ""
                 }
-                text = "🏪 $nombre\n📅 ${fechaBonita(fecha)}$estado"
+                text = "🏪 $nombre\n📅 ${fechaBonita(fecha)}$estado$resultado"
                 textSize = 15f
                 setTextColor(if (fecha <= hoy) ROJO else TEXTO)
             }, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
@@ -1145,6 +1288,12 @@ class SencillaActivity : Activity() {
                         toast("No se pudo abrir el enlace")
                     }
                 }
+            })
+            if (fecha <= hoy) fila.addView(Button(this).apply {
+                isAllCaps = false
+                text = "📝"
+                contentDescription = "Apuntar el resultado de $nombre"
+                setOnClickListener { resultadoTienda(t, caja) }
             })
             fila.addView(TextView(this).apply {
                 text = "✕"
@@ -1198,6 +1347,7 @@ class SencillaActivity : Activity() {
             .setTitle("Historias ya subidas")
             .setMessage(sb.toString().ifEmpty { "Todavía no se ha subido ninguna historia." } + "Esas cuentas no vuelven a subir la misma publicación.")
             .setPositiveButton("Cerrar", null)
+            .setNeutralButton("Marcar a mano") { _, _ -> marcarHistoriasAMano() }
             .setNegativeButton("Borrar la lista") { _, _ ->
                 AlertDialog.Builder(this)
                     .setMessage("¿Borrar la lista? Las cuentas volverán a subir las historias de estos enlaces.")

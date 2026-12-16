@@ -27,7 +27,7 @@ class AvisoSorteos : BroadcastReceiver() {
 
         private fun lineas(ctx: Context): List<List<String>> =
             (ctx.getSharedPreferences("cfg", Context.MODE_PRIVATE).getString("tiendas_fin", "") ?: "")
-                .lines().filter { it.contains("|") }.map { it.split("|", limit = 3) }
+                .lines().filter { it.contains("|") }.map { it.split("|", limit = 5) }
 
         fun programar(ctx: Context) {
             val am = ctx.getSystemService(Context.ALARM_SERVICE) as AlarmManager
