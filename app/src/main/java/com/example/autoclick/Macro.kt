@@ -1437,7 +1437,7 @@ object Macro {
                         saltadosSeguidos++
                         if (saltadosSeguidos >= 3) {
                             finish("No consigue publicar: 3 comentarios seguidos saltados. Guion detenido; mira la pantalla y pulsa «🐞 Informe».")
-                            return
+                            return@locateSavedImage
                         }
                         advance(c.extra())
                     }
