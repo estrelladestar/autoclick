@@ -71,6 +71,8 @@ class SencillaActivity : Activity() {
     private lateinit var seguidosBox: EditText
     private lateinit var rapidoBox: CheckBox
     private lateinit var superBox: CheckBox
+    private lateinit var rapidoHistBox: CheckBox
+    private lateinit var superHistBox: CheckBox
     private lateinit var rapidoNBox: EditText
     private lateinit var entreSpin: Spinner
     private lateinit var historiasSpin: Spinner
@@ -520,6 +522,9 @@ class SencillaActivity : Activity() {
         superBox = marca("🚀 SÚPER rápido: sube la historia etiquetando, sigue y comenta, con casi sin esperas (más riesgo de que Instagram bloquee)", prefs.getBoolean("s_super", false))
         texto("Cuántos comentarios seguidos en cada cuenta, uno tras otro en la misma publicación (hasta 50):")
         rapidoNBox = caja(prefs.getInt("s_rapido_n", 10).toString(), numero = true)
+        texto("¿Subir la historia etiquetando a la tienda en estos modos?")
+        rapidoHistBox = marca("📤 Subir historia en el modo ⚡ rápido", prefs.getBoolean("s_rapido_hist", false))
+        superHistBox = marca("📤 Subir historia en el modo 🚀 súper rápido", prefs.getBoolean("s_super_hist", true))
         // Al marcar el súper rápido se pone 6 comentarios por cuenta (se puede cambiar)
         superBox.setOnCheckedChangeListener { _, marcado -> if (marcado) rapidoNBox.setText("6") }
         seccion.addView(LinearLayout(ctx).apply {
@@ -949,6 +954,8 @@ class SencillaActivity : Activity() {
             .putBoolean("s_subir_hist", subirHistoriaBox.isChecked)
             .putBoolean("s_rapido", rapidoBox.isChecked)
             .putBoolean("s_super", superBox.isChecked)
+            .putBoolean("s_rapido_hist", rapidoHistBox.isChecked)
+            .putBoolean("s_super_hist", superHistBox.isChecked)
             .putInt("s_rapido_n", rapidoNBox.text.toString().toIntOrNull()?.coerceIn(1, 50) ?: 10)
             // Lo que lee el motor: las frases elegidas
             .putString("phrases", frases)
@@ -977,9 +984,11 @@ class SencillaActivity : Activity() {
         // Modo rápido: sin historia, seguir, me gusta, guardar ni repost; solo comentar y cambiar de cuenta
         // Súper rápido: sí sube la historia etiquetando y sigue, pero con esperas cortas
         if (superRapido) {
-            if (subirHistoriaBox.isChecked) sb.append("historia\nesperar 1-2\n")
+            if (superHistBox.isChecked) sb.append("historia\nesperar 1-2\n")
             sb.append("seguir\nesperar 0.5-1\n")
-        } else if (!rapido) {
+        } else if (rapido) {
+            if (rapidoHistBox.isChecked) sb.append("historia\nesperar 2-3\n")
+        } else {
             if (subirHistoriaBox.isChecked) sb.append("historia\nesperar 3-5\n")
             sb.append("seguir\nesperar 1-3\n")
             if (megustaBox.isChecked) sb.append("megusta\nesperar 1-2\n")
