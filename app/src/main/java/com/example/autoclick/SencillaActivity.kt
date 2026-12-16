@@ -70,6 +70,7 @@ class SencillaActivity : Activity() {
     private lateinit var frasesTextoBox: EditText
     private lateinit var seguidosBox: EditText
     private lateinit var rapidoBox: CheckBox
+    private lateinit var superBox: CheckBox
     private lateinit var rapidoNBox: EditText
     private lateinit var entreSpin: Spinner
     private lateinit var historiasSpin: Spinner
@@ -516,6 +517,7 @@ class SencillaActivity : Activity() {
 
         seccionNueva("⚡ Modo rápido", ROJO)
         rapidoBox = marca("⚡ Solo cambiar de cuenta, volver al enlace, mencionar y publicar (sin historia, me gusta ni repost)", prefs.getBoolean("s_rapido", false))
+        superBox = marca("🚀 SÚPER rápido: igual que el rápido, pero casi sin esperas entre comentarios (más riesgo de que Instagram bloquee)", prefs.getBoolean("s_super", false))
         texto("Cuántos comentarios seguidos en cada cuenta, uno tras otro en la misma publicación (hasta 50):")
         rapidoNBox = caja(prefs.getInt("s_rapido_n", 10).toString(), numero = true)
         seccion.addView(LinearLayout(ctx).apply {
@@ -944,6 +946,7 @@ class SencillaActivity : Activity() {
             .putBoolean("s_repost", repostBox.isChecked)
             .putBoolean("s_subir_hist", subirHistoriaBox.isChecked)
             .putBoolean("s_rapido", rapidoBox.isChecked)
+            .putBoolean("s_super", superBox.isChecked)
             .putInt("s_rapido_n", rapidoNBox.text.toString().toIntOrNull()?.coerceIn(1, 50) ?: 10)
             // Lo que lee el motor: las frases elegidas
             .putString("phrases", frases)
@@ -959,15 +962,16 @@ class SencillaActivity : Activity() {
             frase -> "escribir menciones $n frase"
             else -> "escribir menciones $n sinfrase"
         }
-        val rapido = rapidoBox.isChecked
+        val superRapido = superBox.isChecked
+        val rapido = rapidoBox.isChecked || superRapido
         val seguidos = (if (rapido) rapidoNBox else seguidosBox).text.toString().toIntOrNull()?.coerceIn(1, 50) ?: 10
-        val entre = ENTRE_VALORES[entreSpin.selectedItemPosition]
+        val entre = if (superRapido) "0.5-1" else ENTRE_VALORES[entreSpin.selectedItemPosition]
         val hist = if (rapido) "" else HIST_VALORES[historiasSpin.selectedItemPosition]
         val cuentas = cuentasBox.text.toString().trim().split(Regex("[\\s,;]+")).map { it.removePrefix("@") }.filter { it.isNotEmpty() }
         val sb = StringBuilder()
         if (cuentas.size >= 2) sb.append("cuentas ${cuentas.joinToString(" ")}\n")
         // Lo primero tras abrir el enlace: subir la historia etiquetando a la tienda (y a las cuentas de la descripción)
-        sb.append("enlace\nesperar 8\n")
+        sb.append(if (superRapido) "enlace\nesperar 4\n" else "enlace\nesperar 8\n")
         // Modo rápido: sin historia, seguir, me gusta, guardar ni repost; solo comentar y cambiar de cuenta
         if (!rapido) {
             if (subirHistoriaBox.isChecked) sb.append("historia\nesperar 3-5\n")
@@ -979,7 +983,8 @@ class SencillaActivity : Activity() {
         }
         for (k in 1..seguidos) {
             // Entre un comentario y el siguiente, los segundos que hayas elegido
-            sb.append("imagen 1 opcional | 1-2\n$linea\nesperar 2-4\nimagen 2 | ${if (k < seguidos) entre else "2-4"}\n")
+            if (superRapido) sb.append("imagen 1 opcional | 0.3-0.6\n$linea\nesperar 0.3-0.6\nimagen 2 | ${if (k < seguidos) entre else "1-2"}\n")
+            else sb.append("imagen 1 opcional | 1-2\n$linea\nesperar 2-4\nimagen 2 | ${if (k < seguidos) entre else "2-4"}\n")
         }
         if (hist.isNotEmpty()) sb.append("historias $hist min\n")
         sb.append("cuenta siguiente\nrepetir 1000")
