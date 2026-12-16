@@ -1176,10 +1176,23 @@ class SencillaActivity : Activity() {
             porPub.getOrPut(pub) { mutableListOf() }.let { if (cuenta !in it) it.add(cuenta) }
         }
         val sb = StringBuilder()
+        val mias = cuentasBox.text.toString().split(Regex("[\\s,;]+")).map { it.removePrefix("@").lowercase() }.filter { it.isNotEmpty() }.distinct()
+        val mostradas = HashSet<String>()
+        // Primero tus enlaces de ahora: qué cuentas ya subieron la historia y cuáles faltan
+        linkBoxes.forEachIndexed { i, campo ->
+            val u = campo.text.toString().trim()
+            val pub = idPublicacion(u) ?: return@forEachIndexed
+            if (!mostradas.add(pub)) return@forEachIndexed
+            val hechas = porPub[pub] ?: mutableListOf()
+            sb.append("🔗 Enlace ${i + 1}\n")
+            sb.append("   ✅ Ya la subieron: " + (if (hechas.isEmpty()) "ninguna" else hechas.sorted().joinToString(", ") { "@$it" }) + "\n")
+            val faltan = mias.filter { it !in hechas.map { h -> h.lowercase() } }
+            if (mias.isNotEmpty()) sb.append("   ⏳ Faltan: " + (if (faltan.isEmpty()) "ninguna, ¡todas!" else faltan.joinToString(", ") { "@$it" }) + "\n")
+            sb.append("\n")
+        }
         for ((pub, cuentas) in porPub) {
-            val enlace = linkBoxes.indexOfFirst { (idPublicacion(it.text.toString().trim()) ?: "") == pub && pub.isNotEmpty() }
-            sb.append(if (enlace >= 0) "🔗 Enlace ${enlace + 1} ($pub)\n" else "🔗 $pub\n")
-            sb.append("   ✅ " + cuentas.sorted().joinToString(", ") { "@$it" } + "\n\n")
+            if (pub in mostradas) continue
+            sb.append("🔗 $pub (ya no está en tus enlaces)\n   ✅ " + cuentas.sorted().joinToString(", ") { "@$it" } + "\n\n")
         }
         AlertDialog.Builder(this)
             .setTitle("Historias ya subidas")
