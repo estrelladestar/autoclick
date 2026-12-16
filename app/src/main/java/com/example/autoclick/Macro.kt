@@ -847,7 +847,6 @@ object Macro {
             nextDue = System.currentTimeMillis()
             if (i >= cmds.size) {
                 loop++
-                avisarSiFaltanHistorias()
                 if (loop >= repeats) {
                     finish("Guion terminado: $repeats vuelta(s)" + (if (used > 0) ", $used comentario(s) escritos" else ""))
                     return
