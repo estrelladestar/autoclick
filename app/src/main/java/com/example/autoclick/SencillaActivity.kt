@@ -520,9 +520,11 @@ class SencillaActivity : Activity() {
         superBox = marca("🚀 SÚPER rápido: sube la historia etiquetando, sigue y comenta, con casi sin esperas (más riesgo de que Instagram bloquee)", prefs.getBoolean("s_super", false))
         texto("Cuántos comentarios seguidos en cada cuenta, uno tras otro en la misma publicación (hasta 50):")
         rapidoNBox = caja(prefs.getInt("s_rapido_n", 10).toString(), numero = true)
+        // Al marcar el súper rápido se pone 6 comentarios por cuenta (se puede cambiar)
+        superBox.setOnCheckedChangeListener { _, marcado -> if (marcado) rapidoNBox.setText("6") }
         seccion.addView(LinearLayout(ctx).apply {
             orientation = LinearLayout.HORIZONTAL
-            listOf(5, 10, 20, 30, 50).forEach { n ->
+            listOf(5, 6, 10, 20, 30, 50).forEach { n ->
                 addView(Button(ctx).apply {
                     isAllCaps = false
                     text = "$n"
