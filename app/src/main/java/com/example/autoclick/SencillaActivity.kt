@@ -558,6 +558,16 @@ class SencillaActivity : Activity() {
         }, lpRaiz(arriba = 8, abajo = 14))
 
         root.addView(Button(ctx).apply {
+            text = "📖 Historias ya subidas (qué cuenta y qué enlace)"
+            isAllCaps = false
+            setTextColor(Color.WHITE)
+            setTypeface(null, Typeface.BOLD)
+            background = conEfecto(redondo(INDIGO, 16))
+            setPadding(dp(16), dp(12), dp(16), dp(12))
+            setOnClickListener { verHistoriasSubidas() }
+        }, lpRaiz(arriba = 6))
+
+        root.addView(Button(ctx).apply {
             text = "📌 Cuánto he comentado en cada publicación"
             isAllCaps = false
             setTextColor(Color.WHITE)
@@ -1154,6 +1164,35 @@ class SencillaActivity : Activity() {
             })
             caja.addView(fila, lpRaiz(arriba = 8))
         }
+    }
+
+    /** Las historias que ya subió cada cuenta: la app no repite la misma publicación en la misma cuenta. */
+    private fun verHistoriasSubidas() {
+        val lineas = (prefs.getString("historias_hechas", "") ?: "").lines().filter { it.contains("|") }
+        val porPub = LinkedHashMap<String, MutableList<String>>()
+        for (l in lineas) {
+            val cuenta = l.substringBefore("|").removePrefix("@")
+            val pub = l.substringAfter("|").let { idPublicacion(it) ?: it.substringAfter("://").trimEnd('/') }
+            porPub.getOrPut(pub) { mutableListOf() }.let { if (cuenta !in it) it.add(cuenta) }
+        }
+        val sb = StringBuilder()
+        for ((pub, cuentas) in porPub) {
+            val enlace = linkBoxes.indexOfFirst { (idPublicacion(it.text.toString().trim()) ?: "") == pub && pub.isNotEmpty() }
+            sb.append(if (enlace >= 0) "🔗 Enlace ${enlace + 1} ($pub)\n" else "🔗 $pub\n")
+            sb.append("   ✅ " + cuentas.sorted().joinToString(", ") { "@$it" } + "\n\n")
+        }
+        AlertDialog.Builder(this)
+            .setTitle("Historias ya subidas")
+            .setMessage(sb.toString().ifEmpty { "Todavía no se ha subido ninguna historia." } + "Esas cuentas no vuelven a subir la misma publicación.")
+            .setPositiveButton("Cerrar", null)
+            .setNegativeButton("Borrar la lista") { _, _ ->
+                AlertDialog.Builder(this)
+                    .setMessage("¿Borrar la lista? Las cuentas volverán a subir las historias de estos enlaces.")
+                    .setPositiveButton("Borrar") { _, _ -> prefs.edit().remove("historias_hechas").apply(); toast("Lista borrada") }
+                    .setNegativeButton("Cancelar", null)
+                    .show()
+            }
+            .show()
     }
 
     /** Comentarios escritos en cada publicación: primero tus enlaces de ahora y después las anteriores. */
