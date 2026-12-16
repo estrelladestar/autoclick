@@ -61,6 +61,14 @@ class SencillaActivity : Activity() {
     private lateinit var mencionesBox: EditText
     private lateinit var nMencionesSpin: Spinner
     private val botonesGuardar = ArrayList<TextView>()
+    private val totalesEnlace = ArrayList<TextView>()
+    private val totalesHandler = Handler(Looper.getMainLooper())
+    private val totalesRun = object : Runnable {
+        override fun run() {
+            refrescarTotales()
+            totalesHandler.postDelayed(this, 3000L)
+        }
+    }
     private lateinit var botonListas: Button
     private lateinit var resumenMenciones: TextView
     private lateinit var resumenFrases: TextView
@@ -321,10 +329,19 @@ class SencillaActivity : Activity() {
                     prefs.edit().putString("s_nota$i", s?.toString() ?: "").apply()
                 }
             })
+            // Total de comentarios y menciones de ese enlace, con todas las cuentas juntas
+            val total = TextView(ctx).apply {
+                textSize = 13f
+                setTypeface(null, Typeface.BOLD)
+                setTextColor(Color.parseColor("#6A1B9A"))
+                visibility = View.GONE
+            }
+            totalesEnlace.add(total)
             val columna = LinearLayout(ctx).apply {
                 orientation = LinearLayout.VERTICAL
                 addView(campo, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT))
                 addView(nota, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply { topMargin = dp(4) })
+                addView(total, LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply { topMargin = dp(4) })
             }
             val elegir = TextView(ctx).apply {
                 textSize = 26f
@@ -668,8 +685,26 @@ class SencillaActivity : Activity() {
         ) requestPermissions(arrayOf(android.Manifest.permission.POST_NOTIFICATIONS), 90)
     }
 
+    /** Pone bajo cada enlace cuántos comentarios y menciones lleva en total (todas las cuentas). */
+    private fun refrescarTotales() {
+        val pubs = Macro.loadPubs(this)
+        linkBoxes.forEachIndexed { i, campo ->
+            val t = totalesEnlace.getOrNull(i) ?: return@forEachIndexed
+            val url = campo.text.toString().trim()
+            val p = if (url.isEmpty()) null else pubs.optJSONObject(idPublicacion(url) ?: url.substringAfter("://").trimEnd('/'))
+            if (p == null) {
+                t.visibility = View.GONE
+            } else {
+                t.text = "💬 ${p.optInt("total", 0)} comentarios · 🏷️ ${p.optInt("menciones", 0)} menciones en total"
+                t.visibility = View.VISIBLE
+            }
+        }
+    }
+
     override fun onResume() {
         super.onResume()
+        totalesHandler.removeCallbacks(totalesRun)
+        totalesHandler.post(totalesRun)
         pintarAvisos()
         if (leerTiendas().isNotEmpty()) AvisoSorteos.programar(this)
         asegurarImagenes()
@@ -681,6 +716,7 @@ class SencillaActivity : Activity() {
 
     override fun onPause() {
         super.onPause()
+        totalesHandler.removeCallbacks(totalesRun)
         guardarTiendaAuto(false)
         guardar()
     }
@@ -1389,9 +1425,10 @@ class SencillaActivity : Activity() {
         fun detalle(p: org.json.JSONObject?) {
             val total = p?.optInt("total", 0) ?: 0
             val deHoy = p?.optJSONObject("dias")?.optInt(hoy, 0) ?: 0
-            sb.append("💬 $total comentarios (hoy $deHoy)\n")
+            sb.append("💬 $total comentarios (hoy $deHoy) · 🏷️ ${p?.optInt("menciones", 0) ?: 0} menciones\n")
             val cuentas = p?.optJSONObject("cuentas") ?: return
-            for (k in cuentas.keys().asSequence().sorted()) sb.append("   • $k: ${cuentas.optInt(k)}\n")
+            val cm = p.optJSONObject("cuentasMen")
+            for (k in cuentas.keys().asSequence().sorted()) sb.append("   • $k: ${cuentas.optInt(k)} comentarios" + (if (cm != null) " · ${cm.optInt(k, 0)} menciones" else "") + "\n")
         }
         linkBoxes.forEachIndexed { i, campo ->
             val url = campo.text.toString().trim()

@@ -356,6 +356,19 @@ object Macro {
     fun pubTotal(ctx: android.content.Context, url: String): Int =
         if (url.isBlank()) 0 else loadPubs(ctx).optJSONObject(clavePub(url))?.optInt("total", 0) ?: 0
 
+    /** Suma las menciones de un comentario a la publicación (en total y por cuenta). */
+    fun addPubMentions(ctx: android.content.Context, url: String, account: String?, n: Int) {
+        if (url.isBlank() || n <= 0) return
+        val log = loadPubs(ctx)
+        val pub = log.optJSONObject(clavePub(url)) ?: org.json.JSONObject().also { log.put(clavePub(url), it) }
+        pub.put("url", url)
+        pub.put("menciones", pub.optInt("menciones", 0) + n)
+        val cm = pub.optJSONObject("cuentasMen") ?: org.json.JSONObject().also { pub.put("cuentasMen", it) }
+        val c = account?.lowercase() ?: "(sin saber la cuenta)"
+        cm.put(c, cm.optInt(c, 0) + n)
+        ctx.getSharedPreferences("cfg", android.content.Context.MODE_PRIVATE).edit().putString("registro_publicaciones", log.toString()).apply()
+    }
+
     fun addPubCount(ctx: android.content.Context, url: String, account: String?) {
         if (url.isBlank()) return
         val log = loadPubs(ctx)
@@ -372,9 +385,15 @@ object Macro {
     }
 
     /** Quita uno: el comentario se escribió pero no se pudo publicar. */
-    fun removePubCount(ctx: android.content.Context, url: String, account: String?) {
+    fun removePubCount(ctx: android.content.Context, url: String, account: String?, menciones: Int = 0) {
         val log = loadPubs(ctx)
         val pub = log.optJSONObject(clavePub(url)) ?: return
+        if (menciones > 0) {
+            pub.put("menciones", maxOf(0, pub.optInt("menciones", 0) - menciones))
+            val cm = pub.optJSONObject("cuentasMen")
+            val k = account?.lowercase() ?: "(sin saber la cuenta)"
+            if (cm != null) cm.put(k, maxOf(0, cm.optInt(k, 0) - menciones))
+        }
         fun menos(o: org.json.JSONObject?, k: String) {
             if (o != null && o.optInt(k, 0) > 0) o.put(k, o.optInt(k) - 1)
         }
@@ -629,6 +648,7 @@ object Macro {
         private var reabrir = false
         private var repeticiones = 0
         private var saltadosSeguidos = 0
+        private var ultimasMencionesPub = 0
 
         /** Al acabar una vuelta: si el guion sube historias y a alguna cuenta de tu lista le falta la de este enlace, te lo dice. */
         private fun avisarSiFaltanHistorias() {
@@ -1436,7 +1456,7 @@ object Macro {
                         trace("  no consigo ver la flecha: salto este comentario y sigo. En pantalla: ${describirPantalla()}")
                         if (checkMention != null) {
                             checkMention = null
-                            removePubCount(s, s.lastUrl, current) // no se llegó a publicar: no se cuenta
+                            removePubCount(s, s.lastUrl, current, ultimasMencionesPub) // no se llegó a publicar: no se cuenta
                             s.refreshBadge()
                         }
                         reabrir = true // antes de seguir se vuelve a abrir el enlace: así no se comenta en otra publicación
@@ -2068,6 +2088,8 @@ object Macro {
             val handles = Regex("@[A-Za-z0-9._]+").findAll(text).map { it.value.trimEnd('.') }.toList()
             mentionsRun += handles.size
             addMentions(s, who, handles)
+            ultimasMencionesPub = handles.size
+            addPubMentions(s, s.lastUrl, who, handles.size)
         }
 
         /** Toca la cuenta [name] de la lista como lo haría un dedo y luego comprueba que Instagram ha cambiado. */
