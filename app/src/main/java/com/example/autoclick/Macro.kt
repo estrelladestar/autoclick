@@ -2576,7 +2576,15 @@ object Macro {
         private fun storyKey(): String {
             val u = s.lastUrl
             val id = ReglasGuion.idPublicacion(u) ?: u.substringBefore("?").trimEnd('/')
-            return (current ?: "?").lowercase().removePrefix("@") + "|" + id
+            return cuentaLimpia() + "|" + id
+        }
+
+        /** La cuenta puesta, con el mismo nombre de siempre: si de tu lista hay una que está dentro de lo leído, se usa esa. */
+        private fun cuentaLimpia(): String {
+            val leida = (current ?: "?").lowercase().removePrefix("@").trim()
+            val mia = accounts.map { it.lowercase().removePrefix("@").trim() }.filter { it.isNotEmpty() }
+                .firstOrNull { leida == it || leida.startsWith(it) || leida.contains(it) }
+            return mia ?: leida.split(" ", "\n", "•")[0]
         }
 
         private fun storyDone(): Boolean {
@@ -2584,7 +2592,11 @@ object Macro {
             if (current.isNullOrBlank()) return false
             val hechas = (s.getSharedPreferences("cfg", android.content.Context.MODE_PRIVATE).getString("historias_hechas", "") ?: "").lines()
             // También la forma antigua de apuntarlo (cuenta|enlace entero)
-            return hechas.contains(storyKey()) || hechas.contains((current ?: "?") + "|" + s.lastUrl)
+            val sinArroba = hechas.map { it.replace("|@", "|") }
+            val pub = storyKey().substringAfter("|")
+            // Vale cualquier forma antigua de apuntarlo: cuenta|enlace entero o cuenta|código
+            return hechas.contains(storyKey()) || hechas.contains((current ?: "?") + "|" + s.lastUrl) ||
+                sinArroba.any { it.substringBefore("|").lowercase().removePrefix("@") == cuentaLimpia() && (it.substringAfter("|") == pub || ReglasGuion.idPublicacion(it.substringAfter("|")) == pub) }
         }
 
         private fun markStoryDone() {
