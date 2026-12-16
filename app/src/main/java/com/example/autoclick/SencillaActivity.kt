@@ -517,7 +517,7 @@ class SencillaActivity : Activity() {
 
         seccionNueva("⚡ Modo rápido", ROJO)
         rapidoBox = marca("⚡ Solo cambiar de cuenta, volver al enlace, mencionar y publicar (sin historia, me gusta ni repost)", prefs.getBoolean("s_rapido", false))
-        superBox = marca("🚀 SÚPER rápido: igual que el rápido, pero casi sin esperas entre comentarios (más riesgo de que Instagram bloquee)", prefs.getBoolean("s_super", false))
+        superBox = marca("🚀 SÚPER rápido: sube la historia etiquetando, sigue y comenta, con casi sin esperas (más riesgo de que Instagram bloquee)", prefs.getBoolean("s_super", false))
         texto("Cuántos comentarios seguidos en cada cuenta, uno tras otro en la misma publicación (hasta 50):")
         rapidoNBox = caja(prefs.getInt("s_rapido_n", 10).toString(), numero = true)
         seccion.addView(LinearLayout(ctx).apply {
@@ -973,7 +973,11 @@ class SencillaActivity : Activity() {
         // Lo primero tras abrir el enlace: subir la historia etiquetando a la tienda (y a las cuentas de la descripción)
         sb.append(if (superRapido) "enlace\nesperar 4\n" else "enlace\nesperar 8\n")
         // Modo rápido: sin historia, seguir, me gusta, guardar ni repost; solo comentar y cambiar de cuenta
-        if (!rapido) {
+        // Súper rápido: sí sube la historia etiquetando y sigue, pero con esperas cortas
+        if (superRapido) {
+            if (subirHistoriaBox.isChecked) sb.append("historia\nesperar 1-2\n")
+            sb.append("seguir\nesperar 0.5-1\n")
+        } else if (!rapido) {
             if (subirHistoriaBox.isChecked) sb.append("historia\nesperar 3-5\n")
             sb.append("seguir\nesperar 1-3\n")
             if (megustaBox.isChecked) sb.append("megusta\nesperar 1-2\n")
