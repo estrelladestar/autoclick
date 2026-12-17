@@ -2027,9 +2027,11 @@ object Macro {
             // Cerrar el aviso
             current?.let { c0 ->
                 val pb = s.getSharedPreferences("cfg", android.content.Context.MODE_PRIVATE)
-                val hoyB = today()
-                val prev = (pb.getString("bloqueadas_hoy", "") ?: "").lines().filter { it.startsWith("$hoyB|") }
-                if (prev.none { it == "$hoyB|${c0.lowercase()}" }) pb.edit().putString("bloqueadas_hoy", (prev + "$hoyB|${c0.lowercase()}").joinToString("\n")).apply()
+                // Se apunta la hora del bloqueo: esa cuenta se salta solo 3 horas
+                val ahoraB = System.currentTimeMillis()
+                val prev = (pb.getString("bloqueadas_3h", "") ?: "").lines()
+                    .filter { (it.substringBefore("|").toLongOrNull() ?: 0L) > ahoraB - 3 * 3600_000L && it.substringAfter("|") != c0.lowercase() }
+                pb.edit().putString("bloqueadas_3h", (prev + "$ahoraB|${c0.lowercase()}").joinToString("\n")).apply()
             }
             val ok = findIg { t, _, n -> !n.isEditable && t in setOf("ok", "aceptar", "entendido", "cerrar", "vale", "ignorar", "dismiss", "close") }
             if (ok != null) s.tapAt(ok.exactCenterX(), ok.exactCenterY())
@@ -2202,16 +2204,18 @@ object Macro {
         private fun overLimit(): Boolean {
             val who = current ?: return false
             val bloqueadaHoy = BuildConfig.FLAVOR.startsWith("sencilla") &&
-                (s.getSharedPreferences("cfg", android.content.Context.MODE_PRIVATE).getString("bloqueadas_hoy", "") ?: "").lines().contains("${today()}|${who.lowercase()}")
+                (s.getSharedPreferences("cfg", android.content.Context.MODE_PRIVATE).getString("bloqueadas_3h", "") ?: "").lines().any {
+                    it.substringAfter("|") == who.lowercase() && (it.substringBefore("|").toLongOrNull() ?: 0L) > System.currentTimeMillis() - 3 * 3600_000L
+                }
             if (!bloqueadaHoy && (dailyLimit <= 0 || todayCount(s, who) < dailyLimit)) return false
             val j = (i + 1 until cmds.size).firstOrNull { cmds[it].op == "irperfil" }
             skipsInARow++
             val total = if (accounts.isNotEmpty()) accounts.size else maxOf(visited.size, 2)
             if (j == null || skipsInARow > total) {
-                finish(if (bloqueadaHoy) "Todas las cuentas están bloqueadas por Instagram hoy. Guion detenido." else "Todas las cuentas han hecho ya $dailyLimit comentarios hoy. Guion detenido.")
+                finish(if (bloqueadaHoy) "Todas las cuentas están bloqueadas por Instagram (hace menos de 3 horas). Guion detenido." else "Todas las cuentas han hecho ya $dailyLimit comentarios hoy. Guion detenido.")
                 return true
             }
-            toast(s, if (bloqueadaHoy) "$who está bloqueada hoy: paso a la siguiente cuenta" else "$who ya hizo $dailyLimit comentarios hoy: paso a la siguiente cuenta")
+            toast(s, if (bloqueadaHoy) "$who está bloqueada (hace menos de 3 horas): paso a la siguiente cuenta" else "$who ya hizo $dailyLimit comentarios hoy: paso a la siguiente cuenta")
             tries = 0
             swipes = null
             i = j
