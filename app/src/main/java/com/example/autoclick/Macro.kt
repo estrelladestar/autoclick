@@ -186,6 +186,8 @@ object Macro {
             toast(service, "Ya hay un guion en marcha")
             return
         }
+        // En las Sencilla, la pantalla no se apaga mientras funciona
+        if (BuildConfig.FLAVOR.startsWith("sencilla")) service.mantenerPantalla(true)
         val cmds = ArrayList<Cmd>()
         var repeats = 1
         var dailyLimit = 0
@@ -303,6 +305,7 @@ object Macro {
         val s = svc
         if (s != null) {
             s.esconderTeclado(false) // al parar, el teclado vuelve a salir como siempre
+            s.mantenerPantalla(false)
             s.setOverlayText("▶")
             toast(s, msg)
             if (alert) buzz(s)

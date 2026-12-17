@@ -338,6 +338,13 @@ class ClickService : AccessibilityService() {
     /** ¿Se ve el botón flotante? */
     fun overlayShown(): Boolean = overlayRoot != null
 
+    /** Mantiene la pantalla encendida mientras el guion funciona (usa los botones flotantes, que siempre están). */
+    fun mantenerPantalla(on: Boolean) {
+        overlayRoot?.keepScreenOn = on
+        overlay?.keepScreenOn = on
+        badge?.keepScreenOn = on
+    }
+
     /** Para que el guion de Comentarios automáticos pueda cambiar el texto del botón flotante. */
     fun setOverlayText(t: String) {
         overlay?.text = t
