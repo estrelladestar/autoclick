@@ -693,6 +693,39 @@ object Macro {
             return res
         }
 
+        // ---- ¿Se ha salido de la publicación? Atrás un par de veces y, si no, vuelve a abrir el enlace ----
+        private var perdidoSeguidos = 0
+        private fun perdido(op: String): Boolean {
+            if (op != "imagen" && op != "escribir") return false
+            val roots = windowRoots().filter { it.packageName?.toString() == INSTAGRAM }
+            val fuera = roots.isEmpty()
+            var dentro = false
+            if (!fuera) {
+                fun walk(n: AccessibilityNodeInfo?, depth: Int) {
+                    if (n == null || dentro || depth > 45) return
+                    if (n.isVisibleToUser) {
+                        val id = n.viewIdResourceName ?: ""
+                        val t = (n.text?.toString() ?: n.contentDescription?.toString() ?: "").trim().lowercase()
+                        if (n.isEditable || id.contains("comment") || id.endsWith("row_feed_photo_profile_name") ||
+                            t.startsWith("añade un comentario") || t.startsWith("add a comment") || t == "comentarios" || t == "comments") dentro = true
+                    }
+                    for (k in 0 until n.childCount) walk(n.getChild(k), depth + 1)
+                }
+                for (root in roots) walk(root, 0)
+            }
+            if (dentro) { perdidoSeguidos = 0; return false }
+            perdidoSeguidos++
+            if (perdidoSeguidos > 6) { perdidoSeguidos = 0; return false }
+            if (!fuera && perdidoSeguidos <= 2) {
+                trace("  ↩ no estoy en la publicación: pulso Atrás ($perdidoSeguidos). En pantalla: ${describirPantalla()}")
+                s.performGlobalAction(android.accessibilityservice.AccessibilityService.GLOBAL_ACTION_BACK)
+                return true
+            }
+            trace("  ↩ sigo fuera de la publicación" + (if (fuera) " (Instagram no está delante)" else "") + ": vuelvo a abrir el enlace")
+            reabrir = true
+            return true
+        }
+
         // ---- ¿Está en la publicación del enlace? Se aprende el autor y luego se comprueba ----
         private var aprenderAutor = false
         private var autorMalSeguidos = 0
@@ -978,6 +1011,7 @@ object Macro {
             if (BuildConfig.FLAVOR.startsWith("sencilla")) {
                 if (bateriaBaja()) return
                 if (s.lastUrl.isNotEmpty() && publicacionIncorrecta(cmds[i].op)) { later(300L); return }
+                if (s.lastUrl.isNotEmpty() && perdido(cmds[i].op)) { later(1200L); return }
             }
             if (atascadoTresMinutos()) {
                 // Lleva 3 minutos sin avanzar: se cierra lo que tape (Atrás) y se vuelve al enlace para seguir su curso
