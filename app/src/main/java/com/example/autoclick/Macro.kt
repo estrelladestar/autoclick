@@ -283,6 +283,17 @@ object Macro {
         toast(service, "Guion iniciado. Toca ■ en el botón flotante para parar.")
         val r = Runner(service, cmds, repeats, comments, token, accounts.toList(), dailyLimit)
         runner = r
+        if (BuildConfig.FLAVOR.startsWith("sencilla")) {
+            // Si se paró con el botón flotante hace poco y es el mismo guion, sigue donde iba
+            val pp = service.getSharedPreferences("cfg", Context.MODE_PRIVATE)
+            if (pp.getLong("pausa_hora", 0L) > 0L) {
+                if (System.currentTimeMillis() - pp.getLong("pausa_hora", 0L) < 6 * 3600_000L && pp.getInt("pausa_script", 0) == script.hashCode()) {
+                    r.restaurar(pp.getInt("pausa_vuelta", 0), pp.getInt("pausa_paso", 0), pp.getString("pausa_cuenta", "")?.ifEmpty { null })
+                    toast(service, "▶ Sigo donde lo dejé (vuelta ${pp.getInt("pausa_vuelta", 0) + 1})")
+                }
+                pp.edit().remove("pausa_hora").apply()
+            }
+        }
         val myToken = token
         val dog = object : Runnable {
             override fun run() {
@@ -296,6 +307,16 @@ object Macro {
     }
 
     fun stop() {
+        // Al parar con el botón flotante se apunta dónde iba (vuelta, publicación y cuenta) para seguir igual al dar a play
+        val r = runner
+        val sv = svc
+        if (BuildConfig.FLAVOR.startsWith("sencilla") && r != null && sv != null) {
+            val (vuelta, paso, cuenta) = r.estadoPausa()
+            sv.getSharedPreferences("cfg", Context.MODE_PRIVATE).edit()
+                .putInt("pausa_vuelta", vuelta).putInt("pausa_paso", paso).putString("pausa_cuenta", cuenta ?: "")
+                .putLong("pausa_hora", System.currentTimeMillis())
+                .putInt("pausa_script", (sv.getSharedPreferences("cfg", Context.MODE_PRIVATE).getString("reanudar_script", "") ?: "").hashCode()).apply()
+        }
         finish("Guion detenido", false)
     }
 
@@ -317,6 +338,7 @@ object Macro {
         if (!running) return
         trace("FIN: $msg")
         saveTrace()
+        if (msg != "Guion detenido") svc?.getSharedPreferences("cfg", Context.MODE_PRIVATE)?.edit()?.remove("pausa_hora")?.apply()
         svc?.getSharedPreferences("cfg", Context.MODE_PRIVATE)?.edit()?.putBoolean("reanudar_on", false)?.apply()
         running = false
         runner = null
@@ -538,6 +560,16 @@ object Macro {
     ) {
         /** Cuenta con la que se está comentando ahora (null = aún no se sabe, en modo «todas las cuentas»). */
         private var current: String? = accounts.firstOrNull()
+
+        /** Dónde va: vuelta, paso donde empieza la publicación actual y cuenta (para seguir tras parar con ■). */
+        fun estadoPausa(): Triple<Int, Int, String?> =
+            Triple(loop, (i.coerceAtMost(cmds.size - 1) downTo 0).firstOrNull { cmds[it].op == "enlace" } ?: 0, current)
+
+        fun restaurar(vuelta: Int, paso: Int, cuenta: String?) {
+            loop = vuelta.coerceAtLeast(0)
+            i = paso.coerceIn(0, maxOf(cmds.size - 1, 0))
+            if (cuenta != null) current = cuenta
+        }
         /** Comentarios hechos antes de saber el nombre de la cuenta actual. */
         private var pending = 0
         /** Cuentas ya usadas en esta ronda (modo «todas las cuentas de Instagram»). */
@@ -673,6 +705,39 @@ object Macro {
         private var saltadosSeguidos = 0
         private var ultimasMencionesPub = 0
 
+        // ---- Pausas: en vez de parar del todo, espera un rato y sigue (solo paras tú) ----
+        private var pausaHasta = 0L
+        private fun pausar(ms: Long, msg: String) {
+            trace("  ⏸ $msg: espero ${ms / 60_000L} min y sigo")
+            toast(s, "⏸ $msg: espero ${ms / 60_000L} min y sigo")
+            pausaHasta = System.currentTimeMillis() + ms
+            ultimoAvance = System.currentTimeMillis()
+        }
+
+        // ---- Pantalla con el bloqueo puesto: no se puede tocar nada; espera y, al desbloquear, vuelve al enlace ----
+        private var esperandoDesbloqueo = false
+        private fun pantallaBloqueada(): Boolean {
+            val km = try { s.getSystemService(android.content.Context.KEYGUARD_SERVICE) as android.app.KeyguardManager } catch (e: Exception) { null } ?: return false
+            if (km.isKeyguardLocked) {
+                if (!esperandoDesbloqueo) {
+                    esperandoDesbloqueo = true
+                    trace("  🔒 la pantalla está bloqueada: espero a que la desbloquees")
+                    toast(s, "🔒 Pantalla bloqueada: espero a que la desbloquees")
+                }
+                ultimoAvance = System.currentTimeMillis()
+                later(5000L)
+                return true
+            }
+            if (esperandoDesbloqueo) {
+                esperandoDesbloqueo = false
+                trace("  🔓 pantalla desbloqueada: vuelvo al enlace")
+                reabrir = true
+                later(1500L)
+                return true
+            }
+            return false
+        }
+
         // ---- Horario: solo funciona entre las horas elegidas; fuera de ellas espera ----
         private var esperandoHorario = false
         private var ultimoLatido = 0L
@@ -720,13 +785,16 @@ object Macro {
             val pct = nivel * 100 / escala
             if (b.getIntExtra(android.os.BatteryManager.EXTRA_PLUGGED, 0) != 0) { avisoBateria = false; return false }
             if (pct <= 8) {
-                finish("Batería al $pct %: paro el guion para que el móvil no se apague. Enchúfalo y vuelve a empezar.")
-                return true
+                // No se para: solo avisa cada rato (si el móvil se apaga, al volver sigue solo)
+                trace("  🔋 batería al $pct %")
+                toast(s, "🔋 Batería al $pct %: enchufa el móvil ya")
+                buzz(s)
+                return false
             }
             if (pct <= 20 && !avisoBateria) {
                 avisoBateria = true
                 trace("  🔋 batería al $pct %")
-                toast(s, "🔋 Batería al $pct %: enchufa el móvil. Al 8 % paro el guion.")
+                toast(s, "🔋 Batería al $pct %: enchufa el móvil.")
                 buzz(s)
             }
             return false
@@ -940,6 +1008,17 @@ object Macro {
                 return
             }
             esperasSinConexion = 0
+            // Tras 3 intentos sin encontrar la acción, se vuelve al enlace (puede haberse salido de la publicación)
+            val opAct = cmds.getOrNull(i)?.op
+            val esImg1 = opAct == "imagen" && (cmds.getOrNull(i)?.arg?.trim()?.startsWith("1") == true)
+            if (BuildConfig.FLAVOR.startsWith("sencilla") && s.lastUrl.isNotEmpty() && tries == 3 &&
+                (esImg1 || opAct in setOf("escribir", "campo", "seguir", "megusta", "guardar", "repost"))) {
+                trace("  3 intentos sin encontrar $what: vuelvo al enlace")
+                reabrir = true
+                tries++
+                later(500L)
+                return
+            }
             trace("  reintento ${tries + 1}/$MAX_TRIES: no encuentro $what")
             if (hojaDeOpcionesAbierta()) {
                 // Una hoja de opciones (Guardar, Reproducción, Denunciar…) tapa la publicación: se cierra con Atrás
@@ -1062,6 +1141,20 @@ object Macro {
             showProgress() // el botón flotante siempre muestra el paso actual, también cuando se cierra algo
             if (cerrarVentanasTapadas()) { later(1500L); return }
             if (BuildConfig.FLAVOR.startsWith("sencilla")) {
+                if (pausaHasta > 0L) {
+                    if (System.currentTimeMillis() < pausaHasta) {
+                        ultimoAvance = System.currentTimeMillis()
+                        s.setOverlayText("⏸")
+                        later(30_000L)
+                        return
+                    }
+                    pausaHasta = 0L
+                    trace("  ▶ termina la pausa: vuelvo al enlace y sigo")
+                    reabrir = true
+                    later(500L)
+                    return
+                }
+                if (pantallaBloqueada()) return
                 if (fueraDeHorario()) return
                 if (bateriaBaja()) return
                 val ahoraL = System.currentTimeMillis()
@@ -1557,7 +1650,8 @@ object Macro {
                 val prefsC = s.getSharedPreferences("cfg", android.content.Context.MODE_PRIVATE)
                 if (sen && marked.isNotEmpty() && (diasSorteo(marked) ?: 0L) < 0L) {
                     redAlarm()
-                    finish("El sorteo del enlace marcado ya terminó. Guion detenido.")
+                    pausar(300_000L, "El sorteo del enlace marcado ya terminó")
+                    later(1000L)
                     return
                 }
                 if (marked.isNotEmpty()) {
@@ -1574,7 +1668,8 @@ object Macro {
                     }
                     if (sen && todos.isNotEmpty() && all.isEmpty()) {
                         redAlarm()
-                        finish("Los sorteos de todos tus enlaces ya terminaron. Guion detenido.")
+                        pausar(300_000L, "Los sorteos de todos tus enlaces ya terminaron (pon otro enlace o fecha)")
+                        later(1000L)
                         return
                     }
                     if (sen) {
@@ -1671,7 +1766,10 @@ object Macro {
                         repeticiones = 0
                         saltadosSeguidos++
                         if (saltadosSeguidos >= 3) {
-                            finish("No consigue publicar: 3 comentarios seguidos saltados. Guion detenido; mira la pantalla y pulsa «🐞 Informe».")
+                            saltadosSeguidos = 0
+                            buzz(s)
+                            pausar(120_000L, "No consigue publicar (3 comentarios seguidos saltados)")
+                            advance(1000L)
                             return@locateSavedImage
                         }
                         advance(c.extra())
@@ -2083,8 +2181,12 @@ object Macro {
             trace("  ⛔ aviso de bloqueo o límite en @${current ?: "?"} ($bloqueosSeguidos seguidas). En pantalla: ${describirPantalla()}")
             val hayCambio = (0 until cmds.size).any { cmds[it].op == "irperfil" }
             if (!hayCambio || bloqueosSeguidos >= 3) {
-                finish("Instagram muestra un aviso de bloqueo o límite" +
-                    (if (bloqueosSeguidos >= 3) " en 3 cuentas seguidas" else "") + ". Guion detenido para proteger tus cuentas.")
+                // No se para del todo: cierra el aviso, espera 30 minutos y sigue
+                val ok0 = findIg { t, _, n -> !n.isEditable && t in setOf("ok", "aceptar", "entendido", "cerrar", "vale", "ignorar", "dismiss", "close") }
+                if (ok0 != null) s.tapAt(ok0.exactCenterX(), ok0.exactCenterY()) else s.performGlobalAction(android.accessibilityservice.AccessibilityService.GLOBAL_ACTION_BACK)
+                bloqueosSeguidos = 0
+                pausar(30 * 60_000L, "Instagram muestra un aviso de bloqueo o límite" + (if (hayCambio) " en 3 cuentas seguidas" else ""))
+                later(1000L)
                 return
             }
             // Cerrar el aviso
@@ -2275,7 +2377,9 @@ object Macro {
             skipsInARow++
             val total = if (accounts.isNotEmpty()) accounts.size else maxOf(visited.size, 2)
             if (j == null || skipsInARow > total) {
-                finish(if (bloqueadaHoy) "Todas las cuentas están bloqueadas por Instagram (hace menos de 3 horas). Guion detenido." else "Todas las cuentas han hecho ya $dailyLimit comentarios hoy. Guion detenido.")
+                skipsInARow = 0
+                pausar(10 * 60_000L, if (bloqueadaHoy) "Todas las cuentas están bloqueadas por Instagram (hace menos de 3 horas)" else "Todas las cuentas han hecho ya $dailyLimit comentarios hoy")
+                later(1000L)
                 return true
             }
             toast(s, if (bloqueadaHoy) "$who está bloqueada (hace menos de 3 horas): paso a la siguiente cuenta" else "$who ya hizo $dailyLimit comentarios hoy: paso a la siguiente cuenta")
