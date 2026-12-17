@@ -43,6 +43,12 @@ android {
             applicationIdSuffix = ".nueva.sencilla"
             manifestPlaceholders["appLabel"] = "Sencilla NUEVA"
         }
+        // Otra copia más (id terminado en ".sencilla"), para instalarla dentro de la Carpeta segura de Samsung
+        create("sencilladuplicado") {
+            dimension = "tipo"
+            applicationIdSuffix = ".duplicado.sencilla"
+            manifestPlaceholders["appLabel"] = "Sencilla Duplicado"
+        }
     }
     signingConfigs {
         getByName("debug") {

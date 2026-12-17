@@ -222,7 +222,7 @@ class SencillaActivity : Activity() {
             elevation = dp(6).toFloat()
         }
         cabecera.addView(TextView(ctx).apply {
-            text = (if (BuildConfig.FLAVOR == "sencillanueva") "⭐ Sencilla NUEVA v" else "⭐ Star App Sencilla v") + (try { packageManager.getPackageInfo(packageName, 0).versionName } catch (e: Exception) { "?" })
+            text = (when (BuildConfig.FLAVOR) { "sencillanueva" -> "⭐ Sencilla NUEVA v"; "sencilladuplicado" -> "⭐ Sencilla Duplicado v"; else -> "⭐ Star App Sencilla v" }) + (try { packageManager.getPackageInfo(packageName, 0).versionName } catch (e: Exception) { "?" })
             textSize = 24f
             setTextColor(Color.WHITE)
             setTypeface(null, Typeface.BOLD)
