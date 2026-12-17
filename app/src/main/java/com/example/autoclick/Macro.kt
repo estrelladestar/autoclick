@@ -187,7 +187,12 @@ object Macro {
             return
         }
         // En las Sencilla, la pantalla no se apaga mientras funciona
-        if (BuildConfig.FLAVOR.startsWith("sencilla")) service.mantenerPantalla(true)
+        if (BuildConfig.FLAVOR.startsWith("sencilla")) {
+            service.mantenerPantalla(true)
+            // Se apunta el guion para poder reanudarlo solo si la app o el móvil se cierran
+            service.getSharedPreferences("cfg", Context.MODE_PRIVATE).edit()
+                .putString("reanudar_script", script).putBoolean("reanudar_on", true).putLong("reanudar_latido", System.currentTimeMillis()).apply()
+        }
         val cmds = ArrayList<Cmd>()
         var repeats = 1
         var dailyLimit = 0
@@ -294,10 +299,25 @@ object Macro {
         finish("Guion detenido", false)
     }
 
+    /** Al arrancar el servicio: si el guion estaba en marcha y se cortó (app cerrada, móvil reiniciado), lo reanuda. */
+    fun intentarReanudar(service: ClickService) {
+        if (!BuildConfig.FLAVOR.startsWith("sencilla") || running) return
+        val p = service.getSharedPreferences("cfg", Context.MODE_PRIVATE)
+        if (!p.getBoolean("reanudar_on", false) || !p.getBoolean("s_reanudar", true)) return
+        if (System.currentTimeMillis() - p.getLong("reanudar_latido", 0L) > 30 * 60_000L) return
+        val script = p.getString("reanudar_script", "") ?: ""
+        if (script.isBlank()) return
+        toast(service, "🔄 El guion se cortó: lo reanudo en 15 segundos")
+        main.postDelayed({
+            if (!running && ClickService.instance != null) start(service, script, emptyList())
+        }, 15_000L)
+    }
+
     private fun finish(msg: String, alert: Boolean = true) {
         if (!running) return
         trace("FIN: $msg")
         saveTrace()
+        svc?.getSharedPreferences("cfg", Context.MODE_PRIVATE)?.edit()?.putBoolean("reanudar_on", false)?.apply()
         running = false
         runner = null
         token++
@@ -652,6 +672,39 @@ object Macro {
         private var repeticiones = 0
         private var saltadosSeguidos = 0
         private var ultimasMencionesPub = 0
+
+        // ---- Horario: solo funciona entre las horas elegidas; fuera de ellas espera ----
+        private var esperandoHorario = false
+        private var ultimoLatido = 0L
+        private fun fueraDeHorario(): Boolean {
+            val p = s.getSharedPreferences("cfg", android.content.Context.MODE_PRIVATE)
+            if (!p.getBoolean("s_horario_on", false)) { esperandoHorario = false; return false }
+            val d = p.getInt("s_horario_desde", 8).coerceIn(0, 23)
+            val h = p.getInt("s_horario_hasta", 23).coerceIn(0, 23)
+            if (d == h) return false
+            val hora = java.util.Calendar.getInstance().get(java.util.Calendar.HOUR_OF_DAY)
+            val dentro = if (d < h) hora in d until h else hora >= d || hora < h
+            if (dentro) {
+                if (esperandoHorario) {
+                    esperandoHorario = false
+                    trace("  ⏰ ya es mi horario: vuelvo al enlace y sigo")
+                    toast(s, "⏰ Ya es mi horario: sigo")
+                    // Se retoma desde el principio de la publicación, no a mitad de un comentario
+                    i = (i downTo 0).firstOrNull { cmds[it].op == "enlace" } ?: 0
+                    ultimoAvance = System.currentTimeMillis()
+                }
+                return false
+            }
+            if (!esperandoHorario) {
+                esperandoHorario = true
+                trace("  ⏸ fuera de horario: espero hasta las $d:00")
+                toast(s, "⏸ Fuera de horario: espero hasta las $d:00")
+            }
+            ultimoAvance = System.currentTimeMillis()
+            s.setOverlayText("⏸ ${d}h")
+            later(30_000L)
+            return true
+        }
 
         // ---- Batería: avisa al 20 % y para al 8 % (si no está enchufado) ----
         private var avisoBateria = false
@@ -1009,7 +1062,13 @@ object Macro {
             showProgress() // el botón flotante siempre muestra el paso actual, también cuando se cierra algo
             if (cerrarVentanasTapadas()) { later(1500L); return }
             if (BuildConfig.FLAVOR.startsWith("sencilla")) {
+                if (fueraDeHorario()) return
                 if (bateriaBaja()) return
+                val ahoraL = System.currentTimeMillis()
+                if (ahoraL - ultimoLatido > 20_000L) {
+                    ultimoLatido = ahoraL
+                    s.getSharedPreferences("cfg", android.content.Context.MODE_PRIVATE).edit().putLong("reanudar_latido", ahoraL).apply()
+                }
                 if (s.lastUrl.isNotEmpty() && publicacionIncorrecta(cmds[i].op)) { later(300L); return }
                 if (s.lastUrl.isNotEmpty() && perdido(cmds[i].op)) { later(1200L); return }
             }
@@ -1508,7 +1567,11 @@ object Macro {
                 } else {
                     val todos = s.savedLinks()
                     // Los sorteos que ya terminaron (fecha de «Tiendas» anterior a hoy) se dejan de comentar; el último día sí
-                    val all = if (!sen) todos else todos.filter { (diasSorteo((prefsC.getString("link$it", "") ?: "").trim()) ?: 0L) >= 0L }
+                    var all = if (!sen) todos else todos.filter { (diasSorteo((prefsC.getString("link$it", "") ?: "").trim()) ?: 0L) >= 0L }
+                    if (sen && prefsC.getBoolean("s_orden_fecha", true)) {
+                        // Primero los sorteos que acaban antes; los que no tienen fecha, al final
+                        all = all.sortedBy { diasSorteo((prefsC.getString("link$it", "") ?: "").trim()) ?: Long.MAX_VALUE }
+                    }
                     if (sen && todos.isNotEmpty() && all.isEmpty()) {
                         redAlarm()
                         finish("Los sorteos de todos tus enlaces ya terminaron. Guion detenido.")

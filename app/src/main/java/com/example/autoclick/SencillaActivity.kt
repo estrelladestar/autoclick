@@ -80,6 +80,11 @@ class SencillaActivity : Activity() {
     private lateinit var rapidoBox: CheckBox
     private lateinit var superBox: CheckBox
     private lateinit var rapidoHistBox: CheckBox
+    private lateinit var horarioBox: CheckBox
+    private lateinit var horarioDesdeBox: EditText
+    private lateinit var horarioHastaBox: EditText
+    private lateinit var reanudarBox: CheckBox
+    private lateinit var ordenFechaBox: CheckBox
     private lateinit var superHistBox: CheckBox
     private lateinit var rapidoNBox: EditText
     private lateinit var entreSpin: Spinner
@@ -555,6 +560,15 @@ class SencillaActivity : Activity() {
             }
         }, lpRaiz(arriba = 6))
 
+        seccionNueva("⏰ Horario, reanudar y orden", VERDE_AZULADO)
+        horarioBox = marca("⏰ Funcionar solo entre estas horas (fuera de ellas espera y sigue sola)", prefs.getBoolean("s_horario_on", false))
+        texto("Desde las (hora, 0 a 23):")
+        horarioDesdeBox = caja(prefs.getInt("s_horario_desde", 8).toString(), numero = true)
+        texto("Hasta las (hora, 0 a 23):")
+        horarioHastaBox = caja(prefs.getInt("s_horario_hasta", 23).toString(), numero = true)
+        reanudarBox = marca("🔄 Si se cierra la app o se reinicia el móvil, seguir sola", prefs.getBoolean("s_reanudar", true))
+        ordenFechaBox = marca("📅 Comentar primero los sorteos que acaban antes", prefs.getBoolean("s_orden_fecha", true))
+
         seccionNueva("❤️ 9. En cada publicación", ROJO)
         megustaBox = marca("❤️ Dar me gusta si el corazón está vacío", prefs.getBoolean("s_megusta", true))
         seguirDescBox = marca("➕ Seguir a las cuentas de la descripción (solo si no las sigues)", prefs.getBoolean("s_seguirdesc", true))
@@ -992,6 +1006,11 @@ class SencillaActivity : Activity() {
             .putBoolean("s_subir_hist", subirHistoriaBox.isChecked)
             .putBoolean("s_rapido", rapidoBox.isChecked)
             .putBoolean("s_super", superBox.isChecked)
+            .putBoolean("s_horario_on", horarioBox.isChecked)
+            .putInt("s_horario_desde", horarioDesdeBox.text.toString().toIntOrNull()?.coerceIn(0, 23) ?: 8)
+            .putInt("s_horario_hasta", horarioHastaBox.text.toString().toIntOrNull()?.coerceIn(0, 23) ?: 23)
+            .putBoolean("s_reanudar", reanudarBox.isChecked)
+            .putBoolean("s_orden_fecha", ordenFechaBox.isChecked)
             .putBoolean("s_rapido_hist", rapidoHistBox.isChecked)
             .putBoolean("s_super_hist", superHistBox.isChecked)
             .putInt("s_rapido_n", rapidoNBox.text.toString().toIntOrNull()?.coerceIn(1, 50) ?: 10)

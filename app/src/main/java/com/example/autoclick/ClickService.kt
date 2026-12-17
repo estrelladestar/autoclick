@@ -166,6 +166,7 @@ class ClickService : AccessibilityService() {
             // En móviles de 32 bits OpenCV podía cerrar el servicio nada más arrancar: no se carga
             Macro.mark(this, "móvil de 32 bits: busco las imágenes sin OpenCV")
         }
+        Macro.intentarReanudar(this)
     }
 
     override fun onDestroy() {
