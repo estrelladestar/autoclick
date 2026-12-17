@@ -2355,12 +2355,13 @@ object Macro {
 
         /** Suena (el tono de notificación del móvil) y vibra cuando salen letras rojas. */
         private fun redAlarm() {
-            try {
+            val mudo = s.getSharedPreferences("cfg", android.content.Context.MODE_PRIVATE).getBoolean("s_aviso_mudo", false)
+            if (!mudo) try {
                 val uri = android.media.RingtoneManager.getDefaultUri(android.media.RingtoneManager.TYPE_NOTIFICATION)
                 android.media.RingtoneManager.getRingtone(s, uri)?.play()
             } catch (e: Exception) {
             }
-            try {
+            if (!mudo) try {
                 val tg = android.media.ToneGenerator(android.media.AudioManager.STREAM_ALARM, 100)
                 tg.startTone(android.media.ToneGenerator.TONE_PROP_BEEP2, 600)
                 main.postDelayed({ try { tg.release() } catch (e: Exception) {} }, 1500L)

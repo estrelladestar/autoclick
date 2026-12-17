@@ -86,6 +86,7 @@ class SencillaActivity : Activity() {
     private lateinit var horarioHastaBox: EditText
     private lateinit var reanudarBox: CheckBox
     private lateinit var ordenFechaBox: CheckBox
+    private lateinit var avisoMudoBox: CheckBox
     private lateinit var superHistBox: CheckBox
     private lateinit var rapidoNBox: EditText
     private lateinit var entreSpin: Spinner
@@ -586,6 +587,7 @@ class SencillaActivity : Activity() {
         horarioHastaBox = caja(prefs.getInt("s_horario_hasta", 23).toString(), numero = true)
         reanudarBox = marca("🔄 Si se cierra la app o se reinicia el móvil, seguir sola", prefs.getBoolean("s_reanudar", true))
         ordenFechaBox = marca("📅 Comentar primero los sorteos que acaban antes", prefs.getBoolean("s_orden_fecha", true))
+        avisoMudoBox = marca("🔇 Que no suene el aviso rojo (solo vibra)", prefs.getBoolean("s_aviso_mudo", false))
 
         seccionNueva("❤️ 9. En cada publicación", ROJO)
         megustaBox = marca("❤️ Dar me gusta si el corazón está vacío", prefs.getBoolean("s_megusta", true))
@@ -1033,6 +1035,7 @@ class SencillaActivity : Activity() {
             .putInt("s_horario_hasta", horarioHastaBox.text.toString().toIntOrNull()?.coerceIn(0, 23) ?: 23)
             .putBoolean("s_reanudar", reanudarBox.isChecked)
             .putBoolean("s_orden_fecha", ordenFechaBox.isChecked)
+            .putBoolean("s_aviso_mudo", avisoMudoBox.isChecked)
             .putBoolean("s_rapido_hist", rapidoHistBox.isChecked)
             .putBoolean("s_super_hist", superHistBox.isChecked)
             .putInt("s_rapido_n", rapidoNBox.text.toString().toIntOrNull()?.coerceIn(1, 50) ?: 10)
