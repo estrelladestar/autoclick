@@ -650,6 +650,73 @@ object Macro {
         private var saltadosSeguidos = 0
         private var ultimasMencionesPub = 0
 
+        // ---- Batería: avisa al 20 % y para al 8 % (si no está enchufado) ----
+        private var avisoBateria = false
+        private var ultimaBateria = 0L
+        private fun bateriaBaja(): Boolean {
+            val now = System.currentTimeMillis()
+            if (now - ultimaBateria < 30_000L) return false
+            ultimaBateria = now
+            val b = try { s.registerReceiver(null, android.content.IntentFilter(android.content.Intent.ACTION_BATTERY_CHANGED)) } catch (e: Exception) { null } ?: return false
+            val nivel = b.getIntExtra(android.os.BatteryManager.EXTRA_LEVEL, -1)
+            val escala = b.getIntExtra(android.os.BatteryManager.EXTRA_SCALE, 100)
+            if (nivel < 0 || escala <= 0) return false
+            val pct = nivel * 100 / escala
+            if (b.getIntExtra(android.os.BatteryManager.EXTRA_PLUGGED, 0) != 0) { avisoBateria = false; return false }
+            if (pct <= 8) {
+                finish("Batería al $pct %: paro el guion para que el móvil no se apague. Enchúfalo y vuelve a empezar.")
+                return true
+            }
+            if (pct <= 20 && !avisoBateria) {
+                avisoBateria = true
+                trace("  🔋 batería al $pct %")
+                toast(s, "🔋 Batería al $pct %: enchufa el móvil. Al 8 % paro el guion.")
+                buzz(s)
+            }
+            return false
+        }
+
+        // ---- Fin del sorteo de un enlace (fecha de «Tiendas»): días que faltan; negativo = ya terminó ----
+        private val avisadosSorteo = HashSet<String>()
+        private fun diasSorteo(url: String): Long? {
+            val id = ReglasGuion.idPublicacion(url) ?: return null
+            var res: Long? = null
+            for (l in (s.getSharedPreferences("cfg", android.content.Context.MODE_PRIVATE).getString("tiendas_fin", "") ?: "").lines()) {
+                val p = l.split("|", limit = 5)
+                if (p.size < 3 || ReglasGuion.idPublicacion(p[2]) != id) continue
+                val d = ReglasGuion.diasHasta(today(), p[0]) ?: continue
+                res = if (res == null) d else maxOf(res, d)
+            }
+            return res
+        }
+
+        // ---- ¿Está en la publicación del enlace? Se aprende el autor y luego se comprueba ----
+        private var aprenderAutor = false
+        private var autorMalSeguidos = 0
+        private fun publicacionIncorrecta(op: String): Boolean {
+            val key = ReglasGuion.idPublicacion(s.lastUrl) ?: return false
+            if (op == "esperar" || op == "enlace") return false
+            val prefs = s.getSharedPreferences("cfg", android.content.Context.MODE_PRIVATE)
+            val guardado = (prefs.getString("autor_$key", "") ?: "").split(",").filter { it.isNotEmpty() }
+            val vistos = autoresPublicacion()
+            if (vistos.isEmpty()) return false // no se ve el nombre (comentarios abiertos…): no se puede saber
+            if (guardado.isEmpty()) {
+                if (aprenderAutor) {
+                    prefs.edit().putString("autor_$key", vistos.joinToString(",")).apply()
+                    trace("  📌 autor de la publicación: ${vistos.joinToString(", ")}")
+                }
+                aprenderAutor = false
+                return false
+            }
+            aprenderAutor = false
+            if (vistos.any { it in guardado }) { autorMalSeguidos = 0; return false }
+            autorMalSeguidos++
+            if (autorMalSeguidos > 3) { autorMalSeguidos = 0; return false }
+            trace("  ⚠ no estoy en la publicación del enlace (veo ${vistos.joinToString(", ")}, esperaba ${guardado.joinToString(", ")}): vuelvo a abrir el enlace")
+            reabrir = true
+            return true
+        }
+
         /** Al acabar una vuelta: si el guion sube historias y a alguna cuenta de tu lista le falta la de este enlace, te lo dice. */
         private fun avisarSiFaltanHistorias() {
             if (!BuildConfig.FLAVOR.startsWith("sencilla") || cmds.none { it.op == "historia" } || s.lastUrl.isEmpty()) return
@@ -905,6 +972,10 @@ object Macro {
             }
             showProgress() // el botón flotante siempre muestra el paso actual, también cuando se cierra algo
             if (cerrarVentanasTapadas()) { later(1500L); return }
+            if (BuildConfig.FLAVOR.startsWith("sencilla")) {
+                if (bateriaBaja()) return
+                if (s.lastUrl.isNotEmpty() && publicacionIncorrecta(cmds[i].op)) { later(300L); return }
+            }
             if (atascadoTresMinutos()) {
                 // Lleva 3 minutos sin avanzar: se cierra lo que tape (Atrás) y se vuelve al enlace para seguir su curso
                 val volver = (i downTo 0).firstOrNull { cmds[it].op == "enlace" } ?: 0
@@ -1386,12 +1457,39 @@ object Macro {
                 s.openSavedLink(n - 1)
             } else {
                 val marked = s.selectedLinkUrl()
+                val sen = BuildConfig.FLAVOR.startsWith("sencilla")
+                val prefsC = s.getSharedPreferences("cfg", android.content.Context.MODE_PRIVATE)
+                if (sen && marked.isNotEmpty() && (diasSorteo(marked) ?: 0L) < 0L) {
+                    redAlarm()
+                    finish("El sorteo del enlace marcado ya terminó. Guion detenido.")
+                    return
+                }
                 if (marked.isNotEmpty()) {
                     // El enlace marcado con el círculo en el Etiquetador
                     s.openUrl(marked)
                     true
                 } else {
-                    val all = s.savedLinks()
+                    val todos = s.savedLinks()
+                    // Los sorteos que ya terminaron (fecha de «Tiendas» anterior a hoy) se dejan de comentar; el último día sí
+                    val all = if (!sen) todos else todos.filter { (diasSorteo((prefsC.getString("link$it", "") ?: "").trim()) ?: 0L) >= 0L }
+                    if (sen && todos.isNotEmpty() && all.isEmpty()) {
+                        redAlarm()
+                        finish("Los sorteos de todos tus enlaces ya terminaron. Guion detenido.")
+                        return
+                    }
+                    if (sen) {
+                        for (t in todos) {
+                            val u = (prefsC.getString("link$t", "") ?: "").trim()
+                            val d = diasSorteo(u) ?: continue
+                            if (d < 0 && avisadosSorteo.add("fin$t")) {
+                                toast(s, "⏹ El sorteo del enlace ${t + 1} ya terminó: lo dejo de comentar")
+                                trace("  ⏹ sorteo terminado, enlace ${t + 1}: no se comenta")
+                            } else if (d == 0L && avisadosSorteo.add("hoy$t")) {
+                                toast(s, "⚠ Hoy es el último día del sorteo del enlace ${t + 1}")
+                                trace("  ⚠ último día del sorteo, enlace ${t + 1}")
+                            }
+                        }
+                    }
                     if (all.isEmpty()) false else {
                         // En las Sencilla se elige cuándo cambiar: en cada cuenta (0), al pasar todas (1) o nunca (2)
                         val turno = if (!BuildConfig.FLAVOR.startsWith("sencilla")) linkTurn++
@@ -1408,6 +1506,7 @@ object Macro {
                 finish("No hay ningún enlace. Ponlo en «Enlaces del sorteo» del Etiquetador o en «Enlace 1» de la pantalla principal. Guion detenido.")
                 return
             }
+            aprenderAutor = true
             advance(maxOf(c.extra(), 3000L))
         }
 
@@ -1889,6 +1988,12 @@ object Macro {
                 return
             }
             // Cerrar el aviso
+            current?.let { c0 ->
+                val pb = s.getSharedPreferences("cfg", android.content.Context.MODE_PRIVATE)
+                val hoyB = today()
+                val prev = (pb.getString("bloqueadas_hoy", "") ?: "").lines().filter { it.startsWith("$hoyB|") }
+                if (prev.none { it == "$hoyB|${c0.lowercase()}" }) pb.edit().putString("bloqueadas_hoy", (prev + "$hoyB|${c0.lowercase()}").joinToString("\n")).apply()
+            }
             val ok = findIg { t, _, n -> !n.isEditable && t in setOf("ok", "aceptar", "entendido", "cerrar", "vale", "ignorar", "dismiss", "close") }
             if (ok != null) s.tapAt(ok.exactCenterX(), ok.exactCenterY())
             else s.performGlobalAction(android.accessibilityservice.AccessibilityService.GLOBAL_ACTION_BACK)
@@ -2059,15 +2164,17 @@ object Macro {
         /** Si la cuenta actual ya llegó al límite de hoy, salta al cambio de cuenta. Devuelve true si ha saltado. */
         private fun overLimit(): Boolean {
             val who = current ?: return false
-            if (dailyLimit <= 0 || todayCount(s, who) < dailyLimit) return false
+            val bloqueadaHoy = BuildConfig.FLAVOR.startsWith("sencilla") &&
+                (s.getSharedPreferences("cfg", android.content.Context.MODE_PRIVATE).getString("bloqueadas_hoy", "") ?: "").lines().contains("${today()}|${who.lowercase()}")
+            if (!bloqueadaHoy && (dailyLimit <= 0 || todayCount(s, who) < dailyLimit)) return false
             val j = (i + 1 until cmds.size).firstOrNull { cmds[it].op == "irperfil" }
             skipsInARow++
             val total = if (accounts.isNotEmpty()) accounts.size else maxOf(visited.size, 2)
             if (j == null || skipsInARow > total) {
-                finish("Todas las cuentas han hecho ya $dailyLimit comentarios hoy. Guion detenido.")
+                finish(if (bloqueadaHoy) "Todas las cuentas están bloqueadas por Instagram hoy. Guion detenido." else "Todas las cuentas han hecho ya $dailyLimit comentarios hoy. Guion detenido.")
                 return true
             }
-            toast(s, "$who ya hizo $dailyLimit comentarios hoy: paso a la siguiente cuenta")
+            toast(s, if (bloqueadaHoy) "$who está bloqueada hoy: paso a la siguiente cuenta" else "$who ya hizo $dailyLimit comentarios hoy: paso a la siguiente cuenta")
             tries = 0
             swipes = null
             i = j
