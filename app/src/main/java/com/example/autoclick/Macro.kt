@@ -1026,6 +1026,18 @@ object Macro {
                 atrasYReabrir()
             }
             if (tries == 0) trace("  En pantalla: ${describirPantalla()}")
+            // Si no encuentra una acción: baja el teclado y baja un poco la pantalla (sin tocar la flecha de enviar)
+            if (BuildConfig.FLAVOR.startsWith("sencilla") && what != "la caja de texto" && cmds.getOrNull(i)?.op in setOf("imagen", "campo", "seguir", "megusta", "guardar", "repost")) {
+                val flechaOp = cmds[i].op == "imagen" && cmds[i].arg.trim().startsWith("2")
+                if (tries == 1 || tries == 4) {
+                    trace("  no lo encuentro: bajo el teclado")
+                    s.esconderTeclado(true)
+                } else if (!flechaOp && (tries == 2 || tries == 5)) {
+                    trace("  no lo encuentro: bajo un poco la pantalla")
+                    val (w, h) = s.screenSize()
+                    s.swipe(w * 0.5f, h * 0.70f, w * 0.5f, h * 0.55f, 500L)
+                }
+            }
             if (what == "la caja de texto") {
                 // Sin caja: se abre la de comentarios pulsando el bocadillo de Instagram (por su nombre)
                 val sencilla = BuildConfig.FLAVOR.startsWith("sencilla") && s.lastUrl.isNotEmpty()
