@@ -1242,6 +1242,7 @@ object Macro {
                 tracedAt = here
                 trace("paso ${i + 1}/${cmds.size} (vuelta ${loop + 1}): ${c.op} ${if (c.arg == NEXT_ACCOUNT) "siguiente" else c.arg}".trimEnd())
             }
+            exigirCajaComentario = BuildConfig.FLAVOR.startsWith("sencilla") && (c.op == "campo" || c.op == "escribir")
             when (c.op) {
                 "esperar" -> {
                     val now = System.currentTimeMillis()
@@ -4471,10 +4472,20 @@ object Macro {
             return Pair(b.exactCenterX(), b.exactCenterY())
         }
 
+        /** Mientras comenta, nunca se escribe en el buscador de Instagram (lupa / explorar), solo en la caja de comentarios. */
+        private var exigirCajaComentario = false
+
+        private fun esBuscador(n: AccessibilityNodeInfo): Boolean {
+            val id = (n.viewIdResourceName ?: "").lowercase()
+            val pista = ((n.hintText?.toString() ?: "") + " " + (n.contentDescription?.toString() ?: "")).lowercase()
+            return id.contains("search") || pista.contains("buscar") || pista.contains("search") || pista.contains("pregunta a meta")
+        }
+
         /** Una caja donde se puede escribir que no sea del teclado ni de esta misma app. */
         private fun okField(n: AccessibilityNodeInfo?): Boolean {
             if (n == null || !n.isEditable) return false
             if (n.packageName?.toString() == s.packageName) return false
+            if (exigirCajaComentario && esBuscador(n)) return false
             return try { n.window?.type != AccessibilityWindowInfo.TYPE_INPUT_METHOD } catch (e: Exception) { true }
         }
 
