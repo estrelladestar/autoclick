@@ -705,6 +705,25 @@ object Macro {
         private var saltadosSeguidos = 0
         private var ultimasMencionesPub = 0
 
+        // ---- Teclado: si está delante, la lista de a quién etiquetar queda tapada y el toque cae en el teclado ----
+        private var bajadasTeclado = 0
+        private fun tecladoVisible(): Boolean = try {
+            s.windows.any { it.type == android.view.accessibility.AccessibilityWindowInfo.TYPE_INPUT_METHOD }
+        } catch (e: Exception) { false }
+
+        /** true si ha bajado el teclado y hay que volver a mirar la lista antes de tocar. */
+        private fun bajarTecladoAntesDeTocar(): Boolean {
+            if (bajadasTeclado < 3 && tecladoVisible()) {
+                bajadasTeclado++
+                trace("  el teclado está delante de la lista: lo bajo antes de tocar")
+                s.esconderTeclado(true)
+                s.performGlobalAction(android.accessibilityservice.AccessibilityService.GLOBAL_ACTION_BACK)
+                return true
+            }
+            bajadasTeclado = 0
+            return false
+        }
+
         // ---- Pausas: en vez de parar del todo, espera un rato y sigue (solo paras tú) ----
         private var pausaHasta = 0L
         private fun pausar(ms: Long, msg: String) {
@@ -3313,6 +3332,7 @@ object Macro {
                             }
                             return
                         }
+                        if (bajarTecladoAntesDeTocar()) { later(1500L); return }
                         trace("  toco @$shareOwner en la lista para que quede etiquetada")
                         tap(sug)
                         storyTagged = true
@@ -3604,6 +3624,7 @@ object Macro {
                         }
                         return
                     }
+                    if (bajarTecladoAntesDeTocar()) { later(1500L); return }
                     trace("  toco @$mencionActual en los resultados para etiquetarla")
                     tap(fila)
                     storyTagged = true
