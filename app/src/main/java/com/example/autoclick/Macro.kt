@@ -3284,6 +3284,8 @@ object Macro {
                             !n.isEditable && r.exactCenterY() > h * 0.3f && (t == owner || t == "@$owner" || t.startsWith("$owner\n") || t.startsWith("$owner "))
                         }
                         if (sug == null) {
+                            // El teclado puede tapar la lista: se baja para que se vea quién hay que etiquetar
+                            if (tries % 2 == 1) { trace("  bajo el teclado para ver la lista"); s.esconderTeclado(true) }
                             // La lista de sugerencias puede tardar (red lenta): se espera hasta unos 18 s antes de rendirse
                             if (tries < 12) {
                                 tries++
@@ -3545,6 +3547,8 @@ object Macro {
                             (t == owner || t == "@$owner" || t.startsWith("$owner\n") || t.startsWith("$owner "))
                     }
                     if (fila == null) {
+                        // El teclado puede tapar los resultados: se baja para ver a quién hay que etiquetar
+                        if (tries == 1 || tries == 2 || tries == 4 || tries == 5) { trace("  bajo el teclado para ver los resultados"); s.esconderTeclado(true) }
                         if (tries == 3) {
                             // A veces la lista no sale si el nombre entra de golpe: se borra la última letra y se vuelve a poner
                             campoBusquedaMencion()?.let { f ->
