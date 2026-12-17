@@ -1685,6 +1685,12 @@ object Macro {
                     val todos = s.savedLinks()
                     // Los sorteos que ya terminaron (fecha de «Tiendas» anterior a hoy) se dejan de comentar; el último día sí
                     var all = if (!sen) todos else todos.filter { (diasSorteo((prefsC.getString("link$it", "") ?: "").trim()) ?: 0L) >= 0L }
+                    if (sen) {
+                        // Solo los enlaces marcados con ☑ se turnan (si hay alguno marcado y con enlace)
+                        val marcados = (prefsC.getString("s_alternar", "") ?: "").split(",").mapNotNull { it.trim().toIntOrNull() }.toSet()
+                        val soloEsos = all.filter { it in marcados }
+                        if (marcados.isNotEmpty() && soloEsos.isNotEmpty()) all = soloEsos
+                    }
                     if (sen && prefsC.getBoolean("s_orden_fecha", true)) {
                         // Primero los sorteos que acaban antes; los que no tienen fecha, al final
                         all = all.sortedBy { diasSorteo((prefsC.getString("link$it", "") ?: "").trim()) ?: Long.MAX_VALUE }

@@ -61,6 +61,7 @@ class SencillaActivity : Activity() {
     private lateinit var mencionesBox: EditText
     private lateinit var nMencionesSpin: Spinner
     private val botonesGuardar = ArrayList<TextView>()
+    private val botonesAlternar = ArrayList<TextView>()
     private val totalesEnlace = ArrayList<TextView>()
     private val totalesHandler = Handler(Looper.getMainLooper())
     private val totalesRun = object : Runnable {
@@ -357,6 +358,22 @@ class SencillaActivity : Activity() {
                 setOnClickListener { elegirEnlace(i) }
             }
             botonesElegir.add(elegir)
+            // ☑ Alternar: se marcan los enlaces que se turnan (uno y otro). Sin ninguno marcado, se turnan todos.
+            val alternarBtn = TextView(ctx).apply {
+                textSize = 24f
+                gravity = Gravity.CENTER
+                setPadding(dp(4), dp(4), dp(4), dp(4))
+                contentDescription = "Alternar el enlace ${i + 1} con los demás marcados"
+                text = if (i in alternarMarcados()) "☑️" else "⬜"
+                setOnClickListener {
+                    val m = alternarMarcados().toMutableSet()
+                    if (!m.add(i)) m.remove(i)
+                    prefs.edit().putString("s_alternar", m.sorted().joinToString(",")).apply()
+                    text = if (i in m) "☑️" else "⬜"
+                    toast(if (m.isEmpty()) "Ninguno marcado: se turnan todos los enlaces" else "Se turnan solo los enlaces: " + m.sorted().joinToString(", ") { (it + 1).toString() })
+                }
+            }
+            botonesAlternar.add(alternarBtn)
             val guardarBtn = TextView(ctx).apply {
                 textSize = 22f
                 gravity = Gravity.CENTER
@@ -379,6 +396,7 @@ class SencillaActivity : Activity() {
                 gravity = Gravity.CENTER_VERTICAL
                 addView(foto, LinearLayout.LayoutParams(dp(72), dp(72)))
                 addView(columna, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f).apply { leftMargin = dp(10) })
+                addView(alternarBtn, LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply { leftMargin = dp(2) })
                 addView(elegir, LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply { leftMargin = dp(4) })
                 addView(guardarBtn, LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply { leftMargin = dp(2) })
                 addView(tiendaBtn, LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply { leftMargin = dp(2) })
@@ -698,6 +716,10 @@ class SencillaActivity : Activity() {
             checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS) != android.content.pm.PackageManager.PERMISSION_GRANTED
         ) requestPermissions(arrayOf(android.Manifest.permission.POST_NOTIFICATIONS), 90)
     }
+
+    /** Índices de los enlaces marcados con ☑ para turnarse (vacío = todos). */
+    private fun alternarMarcados(): Set<Int> =
+        (prefs.getString("s_alternar", "") ?: "").split(",").mapNotNull { it.trim().toIntOrNull() }.toSet()
 
     /** Pone bajo cada enlace cuántos comentarios y menciones lleva en total (todas las cuentas). */
     private fun refrescarTotales() {
