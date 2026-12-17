@@ -857,8 +857,12 @@ object Macro {
             val guardado = (prefs.getString("autor_$key", "") ?: "").split(",").filter { it.isNotEmpty() }
             val vistos = autoresPublicacion()
             if (vistos.isEmpty()) return false // no se ve el nombre (comentarios abiertos…): no se puede saber
+            // Solo se mira en la pantalla de UNA publicación (título «Publicaciones»): en el inicio o el feed salen otras cuentas y no significa nada
+            val (_, hh) = s.screenSize()
+            val vistaPub = findIg { t, r, n -> !n.isEditable && r.centerY() < hh * 0.2f && (t == "publicaciones" || t == "publicación" || t == "posts" || t == "post") } != null
+            if (!vistaPub) return false
             if (guardado.isEmpty()) {
-                if (aprenderAutor) {
+                if (aprenderAutor && vistos.size == 1) {
                     prefs.edit().putString("autor_$key", vistos.joinToString(",")).apply()
                     trace("  📌 autor de la publicación: ${vistos.joinToString(", ")}")
                 }
@@ -868,7 +872,14 @@ object Macro {
             aprenderAutor = false
             if (vistos.any { it in guardado }) { autorMalSeguidos = 0; return false }
             autorMalSeguidos++
-            if (autorMalSeguidos > 3) { autorMalSeguidos = 0; return false }
+            if (autorMalSeguidos > 2) {
+                // Si se equivoca tantas veces, lo aprendido estaba mal: se olvida y se aprende de nuevo la próxima vez
+                autorMalSeguidos = 0
+                prefs.edit().remove("autor_$key").apply()
+                trace("  olvido el autor guardado de este enlace (me equivoqué): lo aprendo de nuevo")
+                aprenderAutor = true
+                return false
+            }
             trace("  ⚠ no estoy en la publicación del enlace (veo ${vistos.joinToString(", ")}, esperaba ${guardado.joinToString(", ")}): vuelvo a abrir el enlace")
             reabrir = true
             return true
