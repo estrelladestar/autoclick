@@ -931,6 +931,18 @@ object Macro {
         private fun cerrarVentanasTapadas(): Boolean {
             if (cierresSeguidos >= 12) { cierresSeguidos = 0; return false }
             val (_, h) = s.screenSize()
+            // El navegador pregunta «¿Permitir a esta página abrir Instagram?»: se pulsa «Aceptar» y se abre la app
+            if (windowRoots().any { textoEnVentana(it) { t -> t.contains("abrir instagram") || t.contains("open instagram") } }) {
+                val ok = findEnTodasLasVentanas { t, _, n ->
+                    !n.isEditable && t in setOf("aceptar", "permitir", "abrir", "ok", "allow", "open", "sí", "si", "yes")
+                }
+                if (ok != null) {
+                    cierresSeguidos++
+                    trace("  el navegador pregunta si abre Instagram: pulso «Aceptar»")
+                    s.tapAt(ok.exactCenterX(), ok.exactCenterY())
+                    return true
+                }
+            }
             val coleccion = findIg { t, _, _ -> t.contains("nueva colección") || t.contains("nombre de la colección") || t.contains("elige un nombre para la colección") } != null
             if (coleccion) {
                 cierresSeguidos++
