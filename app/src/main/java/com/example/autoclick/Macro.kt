@@ -510,6 +510,12 @@ object Macro {
             .lines().map { it.trim() }.filter { it.isNotEmpty() }
     } catch (e: Exception) { emptyList() }
 
+    /** Lista fija «Celebro» (1980 frases de celebración, Navidad y año nuevo), en assets/frases_celebro.txt. */
+    fun celebroPhrases(ctx: android.content.Context): List<String> = try {
+        ctx.assets.open("frases_celebro.txt").bufferedReader(Charsets.UTF_8).use { it.readText() }
+            .lines().map { it.trim() }.filter { it.isNotEmpty() }
+    } catch (e: Exception) { emptyList() }
+
     /** Lista fija «Hotpoint» (2000 frases sobre qué prenda o textil se lava más en fiestas), en assets/frases_hotpoint.txt. */
     fun hotpointPhrases(ctx: android.content.Context): List<String> = try {
         ctx.assets.open("frases_hotpoint.txt").bufferedReader(Charsets.UTF_8).use { it.readText() }

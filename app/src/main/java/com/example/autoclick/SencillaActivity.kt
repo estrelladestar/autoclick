@@ -312,8 +312,19 @@ class SencillaActivity : Activity() {
                 setHintTextColor(GRIS_CLARO)
                 setTextColor(TEXTO)
                 inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_URI
+                setSingleLine(true)
+                imeOptions = android.view.inputmethod.EditorInfo.IME_ACTION_DONE
                 background = redondo(Color.parseColor("#FAFAFA"), 12, colorSec)
                 setPadding(dp(12), dp(10), dp(12), dp(10))
+                setOnEditorActionListener { v, _, _ -> cerrarTeclado(v); true }
+                // Al pegar un enlace entero se baja el teclado solo, así la pantalla no se queda subida
+                addTextChangedListener(object : TextWatcher {
+                    override fun beforeTextChanged(t: CharSequence?, st: Int, c: Int, af: Int) {}
+                    override fun onTextChanged(t: CharSequence?, st: Int, before: Int, count: Int) {
+                        if (count >= 15 && t?.trim()?.startsWith("http") == true) post { cerrarTeclado(this@apply) }
+                    }
+                    override fun afterTextChanged(t: Editable?) {}
+                })
             }
             linkBoxes.add(campo)
             // 📝 Nota corta de ese enlace (máximo 20 letras); se guarda sola al escribir
@@ -514,7 +525,7 @@ class SencillaActivity : Activity() {
 
         seccionNueva("✨ 5. Frases", FUCSIA)
         frasesSpin = lista(
-            listOf("Lista fija (frases de Trono)", "Chris Botti", "Mis frases (escribo abajo)", "📌 Chris Botti fijo (4179 frases)", "🧺 Hotpoint lavadora (2000 frases)"),
+            listOf("Lista fija (frases de Trono)", "Chris Botti", "Mis frases (escribo abajo)", "📌 Chris Botti fijo (4179 frases)", "🧺 Hotpoint lavadora (2000 frases)", "📌 Celebro (1980 frases)"),
             prefs.getInt("s_frases_op", 0)
         )
         frasesTextoBox = caja(prefs.getString("s_frases_texto", "") ?: "", multi = true, pista = "Solo si eliges «Mis frases», una por línea")
@@ -673,8 +684,13 @@ class SencillaActivity : Activity() {
             gravity = Gravity.CENTER
         }, lpRaiz())
 
+        // Hueco al final: aunque el teclado esté abierto, la pantalla siempre puede bajar
+        root.addView(View(ctx), LinearLayout.LayoutParams(1, dp(320)))
         setContentView(ScrollView(ctx).also { scrollRef = it }.apply {
             background = degradado(FONDO_ARRIBA, FONDO_ABAJO, 0)
+            isFocusable = true
+            isFocusableInTouchMode = true
+            descendantFocusability = ViewGroup.FOCUS_BEFORE_DESCENDANTS
             addView(root)
         })
     }
@@ -790,6 +806,15 @@ class SencillaActivity : Activity() {
         }
 
     /** Llama a «accion» cada vez que cambia lo escrito en un cuadro. */
+    private fun cerrarTeclado(v: View) {
+        try {
+            (getSystemService(INPUT_METHOD_SERVICE) as android.view.inputmethod.InputMethodManager)
+                .hideSoftInputFromWindow(v.windowToken, 0)
+            // El foco pasa a la propia pantalla (no a otro cuadro): así no vuelve a subir sola hasta el enlace
+            scrollRef?.requestFocus() ?: v.clearFocus()
+        } catch (e: Exception) {}
+    }
+
     private fun alEscribir(campo: EditText, accion: () -> Unit) {
         campo.addTextChangedListener(object : TextWatcher {
             override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {}
@@ -821,6 +846,7 @@ class SencillaActivity : Activity() {
             2 -> frasesTextoBox.text.toString().lines().count { it.trim().isNotEmpty() }
             3 -> Macro.chrisBotti1000Phrases(this).size
             4 -> Macro.hotpointPhrases(this).size
+            5 -> Macro.celebroPhrases(this).size
             else -> Macro.fixedPhrases(this).size
         }
         botonListas.text = if (listasRecogidas) "🔽 Ver las listas de menciones y frases" else "🔼 Recoger las listas de menciones y frases"
@@ -829,7 +855,7 @@ class SencillaActivity : Activity() {
         // El cuadro de «Mis frases» solo hace falta si se eligen tus frases
         frasesTextoBox.visibility = if (listasRecogidas || frasesSpin.selectedItemPosition != 2) View.GONE else View.VISIBLE
         resumenMenciones.text = "📋 $nMen menciones guardadas" + if (listasRecogidas) " (recogidas: pulsa «Ver las listas» arriba)" else ""
-        resumenFrases.text = "📋 $nFr frases en la lista elegida" + if (frasesSpin.selectedItemPosition == 3) " · 📌 fijas" else ""
+        resumenFrases.text = "📋 $nFr frases en la lista elegida" + if (frasesSpin.selectedItemPosition >= 3) " · 📌 fijas" else ""
     }
 
     // ---- Menciones guardadas por publicación (botón 💾) ----
@@ -1012,6 +1038,7 @@ class SencillaActivity : Activity() {
             2 -> frasesTextoBox.text.toString()
             3 -> Macro.chrisBotti1000Phrases(this).joinToString("\n")
             4 -> Macro.hotpointPhrases(this).joinToString("\n")
+            5 -> Macro.celebroPhrases(this).joinToString("\n")
             else -> Macro.fixedPhrases(this).joinToString("\n")
         }
         prefs.edit()
