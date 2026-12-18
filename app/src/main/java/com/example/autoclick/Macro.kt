@@ -1170,9 +1170,25 @@ object Macro {
             recoveries++
             val switchOps = setOf("irperfil", "abrirlista", "tocarcuenta", "perfil", "dobleperfil")
             val inSwitch = cmds.getOrNull(i)?.op in switchOps
-            trace("⟲ NO ENCUENTRO $what: vuelvo a Instagram y lo intento de nuevo (vez $recoveries)")
-            toast(s, if (inSwitch) "No encuentro $what: vuelvo a Instagram y repito el cambio de cuenta"
+            // Estaba comentando: se vuelve a abrir ESA publicación y se repite el paso (sin ir al inicio ni empezar la vuelta)
+            val commentOps = setOf("imagen", "campo", "escribir", "seguir", "megusta", "guardar", "repost")
+            val enComentario = BuildConfig.FLAVOR.startsWith("sencilla") && !inSwitch && cmds.getOrNull(i)?.op in commentOps &&
+                s.lastUrl.isNotEmpty() && recoveries <= 3
+            trace("⟲ NO ENCUENTRO $what: " + (if (enComentario) "vuelvo a abrir la publicación y repito el paso" else "vuelvo a Instagram y lo intento de nuevo") + " (vez $recoveries)")
+            toast(s, if (enComentario) "No encuentro $what: vuelvo a abrir la publicación" else if (inSwitch) "No encuentro $what: vuelvo a Instagram y repito el cambio de cuenta"
                      else "No encuentro $what: vuelvo a Instagram y empiezo la vuelta de nuevo")
+            if (enComentario) {
+                tries = 0
+                swipes = null
+                feedPhase = 0
+                waitEnd = 0L
+                sharePhase = 0
+                visPhase = 0
+                tracedAt = -1
+                s.openUrl(s.lastUrl)
+                later(4000L)
+                return
+            }
             tries = 0
             swipes = null
             feedPhase = 0
