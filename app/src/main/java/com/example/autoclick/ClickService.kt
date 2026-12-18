@@ -379,7 +379,27 @@ class ClickService : AccessibilityService() {
     /** Duración al azar entre a y b milisegundos. */
     private fun rndMs(a: Long, b: Long): Long = a + (rnd.nextDouble() * (b - a)).toLong()
 
+    /**
+     * ¿El punto cae dentro del teclado (o de su panel: GIF, emojis, stickers…)? Un toque ahí abre el panel y se sale de la publicación.
+     */
+    private fun tocaTeclado(x: Float, y: Float): Boolean = try {
+        windows.any { w ->
+            if (w.type != android.view.accessibility.AccessibilityWindowInfo.TYPE_INPUT_METHOD) false
+            else {
+                val r = android.graphics.Rect()
+                w.getBoundsInScreen(r)
+                r.width() > 0 && r.height() > 0 && r.contains(x.toInt(), y.toInt())
+            }
+        }
+    } catch (e: Exception) { false }
+
     private fun send(g: GestureDescription, x: Float, y: Float) {
+        // En las Sencilla nunca se toca el teclado (ni su panel de GIF): se baja y el guion vuelve a mirar
+        if (BuildConfig.FLAVOR.startsWith("sencilla") && tocaTeclado(x, y)) {
+            Macro.trace("  el toque caería en el teclado (GIF, emojis…): no lo toco y bajo el teclado")
+            esconderTeclado(true)
+            return
+        }
         val v = overlayRoot
         val lp = overlayLp
         if (v != null && lp != null && v.width > 0) {
