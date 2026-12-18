@@ -472,7 +472,11 @@ class SencillaActivity : Activity() {
         setContentView(ScrollView(ctx).apply {
             background = degradado(FONDO_ARRIBA, FONDO_ABAJO, 0)
             isFillViewport = true
+            isFocusable = true
+            isFocusableInTouchMode = true
+            descendantFocusability = ViewGroup.FOCUS_BEFORE_DESCENDANTS
             addView(root)
+            pantalla = this
         })
     }
 
@@ -554,11 +558,14 @@ class SencillaActivity : Activity() {
         }
 
     /** Baja el teclado y quita el foco del cuadro (así la pantalla vuelve a poder bajar y subir). */
+    private var pantalla: ScrollView? = null
+
     private fun cerrarTeclado(v: View) {
         try {
             (getSystemService(INPUT_METHOD_SERVICE) as android.view.inputmethod.InputMethodManager)
                 .hideSoftInputFromWindow(v.windowToken, 0)
-            v.clearFocus()
+            // El foco pasa a la propia pantalla (no a otro cuadro): así no vuelve a subir sola hasta el enlace
+            pantalla?.requestFocus() ?: v.clearFocus()
         } catch (e: Exception) {}
     }
 
