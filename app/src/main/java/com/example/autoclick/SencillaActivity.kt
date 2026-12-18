@@ -686,7 +686,7 @@ class SencillaActivity : Activity() {
 
         // Hueco al final: aunque el teclado esté abierto, la pantalla siempre puede bajar
         root.addView(View(ctx), LinearLayout.LayoutParams(1, dp(320)))
-        setContentView(ScrollView(ctx).also { scrollRef = it }.apply {
+        setContentView(QuietScroll(ctx).also { scrollRef = it }.apply {
             background = degradado(FONDO_ARRIBA, FONDO_ABAJO, 0)
             isFocusable = true
             isFocusableInTouchMode = true
@@ -747,10 +747,12 @@ class SencillaActivity : Activity() {
             val url = campo.text.toString().trim()
             val p = if (url.isEmpty()) null else pubs.optJSONObject(idPublicacion(url) ?: url.substringAfter("://").trimEnd('/'))
             if (p == null) {
-                t.visibility = View.GONE
+                if (t.visibility != View.GONE) t.visibility = View.GONE
             } else {
-                t.text = "💬 ${p.optInt("total", 0)} comentarios · 🏷️ ${p.optInt("menciones", 0)} menciones en total"
-                t.visibility = View.VISIBLE
+                val txt = "💬 ${p.optInt("total", 0)} comentarios · 🏷️ ${p.optInt("menciones", 0)} menciones en total"
+                // Solo se toca si ha cambiado: así la pantalla no se recoloca cada 3 segundos
+                if (t.text.toString() != txt) t.text = txt
+                if (t.visibility != View.VISIBLE) t.visibility = View.VISIBLE
             }
         }
     }
@@ -1645,5 +1647,24 @@ class SencillaActivity : Activity() {
             }
             .setNegativeButton("Cerrar", null)
             .show()
+    }
+}
+
+/**
+ * Pantalla con scroll que NO se recoloca sola mientras la mueves con el dedo:
+ * así, al ir bajando, no vuelve arriba hasta el cuadro donde estaba el cursor.
+ */
+class QuietScroll(ctx: android.content.Context) : ScrollView(ctx) {
+    private var ultimoArrastre = 0L
+
+    override fun dispatchTouchEvent(ev: android.view.MotionEvent): Boolean {
+        if (ev.actionMasked == android.view.MotionEvent.ACTION_MOVE) ultimoArrastre = android.os.SystemClock.uptimeMillis()
+        return super.dispatchTouchEvent(ev)
+    }
+
+    override fun requestChildRectangleOnScreen(child: View, rectangle: android.graphics.Rect, immediate: Boolean): Boolean {
+        // Si estás moviendo la pantalla (o acaba de pasar), no la lleves de vuelta al cuadro con el cursor
+        if (android.os.SystemClock.uptimeMillis() - ultimoArrastre < 1500L) return false
+        return super.requestChildRectangleOnScreen(child, rectangle, immediate)
     }
 }
