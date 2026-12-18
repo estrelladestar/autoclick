@@ -707,13 +707,39 @@ object Macro {
 
         // ---- Teclado: si está delante, la lista de a quién etiquetar queda tapada y el toque cae en el teclado ----
         private var bajadasTeclado = 0
+        // En algunos móviles bajar el teclado cierra la búsqueda de menciones de la historia: entonces ya no se baja
+        private var noBajarTeclado = false
+        private var reaperturasBusqueda = 0
+
+        /** Pulsa la fila de la cuenta en la lista de menciones aunque el teclado la tape (pulsa el elemento, no la pantalla). */
+        private fun pulsarFilaMencion(owner: String): Boolean {
+            for (root in windowRoots()) {
+                if (root.packageName?.toString() != INSTAGRAM) continue
+                var hit: AccessibilityNodeInfo? = null
+                fun walk(n: AccessibilityNodeInfo?, d: Int) {
+                    if (n == null || d > 45 || hit != null) return
+                    val t = (n.text?.toString() ?: n.contentDescription?.toString() ?: "").trim().lowercase()
+                    if (!n.isEditable && t.isNotEmpty() && (t == owner || t == "@$owner" || t.startsWith("$owner\n") || t.startsWith("$owner "))) { hit = n; return }
+                    for (k in 0 until n.childCount) walk(n.getChild(k), d + 1)
+                }
+                walk(root, 0)
+                var x = hit
+                var up = 0
+                while (x != null && up < 6) {
+                    if (x.isClickable && x.performAction(AccessibilityNodeInfo.ACTION_CLICK)) return true
+                    x = x.parent
+                    up++
+                }
+            }
+            return false
+        }
         private fun tecladoVisible(): Boolean = try {
             s.windows.any { it.type == android.view.accessibility.AccessibilityWindowInfo.TYPE_INPUT_METHOD }
         } catch (e: Exception) { false }
 
         /** true si ha bajado el teclado y hay que volver a mirar la lista antes de tocar. */
         private fun bajarTecladoAntesDeTocar(): Boolean {
-            if (bajadasTeclado < 3 && tecladoVisible()) {
+            if (!noBajarTeclado && bajadasTeclado < 3 && tecladoVisible()) {
                 bajadasTeclado++
                 trace("  el teclado está delante de la lista: lo bajo antes de tocar")
                 s.esconderTeclado(true)
@@ -3038,6 +3064,8 @@ object Macro {
         }
 
         private fun markStoryDone() {
+            noBajarTeclado = false
+            reaperturasBusqueda = 0
             val p = s.getSharedPreferences("cfg", android.content.Context.MODE_PRIVATE)
             val old = (p.getString("historias_hechas", "") ?: "").lines().filter { it.isNotBlank() }
             p.edit().putString("historias_hechas", (old + storyKey()).distinct().takeLast(500).joinToString("\n")).apply()
@@ -3048,6 +3076,8 @@ object Macro {
             trace("  ⚠ no he podido subir la historia: $why. Salgo sin subirla y sigo con la publicación. En pantalla: ${describirPantalla()}")
             sharePhase = 0
             visPhase = 0
+            noBajarTeclado = false
+            reaperturasBusqueda = 0
             s.performGlobalAction(android.accessibilityservice.AccessibilityService.GLOBAL_ACTION_BACK)
             main.postDelayed({
                 // Instagram pregunta «¿seguir con la publicación o descartar?»: se descarta (la historia no se sube)
@@ -3600,8 +3630,29 @@ object Macro {
                             (t == owner || t == "@$owner" || t.startsWith("$owner\n") || t.startsWith("$owner "))
                     }
                     if (fila == null) {
+                        // El teclado puede tapar la fila: se pulsa el elemento directamente, sin tocar la pantalla
+                        if (tries >= 1 && pulsarFilaMencion(owner)) {
+                            trace("  toco @$mencionActual en los resultados (aunque el teclado la tape)")
+                            storyTagged = true
+                            cierresBusqueda = 0
+                            sharePhase = 10
+                            tries = 0
+                            later(1500L)
+                            return
+                        }
+                        // Si bajar el teclado cerró la búsqueda, se vuelve a abrir y ya no se baja el teclado
+                        if (tries >= 1 && campoBusquedaMencion() == null && reaperturasBusqueda < 3) {
+                            reaperturasBusqueda++
+                            noBajarTeclado = true
+                            s.esconderTeclado(false)
+                            trace("  la búsqueda de menciones se ha cerrado: la abro otra vez sin bajar el teclado ($reaperturasBusqueda)")
+                            sharePhase = 7
+                            tries = 0
+                            later(1200L)
+                            return
+                        }
                         // El teclado puede tapar los resultados: se baja para ver a quién hay que etiquetar
-                        if (tries == 1 || tries == 2 || tries == 4 || tries == 5) { trace("  bajo el teclado para ver los resultados"); s.esconderTeclado(true) }
+                        if (!noBajarTeclado && (tries == 1 || tries == 2 || tries == 4 || tries == 5)) { trace("  bajo el teclado para ver los resultados"); s.esconderTeclado(true) }
                         if (tries == 3) {
                             // A veces la lista no sale si el nombre entra de golpe: se borra la última letra y se vuelve a poner
                             campoBusquedaMencion()?.let { f ->
