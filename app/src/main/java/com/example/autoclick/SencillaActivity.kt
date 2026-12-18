@@ -1659,7 +1659,24 @@ class QuietScroll(ctx: android.content.Context) : ScrollView(ctx) {
 
     override fun dispatchTouchEvent(ev: android.view.MotionEvent): Boolean {
         if (ev.actionMasked == android.view.MotionEvent.ACTION_MOVE) ultimoArrastre = android.os.SystemClock.uptimeMillis()
+        if (ev.actionMasked == android.view.MotionEvent.ACTION_DOWN) soltarCuadroSiTocasOtraCosa(ev)
         return super.dispatchTouchEvent(ev)
+    }
+
+    /**
+     * Si tocas algo que no es el cuadro donde estaba el cursor (una lista, una casilla, el botón de empezar…),
+     * se suelta ese cuadro y se baja el teclado. Si no, al cerrarse la lista la pantalla volvía arriba a ese cuadro.
+     */
+    private fun soltarCuadroSiTocasOtraCosa(ev: android.view.MotionEvent) {
+        val f = findFocus()
+        if (f !is android.widget.EditText) return
+        val r = android.graphics.Rect()
+        if (f.getGlobalVisibleRect(r) && r.contains(ev.rawX.toInt(), ev.rawY.toInt())) return
+        try {
+            (context.getSystemService(android.content.Context.INPUT_METHOD_SERVICE) as android.view.inputmethod.InputMethodManager)
+                .hideSoftInputFromWindow(f.windowToken, 0)
+        } catch (e: Exception) {}
+        requestFocus()
     }
 
     override fun requestChildRectangleOnScreen(child: View, rectangle: android.graphics.Rect, immediate: Boolean): Boolean {
