@@ -883,9 +883,15 @@ object Macro {
             }
             if (dentro) { perdidoSeguidos = 0; return false }
             perdidoSeguidos++
-            if (perdidoSeguidos > 6) { perdidoSeguidos = 0; return false }
-            if (!fuera && perdidoSeguidos <= 2) {
-                trace("  ↩ no estoy en la publicación: pulso Atrás ($perdidoSeguidos). En pantalla: ${describirPantalla()}")
+            if (perdidoSeguidos > 8) { perdidoSeguidos = 0; return false }
+            // Un momento sin ver la caja (la pantalla se está moviendo) no es estar perdido: se mira varias veces antes de tocar nada
+            if (perdidoSeguidos <= 3) {
+                if (perdidoSeguidos == 1) trace("  no veo la publicación un momento: miro otra vez antes de hacer nada")
+                return true
+            }
+            // Solo UN «Atrás» (dos seguidos sacaban de Instagram y se iba al inicio); si sigue fuera, se vuelve a abrir el enlace
+            if (!fuera && perdidoSeguidos == 4) {
+                trace("  ↩ no estoy en la publicación: pulso Atrás una vez. En pantalla: ${describirPantalla()}")
                 s.performGlobalAction(android.accessibilityservice.AccessibilityService.GLOBAL_ACTION_BACK)
                 return true
             }
@@ -1270,7 +1276,7 @@ object Macro {
                 tracedAt = here
                 trace("paso ${i + 1}/${cmds.size} (vuelta ${loop + 1}): ${c.op} ${if (c.arg == NEXT_ACCOUNT) "siguiente" else c.arg}".trimEnd())
             }
-            exigirCajaComentario = BuildConfig.FLAVOR.startsWith("sencilla") && (c.op == "campo" || c.op == "escribir")
+            exigirCajaComentario = BuildConfig.FLAVOR.startsWith("sencilla") && (c.op == "campo" || c.op == "escribir" || c.op == "imagen")
             when (c.op) {
                 "esperar" -> {
                     val now = System.currentTimeMillis()
@@ -1802,6 +1808,12 @@ object Macro {
             // «imagen 1 opcional»: si no aparece, se salta y el guion sigue (p. ej. la caja ya está abierta)
             val optional = c.arg.contains("opcional")
             val n = c.arg.trim().split(" ")[0].toIntOrNull() ?: 1
+            // «imagen 1 opcional» (abrir comentarios): si la caja de comentarios ya está abierta no se toca nada, para no salirse sin querer
+            if (optional && n == 1 && BuildConfig.FLAVOR.startsWith("sencilla") && findField() != null) {
+                trace("  la caja de comentarios ya está abierta: sigo")
+                advance(c.extra())
+                return
+            }
             val myTry = stepGen
             s.locateSavedImage(n) { pos0, missing ->
                 if (myTry != stepGen || id != token || !running) return@locateSavedImage
