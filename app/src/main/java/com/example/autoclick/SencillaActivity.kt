@@ -277,8 +277,19 @@ class SencillaActivity : Activity() {
                 setHintTextColor(GRIS_CLARO)
                 setTextColor(TEXTO)
                 inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_URI
+                setSingleLine(true)
+                imeOptions = android.view.inputmethod.EditorInfo.IME_ACTION_DONE
                 background = redondo(Color.parseColor("#FAFAFA"), 12, colorSec)
                 setPadding(dp(12), dp(10), dp(12), dp(10))
+                setOnEditorActionListener { v, _, _ -> cerrarTeclado(v); true }
+                // Al pegar un enlace entero se baja el teclado solo, así la pantalla no se queda subida
+                addTextChangedListener(object : TextWatcher {
+                    override fun beforeTextChanged(t: CharSequence?, st: Int, c: Int, af: Int) {}
+                    override fun onTextChanged(t: CharSequence?, st: Int, before: Int, count: Int) {
+                        if (count >= 15 && t?.trim()?.startsWith("http") == true) post { cerrarTeclado(this@apply) }
+                    }
+                    override fun afterTextChanged(t: Editable?) {}
+                })
             }
             linkBoxes.add(campo)
             val elegir = TextView(ctx).apply {
@@ -456,8 +467,11 @@ class SencillaActivity : Activity() {
             gravity = Gravity.CENTER
         }, lpRaiz())
 
+        // Hueco al final: aunque el teclado esté abierto, la pantalla siempre puede bajar
+        root.addView(View(ctx), LinearLayout.LayoutParams(1, dp(320)))
         setContentView(ScrollView(ctx).apply {
             background = degradado(FONDO_ARRIBA, FONDO_ABAJO, 0)
+            isFillViewport = true
             addView(root)
         })
     }
@@ -538,6 +552,15 @@ class SencillaActivity : Activity() {
             topMargin = dp(arriba)
             bottomMargin = dp(abajo)
         }
+
+    /** Baja el teclado y quita el foco del cuadro (así la pantalla vuelve a poder bajar y subir). */
+    private fun cerrarTeclado(v: View) {
+        try {
+            (getSystemService(INPUT_METHOD_SERVICE) as android.view.inputmethod.InputMethodManager)
+                .hideSoftInputFromWindow(v.windowToken, 0)
+            v.clearFocus()
+        } catch (e: Exception) {}
+    }
 
     /** Llama a «accion» cada vez que cambia lo escrito en un cuadro. */
     private fun alEscribir(campo: EditText, accion: () -> Unit) {
