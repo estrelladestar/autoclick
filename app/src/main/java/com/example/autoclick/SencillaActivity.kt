@@ -343,7 +343,7 @@ class SencillaActivity : Activity() {
 
         seccionNueva("✨ 5. Frases", FUCSIA)
         frasesSpin = lista(
-            listOf("Lista fija (frases de Trono)", "Chris Botti", "Mis frases (escribo abajo)", "📌 Chris Botti fijo (4179 frases)"),
+            listOf("Lista fija (frases de Trono)", "Chris Botti", "Mis frases (escribo abajo)", "📌 Chris Botti fijo (4179 frases)", "📌 Celebro (240 frases)"),
             prefs.getInt("s_frases_op", 0)
         )
         frasesTextoBox = caja(prefs.getString("s_frases_texto", "") ?: "", multi = true, pista = "Solo si eliges «Mis frases», una por línea")
@@ -570,6 +570,7 @@ class SencillaActivity : Activity() {
             1 -> Macro.chrisBottiPhrases(this).size
             2 -> frasesTextoBox.text.toString().lines().count { it.trim().isNotEmpty() }
             3 -> Macro.chrisBotti1000Phrases(this).size
+            4 -> Macro.celebroPhrases(this).size
             else -> Macro.fixedPhrases(this).size
         }
         botonListas.text = if (listasRecogidas) "🔽 Ver las listas de menciones y frases" else "🔼 Recoger las listas de menciones y frases"
@@ -578,7 +579,7 @@ class SencillaActivity : Activity() {
         // El cuadro de «Mis frases» solo hace falta si se eligen tus frases
         frasesTextoBox.visibility = if (listasRecogidas || frasesSpin.selectedItemPosition != 2) View.GONE else View.VISIBLE
         resumenMenciones.text = "📋 $nMen menciones guardadas" + if (listasRecogidas) " (recogidas: pulsa «Ver las listas» arriba)" else ""
-        resumenFrases.text = "📋 $nFr frases en la lista elegida" + if (frasesSpin.selectedItemPosition == 3) " · 📌 fijas" else ""
+        resumenFrases.text = "📋 $nFr frases en la lista elegida" + if (frasesSpin.selectedItemPosition >= 3) " · 📌 fijas" else ""
     }
 
     // ---- Menciones guardadas por publicación (botón 💾) ----
@@ -760,6 +761,7 @@ class SencillaActivity : Activity() {
             1 -> Macro.chrisBottiPhrases(this).joinToString("\n")
             2 -> frasesTextoBox.text.toString()
             3 -> Macro.chrisBotti1000Phrases(this).joinToString("\n")
+            4 -> Macro.celebroPhrases(this).joinToString("\n")
             else -> Macro.fixedPhrases(this).joinToString("\n")
         }
         prefs.edit()
