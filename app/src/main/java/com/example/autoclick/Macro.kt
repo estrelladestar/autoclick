@@ -401,7 +401,7 @@ object Macro {
             .lines().map { it.trim() }.filter { it.isNotEmpty() }
     } catch (e: Exception) { emptyList() }
 
-    /** Lista fija «Celebro» (980 frases de celebración, Navidad y año nuevo), en assets/frases_celebro.txt. */
+    /** Lista fija «Celebro» (1980 frases de celebración, Navidad y año nuevo), en assets/frases_celebro.txt. */
     fun celebroPhrases(ctx: android.content.Context): List<String> = try {
         ctx.assets.open("frases_celebro.txt").bufferedReader(Charsets.UTF_8).use { it.readText() }
             .lines().map { it.trim() }.filter { it.isNotEmpty() }
