@@ -717,10 +717,12 @@ object Macro {
                 bajadasTeclado++
                 trace("  el teclado está delante de la lista: lo bajo antes de tocar")
                 s.esconderTeclado(true)
-                s.performGlobalAction(android.accessibilityservice.AccessibilityService.GLOBAL_ACTION_BACK)
+                // Solo la primera vez se usa «Atrás»: una segunda vez sacaba del editor y salía «¿Descartar foto?»
+                if (bajadasTeclado == 1) s.performGlobalAction(android.accessibilityservice.AccessibilityService.GLOBAL_ACTION_BACK)
                 return true
             }
             bajadasTeclado = 0
+            s.esconderTeclado(false)
             return false
         }
 
