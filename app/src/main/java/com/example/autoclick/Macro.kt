@@ -1550,7 +1550,10 @@ object Macro {
         private fun accountColumn(items: List<Pair<String, Rect>>): List<Pair<String, Rect>>? {
             val (w, h) = s.screenSize()
             val userRx = Regex("^@?[A-Za-z0-9._]{2,30}$")
-            val skip = setOf("instagram", "meta", "facebook", "threads", "home", "inicio")
+            // Palabras de botones y pantallas de Instagram que no son cuentas (la bandeja de mensajes se confundía con la lista de cuentas)
+            val skip = setOf("instagram", "meta", "facebook", "threads", "home", "inicio", "responder", "mensajes", "mensaje", "chats",
+                "solicitudes", "notas", "buscar", "enviar", "seguir", "siguiendo", "perfil", "reply", "messages", "message", "requests",
+                "notes", "search", "send", "follow", "following", "profile", "principal", "general", "mensajeria", "cerrar", "volver")
             val names = items
                 .map { Pair(it.first.trim().removePrefix("@"), it.second) }
                 .filter { userRx.matches(it.first) && it.first.any { ch -> ch.isLetter() } && it.first.lowercase() !in skip }
@@ -1648,14 +1651,19 @@ object Macro {
 
         /** ¿Está abierta la lista de cuentas? Primero por accesibilidad; si no, leyendo la pantalla. */
         private fun checkListOpen(done: (Boolean) -> Unit) {
+            // Si se sabe qué cuentas son las tuyas, la lista solo vale si sale alguna de ellas
+            val mias = accounts.map { it.lowercase().removePrefix("@") }.filter { it.isNotEmpty() }.toSet()
+            fun valida(l: List<String>) = mias.isEmpty() || l.any { it.lowercase().removePrefix("@").trimEnd('.', '…') in mias ||
+                mias.any { m -> m.startsWith(it.lowercase().removePrefix("@").trimEnd('.', '…')) && it.length >= 4 } }
             val list = accountListNames()
-            if (list != null) {
+            if (list != null && valida(list.map { it.first })) {
                 trace("  lista (accesibilidad): " + list.joinToString(", ") { it.first })
                 done(true)
                 return
             }
             s.readScreen { lines ->
-                val col = if (lines != null) accountColumn(lines) else null
+                val col0 = if (lines != null) accountColumn(lines) else null
+                val col = if (col0 != null && valida(col0.map { it.first })) col0 else null
                 trace("  leo en pantalla: " + (lines?.take(16)?.joinToString(" | ") { it.first } ?: "no puedo leer la pantalla"))
                 if (col != null) trace("  lista (leída de la pantalla): " + col.joinToString(", ") { it.first })
                 done(col != null)
