@@ -616,7 +616,7 @@ class SencillaActivity : Activity() {
         cambioSegMaxBox = caja(prefs.getInt("s_cambio_seg_max", 15).toString(), numero = true)
         seccion.addView(LinearLayout(ctx).apply {
             orientation = LinearLayout.HORIZONTAL
-            listOf(Pair(5, 15), Pair(8, 15), Pair(10, 20), Pair(15, 30)).forEach { (d, h) ->
+            listOf(Pair(5, 15), Pair(15, 30), Pair(30, 50), Pair(50, 60)).forEach { (d, h) ->
                 addView(Button(ctx).apply {
                     isAllCaps = false
                     text = "$d-$h"
