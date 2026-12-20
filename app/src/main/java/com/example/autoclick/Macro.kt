@@ -678,6 +678,7 @@ object Macro {
         } != null
 
         private var esperasSinConexion = 0
+        private var fueraDeInstagram = 0
 
         private fun retry(what: String) {
             if (instagramSinConexion()) {
@@ -692,6 +693,23 @@ object Macro {
                 return
             }
             esperasSinConexion = 0
+            // Si Instagram ya no está en pantalla (el móvil volvió al escritorio o lo cerró), no se gastan 25 reintentos:
+            // a la segunda vez seguida se vuelve a abrir el enlace de la publicación (o Instagram) y se sigue en este paso
+            if (windowRoots().none { it.packageName?.toString() == INSTAGRAM }) {
+                fueraDeInstagram++
+                if (fueraDeInstagram >= 2) {
+                    fueraDeInstagram = 0
+                    tries = 0
+                    val url = s.lastUrl
+                    trace("  ⚠ Instagram no está en pantalla (se ha quedado en el escritorio): " + (if (url.isNotEmpty()) "vuelvo a abrir el enlace" else "abro Instagram"))
+                    toast(s, "Instagram no estaba abierto: lo vuelvo a abrir")
+                    if (url.isNotEmpty()) s.openUrl(url) else launchInstagramFresh()
+                    later(6000L)
+                    return
+                }
+            } else {
+                fueraDeInstagram = 0
+            }
             trace("  reintento ${tries + 1}/$MAX_TRIES: no encuentro $what")
             if (hojaDeOpcionesAbierta()) {
                 // Una hoja de opciones (Guardar, Reproducción, Denunciar…) tapa la publicación: se cierra con Atrás
