@@ -81,6 +81,7 @@ class SencillaActivity : Activity() {
     private lateinit var rapidoBox: CheckBox
     private lateinit var cambioBox: CheckBox
     private lateinit var cambioNBox: EditText
+    private lateinit var cambioSegBox: EditText
     private lateinit var superBox: CheckBox
     private lateinit var rapidoHistBox: CheckBox
     private lateinit var horarioBox: CheckBox
@@ -607,6 +608,18 @@ class SencillaActivity : Activity() {
                 }, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f).apply { leftMargin = dp(3); rightMargin = dp(3) })
             }
         }, lpRaiz(arriba = 6))
+        texto("Cada cuántos segundos escribe un comentario (de 3 a 120; menos segundos = más rápido, pero más riesgo de que Instagram bloquee):")
+        cambioSegBox = caja(prefs.getInt("s_cambio_seg", 15).toString(), numero = true)
+        seccion.addView(LinearLayout(ctx).apply {
+            orientation = LinearLayout.HORIZONTAL
+            listOf(5, 8, 10, 15, 20, 30).forEach { n ->
+                addView(Button(ctx).apply {
+                    isAllCaps = false
+                    text = "$n s"
+                    setOnClickListener { cambioSegBox.setText(n.toString()) }
+                }, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f).apply { leftMargin = dp(3); rightMargin = dp(3) })
+            }
+        }, lpRaiz(arriba = 6))
 
         seccionNueva("⏰ Horario, reanudar y orden", VERDE_AZULADO)
         horarioBox = marca("⏰ Funcionar solo entre estas horas (fuera de ellas espera y sigue sola)", prefs.getBoolean("s_horario_on", false))
@@ -1078,6 +1091,7 @@ class SencillaActivity : Activity() {
             .putBoolean("s_rapido", rapidoBox.isChecked)
             .putBoolean("s_cambio", cambioBox.isChecked)
             .putInt("s_cambio_n", cambioNBox.text.toString().toIntOrNull()?.coerceIn(1, 50) ?: 1)
+            .putInt("s_cambio_seg", cambioSegBox.text.toString().toIntOrNull()?.coerceIn(3, 120) ?: 15)
             .putBoolean("s_super", superBox.isChecked)
             .putBoolean("s_horario_on", horarioBox.isChecked)
             .putInt("s_horario_desde", horarioDesdeBox.text.toString().toIntOrNull()?.coerceIn(0, 23) ?: 8)
@@ -1106,7 +1120,8 @@ class SencillaActivity : Activity() {
         val superRapido = superBox.isChecked && !cambio
         val rapido = rapidoBox.isChecked || superRapido || cambio
         val seguidos = if (cambio) (cambioNBox.text.toString().toIntOrNull()?.coerceIn(1, 50) ?: 1) else (if (rapido) rapidoNBox else seguidosBox).text.toString().toIntOrNull()?.coerceIn(1, 50) ?: 10
-        val entre = if (superRapido) "0.5-1" else ENTRE_VALORES[entreSpin.selectedItemPosition]
+        val cambioSeg = cambioSegBox.text.toString().toIntOrNull()?.coerceIn(3, 120) ?: 15
+        val entre = if (cambio) "$cambioSeg" else if (superRapido) "0.5-1" else ENTRE_VALORES[entreSpin.selectedItemPosition]
         val hist = if (rapido) "" else HIST_VALORES[historiasSpin.selectedItemPosition]
         val cuentas = cuentasBox.text.toString().trim().split(Regex("[\\s,;]+")).map { it.removePrefix("@") }.filter { it.isNotEmpty() }
         val sb = StringBuilder()
@@ -1132,7 +1147,8 @@ class SencillaActivity : Activity() {
         }
         for (k in 1..seguidos) {
             // Entre un comentario y el siguiente, los segundos que hayas elegido
-            if (superRapido) sb.append("imagen 1 opcional | 0.3-0.6\n$linea\nesperar 0.3-0.6\nimagen 2 | ${if (k < seguidos) entre else "1-2"}\n")
+            if (cambio) sb.append("imagen 1 opcional | 0.5-1\n$linea\nesperar 1-2\nimagen 2 | ${if (k < seguidos) entre else "2-4"}\n")
+            else if (superRapido) sb.append("imagen 1 opcional | 0.3-0.6\n$linea\nesperar 0.3-0.6\nimagen 2 | ${if (k < seguidos) entre else "1-2"}\n")
             else sb.append("imagen 1 opcional | 1-2\n$linea\nesperar 2-4\nimagen 2 | ${if (k < seguidos) entre else "2-4"}\n")
         }
         if (hist.isNotEmpty()) sb.append("historias $hist min\n")
