@@ -80,6 +80,7 @@ class SencillaActivity : Activity() {
     private lateinit var seguidosBox: EditText
     private lateinit var rapidoBox: CheckBox
     private lateinit var cambioBox: CheckBox
+    private lateinit var cambioNBox: EditText
     private lateinit var superBox: CheckBox
     private lateinit var rapidoHistBox: CheckBox
     private lateinit var horarioBox: CheckBox
@@ -593,7 +594,19 @@ class SencillaActivity : Activity() {
 
         seccionNueva("🔁 Solo mencionar y cambiar de cuenta", ROJO)
         cambioBox = marca("🔁 En cada cuenta: mencionar, publicar y pasar enseguida a la siguiente cuenta (sin historia, seguir, me gusta ni repost)", prefs.getBoolean("s_cambio", false))
-        texto("Escribe un solo comentario con las menciones, lo publica, cambia de cuenta y vuelve a mencionar. Si lo marcas, vale más que el modo rápido y el súper rápido de arriba.")
+        texto("Escribe comentarios con las menciones, los publica, cambia de cuenta y vuelve a mencionar. Si lo marcas, vale más que el modo rápido y el súper rápido de arriba.")
+        texto("Cuántos comentarios en cada cuenta antes de cambiar (hasta 50):")
+        cambioNBox = caja(prefs.getInt("s_cambio_n", 1).toString(), numero = true)
+        seccion.addView(LinearLayout(ctx).apply {
+            orientation = LinearLayout.HORIZONTAL
+            listOf(1, 2, 3, 5, 10).forEach { n ->
+                addView(Button(ctx).apply {
+                    isAllCaps = false
+                    text = "$n"
+                    setOnClickListener { cambioNBox.setText(n.toString()) }
+                }, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f).apply { leftMargin = dp(3); rightMargin = dp(3) })
+            }
+        }, lpRaiz(arriba = 6))
 
         seccionNueva("⏰ Horario, reanudar y orden", VERDE_AZULADO)
         horarioBox = marca("⏰ Funcionar solo entre estas horas (fuera de ellas espera y sigue sola)", prefs.getBoolean("s_horario_on", false))
@@ -1064,6 +1077,7 @@ class SencillaActivity : Activity() {
             .putBoolean("s_subir_hist", subirHistoriaBox.isChecked)
             .putBoolean("s_rapido", rapidoBox.isChecked)
             .putBoolean("s_cambio", cambioBox.isChecked)
+            .putInt("s_cambio_n", cambioNBox.text.toString().toIntOrNull()?.coerceIn(1, 50) ?: 1)
             .putBoolean("s_super", superBox.isChecked)
             .putBoolean("s_horario_on", horarioBox.isChecked)
             .putInt("s_horario_desde", horarioDesdeBox.text.toString().toIntOrNull()?.coerceIn(0, 23) ?: 8)
@@ -1091,7 +1105,7 @@ class SencillaActivity : Activity() {
         val cambio = cambioBox.isChecked
         val superRapido = superBox.isChecked && !cambio
         val rapido = rapidoBox.isChecked || superRapido || cambio
-        val seguidos = if (cambio) 1 else (if (rapido) rapidoNBox else seguidosBox).text.toString().toIntOrNull()?.coerceIn(1, 50) ?: 10
+        val seguidos = if (cambio) (cambioNBox.text.toString().toIntOrNull()?.coerceIn(1, 50) ?: 1) else (if (rapido) rapidoNBox else seguidosBox).text.toString().toIntOrNull()?.coerceIn(1, 50) ?: 10
         val entre = if (superRapido) "0.5-1" else ENTRE_VALORES[entreSpin.selectedItemPosition]
         val hist = if (rapido) "" else HIST_VALORES[historiasSpin.selectedItemPosition]
         val cuentas = cuentasBox.text.toString().trim().split(Regex("[\\s,;]+")).map { it.removePrefix("@") }.filter { it.isNotEmpty() }
