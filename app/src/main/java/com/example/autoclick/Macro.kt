@@ -3483,7 +3483,7 @@ object Macro {
                         return
                     }
                     // Si ya está la pantalla «Compartir también en», la historia ya se ha publicado: lo sigue la fase 6 (pulsa «Listo»)
-                    if (findIg { t, _, _ -> t.startsWith("compartir también") || t.startsWith("compartir tambien") || t.startsWith("share to") || t.startsWith("also share") } != null) {
+                    if (findIg { t, _, _ -> t.contains("compartir también") || t.contains("compartir tambien") || t.contains("historias destacadas") || t.contains("share to") || t.contains("also share") || t.contains("highlights") } != null) {
                         markStoryDone()
                         sharePhase = 6
                         tries = 0
@@ -3555,7 +3555,8 @@ object Macro {
                 6 -> {
                     // Pantalla «Compartir también en» (Facebook, WhatsApp…): se pulsa «Listo». Allí sale «Tu historia de…»
                     // (la de Facebook), que antes se confundía con la pantalla de publicar y la app se quedaba esperando.
-                    val hojaCompartir = findIg { t, _, _ -> t.startsWith("compartir también") || t.startsWith("compartir tambien") || t.startsWith("share to") || t.startsWith("also share") }
+                    val hojaCompartir = findIg { t, _, _ -> t.contains("compartir también") || t.contains("compartir tambien") || t.contains("historias destacadas") || t.contains("share to") || t.contains("also share") || t.contains("highlights") }
+                        ?: findIg { t, r, n -> !n.isEditable && (t == "listo" || t == "done") && r.exactCenterY() > h * 0.75f }
                     if (hojaCompartir != null) {
                         val listoHoja = findIg { t, r, n -> !n.isEditable && (t == "listo" || t == "done") && r.exactCenterY() > h * 0.6f }
                         tries++
