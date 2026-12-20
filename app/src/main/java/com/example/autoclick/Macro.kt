@@ -1250,6 +1250,14 @@ object Macro {
             }
             showProgress() // el botón flotante siempre muestra el paso actual, también cuando se cierra algo
             if (cerrarVentanasTapadas()) { later(1500L); return }
+            // Se ha abierto la hoja «Enviar a» (Buscar, Copiar enlace, WhatsApp…) sin querer: se cierra con Atrás
+            // (solo fuera del paso «historia», que sí la usa para «Añadir a historia»)
+            if (cmds[i].op != "historia" && sharePhase == 0 && hojaEnviarAbierta()) {
+                trace("  se ha abierto «Enviar a» sin querer: la cierro con Atrás (paso ${i + 1}: ${cmds[i].op})")
+                s.performGlobalAction(android.accessibilityservice.AccessibilityService.GLOBAL_ACTION_BACK)
+                later(1200L)
+                return
+            }
             if (BuildConfig.FLAVOR.startsWith("sencilla")) {
                 if (pausaHasta > 0L) {
                     if (System.currentTimeMillis() < pausaHasta) {
@@ -3195,6 +3203,13 @@ object Macro {
         }
 
         /** Si sale un aviso con un botón típico («Aceptar», «Entendido»…), lo cierra y devuelve true. */
+        /** La hoja de compartir de una publicación («Enviar a»): se ve «Copiar enlace» y «WhatsApp» o «Añadir a historia». */
+        private fun hojaEnviarAbierta(): Boolean {
+            val copiar = findIg { t, _, _ -> t.startsWith("copiar enlace") || t.startsWith("copy link") }
+            if (copiar == null) return false
+            return findIg { t, _, _ -> t == "whatsapp" || t.startsWith("añadir a historia") || t.startsWith("add to story") || t == "meta ai" } != null
+        }
+
         private fun cerrarAviso(): Boolean {
             val (_, h) = s.screenSize()
             val boton = findIg { t, r, _ ->
