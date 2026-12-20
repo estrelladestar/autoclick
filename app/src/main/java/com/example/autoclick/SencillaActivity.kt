@@ -79,6 +79,7 @@ class SencillaActivity : Activity() {
     private lateinit var frasesTextoBox: EditText
     private lateinit var seguidosBox: EditText
     private lateinit var rapidoBox: CheckBox
+    private lateinit var cambioBox: CheckBox
     private lateinit var superBox: CheckBox
     private lateinit var rapidoHistBox: CheckBox
     private lateinit var horarioBox: CheckBox
@@ -590,6 +591,10 @@ class SencillaActivity : Activity() {
             }
         }, lpRaiz(arriba = 6))
 
+        seccionNueva("🔁 Solo mencionar y cambiar de cuenta", ROJO)
+        cambioBox = marca("🔁 En cada cuenta: mencionar, publicar y pasar enseguida a la siguiente cuenta (sin historia, seguir, me gusta ni repost)", prefs.getBoolean("s_cambio", false))
+        texto("Escribe un solo comentario con las menciones, lo publica, cambia de cuenta y vuelve a mencionar. Si lo marcas, vale más que el modo rápido y el súper rápido de arriba.")
+
         seccionNueva("⏰ Horario, reanudar y orden", VERDE_AZULADO)
         horarioBox = marca("⏰ Funcionar solo entre estas horas (fuera de ellas espera y sigue sola)", prefs.getBoolean("s_horario_on", false))
         texto("Desde las (hora, 0 a 23):")
@@ -1058,6 +1063,7 @@ class SencillaActivity : Activity() {
             .putBoolean("s_repost", repostBox.isChecked)
             .putBoolean("s_subir_hist", subirHistoriaBox.isChecked)
             .putBoolean("s_rapido", rapidoBox.isChecked)
+            .putBoolean("s_cambio", cambioBox.isChecked)
             .putBoolean("s_super", superBox.isChecked)
             .putBoolean("s_horario_on", horarioBox.isChecked)
             .putInt("s_horario_desde", horarioDesdeBox.text.toString().toIntOrNull()?.coerceIn(0, 23) ?: 8)
@@ -1082,21 +1088,24 @@ class SencillaActivity : Activity() {
             frase -> "escribir menciones $n frase"
             else -> "escribir menciones $n sinfrase"
         }
-        val superRapido = superBox.isChecked
-        val rapido = rapidoBox.isChecked || superRapido
-        val seguidos = (if (rapido) rapidoNBox else seguidosBox).text.toString().toIntOrNull()?.coerceIn(1, 50) ?: 10
+        val cambio = cambioBox.isChecked
+        val superRapido = superBox.isChecked && !cambio
+        val rapido = rapidoBox.isChecked || superRapido || cambio
+        val seguidos = if (cambio) 1 else (if (rapido) rapidoNBox else seguidosBox).text.toString().toIntOrNull()?.coerceIn(1, 50) ?: 10
         val entre = if (superRapido) "0.5-1" else ENTRE_VALORES[entreSpin.selectedItemPosition]
         val hist = if (rapido) "" else HIST_VALORES[historiasSpin.selectedItemPosition]
         val cuentas = cuentasBox.text.toString().trim().split(Regex("[\\s,;]+")).map { it.removePrefix("@") }.filter { it.isNotEmpty() }
         val sb = StringBuilder()
         if (cuentas.size >= 2) sb.append("cuentas ${cuentas.joinToString(" ")}\n")
         // Lo primero tras abrir el enlace: subir la historia etiquetando a la tienda (y a las cuentas de la descripción)
-        sb.append(if (superRapido) "enlace\nesperar 4\n" else "enlace\nesperar 8\n")
+        sb.append(if (superRapido || cambio) "enlace\nesperar 4\n" else "enlace\nesperar 8\n")
         // Modo rápido: sin historia, seguir, me gusta, guardar ni repost; solo comentar y cambiar de cuenta
         // Súper rápido: sí sube la historia etiquetando y sigue, pero con esperas cortas
         if (superRapido) {
             if (superHistBox.isChecked) sb.append("historia\nesperar 1-2\n")
             sb.append("seguir\nesperar 0.5-1\n")
+        } else if (cambio) {
+            // Solo mencionar y cambiar de cuenta: nada antes del comentario
         } else if (rapido) {
             if (rapidoHistBox.isChecked) sb.append("historia\nesperar 2-3\n")
         } else {
