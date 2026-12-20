@@ -3482,7 +3482,15 @@ object Macro {
                         later(1500L)
                         return
                     }
-                    val your = findIg { t, r, _ -> r.exactCenterY() > h * 0.6f && (t == "tu historia" || t == "your story" || t.startsWith("tu historia") || t.startsWith("your story")) }
+                    // Si ya está la pantalla «Compartir también en», la historia ya se ha publicado: lo sigue la fase 6 (pulsa «Listo»)
+                    if (findIg { t, _, _ -> t.startsWith("compartir también") || t.startsWith("compartir tambien") || t.startsWith("share to") || t.startsWith("also share") } != null) {
+                        markStoryDone()
+                        sharePhase = 6
+                        tries = 0
+                        later(500L)
+                        return
+                    }
+                    val your = findIg { t, r, _ -> r.exactCenterY() > h * 0.6f && !t.startsWith("tu historia de") && !t.startsWith("your story on") && (t == "tu historia" || t == "your story" || t.startsWith("tu historia") || t.startsWith("your story")) }
                     if (your != null) {
                         // En la pantalla de compartir se pulsa el botón azul (abajo a la derecha); si no se ve, «Tu historia»
                         val azul = encontrar { r, n -> (n.isClickable || n.parent?.isClickable == true) && r.exactCenterX() > w * 0.7f && r.exactCenterY() > h * 0.75f && etiquetaSegura(n) }
@@ -3545,9 +3553,25 @@ object Macro {
                     storyGiveUp(c, "no llego a la pantalla «Tu historia»")
                 }
                 6 -> {
+                    // Pantalla «Compartir también en» (Facebook, WhatsApp…): se pulsa «Listo». Allí sale «Tu historia de…»
+                    // (la de Facebook), que antes se confundía con la pantalla de publicar y la app se quedaba esperando.
+                    val hojaCompartir = findIg { t, _, _ -> t.startsWith("compartir también") || t.startsWith("compartir tambien") || t.startsWith("share to") || t.startsWith("also share") }
+                    if (hojaCompartir != null) {
+                        val listoHoja = findIg { t, r, n -> !n.isEditable && (t == "listo" || t == "done") && r.exactCenterY() > h * 0.6f }
+                        tries++
+                        if (listoHoja != null) {
+                            trace("  pulso «Listo» en «Compartir también en»")
+                            s.tapAt(listoHoja.exactCenterX(), listoHoja.exactCenterY())
+                        } else if (tries >= 3) {
+                            trace("  no veo «Listo» en «Compartir también en»: pulso atrás")
+                            s.performGlobalAction(android.accessibilityservice.AccessibilityService.GLOBAL_ACTION_BACK)
+                        }
+                        later(2500L)
+                        return
+                    }
                     // Tras «Tu historia» la historia se sube y se vuelve a la publicación.
                     // Si sigue en esa pantalla, se vuelve a pulsar (como mucho 2 veces).
-                    val still = findIg { t, r, _ -> r.exactCenterY() > h * 0.6f && (t == "tu historia" || t == "your story" || t.startsWith("tu historia") || t.startsWith("your story")) }
+                    val still = findIg { t, r, _ -> r.exactCenterY() > h * 0.6f && !t.startsWith("tu historia de") && !t.startsWith("your story on") && (t == "tu historia" || t == "your story" || t.startsWith("tu historia") || t.startsWith("your story")) }
                         ?: findIg { t, r, n -> !n.isEditable && (t == "compartir" || t == "share") && r.exactCenterY() > h * 0.8f }
                     if (still != null) {
                         // La historia puede tardar en subirse: se espera hasta unos 44 s, y solo se vuelve a pulsar una vez
