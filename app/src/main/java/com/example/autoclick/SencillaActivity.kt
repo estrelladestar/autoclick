@@ -60,6 +60,7 @@ class SencillaActivity : Activity() {
     private lateinit var frasesTextoBox: EditText
     private lateinit var seguidosBox: EditText
     private lateinit var rapidoBox: CheckBox
+    private lateinit var cambioBox: CheckBox
     private lateinit var rapidoNBox: EditText
     private lateinit var entreSpin: Spinner
     private lateinit var historiasSpin: Spinner
@@ -412,6 +413,10 @@ class SencillaActivity : Activity() {
                 }, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f).apply { leftMargin = dp(3); rightMargin = dp(3) })
             }
         }, lpRaiz(arriba = 6))
+
+        seccionNueva("🔁 Solo mencionar y cambiar de cuenta", ROJO)
+        cambioBox = marca("🔁 En cada cuenta: mencionar, publicar y pasar enseguida a la siguiente cuenta (sin historia, seguir, me gusta ni repost)", prefs.getBoolean("s_cambio", false))
+        texto("Escribe un solo comentario con las menciones, lo publica, cambia de cuenta y vuelve a mencionar. Si lo marcas, vale más que el modo rápido de arriba.")
 
         seccionNueva("❤️ 9. En cada publicación", ROJO)
         megustaBox = marca("❤️ Dar me gusta si el corazón está vacío", prefs.getBoolean("s_megusta", true))
@@ -808,6 +813,7 @@ class SencillaActivity : Activity() {
             .putBoolean("s_repost", repostBox.isChecked)
             .putBoolean("s_subir_hist", subirHistoriaBox.isChecked)
             .putBoolean("s_rapido", rapidoBox.isChecked)
+            .putBoolean("s_cambio", cambioBox.isChecked)
             .putInt("s_rapido_n", rapidoNBox.text.toString().toIntOrNull()?.coerceIn(1, 50) ?: 10)
             // Lo que lee el motor: las frases elegidas
             .putString("phrases", frases)
@@ -823,15 +829,16 @@ class SencillaActivity : Activity() {
             frase -> "escribir menciones $n frase"
             else -> "escribir menciones $n sinfrase"
         }
-        val rapido = rapidoBox.isChecked
-        val seguidos = (if (rapido) rapidoNBox else seguidosBox).text.toString().toIntOrNull()?.coerceIn(1, 50) ?: 10
+        val cambio = cambioBox.isChecked
+        val rapido = rapidoBox.isChecked || cambio
+        val seguidos = if (cambio) 1 else (if (rapido) rapidoNBox else seguidosBox).text.toString().toIntOrNull()?.coerceIn(1, 50) ?: 10
         val entre = ENTRE_VALORES[entreSpin.selectedItemPosition]
         val hist = if (rapido) "" else HIST_VALORES[historiasSpin.selectedItemPosition]
         val cuentas = cuentasBox.text.toString().trim().split(Regex("[\\s,;]+")).map { it.removePrefix("@") }.filter { it.isNotEmpty() }
         val sb = StringBuilder()
         if (cuentas.size >= 2) sb.append("cuentas ${cuentas.joinToString(" ")}\n")
         // Lo primero tras abrir el enlace: subir la historia etiquetando a la tienda (y a las cuentas de la descripción)
-        sb.append("enlace\nesperar 8\n")
+        sb.append(if (cambio) "enlace\nesperar 4\n" else "enlace\nesperar 8\n")
         // Modo rápido: sin historia, seguir, me gusta, guardar ni repost; solo comentar y cambiar de cuenta
         if (!rapido) {
             if (subirHistoriaBox.isChecked) sb.append("historia\nesperar 3-5\n")
