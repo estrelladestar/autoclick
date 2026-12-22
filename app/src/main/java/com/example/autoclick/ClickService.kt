@@ -192,7 +192,7 @@ class ClickService : AccessibilityService() {
 
     override fun onUnbind(intent: Intent?): Boolean {
         Macro.mark(this, "servicio parado (apagado en Ajustes o cerrado por el móvil)")
-        stopClicking(); hideOverlay(); closePicker(); instance = null
+        mantenerPantalla(false); stopClicking(); hideOverlay(); closePicker(); instance = null
         ScreenCaptureService.instance?.stopSelf()
         return super.onUnbind(intent)
     }
@@ -339,8 +339,27 @@ class ClickService : AccessibilityService() {
     /** ¿Se ve el botón flotante? */
     fun overlayShown(): Boolean = overlayRoot != null
 
+    private var despierta: android.os.PowerManager.WakeLock? = null
+
     /** Mantiene la pantalla encendida mientras el guion funciona (usa los botones flotantes, que siempre están). */
     fun mantenerPantalla(on: Boolean) {
+        // Algunos móviles no hacen caso a la ventana flotante: además se pide al sistema que no apague la pantalla
+        try {
+            if (on) {
+                if (despierta?.isHeld != true) {
+                    val pm = getSystemService(Context.POWER_SERVICE) as android.os.PowerManager
+                    @Suppress("DEPRECATION")
+                    val wl = pm.newWakeLock(android.os.PowerManager.SCREEN_BRIGHT_WAKE_LOCK, "StarApp:pantalla")
+                    wl.setReferenceCounted(false)
+                    wl.acquire()
+                    despierta = wl
+                }
+            } else {
+                despierta?.let { if (it.isHeld) it.release() }
+                despierta = null
+            }
+        } catch (e: Exception) {
+        }
         overlayRoot?.keepScreenOn = on
         overlay?.keepScreenOn = on
         badge?.keepScreenOn = on
