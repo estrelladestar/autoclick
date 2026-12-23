@@ -1,0 +1,113 @@
+<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no"><style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:sans-serif;background:linear-gradient(#0b1e46,#1d3f7a);color:#fff;min-height:100vh;padding:14px;text-align:center}
+h1{font-size:26px;margin:8px 0}p{margin:6px 0;font-size:17px}
+button{font:bold 19px sans-serif;border:0;border-radius:18px;padding:15px;margin:6px 0;width:100%;background:#e63946;color:#fff}
+button.v{background:#2a9d5c}button.g{background:#ffffff2b}button.s{width:auto;font-size:15px;padding:9px 13px;margin:3px}
+input,textarea{font:18px sans-serif;width:100%;padding:12px;border-radius:14px;border:0;margin:5px 0;color:#222}
+.paper{background:#fff8e7;color:#3b2a1a;border-radius:14px;padding:14px;margin:8px 0;text-align:left;white-space:pre-wrap;font:17px serif}
+#bubble{background:#fff;color:#222;border-radius:18px;padding:13px;font-size:19px;margin:8px 0;min-height:70px}
+#me{color:#cfe0ff;min-height:20px}
+svg{display:block;margin:auto;width:190px}
+.talk #mouth{animation:m .28s infinite alternate}#mouth{transform-origin:100px 128px}
+@keyframes m{from{transform:scaleY(.25)}to{transform:scaleY(1.3)}}
+.snow{position:fixed;top:-20px;pointer-events:none;opacity:.7;animation:f linear infinite}
+@keyframes f{to{transform:translateY(110vh)}}
+#fly{font-size:70px;margin-top:120px;animation:up 2.6s ease-in forwards}
+@keyframes up{60%{transform:translate(20px,-60px) rotate(-12deg)}to{transform:translate(200px,-500px) scale(.2);opacity:0}}
+</style></head><body><div id="app"></div><script>
+const A=window.Noel||{load:()=>localStorage.noel||'',save:s=>localStorage.noel=s,speak(){},hush(){},listen(){noMic()},share(){}};
+let S={name:'',letters:[]};try{Object.assign(S,JSON.parse(A.load()||'{}'))}catch(e){}
+const save=()=>A.save(JSON.stringify(S));
+const $=id=>document.getElementById(id);
+const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const pick=a=>a[Math.random()*a.length|0];
+let screen='home';
+function show(n,h){screen=n;A.hush();$('app').innerHTML=h;scrollTo(0,0)}
+const santa=`<div id="santa"><svg viewBox="0 0 200 200">
+<circle cx="100" cy="100" r="55" fill="#ffd2b0"/>
+<path d="M40 112Q35 195 100 198Q165 195 160 112Q130 140 100 120Q70 140 40 112Z" fill="#fff"/>
+<path d="M45 75Q55 0 130 22Q172 38 172 92Q155 55 150 78Z" fill="#e63946"/>
+<rect x="42" y="62" width="116" height="22" rx="11" fill="#fff"/><circle cx="172" cy="96" r="15" fill="#fff"/>
+<circle cx="80" cy="98" r="6" fill="#222"/><circle cx="120" cy="98" r="6" fill="#222"/>
+<ellipse id="mouth" cx="100" cy="135" rx="12" ry="8" fill="#7a1f1f"/>
+<path d="M100 118Q80 110 62 128Q85 138 100 122Q115 138 138 128Q120 110 100 118Z" fill="#fff" stroke="#dde"/>
+<circle cx="100" cy="112" r="10" fill="#ff8a80"/></svg></div>`;
+window.talking=on=>{const s=$('santa');if(s)s.className=on?'talk':''};
+
+function days(){const n=new Date(),t=new Date(n.getFullYear(),11,25);const d=Math.round((t-new Date(n.getFullYear(),n.getMonth(),n.getDate()))/864e5);
+ if(d==0)return '🎄 ¡Feliz Navidad!';if(d==1)return '🦌 ¡Esta noche es Nochebuena!';if(d>1)return '🎄 Faltan '+d+' días para Navidad';return '❄️ Papá Noel está descansando en el Polo Norte'}
+function home(){show('home',santa+`<h1>Papá Noel</h1><p>${days()}</p>
+<input id="n" maxlength="20" placeholder="Escribe tu nombre" value="${esc(S.name)}">
+<button onclick="go(chat)">🎙️ Hablar con Papá Noel</button>
+<button class="v" onclick="go(letter)">✉️ Escribir mi carta</button>
+<button class="g" onclick="go(mine)">📬 Mi buzón</button>
+<button class="s g" onclick="gate()">👪 Padres</button>`)}
+function go(f){const n=$('n').value.trim();if(!n){$('n').placeholder='¡Primero tu nombre! 👆';$('n').focus();return}S.name=n;save();f()}
+
+/* ---- conversación ---- */
+let asked='';
+function say(t){const b=$('bubble');if(b)b.textContent=t;A.speak(t)}
+function chat(){asked='';show('chat',santa+`<div id="bubble"></div><div id="me"></div>
+<button onclick="A.listen()">🎙️ Toca y habla</button>
+<input id="t" placeholder="O escríbelo aquí" onkeydown="if(event.key=='Enter')typed()">
+<button class="v" onclick="typed()">Enviar</button>
+<div>${['Hola','¿Cómo están los renos?','Me he portado bien','Quiero un regalo','Cuéntame un chiste','Canta','¿Dónde vives?','Adiós'].map(q=>`<button class="s g" onclick="heard('${q}')">${q}</button>`).join('')}</div>
+<button class="g" onclick="home()">⬅️ Volver</button>`);
+ say('¡Jo, jo, jo! ¡Hola, '+S.name+'! Soy Papá Noel. ¿Te has portado bien este año?');asked='bien'}
+function typed(){const v=$('t').value.trim();if(v){$('t').value='';heard(v)}}
+window.noMic=()=>say('Uy, no te oigo por el micrófono. Escríbemelo en la casilla.');
+window.heard=t=>{if(screen!='chat')return;$('me').textContent='Tú: '+t;say(answer(t))};
+const R=[
+ [/triste|llor|miedo|me pegan|me pega\b|me hacen daño|insulta|solo en el cole|sola en el cole/,()=>'Vaya, '+S.name+', siento que te pase eso. Es importante que se lo cuentes hoy a mamá, a papá o a un mayor de confianza. Ellos te van a ayudar. Te mando un abrazo muy grande.'],
+ [/adios|hasta luego|chao|me voy/,()=>'¡Adiós, '+S.name+'! Pórtate muy bien y acuéstate pronto. ¡Jo, jo, jo! ¡Feliz Navidad!'],
+ [/reno|rudolf|rodolfo/,()=>pick(['Los renos están comiendo zanahorias para coger fuerzas. Rudolf tiene la nariz más roja que nunca.','Tengo nueve renos. El más famoso es Rudolf, que ilumina el camino con su nariz. ¿Les dejarás una zanahoria?'])],
+ [/chiste|reir|gracios/,()=>pick(['¿Qué le dice un árbol de Navidad a otro? ¡Qué bolas tienes más bonitas! Jo, jo, jo.','¿Cuál es el animal más antiguo? La cebra, porque está en blanco y negro. ¡Jo, jo, jo!','¿Por qué el libro de matemáticas estaba triste? Porque tenía muchos problemas. ¡Jo, jo, jo!'])],
+ [/canta|cancion|villancico/,()=>'Jo, jo, jo, qué alegría. Laraí, laraí, ya llega Navidad, los renos van volando y el trineo atrás. ¿Cantas tú conmigo?'],
+ [/donde vives|polo|tu casa/,()=>'Vivo en el Polo Norte, en una casita llena de nieve, al lado del taller de los juguetes.'],
+ [/duende|elfo|taller/,()=>'Los duendes no paran. Hoy han envuelto tantos regalos que uno se ha envuelto a sí mismo. ¡Jo, jo, jo!'],
+ [/años|edad|viejo/,()=>'Uy, tengo tantos años que ya he perdido la cuenta. ¡Más que todos los abuelos juntos!'],
+ [/chimenea|como entras|como vas a entrar|no tengo chimenea/,()=>'Eso es un secreto mágico. Con chimenea o sin ella, siempre encuentro la forma de entrar.'],
+ [/galleta|leche|comer|zanahoria/,()=>'¡Me encantan las galletas con un vaso de leche! Y a los renos, las zanahorias.'],
+ [/cuando vienes|cuando vas|que dia|a que hora/,()=>'Paso en Nochebuena, cuando todos los niños están bien dormidos. ¡Así que a la cama pronto!'],
+ [/mal\b|regular|a veces|no siempre|pele/,()=>'Gracias por decirme la verdad. Todos nos equivocamos. Lo importante es pedir perdón e intentarlo otra vez. ¿Qué cosa buena vas a hacer hoy?'],
+ [/portado|bien|^si\b|claro/,()=>{if(asked=='bien'){asked='regalo';return '¡Cuánto me alegro! Lo apunto en mi lista. Y dime, ¿qué te gustaría para Navidad?'}return '¡Qué bien! Me pone muy contento. ¿Qué más me quieres contar?'}],
+ [/regalo|quiero|quisiera|gustaria|pido|traeme|me traes/,()=>{asked='';return 'Mmm, lo apunto. Los duendes harán lo que puedan, que hay muchos niños. Escríbemelo en tu carta para que no se me olvide.'}],
+ [/gracias|te quiero/,()=>'¡Ay, qué bonito! Yo también te quiero mucho, '+S.name+'.'],
+ [/cole|colegio|nota|estudi|deberes/,()=>'Estudiar es muy importante. Yo estoy orgulloso de los niños que se esfuerzan. ¿Cuál es tu asignatura favorita?'],
+ [/como estas|que tal/,()=>'¡Estoy muy bien, con mucho trabajo y muchas ganas de Navidad! ¿Y tú?'],
+ [/existes|de verdad|eres real/,()=>'La magia de la Navidad está en querer a los demás y compartir. ¡Jo, jo, jo!'],
+ [/hola|buenas/,()=>'¡Hola, '+S.name+'! ¡Qué alegría oírte! ¿Me cuentas algo?']
+];
+function answer(t){const s=t.toLowerCase().normalize('NFD').replace(/n\u0303/g,'ñ').replace(/[\u0300-\u036f]/g,'');
+ if(asked=='regalo'&&!R[0][0].test(s)&&!R[1][0].test(s)){asked='';return '¡Vaya, buena elección! Se lo diré a los duendes, aunque no puedo prometer nada. ¿Y qué regalo harías tú a tu familia?'}
+ for(const [r,f] of R)if(r.test(s))return f();
+ return pick(['¡Jo, jo, jo! Qué interesante. Cuéntame más.','Los duendes y yo te escuchamos. ¿Qué más, '+S.name+'?','¿De verdad? ¡Qué cosas! ¿Y qué es lo que más te gusta de la Navidad?'])}
+
+/* ---- carta y buzón ---- */
+function letter(){show('letter',`<h1>✉️ Mi carta</h1>
+<p>Este año me he portado…</p><select id="p" style="width:100%;padding:12px;border-radius:14px;font-size:18px"><option>muy bien</option><option>bien</option><option>regular, pero voy a mejorar</option></select>
+<p>Me gustaría que me trajeras…</p><textarea id="r" rows="4"></textarea>
+<p>Una cosa buena que he hecho</p><textarea id="b" rows="2"></textarea>
+<p>Quiero decirte…</p><textarea id="m" rows="3"></textarea>
+<div id="err"></div><button class="v" onclick="send()">📮 Echar al buzón</button><button class="g" onclick="home()">⬅️ Volver</button>`)}
+function send(){const r=$('r').value.trim(),m=$('m').value.trim(),b=$('b').value.trim();if(!r&&!m){$('err').textContent='✏️ Escribe algo en tu carta';return}
+ const text=`Querido Papá Noel:\n\nSoy ${S.name} y este año me he portado ${$('p').value}.\n`+(r?`\nMe gustaría que me trajeras:\n${r}\n`:'')+(b?`\nUna cosa buena que he hecho: ${b}\n`:'')+(m?`\n${m}\n`:'')+`\nUn beso,\n${S.name}`;
+ S.letters.push({name:S.name,date:new Date().toLocaleDateString('es-ES'),text});save();
+ show('fly','<div id="fly">✉️🦌🛷</div><h1>¡Tu carta va volando al Polo Norte!</h1>');
+ setTimeout(()=>{if(screen=='fly')reply(S.letters.length-1)},2800)}
+const answerText=l=>`¡Hola, ${l.name}!\n\n¡Jo, jo, jo! Tu carta ha llegado al Polo Norte. Rudolf la ha traído volando y los duendes ya la han leído conmigo.\n\nMe pone muy contento que me escribas. Sigue ayudando en casa, comparte con los demás y da muchos abrazos.\n\nNo te puedo prometer todos los regalos, pero sí que pienso en ti.\n\nCon cariño,\nPapá Noel 🎅`;
+function reply(i){const l=S.letters[i];if(!l)return mine();show('reply',santa+`<h1>📨 ¡Papá Noel te contesta!</h1><div class="paper">${esc(answerText(l))}</div>
+<button onclick="A.speak(answerText(S.letters[${i}]))">🔊 Escuchar</button><button class="g" onclick="home()">🏠 Inicio</button>`)}
+function mine(){const l=S.letters.map((x,i)=>[x,i]).filter(([x])=>x.name.toLowerCase()==S.name.toLowerCase()).reverse();
+ show('mine','<h1>📬 Buzón de '+esc(S.name)+'</h1>'+(l.map(([x,i])=>`<div class="paper">${esc(x.date+'\n\n'+x.text)}</div><button class="v" onclick="reply(${i})">📨 Ver la respuesta</button>`).join('')||'<p>Todavía no has enviado ninguna carta.</p>')+'<button class="g" onclick="home()">⬅️ Volver</button>')}
+
+/* ---- padres ---- */
+function gate(){const a=12+Math.random()*8|0,b=6+Math.random()*4|0;show('gate',`<h1>👪 Solo padres</h1><p>¿Cuánto es ${a} × ${b}?</p><input id="x" type="number" inputmode="numeric">
+<button onclick="if(+$('x').value==${a*b})parents()">Entrar</button><button class="g" onclick="home()">⬅️ Volver</button>`)}
+function parents(){show('parents','<h1>💌 Cartas recibidas</h1>'+(S.letters.map((x,i)=>`<div class="paper">${esc(x.date+'\n\n'+x.text)}</div><button class="v" onclick="A.share(S.letters[${i}].text)">📤 Enviar (WhatsApp, correo…)</button><button class="g" onclick="del(this,${i})">🗑️ Borrar</button>`).reverse().join('')||'<p>Aún no hay cartas.</p>')+'<button class="g" onclick="home()">⬅️ Volver</button>')}
+function del(b,i){if(!b.dataset.ok){b.dataset.ok=1;b.textContent='Toca otra vez para borrar';return}S.letters.splice(i,1);save();parents()}
+
+for(let i=0;i<22;i++){const f=document.createElement('div');f.className='snow';f.textContent='❄';f.style.cssText=`left:${Math.random()*97}vw;font-size:${9+Math.random()*13}px;animation-duration:${6+Math.random()*9}s;animation-delay:-${Math.random()*12}s`;document.body.appendChild(f)}
+home();
+</script></body></html>
