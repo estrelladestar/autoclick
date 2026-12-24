@@ -1,0 +1,88 @@
+<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no"><title>Mis Superpoderes</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;font-family:sans-serif;background:#eaf4ff;color:#16233a;padding:14px;max-width:520px;margin:auto}
+h1{font-size:26px;text-align:center;margin:6px 0}h2{font-size:21px;margin:0}
+button{font:inherit;font-size:19px;border:0;border-radius:16px;background:#fff;color:#16233a;padding:14px;box-shadow:0 4px 0 #0002}
+button:disabled{opacity:.55}
+.col{display:flex;flex-direction:column;gap:12px}.top{display:flex;gap:10px;align-items:center;margin-bottom:12px}.top h2{flex:1}
+.card{background:#fff;border-radius:18px;padding:14px;font-size:20px;line-height:1.4;margin-bottom:12px;text-align:center}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:12px}
+.grid button{aspect-ratio:1;font-size:42px;padding:0}
+.big{font-size:64px;text-align:center;margin:6px}
+.fb{border-radius:18px;padding:14px;font-size:19px;line-height:1.4;margin:12px 0}.ok{background:#c9f2cf}.no{background:#ffe3b0}
+.menu button{color:#fff;text-align:left;font-weight:bold}.menu small{display:block;font-weight:normal;font-size:15px}
+.next{background:#1f6feb;color:#fff;width:100%}
+</style></head><body><div id="app"></div>
+<script>
+const A=window.App,$=document.getElementById('app');
+let bricks=A?A.bricks():0,screen='home',timers=[];
+function say(t){const s=t.replace(/[\u{1F000}-\u{1FAFF}\u2600-\u27BF\uFE0F]/gu,'');if(A)A.speak(s);else if(window.speechSynthesis){speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(s);u.lang='es-ES';speechSynthesis.speak(u)}}
+function hush(){if(A)A.hush();else window.speechSynthesis&&speechSynthesis.cancel()}
+function later(f,ms){timers.push(setTimeout(f,ms))}
+function stop(){timers.forEach(clearTimeout);timers=[];hush()}
+function el(tag,cls,txt,on){const e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;if(on)e.onclick=on;return e}
+function add(...e){$.append(...e)}
+const rnd=n=>Math.floor(Math.random()*n),mix=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]]}return a};
+function header(title,help){stop();$.innerHTML='';const h=el('div','top');h.append(el('button','','⬅️',home),el('h2','',title),el('button','','🔊',()=>say(help())));add(h)}
+function feedback(ok,text,next){const old=$.querySelector('.fb');old&&old.parentNode.remove();const box=el('div');box.append(el('div','fb '+(ok?'ok':'no'),text));if(next)box.append(el('button','next','Siguiente ➡️',next));add(box);say(text);box.scrollIntoView({block:'end'})}
+function win(){bricks++;A&&A.saveBricks(bricks)}
+function home(){stop();screen='home';$.innerHTML='';add(el('h1','','🧱 Mis Superpoderes'),el('div','card','Tu torre: '+bricks+' piezas\n'+'🟥🟦🟨🟩'.repeat(1)));
+ $.lastChild.textContent='Has ganado '+bricks+' piezas 🧱';
+ const m=el('div','col menu');[['🎯 Misiones','Escucha y haz',misiones,'#2f7fc1'],['🧱 El constructor','Coloca las piezas',constructor_,'#d9731a'],['🧳 La maleta','Recuerda en orden',maleta,'#2e8b57'],['😊 ¿Qué siente?','Emociones y lo que piensan otros',()=>quiz('😊 ¿Qué siente?',SIENTE),'#7b4bc4'],['🤝 Jugar juntos','¿Qué puedo decir o hacer?',()=>quiz('🤝 Jugar juntos',GRUPO),'#c0456b'],['📖 Cuenta la historia','Ordena y cuéntalo',historia,'#20808d'],['🕵️ Adivina qué es','Pistas',()=>quiz('🕵️ Adivina qué es',ADIVINA),'#6b6f2a']].forEach(([t,s,f,c])=>{const b=el('button','',t,()=>{screen='game';f()});b.style.background=c;b.append(el('small','',s));m.append(b)});
+ add(m,el('button','','👨‍👩‍👦 Para mayores',padres));$.lastChild.style.marginTop='16px'}
+window.back=()=>{if(screen==='home')return false;home();return true};
+function padres(){screen='game';header('Para mayores',()=>'Consejos para jugar juntos');['Jugad juntos 10 o 15 minutos, sin prisa.','Si se atasca, repetid la frase con 🔊 y ayudadle con gestos.','Después de cada juego, pedidle que os lo cuente con sus palabras, sin corregir todo.','Felicitad el intento, no solo el acierto.','En Jugar juntos, representad la escena en casa antes de probarla con un amigo.','Esta app no sustituye al logopeda ni a los especialistas.'].forEach(t=>add(el('div','card',t)))}
+/* Misiones: órdenes de 1, 2 y 3 pasos */
+const COL=[['roja','#e5484d'],['azul','#2f7fc1'],['amarilla','#f2c200'],['verde','#2e8b57']],OBJ=[['estrella','★'],['pieza','■'],['pelota','●']];
+let mLevel=1;
+function misiones(){const all=[];OBJ.forEach(o=>COL.forEach(c=>all.push({o,c,name:'la '+o[0]+' '+c[0]})));const board=mix(all).slice(0,9),goal=mix(board).slice(0,mLevel);let i=0,fail=false;
+ const order='Toca '+goal.map(g=>g.name).join(', y después ')+'.';
+ header('🎯 Misiones',()=>order);add(el('div','card',order));const g=el('div','grid');
+ board.forEach(it=>{const b=el('button','',it.o[1],()=>{if(i>=goal.length)return;if(it===goal[i]){b.style.outline='6px solid #16233a';i++;if(i===goal.length){win();if(!fail&&mLevel<3)mLevel++;feedback(true,'¡Misión cumplida! Has escuchado muy bien.',misiones)}}else{fail=true;feedback(false,'Has tocado '+it.name+'. '+(i===0?'Primero':'Ahora')+' tocaba '+goal[i].name+'. Fíjate en la forma y en el color. Prueba otra vez.')}});b.style.color=it.c[1];g.append(b)});add(g);say(order)}
+/* Constructor: posiciones */
+const POS={arriba:[0,-1],debajo:[0,1],'a la derecha':[1,0],'a la izquierda':[-1,0]};
+function constructor_(){const cs=mix(COL),dirs=Object.keys(POS);const d=dirs[rnd(4)],[dx,dy]=POS[d];
+ const x=dx===1?rnd(2):dx===-1?1+rnd(2):rnd(3),y=dy===1?rnd(2):dy===-1?1+rnd(2):rnd(3);const base=y*3+x,target=(y+dy)*3+x+dx;
+ const rel={arriba:'encima de',debajo:'debajo de','a la derecha':'a la derecha de','a la izquierda':'a la izquierda de'}[d];
+ const order='Pon la pieza '+cs[1][0]+' '+rel+' la pieza '+cs[0][0]+'.';let done=false;
+ header('🧱 El constructor',()=>order);add(el('div','card',order));const g=el('div','grid');
+ for(let k=0;k<9;k++){const b=el('button','','',()=>{if(done||k===base)return;if(k===target){done=true;b.style.background=cs[1][1];win();feedback(true,'¡Perfecto! La has puesto '+rel+' la pieza '+cs[0][0]+'.',constructor_)}else{const where={arriba:'justo en la casilla de arriba',debajo:'justo en la casilla de abajo','a la derecha':'justo al lado, hacia la mano derecha','a la izquierda':'justo al lado, hacia la mano izquierda'}[d];feedback(false,'Ahí no es. «'+rel+'» quiere decir '+where+' de la pieza '+cs[0][0]+'. Prueba otra vez.')}});if(k===base)b.style.background=cs[0][1];g.append(b)}
+ add(g);say(order)}
+/* La maleta: memoria en orden */
+const COSAS=[['🍎','una manzana'],['📘','un libro'],['⚽','un balón'],['🧦','un calcetín'],['🔑','una llave'],['🧸','un peluche'],['🖍️','una cera'],['🕶️','unas gafas'],['🍌','un plátano']];
+let mem=2;
+function maleta(){const seq=mix(COSAS).slice(0,mem);let i=0,fail=false,ready=false;
+ header('🧳 La maleta',()=>'Mira lo que meto en la maleta. Después tócalo en el mismo orden.');const card=el('div','card','En mi maleta llevo…'),big=el('div','big','🧳'),g=el('div','grid');
+ const btns=mix(COSAS).map(c=>{const b=el('button','',c[0],()=>{if(!ready||i>=seq.length)return;if(c===seq[i]){i++;say(c[1]);if(i===seq.length){win();if(!fail&&mem<6)mem++;feedback(true,'¡Qué memoria! Lo has recordado todo.',maleta)}}else{fail=true;feedback(false,'Has tocado '+c[1]+', pero en el puesto '+(i+1)+' iba '+seq[i][1]+'. Truco: imagina las cosas como en una película y repite los nombres. Sigue desde ahí.')}});b.disabled=true;g.append(b);return b});
+ const show=()=>{stop();ready=false;i=0;btns.forEach(b=>b.disabled=true);seq.forEach((c,k)=>later(()=>{big.textContent=c[0];card.textContent=c[1];say(c[1])},900+k*1800));later(()=>{big.textContent='🧳';card.textContent='Ahora tócalo en el mismo orden';say(card.textContent);ready=true;btns.forEach(b=>b.disabled=false)},900+seq.length*1800)};
+ add(card,big,g,el('button','','👀 Ver otra vez',()=>{const f=$.querySelector('.fb');f&&f.parentNode.remove();if(i<seq.length){fail=true;show()}}));show()}
+/* Preguntas: [dibujo, texto, [opciones: la primera es la buena], porqués por opción] */
+const SIENTE=[
+['🎂🎁','Leo abre un regalo y es justo lo que quería.',['Contento','Enfadado','Con miedo'],['Sí. Tiene lo que quería, por eso está contento.','Se enfada uno cuando algo le molesta, y este regalo le gusta.','Miedo se tiene ante un peligro, y un regalo no lo es.']],
+['🗼💥','Ana ha hecho una torre muy alta y su hermano la tira sin querer.',['Triste o enfadada','Muy contenta','Con sueño'],['Sí. Le había costado mucho. Aunque fue sin querer, le duele.','Su torre se ha roto, así que no puede estar contenta.','El sueño viene del cansancio, no de que se rompa la torre.']],
+['🍪👀','Marta guarda su galleta en la caja azul y se va. Luego Pablo la cambia a la caja roja. ¿Dónde la buscará Marta?',['En la caja azul','En la caja roja','No la buscará'],['Sí. Marta no ha visto el cambio, así que cree que sigue en la azul.','Tú sabes que está en la roja, pero Marta no lo vio.','Ella quiere su galleta y la buscará donde la dejó.']],
+['⚽🪑','Hugo mira cómo juegan otros, sentado solo y con la cabeza baja.',['Quiere jugar y no sabe cómo','Está celebrando algo','Tiene mucho calor'],['Sí. Mira el juego y está triste. Puedes preguntarle si quiere jugar.','Quien celebra suele sonreír y saltar.','La cabeza baja y mirar a otros nos dice más de cómo se siente que del calor.']],
+['🎨🙂','Sara te enseña su dibujo sonriendo y espera callada.',['Que le digas algo bonito','Que rompas el dibujo','Que te vayas'],['Sí. Enseña su dibujo porque está orgullosa y quiere saber qué piensas.','Le gusta su dibujo, romperlo la pondría muy triste.','Si te lo enseña, quiere compartirlo contigo.']]];
+const GRUPO=[
+['⚽👦👧','Quieres jugar con unos niños que ya están jugando.',['Me acerco, miro y pregunto: ¿puedo jugar?','Les quito la pelota','Me quedo lejos sin decir nada'],['Muy bien. Primero miras cómo se juega y luego preguntas.','Si les quitas la pelota se enfadan. Mejor pregunta primero.','Así no saben que quieres jugar. Puedes decir: ¿puedo jugar?']],
+['❓🎲','No has entendido las reglas del juego.',['¿Me lo explicas otra vez, por favor?','Me voy enfadado','Hago cualquier cosa'],['Muy bien. Preguntar es de listos.','Si te vas te quedas sin jugar, y nadie sabe qué te pasa.','Sin saber las reglas es más difícil. Pide que te las repitan.']],
+['🎲😞','Has perdido la partida.',['Buena partida. ¿Jugamos otra?','Tiro el juego al suelo','Digo que han hecho trampa'],['Muy bien. A veces se gana y a veces no, y puedes volver a probar.','Se puede romper y los demás no querrán seguir. Respira y pide otra partida.','Si no lo has visto, acusar les hace sentir mal.']],
+['🔁🧱','Es el turno de tu amigo y tú quieres hacerlo ya.',['Espero mi turno','Lo hago yo por él','Grito que se dé prisa'],['Muy bien. Cada uno tiene su turno y luego llega el tuyo.','Entonces él se queda sin jugar.','Los gritos ponen nervioso. Mientras esperas, piensa tu jugada.']],
+['🔊😵','Hay mucho ruido y te agobias jugando.',['Digo: necesito un descanso, ahora vuelvo','Empujo a los demás','Me aguanto hasta llorar'],['Muy bien. Descansar un poco y volver está bien.','Empujar hace daño. Mejor avisa y apártate un momento.','No hace falta aguantar. Puedes pedir un descanso o ayuda a un mayor.']]];
+const ADIVINA=[
+['🕵️','Tiene ruedas, pedales y manillar.',['🚲 La bicicleta','🚗 El coche','⛵ El barco'],['Sí. Los pedales y el manillar son de la bici.','El coche tiene ruedas y pedales, pero tiene volante, no manillar.','El barco va por el agua y no tiene ruedas.']],
+['🕵️','Es amarillo, se pela y le gusta mucho a los monos.',['🍌 El plátano','🍋 El limón','☀️ El sol'],['Sí. Amarillo, se pela y lo comen los monos.','El limón es amarillo, pero los monos prefieren el plátano.','El sol es amarillo, pero no se pela.']],
+['🕵️','Sirve para saber la hora.',['⏰ El reloj','📏 La regla','🌡️ El termómetro'],['Sí. El reloj marca las horas.','La regla mide lo largo que es algo.','El termómetro mide la temperatura.']],
+['🕵️','Vive en el agua, tiene aletas y respira por branquias.',['🐟 El pez','🐸 La rana','🦆 El pato'],['Sí. Aletas y branquias son de los peces.','La rana adulta tiene patas y respira aire.','El pato nada, pero tiene plumas y respira aire.']]];
+function quiz(title,data){const list=mix(data);let n=0;(function show(){if(n>=list.length){header(title,()=>'¡Has terminado!');add(el('div','big','🏆'),el('div','card','¡Has terminado! Ahora cuéntale a alguien una de las situaciones.'),el('button','next','Jugar otra vez',()=>quiz(title,data)));say('¡Has terminado!');return}
+ const [pic,q,opts,why]=list[n];const order=mix(opts);const read=()=>q+' '+order.join('. ')+'.';let done=false;
+ header(title,read);add(el('div','big',pic),el('div','card',q));const c=el('div','col');order.forEach(o=>{const b=el('button','',o,()=>{if(done)return;const k=opts.indexOf(o);if(k===0){done=true;win();b.style.background='#c9f2cf';n++;feedback(true,why[0],show)}else{b.disabled=true;feedback(false,why[k]+' Prueba otra vez.')}});c.append(b)});add(c);say(read())})()}
+/* Historia: ordenar y contar */
+const HIST=[[['🌱','Planta una semilla.'],['💧','La riega.'],['🌻','Sale una flor.']],[['🥚','Coge un huevo.'],['🍳','Lo fríe en la sartén.'],['🍽️','Se lo come.']],[['🧱','Abre la caja de piezas.'],['🏗️','Construye una casa.'],['📸','Le hace una foto.']],[['😴','Se despierta.'],['🥣','Desayuna.'],['🎒','Se va al colegio.']]];
+let hi=rnd(HIST.length);
+function historia(){const h=HIST[hi++%HIST.length];let i=0;const help='Toca los dibujos en orden. ¿Qué pasa primero?';
+ header('📖 Cuenta la historia',()=>help);add(el('div','card',help));const c=el('div','col');let order=mix(h);if(order[0]===h[0]&&order[1]===h[1])order.reverse();
+ order.forEach(s=>{const b=el('button','',s[0]+'  '+s[1],()=>{if(s===h[i]){i++;b.disabled=true;b.textContent=i+'. '+b.textContent;say(s[1]);if(i===3){win();feedback(true,'¡Muy bien ordenado! Ahora cuéntala tú con tus palabras: primero, después y al final.',historia)}}else feedback(false,'Eso no puede pasar todavía. Antes hace falta: '+h[i][1]+' Piensa qué necesitas para lo siguiente.')});c.append(b)});add(c);say(help)}
+home();
+</script></body></html>

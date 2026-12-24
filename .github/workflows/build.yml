@@ -1,9 +1,9 @@
-name: Compilar APK Papá Noel
-# En esta rama solo se compila Papá Noel, para no tocar las descargas de las otras apps.
+name: Compilar APK Mis Superpoderes
+# En esta rama solo se compila Mis Superpoderes, para no tocar las descargas de las otras apps.
 on:
   workflow_dispatch:
   push:
-    branches: [papanoel-apk]
+    branches: [superpoderes-apk]
 permissions:
   contents: write
 jobs:
@@ -18,10 +18,10 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: 8.7
-      - run: gradle :papanoel:assembleDebug
+      - run: gradle :superpoderes:assembleDebug
       - name: Publicar el APK (descarga directa desde el móvil)
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release view papanoel >/dev/null 2>&1 || gh release create papanoel --target "$GITHUB_SHA" --title "Papa Noel" --notes "APK de la app de Papá Noel." --prerelease
-          gh release upload papanoel papanoel/build/outputs/apk/debug/PapaNoel-debug.apk --clobber
+          gh release view superpoderes >/dev/null 2>&1 || gh release create superpoderes --target "$GITHUB_SHA" --title "Mis Superpoderes" --notes "APK de juegos Mis Superpoderes." --prerelease
+          gh release upload superpoderes superpoderes/build/outputs/apk/debug/MisSuperpoderes-debug.apk --clobber
