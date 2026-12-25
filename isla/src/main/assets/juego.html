@@ -20,6 +20,7 @@ button:active{transform:translateY(3px);box-shadow:0 1px 0 #d9cba6}
 .msg{background:#fff;border:3px solid #F2A33A;border-radius:18px;padding:12px;margin:10px 0;line-height:1.5}
 .off{opacity:.35}
 .card{background:#fff;border-radius:16px;padding:8px;width:30%;font-size:15px}.card b{display:block;font-size:40px}
+.aa{width:.56em;height:.8em;vertical-align:baseline;margin:0 .04em;overflow:visible;fill:none;stroke:currentColor;stroke-width:9;stroke-linecap:round}
 </style></head><body><div id="app"></div>
 <script>
 const PALABRAS=`pa-to:🦆 ca-sa:🏠 lu-na:🌙 so-pa:🍲 de-do:☝️ bo-ca:👄 ga-to:🐱 ra-na:🐸 pe-ra:🍐 fo-ca:🦭 va-ca:🐮 pi-ña:🍍 mo-to:🏍️ u-va:🍇 bo-ta:👢 da-do:🎲 pa-la:🥄 to-ro:🐂 ni-do:🪺 ma-no:✋
@@ -37,7 +38,13 @@ let S={conchas:0,cosas:['🌴'],bichos:[],nombres:{},huevo:null,cofre:'',nivel:1
 try{Object.assign(S,JSON.parse((window.App?App.load():localStorage.getItem('isla'))||'{}'))}catch(e){}
 function save(){const j=JSON.stringify(S);try{window.App?App.save(j):localStorage.setItem('isla',j)}catch(e){}}
 function di(t,r=.8){if(window.App)return App.speak(t,r);if(!window.speechSynthesis)return;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='es-ES';u.rate=r;speechSynthesis.speak(u)}
-const $=h=>{document.getElementById('app').innerHTML=h;scrollTo(0,0)};
+// La «a» de cartilla (redonda con palito): se dibuja para que se vea igual en todos los móviles.
+const svgA=t=>`<svg class="aa" viewBox="0 0 56 80" role="img" aria-label="${t?'á':'a'}"><circle cx="26" cy="55" r="20"/><path d="M48 35V75${t?'M24 19L40 4':''}"/></svg>`;
+function cartilla(el){const w=document.createTreeWalker(el,NodeFilter.SHOW_TEXT),n=[];while(w.nextNode())if(/[aá]/.test(w.currentNode.nodeValue))n.push(w.currentNode);
+ for(const t of n){const r=document.createRange();r.selectNode(t);
+  const h=t.nodeValue.split(' ').map(p=>{const x=p.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/[aá]/g,c=>svgA(c==='á'));return /[aá]/.test(p)?`<span style="white-space:nowrap">${x}</span>`:x}).join(' ');
+  const c=document.createElement('span');c.innerHTML=h;t.replaceWith(c)}}
+const $=h=>{const el=document.getElementById('app');el.innerHTML=h;cartilla(el);scrollTo(0,0)};
 const mezcla=a=>a.map(x=>[Math.random(),x]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]);
 let J=null,pantalla='casa';
 
@@ -56,7 +63,7 @@ function abreHuevo(){const libres=BICHOS.map((_,i)=>i).filter(i=>!S.bichos.inclu
  if(!libres.length){S.conchas+=20;save();di('¡El huevo tenía veinte conchas!');return casa()}
  const i=libres[Math.random()*libres.length|0];S.bichos.push(i);save();di('¡Ha nacido un amigo nuevo! ¿Cómo se va a llamar?');
  $(`<h1>¡Ha nacido un amigo!</h1><div class="pic">${BICHOS[i]}</div><h2>Ponle un nombre</h2><input id="n" style="font:inherit;font-size:28px;width:100%;text-align:center;padding:10px;border-radius:14px;border:3px solid #F2A33A"><button class="big go" onclick="S.nombres[${i}]=document.getElementById('n').value;save();casa()">A la isla 🏝️</button>`)}
-function album(){pantalla='x';$(`<h1>📖 Mis amigos</h1><h2>${S.bichos.length} de ${BICHOS.length}</h2><div class="row">${BICHOS.map((b,i)=>{const t=S.bichos.includes(i);return`<div class="card"><b>${t?b:'❓'}</b><span id="c${i}"></span></div>`}).join('')}</div><button class="big go" onclick="casa()">⬅️ Volver</button>`);S.bichos.forEach(i=>document.getElementById('c'+i).textContent=S.nombres[i]||'')}
+function album(){pantalla='x';$(`<h1>📖 Mis amigos</h1><h2>${S.bichos.length} de ${BICHOS.length}</h2><div class="row">${BICHOS.map((b,i)=>{const t=S.bichos.includes(i);return`<div class="card"><b>${t?b:'❓'}</b><span id="c${i}"></span></div>`}).join('')}</div><button class="big go" onclick="casa()">⬅️ Volver</button>`);S.bichos.forEach(i=>document.getElementById('c'+i).textContent=S.nombres[i]||'');cartilla(document.getElementById('app'))}
 function tienda(){pantalla='x';$(`<h1>🛒 Tienda</h1><div>🐚 ${S.conchas}</div><div class="row">${TIENDA.map(([c,p])=>`<button class="card ${S.conchas<p?'off':''}" onclick="compra('${c}',${p})"><b>${c}</b>🐚 ${p}</button>`).join('')}</div><button class="big go" onclick="casa()">⬅️ Volver</button>`)}
 function compra(c,p){if(S.conchas<p)return di('Te faltan '+(p-S.conchas)+' conchas.');S.conchas-=p;S.cosas.push(c);save();di('¡Ya está en tu isla!');tienda()}
 function ajustes(){pantalla='x';$(`<h1>⚙️ Ajustes</h1><h2>Nivel</h2><div class="row">${[[1,'Fácil'],[2,'Medio'],[3,'Difícil']].map(([n,t])=>`<button class="${S.nivel===n?'go':''}" onclick="S.nivel=${n};save();ajustes()">${t}</button>`).join('')}</div><h2>Letras que le cuestan</h2><div class="row">${Object.keys(PARES).map(k=>`<button class="${S.pares.includes(k)?'go':''}" onclick="par('${k}')">${k}</button>`).join('')}</div><button class="big go" onclick="casa()">⬅️ Volver</button>`)}
