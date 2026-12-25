@@ -1,0 +1,120 @@
+<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><title>Isla de las Letras</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:#FFF6DF;color:#243447;font-family:"Comic Sans MS","Comic Neue",system-ui,sans-serif;font-size:20px;letter-spacing:.04em;user-select:none}
+#app{max-width:520px;margin:auto;padding:12px 12px 40px;text-align:center}
+h1{font-size:28px;margin:6px}h2{font-size:22px;margin:8px}
+button{font:inherit;border:0;border-radius:18px;padding:14px 16px;background:#fff;color:inherit;box-shadow:0 4px 0 #d9cba6;cursor:pointer}
+button:active{transform:translateY(3px);box-shadow:0 1px 0 #d9cba6}
+.big{display:block;width:100%;margin:12px 0;font-size:22px;text-align:left}
+.go{background:#2E9E57;color:#fff;box-shadow:0 4px 0 #1d6b3a}
+.sea{background:linear-gradient(#bfeaf5,#5cc5da);border-radius:24px;padding:14px;margin:8px 0}
+.isle{background:#f6d58e;border-radius:45% 45% 40% 40%;min-height:180px;padding:28px 14px;font-size:38px;line-height:1.5}
+.isle span{display:inline-block;animation:bob 2.6s ease-in-out infinite}.isle span:nth-child(odd){animation-delay:1.1s}
+@keyframes bob{50%{transform:translateY(-7px)}}
+.row{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin:12px 0}
+.tile{min-width:60px;font-size:34px}
+.slot{min-width:46px;height:58px;border-bottom:5px solid #243447;font-size:36px;line-height:54px}
+.ok{color:#1d7a43;border-color:#1d7a43}
+.pic{font-size:90px;line-height:1.2}
+.msg{background:#fff;border:3px solid #F2A33A;border-radius:18px;padding:12px;margin:10px 0;line-height:1.5}
+.off{opacity:.35}
+.card{background:#fff;border-radius:16px;padding:8px;width:30%;font-size:15px}.card b{display:block;font-size:40px}
+</style></head><body><div id="app"></div>
+<script>
+const PALABRAS=`pa-to:🦆 ca-sa:🏠 lu-na:🌙 so-pa:🍲 de-do:☝️ bo-ca:👄 ga-to:🐱 ra-na:🐸 pe-ra:🍐 fo-ca:🦭 va-ca:🐮 pi-ña:🍍 mo-to:🏍️ u-va:🍇 bo-ta:👢 da-do:🎲 pa-la:🥄 to-ro:🐂 ni-do:🪺 ma-no:✋
+bar-co:⛵ pul-po:🐙 ár-bol:🌳 por-ta:🚪 tar-ta:🎂 fal-da:👗 man-go:🥭 glo-bo:🎈 fre-sa:🍓 pla-to:🍽️ bru-ja:🧙 tren:🚆 flor:🌸 pez:🐟 sol:☀️ pan:🍞
+ba-lle-na:🐳 pe-lo-ta:⚽ co-ne-jo:🐰 za-pa-to:👞 ca-ba-llo:🐴 ven-ta-na:🪟 ca-mi-sa:👔 to-ma-te:🍅 ga-lli-na:🐔 bi-go-te:🥸 pa-lo-ma:🕊️ mu-ñe-ca:🪆 co-me-ta:🪁 te-lé-fo-no:📞 bi-ci-cle-ta:🚲 ma-ri-po-sa:🦋 di-no-sau-rio:🦕 co-co-dri-lo:🐊 e-le-fan-te:🐘 pa-ra-guas:☂️`
+.split(/\s+/).map(x=>{const[s,e]=x.split(':'),p=s.split('-');return{s:p,w:p.join(''),e}});
+const PARES={'b y d':'bd','p y q':'pq','p y b':'pb','t y d':'td','f y v':'fv','m y n':'mnñ','r y l':'rl'};
+const EJ={a:'avión',b:'barco',c:'casa',d:'dedo',e:'elefante',f:'foca',g:'gato',h:'huevo',i:'isla',j:'jirafa',l:'luna',m:'mano',n:'nido',ñ:'ñu',o:'oso',p:'pato',q:'queso',r:'rana',s:'sol',t:'toro',u:'uva',v:'vaca',y:'yate',z:'zapato',á:'árbol',é:'bebé'};
+const NOMBRE={a:'a',b:'be',c:'ce',d:'de',e:'e',f:'efe',g:'ge',h:'hache',i:'i',j:'jota',l:'ele',m:'eme',n:'ene',ñ:'eñe',o:'o',p:'pe',q:'cu',r:'erre',s:'ese',t:'te',u:'u',v:'uve',y:'ye',z:'zeta',á:'a con tilde',é:'e con tilde'};
+const PISTA={b:'La b tiene primero el palo y luego la barriga.',d:'La d tiene primero la barriga y luego el palo.',p:'La p baja el palo y tiene la barriga a la derecha.',q:'La q baja el palo y tiene la barriga a la izquierda.',m:'La m tiene dos montañas.',n:'La n tiene una montaña.',ñ:'La ñ es una n con sombrero.',f:'Para la f, muerde el labio y sopla.',t:'Para la t, la lengua toca los dientes.'};
+const BICHOS='🐢🦜🐒🦀🐬🐧🦩🐼🦊🐨🦁🐯🦒🦓🐙🦄🐲🦉🐿️🦔🐝🐞🦥🦦🐳🐫🦘🦚🐸🐰'.match(/\p{Emoji_Presentation}|\p{Emoji}\uFE0F/gu);
+const TIENDA=[['🌴',5],['🌺',5],['🪨',5],['🍄',8],['⛺',12],['🛶',15],['🏠',25],['⛲',30],['🎠',40],['🗼',50],['🏰',80],['🌈',100]];
+const hoy=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
+let S={conchas:0,cosas:['🌴'],bichos:[],nombres:{},huevo:null,cofre:'',nivel:1,pares:['b y d']};
+try{Object.assign(S,JSON.parse((window.App?App.load():localStorage.getItem('isla'))||'{}'))}catch(e){}
+function save(){const j=JSON.stringify(S);try{window.App?App.save(j):localStorage.setItem('isla',j)}catch(e){}}
+function di(t,r=.8){if(window.App)return App.speak(t,r);if(!window.speechSynthesis)return;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='es-ES';u.rate=r;speechSynthesis.speak(u)}
+const $=h=>{document.getElementById('app').innerHTML=h;scrollTo(0,0)};
+const mezcla=a=>a.map(x=>[Math.random(),x]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]);
+let J=null,pantalla='casa';
+
+function casa(){pantalla='casa';J=null;
+ const h=S.huevo,listo=h&&h!==hoy();
+ $(`<h1>🏝️ Isla de las Letras</h1><div>🐚 ${S.conchas} conchas</div>
+ <div class="sea"><div class="isle">${S.cosas.concat(S.bichos.map(i=>BICHOS[i])).map(x=>`<span>${x}</span>`).join(' ')}</div></div>
+ ${listo?'<button class="big go" onclick="abreHuevo()">🐣 ¡El huevo se está rompiendo! Tócalo</button>':h?'<div class="msg">🥚 Tu huevo está calentito. <b>Mañana</b> nacerá un amigo.</div>':'<div class="msg">🥚 Juega una partida y encontrarás un huevo.</div>'}
+ <div class="msg">${S.cofre===hoy()?'🎁 Mañana habrá otro cofre en la playa.':'🎁 Hay un cofre enterrado. Juega una partida para abrirlo.'}</div>
+ <button class="big" onclick="jugar(1)">🥁 La fábrica de palabras</button>
+ <button class="big" onclick="jugar(2)">🔍 El sonido escondido</button>
+ <button class="big" onclick="jugar(3)">👾 El dictado del monstruo</button>
+ <div class="row"><button onclick="tienda()">🛒 Tienda</button><button onclick="album()">📖 Amigos</button><button onclick="ajustes()">⚙️ Ajustes</button></div>`)}
+
+function abreHuevo(){const libres=BICHOS.map((_,i)=>i).filter(i=>!S.bichos.includes(i));S.huevo=null;
+ if(!libres.length){S.conchas+=20;save();di('¡El huevo tenía veinte conchas!');return casa()}
+ const i=libres[Math.random()*libres.length|0];S.bichos.push(i);save();di('¡Ha nacido un amigo nuevo! ¿Cómo se va a llamar?');
+ $(`<h1>¡Ha nacido un amigo!</h1><div class="pic">${BICHOS[i]}</div><h2>Ponle un nombre</h2><input id="n" style="font:inherit;font-size:28px;width:100%;text-align:center;padding:10px;border-radius:14px;border:3px solid #F2A33A"><button class="big go" onclick="S.nombres[${i}]=document.getElementById('n').value;save();casa()">A la isla 🏝️</button>`)}
+function album(){pantalla='x';$(`<h1>📖 Mis amigos</h1><h2>${S.bichos.length} de ${BICHOS.length}</h2><div class="row">${BICHOS.map((b,i)=>{const t=S.bichos.includes(i);return`<div class="card"><b>${t?b:'❓'}</b><span id="c${i}"></span></div>`}).join('')}</div><button class="big go" onclick="casa()">⬅️ Volver</button>`);S.bichos.forEach(i=>document.getElementById('c'+i).textContent=S.nombres[i]||'')}
+function tienda(){pantalla='x';$(`<h1>🛒 Tienda</h1><div>🐚 ${S.conchas}</div><div class="row">${TIENDA.map(([c,p])=>`<button class="card ${S.conchas<p?'off':''}" onclick="compra('${c}',${p})"><b>${c}</b>🐚 ${p}</button>`).join('')}</div><button class="big go" onclick="casa()">⬅️ Volver</button>`)}
+function compra(c,p){if(S.conchas<p)return di('Te faltan '+(p-S.conchas)+' conchas.');S.conchas-=p;S.cosas.push(c);save();di('¡Ya está en tu isla!');tienda()}
+function ajustes(){pantalla='x';$(`<h1>⚙️ Ajustes</h1><h2>Nivel</h2><div class="row">${[[1,'Fácil'],[2,'Medio'],[3,'Difícil']].map(([n,t])=>`<button class="${S.nivel===n?'go':''}" onclick="S.nivel=${n};save();ajustes()">${t}</button>`).join('')}</div><h2>Letras que le cuestan</h2><div class="row">${Object.keys(PARES).map(k=>`<button class="${S.pares.includes(k)?'go':''}" onclick="par('${k}')">${k}</button>`).join('')}</div><button class="big go" onclick="casa()">⬅️ Volver</button>`)}
+function par(k){S.pares=S.pares.includes(k)?S.pares.filter(x=>x!==k):[...S.pares,k];if(!S.pares.length)S.pares=[k];save();ajustes()}
+
+const letrasPar=()=>S.pares.map(k=>PARES[k]).join('');
+function lista(){const [min,max]=[[1,2],[2,3],[2,5]][S.nivel-1];
+ let l=PALABRAS.filter(p=>p.s.length>=min&&p.s.length<=max);
+ if(S.nivel===1)l=l.filter(p=>p.w.length<=4);
+ const con=mezcla(l.filter(p=>[...p.w].some(c=>letrasPar().includes(c)))),sin=mezcla(l.filter(p=>!con.includes(p)));
+ return mezcla(con.concat(sin).slice(0,5))}
+function jugar(g){J={g,l:lista(),i:0,gan:0};pantalla='juego';nueva()}
+function nueva(){Object.assign(J,{p:J.l[J.i],fallos:0,golpes:0,puesto:[],paso:J.g===1?0:1,msg:'',hecho:false});
+ const p=J.p;
+ if(J.g===2){const c=[...p.w].map((x,i)=>i).filter(i=>letrasPar().includes(p.w[i]));J.h=c.length?c[Math.random()*c.length|0]:Math.random()*p.w.length|0;
+  const b=p.w[J.h],par=Object.values(PARES).find(v=>v.includes(b))||'';let o=[b,...par.replace(b,'')];for(const x of mezcla([...'aeioumpstlb']))if(o.length<3&&!o.includes(x))o.push(x);J.fichas=mezcla(o)}
+ else J.fichas=fichas();
+ pinta();oye()}
+function fichas(){const p=J.p;if(J.g===1)return mezcla(p.s.map((t,i)=>({t,i})));
+ const extra=[];for(const c of p.w){const v=Object.values(PARES).find(v=>v.includes(c));if(v)extra.push(...v.replace(c,''))}
+ const mas=mezcla([...new Set(extra.concat(mezcla([...'aeiouslmtpn'])))].filter(c=>!p.w.includes(c))).sort((a,b)=>extra.includes(b)-extra.includes(a)).slice(0,S.nivel+1);
+ return mezcla([...p.w,...mas].map((t,i)=>({t,i})))}
+function oye(l){di(l?J.p.s.join('. ... '):J.p.w,l?.55:.8)}
+
+function pinta(){const p=J.p,g=J.g;
+ let h=`<div class="row" style="justify-content:space-between"><button onclick="casa()">🏝️</button><div>Palabra ${J.i+1} de ${J.l.length}</div><div>🐚 ${S.conchas}</div></div><div class="pic">${g===3?['👾','😋','😄','🤩','🥳'][J.i]:p.e}</div>${g===3?`<div style="font-size:50px">${p.e}</div>`:''}
+ <div class="row"><button onclick="oye()">🔊 Oír</button><button onclick="oye(true)">🐢 Despacio</button></div>`;
+ if(g===1&&J.paso===0)h+=`<h2>Da un golpe por cada trocito</h2><button class="tile" style="font-size:70px" onclick="golpe()">🥁</button><h2>${'🟠'.repeat(J.golpes)||'&nbsp;'}</h2><div class="row"><button onclick="J.golpes=0;pinta()">↩️ Otra vez</button><button class="go" onclick="cuenta()">✅ Ya está</button></div>`;
+ else if(g===2){h+=`<h2>¿Qué letra falta?</h2><div class="row">${[...p.w].map((c,i)=>`<div class="slot ${J.hecho?'ok':''}">${i!==J.h||J.hecho?c:'?'}</div>`).join('')}</div>`;if(!J.hecho)h+=`<div class="row">${J.fichas.map(c=>`<button class="tile" onclick="elige('${c}')">${c}</button>`).join('')}</div>`}
+ else{const n=g===1?p.s.length:p.w.length;h+=`<h2>${g===1?'Ordena los trocitos':'Escribe lo que oyes'}</h2><div class="row">${Array.from({length:n},(_,i)=>`<div class="slot ${J.hecho?'ok':''}">${J.puesto[i]?J.puesto[i].t:''}</div>`).join('')}</div>`;
+  if(!J.hecho)h+=`<div class="row">${J.fichas.map(f=>`<button class="tile ${J.puesto.includes(f)?'off':''}" onclick="pon(${f.i})">${f.t}</button>`).join('')}</div><button onclick="J.puesto.pop();pinta()">⌫ Borrar</button>`}
+ if(J.msg)h+=`<div class="msg" onclick="di(J.msg)">${J.msg} 🔊</div>`;
+ if(J.hecho)h+=`<button class="big go" onclick="sigue()">Seguir ➡️</button>`;
+ $(h)}
+function dilo(m){J.msg=m;pinta();di(m)}
+function golpe(){J.golpes++;di('pum',1.2);pinta()}
+function cuenta(){const n=J.p.s.length;if(J.golpes===n){J.paso=1;return dilo('¡Muy bien! Tiene '+n+(n>1?' trocitos.':' trocito.')+' Ahora ordénalos.')}
+ J.fallos++;const m=`Has dado ${J.golpes} golpes y son ${n}, porque se dice: ${J.p.s.join(' ... ')}. Prueba otra vez.`;J.golpes=0;dilo(m)}
+const como=c=>`la ${NOMBRE[c]||c}${EJ[c]?' de '+EJ[c]:''}`;
+function porque(mal,bien){const igual=(mal==='b'&&bien==='v')||(mal==='v'&&bien==='b');
+ return (igual?`La b y la v suenan igual. Esta palabra se escribe con ${como(bien)}.`:`Has puesto ${como(mal)}, pero aquí va ${como(bien)}.`)+(PISTA[bien]?' '+PISTA[bien]:'')}
+function elige(c){const b=J.p.w[J.h];if(c===b)return bien();J.fallos++;dilo(porque(c,b))}
+function pon(id){const f=J.fichas.find(f=>f.i===id),n=J.g===1?J.p.s.length:J.p.w.length;if(J.puesto.includes(f)||J.puesto.length>=n)return;J.puesto.push(f);
+ if(J.puesto.length<n){if(J.g===1)di(f.t);return pinta()}
+ const meta=J.g===1?J.p.s:[...J.p.w],k=meta.findIndex((x,i)=>J.puesto[i].t!==x);
+ if(k<0)return bien();
+ J.fallos++;const mal=J.puesto[k].t;J.puesto=J.puesto.slice(0,k);
+ let m=J.g===1?`En el sitio ${k+1} has puesto ${mal}, pero después de oírla despacio va ${meta[k]}: ${J.p.s.join(' ... ')}.`:`En la letra ${k+1}: ${porque(mal,meta[k])}`;
+ if(J.fallos>=3)m+=` Te ayudo. La palabra es ${J.p.w}. Se deletrea: ${[...J.p.w].map(c=>NOMBRE[c]||c).join(', ')}. Cópiala.`;
+ dilo(m)}
+function bien(){J.hecho=true;const n=J.fallos?1:2;S.conchas+=n;J.gan+=n;save();dilo(`¡Genial! ${J.p.w}. Ganas ${n} ${n>1?'conchas':'concha'}.`)}
+function sigue(){if(++J.i<J.l.length)return nueva();
+ let extra='';
+ if(!S.huevo){S.huevo=hoy();extra+='<div class="msg">🥚 ¡Has encontrado un huevo! Mañana nacerá.</div>'}
+ if(S.cofre!==hoy()){S.cofre=hoy();const c=5+(Math.random()*11|0);S.conchas+=c;extra+=`<div class="msg">🎁 ¡El cofre tenía ${c} conchas!</div>`}
+ save();pantalla='x';di('¡Partida terminada! Lo has hecho muy bien.');
+ $(`<h1>🎉 ¡Partida terminada!</h1><div class="pic">🏆</div><h2>Has ganado ${J.gan} conchas</h2>${extra}<button class="big go" onclick="casa()">Ver mi isla 🏝️</button>`)}
+window.atras=()=>{if(pantalla==='casa')return 0;casa();return 1};
+window.pausarTodo=()=>{window.speechSynthesis&&speechSynthesis.cancel()};
+casa();
+</script></body></html>
