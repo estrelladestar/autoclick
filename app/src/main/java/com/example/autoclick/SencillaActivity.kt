@@ -1406,7 +1406,7 @@ class SencillaActivity : Activity() {
         if (!::avisos.isInitialized) return
         avisos.removeAllViews()
         val hoy = Macro.todayKey()
-        for ((fecha, nombre, _) in leerTiendas()) {
+        for ((fecha, nombre, enlace) in leerTiendas()) {
             val dias = ReglasGuion.diasHasta(hoy, fecha) ?: continue
             if (dias < 0 || dias > 2) continue
             val esHoy = dias == 0L
@@ -1416,6 +1416,8 @@ class SencillaActivity : Activity() {
                     1L -> "⏰ Queda 1 día: $nombre"
                     else -> "⏰ Quedan 2 días: $nombre"
                 }
+                if (enlace.isNotEmpty()) text = "$text\n👉 Toca aquí para ir al sorteo"
+                setOnClickListener { abrirSorteo(enlace) }
                 textSize = if (esHoy) 26f else 16f
                 gravity = Gravity.CENTER
                 setTypeface(null, Typeface.BOLD)
@@ -1424,6 +1426,20 @@ class SencillaActivity : Activity() {
                 val alto = if (esHoy) 26 else 12
                 setPadding(dp(14), dp(alto), dp(14), dp(alto))
             }, lpRaiz(abajo = 10))
+        }
+    }
+
+    /** Abre la publicación del sorteo (desde el cartel de aviso o el botón «Ver»). */
+    private fun abrirSorteo(enlace: String) {
+        if (enlace.isEmpty()) {
+            toast("Este sorteo no tiene ningún enlace guardado")
+            return
+        }
+        try {
+            val u = if (enlace.contains("://")) enlace else "https://$enlace"
+            startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(u)))
+        } catch (e: Exception) {
+            toast("No se pudo abrir el enlace")
         }
     }
 
@@ -1456,14 +1472,7 @@ class SencillaActivity : Activity() {
             if (enlace.isNotEmpty()) fila.addView(Button(this).apply {
                 isAllCaps = false
                 text = "🏆 Ver"
-                setOnClickListener {
-                    try {
-                        val u = if (enlace.contains("://")) enlace else "https://$enlace"
-                        startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(u)))
-                    } catch (e: Exception) {
-                        toast("No se pudo abrir el enlace")
-                    }
-                }
+                setOnClickListener { abrirSorteo(enlace) }
             })
             if (fecha <= hoy) fila.addView(Button(this).apply {
                 isAllCaps = false
