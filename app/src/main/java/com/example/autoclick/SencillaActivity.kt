@@ -1416,8 +1416,8 @@ class SencillaActivity : Activity() {
                     1L -> "⏰ Queda 1 día: $nombre"
                     else -> "⏰ Quedan 2 días: $nombre"
                 }
-                if (enlace.isNotEmpty()) text = "$text\n👉 Toca aquí para ir al sorteo"
-                setOnClickListener { abrirSorteo(enlace) }
+                text = "$text\n👉 Toca aquí para ver su enlace"
+                setOnClickListener { irAlEnlace(nombre, enlace) }
                 textSize = if (esHoy) 26f else 16f
                 gravity = Gravity.CENTER
                 setTypeface(null, Typeface.BOLD)
@@ -1440,6 +1440,28 @@ class SencillaActivity : Activity() {
             startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(u)))
         } catch (e: Exception) {
             toast("No se pudo abrir el enlace")
+        }
+    }
+
+    /** Al tocar el cartel: baja o sube hasta donde está el enlace de ese sorteo (sin abrirlo). */
+    private fun irAlEnlace(nombre: String, enlace: String) {
+        val pub = idPublicacion(enlace)
+        val arriba: View? = if (enlace.isEmpty()) null else linkBoxes.firstOrNull {
+            val u = it.text.toString().trim()
+            u == enlace || (pub != null && idPublicacion(u) == pub)
+        }
+        // Si ya no está en los cuadros de enlaces, se va a su ficha en «Tiendas»
+        val destino = arriba ?: listaTiendasRef?.findViewWithTag<View>("$nombre|$enlace") ?: seccionTiendas ?: return
+        val sv = scrollRef ?: return
+        sv.post {
+            val r = android.graphics.Rect()
+            destino.getDrawingRect(r)
+            sv.offsetDescendantRectToMyCoords(destino, r)
+            sv.smoothScrollTo(0, r.top - dp(80))
+            // Parpadea para que se vea cuál es
+            destino.animate().alpha(0.2f).setStartDelay(400).setDuration(300).withEndAction {
+                destino.animate().alpha(1f).setStartDelay(0).setDuration(600).start()
+            }.start()
         }
     }
 
@@ -1496,6 +1518,7 @@ class SencillaActivity : Activity() {
                         .show()
                 }
             })
+            fila.tag = "$nombre|$enlace"
             caja.addView(fila, lpRaiz(arriba = 8))
         }
     }
